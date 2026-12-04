@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-04T02:33:06.830Z",
+  "commit": "84e95e5946aae60d4911ec509d43c1c27d5d3a62",
+  "sourceArchiveSha256": "76606d47327a01302de7157ca15457d5e72649200d98a664eefb2376bfce6426",
+  "installedFixtureSha256": "20c1b873dae14b356ec0adf61ebf409f96e4a2948125ebf32a19c1347605f21f",
+  "eventDecoderLockSha256": "9d576d6b23e6289446b5649cadf45459c2be8bc182f20e16393d0390efe5b9aa",
+  "eventDecoderCrate": "phoenix-rise-events@0.15.0",
+  "binaries": [
+    {
+      "bytes": 3624048,
+      "sha256": "de072ffb995179fc20629f9eed1537ae43e02521edc0cba3d4c724d2409f4698"
+    },
+    {
+      "bytes": 91480,
+      "sha256": "cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0"
+    }
+  ],
+  "runtime": "v26.9.0",
+  "sourcePath": "/tmp/eventual-rise-source"
+}

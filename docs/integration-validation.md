@@ -1,0 +1,125 @@
+# Integration validation
+
+Validated on December 4, 2026 from `/Users/ashraf/Documents/Code/Eventual` on the user's Mac. Phase Zero demonstrates native delegation, separated child collateral, entry, explicit reduce-only exit, and revocation **in local LiteSVM**. Public Phoenix and Jupiter reads work from this runtime. Live account setup, live execution, collateral swaps, and account-specific execution reconciliation remain unverified. The application must keep live execution disabled.
+
+No real-money transaction was submitted. No owner secret was requested. Local signing uses public, deterministic SDK fixture identities and a separate local delegate. All local VM transaction signatures and fills are simulation data. They have no public transaction links and must never enter live application state.
+
+## Reproduce
+
+Prerequisites are pnpm `12.5.1`, Node `26.9.0` as tested, a Rust toolchain for local protocol event decoding, and network access. The Rust decoder is a validation tool, not an application service. Cargo `1.98.1` was tested. Dependencies are pinned in `pnpm-lock.yaml` and `probes/phoenix-events.Cargo.lock`.
+
+```sh
+pnpm install --frozen-lockfile
+node probes/phoenix-source.mts > probes/fixtures/phoenix-runtime.json
+node probes/phoenix-instructions.mts
+node probes/phoenix-streams.mts
+JUPITER_PROBE_EVENT_ID=POLY-1498317 SOLANA_RPC_URL=https://api.mainnet-beta.solana.com node probes/runtime.mts
+```
+
+Public mainnet RPC is selected explicitly for these read-only commands. The probes do not fall back to another provider. RPC URLs are omitted from fixtures because a configured URL can contain a credential. An API key is optional for this exploration and stays in the server environment when configured.
+
+```sh
+PHOENIX_PROBE_RPC_URL=https://api.mainnet-beta.solana.com node probes/phoenix-program-dump.mts
+RISE_SDK_LOCALNET_ETERNAL_SO=/tmp/eventual-phoenix-programs/phoenix_eternal.so \
+RISE_SDK_LOCALNET_EMBER_SO=/tmp/eventual-phoenix-programs/phoenix_ember_program.so \
+node probes/phoenix-litesvm.mts
+RISE_SDK_LOCALNET_ETERNAL_SO=/tmp/eventual-phoenix-programs/phoenix_eternal.so \
+RISE_SDK_LOCALNET_EMBER_SO=/tmp/eventual-phoenix-programs/phoenix_ember_program.so \
+node probes/run-phoenix-vm.mjs
+PHOENIX_PROBE_RPC_URL=https://api.mainnet-beta.solana.com node probes/phoenix-public-transaction.mts
+```
+
+The dump only calls `getAccountInfo` for the allowlisted Phoenix and Ember programs and their ProgramData. It validates loader ownership, loader-state tags, executable flags and ELF framing before writing public binaries under `/tmp`. The VM runner downloads exact pinned official source into `/tmp`, verifies its fixture against the installed SDK, runs Eventual's direct native capability experiment, then decodes successful CPI event bytes with the official Rust event crate. It has no RPC client or external transaction submission path. Program upgrades change binary hashes and require a fresh report; they do not inherit these results.
+
+Without configured artifacts the LiteSVM preflight exits nonzero. Without `SOLANA_RPC_URL`, the Jupiter runtime probe still saves its results but exits nonzero with the RPC-version check explicitly blocked. Each network run overwrites generated fixtures with new observation times. These fixtures are historical evidence, never live observations.
+
+## Exact versions and sources
+
+| Component | Version / identity |
+| --- | --- |
+| Runtime | Node `26.9.0`, Darwin arm64 |
+| Package manager | configured pnpm `12.5.1`; initial compatible lock generated with `11.13.1` |
+| TypeScript / Vitest | `5.9.3` / `4.1.7` |
+| Rise | `@ellipsis-labs/rise@0.12.1` |
+| Kit | direct `8.4.0`, Rise's locked transitive `8.6.0` |
+| LiteSVM TS/native | `1.4.1` |
+| Official source | commit `84e95e5946aae60d4911ec509d43c1c27d5d3a62` |
+| Rust event/math crates | `phoenix-rise-events@0.15.0`, `phoenix-rise-math@0.15.0` from the same commit |
+| Decoder direct libraries | serde `1.0.228`, serde_json `1.0.145`, base64 `0.22.1`; full resolution in probe Cargo lock |
+| Eternal program | `EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih`, deployed slot `476706611`, SHA256 `de072ffb995179fc20629f9eed1537ae43e02521edc0cba3d4c724d2409f4698` |
+| Ember program | `EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy`, deployed slot `395020704`, SHA256 `cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0` |
+
+Primary references are the [pinned Rise SDK source](https://github.com/Ellipsis-Labs/rise-public/tree/84e95e5946aae60d4911ec509d43c1c27d5d3a62/ts), [official event-indexing guide](https://github.com/Ellipsis-Labs/rise-public/blob/84e95e5946aae60d4911ec509d43c1c27d5d3a62/rust/docs/event-indexing.md), [Jupiter prediction overview](https://developers.jup.ag/docs/prediction), [events and markets](https://developers.jup.ag/docs/prediction/events-and-markets), and [Jupiter documentation index](https://developers.jup.ag/docs/llms.txt). Directly fetched source, installed types and actual responses supersede stale search snippets.
+
+Installed order, collateral, packet, registration and preference source files were byte-compared with the pinned commit and matched. `phoenix-vm-provenance.json` records exact archive, fixture and binary hashes. The simulator uses the official `ts/tests/test-harness/localnet.ts` and canonical `default-localnet.json`; Eventual's experiment source is `probes/phoenix-capabilities.test.ts.template`.
+
+## Phase Zero evidence matrix
+
+| Required check | Actual result | Evidence level |
+| --- | --- | --- |
+| 1. Exchange metadata and supported markets | SDK `api.exchange().getSnapshot()` and `.getMarkets()` succeeded. 115 markets returned; SOL asset 0 and BTC asset 1 active in live metadata. Tick size and lot decimals retained per market. | Live read-only |
+| 2. Owner trader / child initialization and funding | Canonical owner registration/deposit setup replayed. Dedicated child index 1 registered with maxPositions 1. Owner transferred collateral separately. With only $1 in child, a $1,005 entry failed even though parent was funded; parent balance and child position stayed unchanged. | Local LiteSVM |
+| 3. Native delegation | Owner-signed `buildDelegateTraderIxResolved` changed child's `positionAuthority` to a separate local signer. | Local LiteSVM |
+| 4. Entry without owner order signature | Direct price-bounded IOC entry executed with delegate as fee payer and sole required signer. Owner was absent from transaction signatures. Position became 100 base lots, equivalent to 0.01 BTC under this fixture. | Local LiteSVM |
+| 5. Explicit reduce-only reduction / close | Reduce-only ask filled 40 lots, leaving 60; second reduce-only ask filled 60, leaving 0. A reduce-only ask while flat failed without reversal. | Local LiteSVM |
+| 6a. Delegate withdrawal | Direct delegate-signed quote withdrawal against child failed `IncorrectAuthority`. | Local LiteSVM, this instruction only |
+| 6b. Delegate collateral transfer | Transfer of 1 quote lot from child to owner's parent succeeded despite disabled sweep and swap preferences. Delegation is broader than Eventual policy. | Local LiteSVM |
+| 6c. Sweep / preferences | With bits 3, permissionless sweep failed `MissingRequiredSignature`; an explicitly delegate-signed sweep failed `IncorrectAuthority`; neither moved collateral. Delegate preference edit failed `IncorrectAuthority`. Owner cleared sweep bit, after which a permissionless sweep moved all remaining child quote collateral to parent. | Local LiteSVM |
+| 6d. Delegate collateral swap | Both disabled preferences were read from actual simulated state. No valid spot-collateral plus venue swap fixture was exercised. Cannot claim swap acceptance or rejection. | Unverified, critical gap |
+| 6e. Account separation | Parent order signed by child delegate failed `IncorrectAuthority`. Parent had no BTC position while child traded. Child-margin failure did not draw from parent. Liquidation/cross-market isolation was not tested. | Local LiteSVM, bounded scope |
+| 7. Owner revocation | Owner rotated native position authority back to owner. Delegate order then failed `IncorrectAuthority` while child still had sufficient collateral. A fresh blockhash prevents duplicate-transaction rejection from masquerading as revocation. | Local LiteSVM |
+| 8a. Local actual fills and identities | 51 official decoded protocol events, including OrderFilled and TradeSummary. Entry 100 lots at 100500 ticks, reduction 40 at 99500, close 60 at 99500. Exact quote lots, fees, local signatures and pre/post positions retained. | Local LiteSVM |
+| 8b. Public actual fills and transaction identity | SDK market-fill history and all-market fill stream returned quantities, prices, timestamps and signatures. A returned signature was independently confirmed by RPC, with no transaction error and Phoenix in its account keys. These are public fills belonging to other traders. | Live read-only |
+| 8c. Eventual account reconciliation | No live Eventual account or execution exists. Account-history mapping, live trader-state feed, finality/backfill and crash recovery against real fills were not demonstrated. | Unverified, critical gap |
+| 9. Jupiter | Discovery, search, event detail, market detail, orderbook, and trading-status all returned HTTP200 from this process. A previously discovered real event now returned closed markets with yes/no results and an ISO resolveAt. Response shapes validated. No geographical egress country was inferred. | Live read-only |
+
+Fixture BTC is asset 0 with 4 lot decimals. Live metadata BTC is asset 1. The fixture's market configuration is confined to the probe and is never substituted into live trading.
+
+## Important native-authority findings
+
+Registration with `disableCollateralSweep: true` produced preference bits 3. The subsequent `SyncParentToChild` copied the parent's sweep preference and changed child bits to 2. The tested setup therefore restores disabled preferences **after sync**, signs that change with the owner, then reads the header again. Checking registration parameters alone would have missed this.
+
+The verified quote sweep builders are `buildTransferCollateralChildToParentIxResolved` and `buildTransferCollateralChildToParentIx`. The raw builder has no required instruction signer. Backend code must not infer signer requirements from the wrapper's `positionAuthority` field.
+
+The native delegate transferred quote collateral from the tested child to the owner's parent account. A signed off-chain policy does not cryptographically restrict this capability. An operator with delegate keys or a compromised backend can attempt actions outside the thesis policy. Phoenix program checks and Eventual backend checks are separate trust boundaries.
+
+Owner revocation stops the tested delegated order path. It does not remove the public ability to perform an owner-enabled permissionless sweep. Revocation must warn about any unmanaged open position, and account preferences still need inspection.
+
+## Jupiter response contract and budget
+
+The [current overview](https://developers.jup.ag/docs/prediction) permits exploration without a key at 0.5 requests/second and recommends an `x-api-key` for production. Some narrative subpages still list an API key as prerequisite. Runtime keyless GET requests succeeded. This does not establish a guaranteed production entitlement. Each probe used a serial 2,200ms request interval. Actual `x-ratelimit-current`, `x-ratelimit-remaining`, `x-ratelimit-reset`, HTTP Date and Retry-After headers, where supplied, are saved. No deliberate quota exhaustion or HTTP429 response was tested.
+
+The server must budget all users and theses through its one scheduler. At 0.5 RPS, two unique markets already need approximately 4.4 seconds for one polling round, excluding discovery or retries. Larger subscription sets cannot all update every 5 seconds without a larger verified budget. No fallback provider is authorized.
+
+Live market detail is flat, with `pricing.buyYesPriceUsd` as YES ask and `pricing.sellYesPriceUsd` as YES bid. Prices are integer micro USD. The observed 228000 / 227000 quote yields 2275bps using `floor((ask+bid)/200)`. Use only a valid two-sided midpoint, then apply status, range, spread and freshness guards. The response has no quote-source timestamp. `providerAt` stays null; local receipt and HTTP Date are not promoted to a provider quote timestamp.
+
+`GET /events/search?query=bitcoin&limit=1` returned 10 event rows with empty market arrays in the captured response. The documented limit did not constrain this response. Event detail supplied full markets, so discovery/search consumers must cache event detail and spend the shared budget on that lookup rather than assuming nested markets are always populated. Do not assume undocumented search parameters work.
+
+Orderbook has `yes`, `no`, `yes_dollars`, `no_dollars`, all bid arrays. Dollar arrays preserve exact decimal price strings; cent arrays round and can contain zero for positive sub-cent levels. Arrays are ascending and quantities can be fractional. They are not four independent bid/ask sides. No prediction-market order or trade was built.
+
+Closed and resolved semantics are source-inspected and now observed in a real sample. Event `POLY-1498317`, discovered during the initial search, returned two markets with `status: closed`, results `no` and `yes`, `resolveAt: 2026-12-04T02:04:07.329Z`, and zero pricing. This response is retained in `jupiter-additional-event-detail.json`. An earlier diagnostic read of this event still reported `status: open` after `closeTime`, with unusable 0 / 1000000 pricing; only the later resolved response is retained. The collector must reject a known elapsed closeTime independently of status. Cancellation and a full live collector transition through settlement were not exercised.
+
+United States and South Korea IP restrictions are documented by Jupiter. HTTP200 establishes access from this exact runtime, not the country of its egress or accessibility from a later VPS/Railway region. Repeat the probe on the deployed runtime.
+
+## Fixtures and verification
+
+| Artifact | Contents |
+| --- | --- |
+| `probes/fixtures/phoenix-runtime.json` | SDK-parsed, sanitized exchange identity and all 115 market identities / lot metadata |
+| `phoenix-instructions.json` | Local instruction bytes, signer lists, IOC and reduce-only packet assertions; no execution proof on its own |
+| `phoenix-programs.json` | Public program identities, deployment/read slots, hashes and sizes |
+| `phoenix-litesvm.json` | Native VM initialization and explicit artifact-load checks only |
+| `phoenix-vm-provenance.json` | Pinned source archive hash, installed fixture hash, program hashes |
+| `phoenix-capabilities.json` | 23 sequential local experiment records, pre/post state, simulated instruction errors, local signed bytes and CPI bytes |
+| `phoenix-local-events.json` | 51 official decoded successful local CPI events, exact integer strings |
+| `phoenix-streams.json` | Real anonymous mark, orderbook and fills updates, plus public market-fill history |
+| `phoenix-public-transaction.json` | Independent read-only confirmed RPC lookup of a returned public fill signature |
+| `runtime-network.json`, `jupiter-*.json` | Structured, trimmed real Jupiter responses, receipt times and rate headers; RPC version check |
+
+No credentials, recovery phrases, owner key material or delegate private keys appear in these fixtures. Public provider descriptions, images and bulky risk matrices were omitted. Signed transaction bytes in the capability fixture are from public local simulation identities, not a wallet owned by the user.
+
+Root strict TypeScript checking and probe ESLint passed. The pinned-source capability experiment passed all its assertions, and the official Rust event parser reported no failures or skipped frames. Standalone checking of the upstream harness additionally exposed an existing source typing incompatibility in `attachSdkLocalnetSigners` with the selected Kit types. Runtime execution passed; Eventual production code does not import that harness. Rust reported upstream deprecated ADL warnings. Public stream teardown emitted an SDK connection diagnostic after valid updates; reconnect correctness remains unverified.
+
+## Execution gate
+
+Keep dependent live execution disabled until collateral-swap capabilities, live account identity/delegation/preferences, account-specific fills/reconciliation, signer review, transaction persistence and uncertainty recovery are demonstrated. An environment switch alone is not wallet/amount/test-scope authorization. No authorization to submit real-money transactions has been given.

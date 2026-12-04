@@ -1,0 +1,43 @@
+{
+  "name": "eventual",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.10.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "pnpm --filter @eventual/web build",
+    "typecheck": "tsc --noEmit && pnpm --filter @eventual/web typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "probe": "node --env-file-if-exists=.env probes/runtime.mts",
+    "probe:phoenix": "node --env-file-if-exists=.env probes/phoenix-source.mts",
+    "start:api": "node --env-file-if-exists=.env apps/server/src/main.ts",
+    "probe:phoenix:instructions": "node probes/phoenix-instructions.mts",
+    "probe:phoenix:streams": "node probes/phoenix-streams.mts",
+    "probe:phoenix:litesvm": "node probes/phoenix-litesvm.mts",
+    "probe:phoenix:capabilities": "node probes/run-phoenix-vm.mjs",
+    "start:web": "pnpm --filter @eventual/web start",
+    "start": "node scripts/dev.mjs --production"
+  },
+  "dependencies": {
+    "@hono/node-server": "1.19.19",
+    "@scure/base": "1.2.6",
+    "hono": "4.13.14",
+    "zod": "4.6.7",
+    "@ellipsis-labs/rise": "0.12.1",
+    "@solana/kit": "8.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "@types/node": "22.20.7",
+    "eslint": "9.39.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.70.0",
+    "vitest": "4.1.7",
+    "litesvm": "1.4.1"
+  },
+  "packageManager": "pnpm@12.5.1"
+}

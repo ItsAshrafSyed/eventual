@@ -1,0 +1,12 @@
+ts	phase	decision	why	evidence	result
+2026-12-04T02:00:00Z	frame	Start with read-only integration probes	The directory is empty and trading capabilities must be demonstrated before use	docs/integration-validation.md	open
+2026-12-04T02:01:00Z	setup	Keep live submission unavailable	No wallet or money scope was authorized; SDK behavior is not demonstrated	docs/architecture.md	gate closed
+2026-12-04T02:02:00Z	setup	Use local cached packages while requesting network access	Shell DNS fails for npm, Jupiter and GitHub	probes/fixtures/runtime-network.json	blocked network
+2026-12-04T02:31:45.170Z	audit	Corrected unavailable original decision times	Earlier fixed timestamps were estimates, not measured times	session summary; docs/decisions.tsv	Original rows marked not-recorded
+2026-12-04T02:31:45.170Z	phase-zero	Keep execution disabled after local proofs	Collateral swaps and live account reconciliation remain unverified	docs/integration-validation.md	23 local records; no external submissions
+2026-12-04T02:31:45.170Z	implementation	Reuse pure core across API and terminal	Integer arithmetic and unknown semantics must match in builders and worker	packages/core/src/domain.ts; apps/server/src/app.ts	94 tests pass; typecheck/lint/build pass
+2026-12-04T02:31:45.170Z	visual-qa	Report UI driver unavailable	cmux get_app_state reports Computer Use onboarding still in progress after retry	tool errors this turn	No browser visual success claimed
+2026-12-04T02:35:52.204Z	audit	Preserve original log history and supersede its estimated timestamps	The append-only trail retains original first-three rows; their times were estimates and must not be used as evidence	docs/decisions.tsv:2	Supersedes initial times and previous marked-not-recorded wording
+2026-12-04T02:43:12.157Z	verification	Retain exact momentum baselines beyond chart sample limits	High frequency marks exceed latest1000 before a one-hour window	apps/server/src/server.test.ts	36,001-sample regression passes;50k budget fails closed
+2026-12-04T02:51:17.215Z	verification	Verify frozen dependency installation with pnpm12 defaults	Keep default release-age protections and allow only the required esbuild build	pnpm-workspace.yaml; pnpm-lock.yaml	frozen install passes
+2026-12-04T02:51:17.233Z	verification	Finish code and HTTP checks without claiming visual acceptance	Prove It Works separates actual build/API/local-VM results from unavailable browser QA	docs/verification.md	104 tests; typecheck/lint/build pass; visualQA blocked

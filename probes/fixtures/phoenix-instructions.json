@@ -1,0 +1,390 @@
+{
+  "probe": "phoenix-local-instruction-construction",
+  "checkedAt": "2026-12-04T02:21:43.709Z",
+  "runtime": "v26.9.0",
+  "sdkVersion": "0.12.1",
+  "fixtureSha256": "20c1b873dae14b356ec0adf61ebf409f96e4a2948125ebf32a19c1347605f21f",
+  "evidenceLevel": "LOCAL_INSTRUCTION_ASSERTIONS_ONLY",
+  "simulation": "NOT_RUN_BY_THIS_PROBE; see phoenix-capabilities.json for separate local VM evidence",
+  "delegation": "NOT_VERIFIED_BY_THIS_PROBE",
+  "isolation": "NOT_VERIFIED_BY_THIS_PROBE",
+  "transactionsSigned": 0,
+  "transactionsSubmitted": 0,
+  "owner": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+  "delegate": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+  "child": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+  "registrationData": {
+    "maxPositions": "1",
+    "traderPreferenceBits": 1,
+    "traderPdaIndex": 0,
+    "subaccountIndex": 1
+  },
+  "entryPacket": {
+    "side": 0,
+    "priceInTicks": "101000",
+    "numBaseLots": "100",
+    "numQuoteLots": null,
+    "minBaseLotsToFill": "0",
+    "minQuoteLotsToFill": "1",
+    "selfTradeBehavior": 0,
+    "matchLimit": null,
+    "clientOrderId": "0",
+    "lastValidSlot": null,
+    "orderFlags": 0,
+    "cancelExisting": false
+  },
+  "reductionPacket": {
+    "side": 1,
+    "priceInTicks": "99000",
+    "numBaseLots": "50",
+    "numQuoteLots": null,
+    "minBaseLotsToFill": "0",
+    "minQuoteLotsToFill": "1",
+    "selfTradeBehavior": 0,
+    "matchLimit": null,
+    "clientOrderId": "0",
+    "lastValidSlot": null,
+    "orderFlags": 128,
+    "cancelExisting": false
+  },
+  "instructions": {
+    "registration": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "role": 3
+        },
+        {
+          "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "role": 0
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "11111111111111111111111111111111",
+          "role": 0
+        }
+      ],
+      "dataBase64": "S/PgpwEFMyABAAAAAQAAAAAB"
+    },
+    "delegation": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "role": 2
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "role": 0
+        }
+      ],
+      "dataBase64": "A6TAandbeuA="
+    },
+    "entry": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 1
+        },
+        {
+          "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "role": 2
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 1
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 1
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 1
+        },
+        {
+          "address": "FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D",
+          "role": 1
+        },
+        {
+          "address": "9J7gqEXKXmMKRuME4bgKeR3udrUPJLeP1R2bxyfGkS51",
+          "role": 1
+        }
+      ],
+      "dataBase64": "WnbA/MBjJ5ECAAGIigEAAAAAAGQAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "reduction": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 1
+        },
+        {
+          "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "role": 2
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 1
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 1
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 1
+        },
+        {
+          "address": "FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D",
+          "role": 1
+        },
+        {
+          "address": "9J7gqEXKXmMKRuME4bgKeR3udrUPJLeP1R2bxyfGkS51",
+          "role": 1
+        }
+      ],
+      "dataBase64": "WnbA/MBjJ5ECAQG4ggEAAAAAADIAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA="
+    },
+    "close": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 1
+        },
+        {
+          "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "role": 2
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 1
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 1
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 1
+        },
+        {
+          "address": "FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D",
+          "role": 1
+        },
+        {
+          "address": "9J7gqEXKXmMKRuME4bgKeR3udrUPJLeP1R2bxyfGkS51",
+          "role": 1
+        }
+      ],
+      "dataBase64": "WnbA/MBjJ5ECAQG4ggEAAAAAAGQAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA="
+    },
+    "transfer": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "role": 2
+        },
+        {
+          "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+          "role": 1
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 0
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 1
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 1
+        }
+      ],
+      "dataBase64": "naM/G/JI+2EBAAAAAAAAAA=="
+    },
+    "sweep": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "role": 0
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+          "role": 1
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 0
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 1
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 1
+        }
+      ],
+      "dataBase64": "M2Sxc4uH94s="
+    },
+    "revocationCandidate": {
+      "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "role": 2
+        },
+        {
+          "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "role": 1
+        },
+        {
+          "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "role": 0
+        }
+      ],
+      "dataBase64": "A6TAandbeuA="
+    }
+  }
+}

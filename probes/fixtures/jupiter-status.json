@@ -1,0 +1,16 @@
+{
+  "name": "jupiter-status",
+  "url": "https://api.jup.ag/prediction/v1/trading-status",
+  "receivedAt": "2026-12-04T02:26:08.325Z",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "date": "Fri, 04 Dec 2026 02:26:08 GMT",
+    "x-ratelimit-current": "8",
+    "x-ratelimit-remaining": "92",
+    "x-ratelimit-reset": "1796351169"
+  },
+  "body": {
+    "trading_active": true
+  }
+}

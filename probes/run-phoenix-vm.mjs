@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, readdir, symlink, writeFile, copyFile, open } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+
+// Isolated local VM. Source is pinned; no RPC or transaction submission occurs here.
+const root = fileURLToPath(new URL('../', import.meta.url));
+const require = createRequire(import.meta.url);
+const commit = '84e95e5946aae60d4911ec509d43c1c27d5d3a62';
+const source = '/tmp/eventual-rise-source';
+const artifacts = [process.env.RISE_SDK_LOCALNET_ETERNAL_SO, process.env.RISE_SDK_LOCALNET_EMBER_SO];
+assert(artifacts.every(Boolean), 'Set both RISE_SDK_LOCALNET_ETERNAL_SO and RISE_SDK_LOCALNET_EMBER_SO. Run the read-only program dump probe first.');
+function run(command, args, options = {}) {
+  return new Promise((resolveRun, reject) => {
+    const child = spawn(command, args, { stdio: 'inherit', ...options });
+    child.on('error', reject);
+    child.on('exit', code => code === 0 ? resolveRun() : reject(new Error(`Local probe command exited ${code}`)));
+  });
+}
+const response = await fetch(`https://codeload.github.com/Ellipsis-Labs/rise-public/tar.gz/${commit}`, { signal: AbortSignal.timeout(30_000) });
+assert(response.ok, 'Pinned source download failed');
+const archive = Buffer.from(await response.arrayBuffer());
+assert(archive.length < 20_000_000);
+const archivePath = '/tmp/eventual-rise-probe-source.tar.gz';
+await writeFile(archivePath, archive);
+await mkdir(source, { recursive: true });
+await run('tar', ['-xzf', archivePath, '-C', source, '--strip-components=1']);
+const sdkRoot = dirname(require.resolve('@ellipsis-labs/rise/package.json'));
+const installedFixture = await readFile(join(sdkRoot, 'test-fixtures/default-localnet.json'));
+assert(installedFixture.equals(await readFile(join(source, 'ts/test-fixtures/default-localnet.json'))), 'Installed SDK fixture differs from pinned source');
+const dependencies = join(source, 'ts/node_modules');
+await mkdir(dependencies, { recursive: true });
+for (const from of [join(root, 'node_modules'), dirname(dirname(sdkRoot))]) {
+  for (const entry of await readdir(from, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const target = join(dependencies, entry.name);
+    if (entry.name.startsWith('@')) {
+      await mkdir(target, { recursive: true });
+      for (const name of await readdir(join(from, entry.name))) {
+        try { await symlink(join(from, entry.name, name), join(target, name)); } catch (error) { if (error.code !== 'EEXIST') throw error; }
+      }
+    } else {
+      try { await symlink(join(from, entry.name), target); } catch (error) { if (error.code !== 'EEXIST') throw error; }
+    }
+  }
+}
+await copyFile(join(root, 'probes/phoenix-capabilities.test.ts.template'), join(source, 'ts/tests/eventual-capabilities.test.ts'));
+const binaries = await Promise.all(artifacts.map(async path => {
+  const bytes = await readFile(path);
+  return { bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+}));
+await writeFile(join(root, 'probes/fixtures/phoenix-vm-provenance.json'), JSON.stringify({ checkedAt: new Date().toISOString(), commit,
+  sourceArchiveSha256: createHash('sha256').update(archive).digest('hex'), installedFixtureSha256: createHash('sha256').update(installedFixture).digest('hex'),
+  eventDecoderLockSha256: createHash('sha256').update(await readFile(join(root, 'probes/phoenix-events.Cargo.lock'))).digest('hex'),
+  eventDecoderCrate: 'phoenix-rise-events@0.15.0',
+  binaries, runtime: process.version, sourcePath: source }, null, 2) + '\n');
+await run(process.execPath, [join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs'), 'run', '--root', join(source, 'ts'), '--config', join(source, 'ts/vitest.config.ts'),
+  'tests/eventual-capabilities.test.ts', '--reporter=verbose'], {
+  cwd: root, env: { ...process.env, RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1', EVENTUAL_PROBE_RESULT: resolve(root, 'probes/fixtures/phoenix-capabilities.json') },
+});
+// Official Rust event decoder is a probe tool only. The application remains Node.js.
+const decoder = '/tmp/eventual-phoenix-event-decoder';
+await mkdir(join(decoder, 'src'), { recursive: true });
+await writeFile(join(decoder, 'Cargo.toml'), `[package]\nname="eventual-phoenix-event-probe"\nversion="0.1.0"\nedition="2024"\n[dependencies]\nphoenix-rise-events={path="${source}/rust/events",features=["serde"]}\nserde={version="=1.0.228",features=["derive"]}\nserde_json="=1.0.145"\nbase64="=0.22.1"\n`);
+await copyFile(join(root, 'probes/decode-phoenix-events.rs'), join(decoder, 'src/main.rs'));
+await copyFile(join(root, 'probes/phoenix-events.Cargo.lock'), join(decoder, 'Cargo.lock'));
+const eventFile = await open(join(root, 'probes/fixtures/phoenix-local-events.json'), 'w');
+try {
+  await run('cargo', ['run', '--locked', '--manifest-path', join(decoder, 'Cargo.toml'), '--', join(root, 'probes/fixtures/phoenix-capabilities.json')], {
+    env: { ...process.env, CARGO_HOME: '/tmp/eventual-cargo-home' }, stdio: ['ignore', eventFile.fd, 'inherit'],
+  });
+} finally { await eventFile.close(); }

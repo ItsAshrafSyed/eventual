@@ -1,0 +1,223 @@
+import { z } from 'zod';
+import { normalizePrediction } from '../../../packages/core/src/index.ts';
+import type { Store } from './store.ts';
+
+type FetchResult = { ok: true; body: unknown; receivedAt: number } | { ok: false; error: string; status: number | null };
+type Job = { path: string; ttl: number; priority: number; createdAt: number; resolve: (value: FetchResult) => void; promise: Promise<FetchResult> };
+export class JupiterScheduler {
+  private readonly queue = new Map<string, Job>();
+  private readonly cache = new Map<string, { result: FetchResult; expiresAt: number }>();
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private running = false;
+  private stopped = false;
+  private failures = 0;
+  private controller: AbortController | undefined;
+  private readonly intervalMs: number;
+  private readonly apiKey: string | undefined;
+  private readonly fetcher: typeof fetch;
+  private readonly now: () => number;
+  readonly state: { status: 'idle' | 'connecting' | 'connected' | 'backoff' | 'error'; nextRequestAt: number; lastSuccessAt: number | null; error: string | null } = { status: 'idle', nextRequestAt: 0, lastSuccessAt: null, error: null };
+  constructor({ intervalMs = 2200, apiKey, fetcher = fetch, now = Date.now }: { intervalMs?: number; apiKey?: string; fetcher?: typeof fetch; now?: () => number } = {}) {
+    if (!Number.isSafeInteger(intervalMs) || intervalMs < 2000) throw new Error('Jupiter interval must be at least 2000ms until a higher budget is verified');
+    this.intervalMs = intervalMs; this.apiKey = apiKey; this.fetcher = fetcher; this.now = now;
+  }
+  request({ path, ttl = 5000, priority = 0 }: { path: string; ttl?: number; priority?: number }): Promise<FetchResult> {
+    if (this.stopped) return Promise.resolve({ ok: false, error: 'Collector stopped', status: null });
+    if (!/^\/(?:events(?:\/search)?\?[^#]*|events\/[A-Za-z0-9_-]+|markets\/[A-Za-z0-9_-]+|orderbook\/[A-Za-z0-9_-]+|trading-status)$/.test(path)) throw new Error('Unsupported read-only Jupiter path');
+    const cached = this.cache.get(path);
+    if (cached && cached.expiresAt > this.now()) return Promise.resolve(cached.result);
+    const queued = this.queue.get(path);
+    if (queued) { queued.priority = Math.max(queued.priority, priority); return queued.promise; }
+    if (this.queue.size >= 200) return Promise.resolve({ ok: false, error: 'Market data request budget exhausted', status: null });
+    let resolveResult: (value: FetchResult) => void = () => {};
+    const promise = new Promise<FetchResult>(resolve => { resolveResult = resolve; });
+    this.queue.set(path, { path, ttl, priority, resolve: resolveResult, promise, createdAt: this.now() });
+    this.schedule();
+    return promise;
+  }
+  private schedule() {
+    if (this.running || this.timer || this.stopped || this.queue.size === 0) return;
+    const wait = Math.max(0, this.state.nextRequestAt - this.now());
+    this.timer = setTimeout(() => { this.timer = undefined; void this.pump(); }, wait);
+    this.timer.unref();
+  }
+  private async pump() {
+    if (this.running || this.stopped) return;
+    const score = (job: Job) => job.priority * 100 + Math.min(50, Math.floor((this.now() - job.createdAt) / 10_000));
+    const job = [...this.queue.values()].sort((a, b) => score(b) - score(a) || a.createdAt - b.createdAt)[0];
+    if (!job) return;
+    this.running = true;
+    this.state.status = 'connecting';
+    this.state.nextRequestAt = this.now() + this.intervalMs;
+    let result: FetchResult;
+    try {
+      this.controller = new AbortController();
+      const response = await this.fetcher(`https://api.jup.ag/prediction/v1${job.path}`, {
+        headers: this.apiKey ? { 'x-api-key': this.apiKey } : {}, signal: AbortSignal.any([AbortSignal.timeout(12_000), this.controller.signal]),
+      });
+      if (!response.ok) {
+        this.failures += 1;
+        const retry = response.headers.get('retry-after');
+        const retryMs = retry === null ? 0 : /^\d+(\.\d+)?$/.test(retry) ? Number(retry) * 1000 : Math.max(0, Date.parse(retry) - this.now());
+        const backoff = Math.min(120_000, this.intervalMs * 2 ** Math.min(this.failures, 6)) + Math.floor(Math.random() * 400);
+        this.state.nextRequestAt = this.now() + Math.max(Number.isFinite(retryMs) ? retryMs : 0, backoff);
+        this.state.status = response.status === 429 ? 'backoff' : 'error';
+        this.state.error = `Jupiter returned HTTP ${response.status}`;
+        result = { ok: false, error: this.state.error, status: response.status };
+      } else {
+        const body: unknown = await response.json();
+        const receivedAt = this.now();
+        this.failures = 0;
+        this.state.status = 'connected'; this.state.lastSuccessAt = receivedAt; this.state.error = null;
+        const remaining = Number(response.headers.get('x-ratelimit-remaining'));
+        const reset = Number(response.headers.get('x-ratelimit-reset'));
+        if (response.headers.has('x-ratelimit-remaining') && remaining === 0 && Number.isFinite(reset) && reset > 0) {
+          this.state.nextRequestAt = Math.max(this.state.nextRequestAt, reset > 1_000_000_000 ? reset * 1000 : receivedAt + reset * 1000);
+        }
+        result = { ok: true, body, receivedAt };
+      }
+    } catch {
+      this.failures += 1;
+      this.state.nextRequestAt = this.now() + Math.min(120_000, this.intervalMs * 2 ** Math.min(this.failures, 6));
+      this.state.status = 'error'; this.state.error = 'Jupiter is unreachable from this runtime';
+      result = { ok: false, error: this.state.error, status: null };
+    }
+    this.cache.set(job.path, { result, expiresAt: this.now() + (result.ok ? job.ttl : this.intervalMs) });
+    if (this.cache.size > 300) { const oldest = this.cache.keys().next().value; if (oldest) this.cache.delete(oldest); }
+    this.queue.delete(job.path);
+    job.resolve(result);
+    this.controller = undefined;
+    this.running = false;
+    this.schedule();
+  }
+  stop() {
+    this.stopped = true;
+    this.controller?.abort();
+    if (this.timer) clearTimeout(this.timer);
+    for (const job of this.queue.values()) job.resolve({ ok: false, error: 'Collector stopped', status: null });
+    this.queue.clear();
+  }
+}
+
+const marketSchema = z.object({
+  marketId: z.string().min(1).max(150), title: z.string().min(1).max(1000), status: z.string(),
+  result: z.unknown().optional(), resolveAt: z.unknown().optional(), closeTime: z.number().nullable().optional(),
+  pricing: z.object({ buyYesPriceUsd: z.number().nullable().optional(), sellYesPriceUsd: z.number().nullable().optional() }).optional(),
+});
+export type Market = { marketId: string; title: string; status: string; closeTime: number | null; probabilityBps: string | null; receivedAt: number; providerAt: null; valid: boolean; reason: string | null };
+
+export class JupiterCollector {
+  readonly scheduler: JupiterScheduler;
+  private readonly store: Store;
+  private readonly markets = new Map<string, Market>();
+  private readonly subscriptions = new Map<string, { priority: number; lastRequestedAt: number }>();
+  private previousSubscriptions = new Map<string, { priority: number; lastRequestedAt: number }>();
+  private discovering = false;
+  private lastDiscoveryAt = 0;
+  private active = false;
+  private stopped = false;
+  private readonly now: () => number;
+  constructor({ store, scheduler, now = Date.now }: { store: Store; scheduler: JupiterScheduler; now?: () => number }) {
+    if (store.mode !== 'live') throw new Error('Live collectors require a live database');
+    this.store = store; this.scheduler = scheduler; this.now = now;
+    const persisted = z.object({ marketId: z.string(), title: z.string(), status: z.string(), closeTime: z.number().nullable().default(null), probabilityBps: z.string().nullable(), receivedAt: z.number(), providerAt: z.null(), valid: z.boolean(), reason: z.string().nullable() });
+    for (const raw of store.db.prepare('SELECT metadata FROM markets').all()) {
+      const row = z.object({ metadata: z.string() }).parse(raw);
+      const market = persisted.parse(JSON.parse(row.metadata));
+      this.markets.set(market.marketId, market);
+    }
+  }
+  snapshot(): Market[] { this.expireClosed(this.now()); return [...this.markets.values()]; }
+  expireClosed(now: number) {
+    for (const market of this.markets.values()) if (market.closeTime !== null && market.closeTime * 1000 <= now && market.valid) this.invalidateMarket(market.marketId, now, 'Market close time has passed');
+  }
+  resetSubscriptions() {
+    this.previousSubscriptions = new Map(this.subscriptions);
+    this.subscriptions.clear();
+    for (const market of [...this.markets.values()].filter(item => item.valid && item.status === 'open').slice(0, 3)) this.subscriptions.set(market.marketId, { priority: 0, lastRequestedAt: this.previousSubscriptions.get(market.marketId)?.lastRequestedAt ?? 0 });
+  }
+  subscribe(marketId: string, priority: number) {
+    if (!/^[A-Za-z0-9_-]{1,150}$/.test(marketId)) return;
+    if (!this.subscriptions.has(marketId) && this.subscriptions.size >= 100) {
+      const lowest = [...this.subscriptions.entries()].sort((a, b) => a[1].priority - b[1].priority)[0];
+      if (!lowest || lowest[1].priority >= priority) return;
+      this.subscriptions.delete(lowest[0]);
+    }
+    const existing = this.subscriptions.get(marketId);
+    this.subscriptions.set(marketId, { priority: Math.max(priority, existing?.priority ?? 0), lastRequestedAt: existing?.lastRequestedAt ?? this.previousSubscriptions.get(marketId)?.lastRequestedAt ?? 0 });
+  }
+  async discover(query?: string) {
+    const path = query ? `/events/search?query=${encodeURIComponent(query)}&limit=12` : '/events?filter=trending&includeMarkets=true&start=0&end=12';
+    const result = await this.scheduler.request({ path, ttl: 60_000, priority: -1 });
+    if (this.stopped) return { markets: [], error: 'Collector stopped' };
+    const valid = result.ok && this.acceptEvents(result.body, result.receivedAt);
+    if (valid && query && result.ok) {
+      const payload = z.object({ data: z.array(z.object({ eventId: z.string().regex(/^[A-Za-z0-9_-]+$/), markets: z.array(z.unknown()).optional() })) }).safeParse(result.body);
+      if (payload.success) {
+        // Search omits markets. Limit detail fan-out to protect the shared budget.
+        const details = await Promise.all(payload.data.data.filter(event => !event.markets?.length).slice(0, 3).map(event => this.scheduler.request({ path: `/events/${event.eventId}`, ttl: 60_000, priority: -1 })));
+        if (!this.stopped) for (const detail of details) if (detail.ok) this.acceptEvents({ data: [detail.body] }, detail.receivedAt);
+      }
+    }
+    return { markets: this.snapshot(), error: valid ? null : result.ok ? 'Jupiter discovery returned an unsupported response' : result.error };
+  }
+  private acceptEvents(body: unknown, receivedAt: number) {
+    const payload = z.union([z.object({ data: z.array(z.unknown()) }), z.array(z.unknown())]).safeParse(body);
+    if (!payload.success) return false;
+    const events = Array.isArray(payload.data) ? payload.data : payload.data.data;
+    for (const raw of events) {
+      const event = z.object({ markets: z.array(z.unknown()).optional() }).safeParse(raw);
+      if (!event.success) continue;
+      for (const market of event.data.markets ?? []) { this.acceptMarket(market, receivedAt); }
+    }
+    // Keep a small visible watchlist within the keyless request budget.
+    for (const market of [...this.markets.values()].filter(item => item.valid && item.status === 'open').slice(0, 3)) this.subscribe(market.marketId, 0);
+    return true;
+  }
+  private acceptMarket(raw: unknown, receivedAt: number, expectedMarketId?: string) {
+    if (this.stopped) return;
+    const parsed = marketSchema.safeParse(raw);
+    if (!parsed.success || expectedMarketId && parsed.data.marketId !== expectedMarketId) {
+      if (expectedMarketId) this.invalidateMarket(expectedMarketId, receivedAt, 'Jupiter returned an invalid market response');
+      return;
+    }
+    const market = parsed.data;
+    const closedByTime = market.closeTime !== undefined && market.closeTime !== null && market.closeTime * 1000 <= receivedAt;
+    const result = normalizePrediction({
+      bidMicroUsd: market.pricing?.sellYesPriceUsd ?? -1, askMicroUsd: market.pricing?.buyYesPriceUsd ?? -1,
+      status: closedByTime ? 'closed' : market.status,
+      resolved: market.result !== null && market.result !== undefined || market.resolveAt !== null && market.resolveAt !== undefined,
+      providerAt: null, receivedAt, now: this.now(),
+    });
+    const quote: Market = { marketId: market.marketId, title: market.title, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
+    this.markets.set(market.marketId, quote);
+    this.store.db.prepare('INSERT INTO markets(market_id,metadata,received_at) VALUES (?,?,?) ON CONFLICT(market_id) DO UPDATE SET metadata=excluded.metadata,received_at=excluded.received_at').run(market.marketId, JSON.stringify(quote), receivedAt);
+    this.store.addObservation({ source: 'jupiter', key: market.marketId, value: result.valid ? result.value : '0', providerAt: null, receivedAt, valid: result.valid, ...(!result.valid ? { reason: result.reason } : {}) });
+  }
+  private invalidateMarket(marketId: string, receivedAt: number, reason: string) {
+    if (this.stopped) return;
+    const previous = this.markets.get(marketId);
+    if (previous) this.markets.set(marketId, { ...previous, receivedAt, probabilityBps: null, valid: false, reason });
+    this.store.addObservation({ source: 'jupiter', key: marketId, value: '0', providerAt: null, receivedAt, valid: false, reason });
+  }
+  async tick(now = Date.now()) {
+    if (this.active || this.stopped) return;
+    this.expireClosed(now);
+    this.active = true;
+    try {
+      if (!this.discovering && now - this.lastDiscoveryAt >= 60_000) {
+        this.discovering = true; this.lastDiscoveryAt = now;
+        void this.discover().catch(() => { this.scheduler.state.error = 'Jupiter discovery could not be stored'; }).finally(() => { this.discovering = false; });
+      }
+      const due = [...this.subscriptions.entries()].filter(([, item]) => now - item.lastRequestedAt >= 5000).sort((a, b) => b[1].priority - a[1].priority || a[1].lastRequestedAt - b[1].lastRequestedAt).slice(0, 5);
+      for (const [marketId, subscription] of due) {
+        subscription.lastRequestedAt = now;
+        void this.scheduler.request({ path: `/markets/${encodeURIComponent(marketId)}`, ttl: 5000, priority: subscription.priority }).then(result => {
+          if (result.ok) this.acceptMarket(result.body, result.receivedAt, marketId);
+          else this.invalidateMarket(marketId, this.now(), result.error);
+        }).catch(() => { this.scheduler.state.error = 'Jupiter observation could not be stored'; });
+      }
+    } finally { this.active = false; }
+  }
+  stop() { this.stopped = true; this.scheduler.stop(); }
+}

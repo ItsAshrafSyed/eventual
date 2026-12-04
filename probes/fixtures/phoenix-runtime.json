@@ -1,0 +1,2355 @@
+{
+  "probe": "phoenix-public-metadata",
+  "checkedAt": "2026-12-04T02:23:24.480Z",
+  "runtime": "v26.9.0",
+  "verification": "METADATA_ONLY",
+  "delegation": "NOT_VERIFIED",
+  "isolation": "NOT_VERIFIED",
+  "transactionsSubmitted": 0,
+  "sdkVersion": "0.12.1",
+  "metadata": {
+    "version": 1,
+    "slot": "477189525",
+    "slotIndex": 218,
+    "exchange": {
+      "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "globalConfig": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+      "currentAuthorities": {
+        "rootAuthority": "GPgADQrhzGoUgLqxsZMKvSpwcLaJFVTq6gEixKhmcwpm",
+        "riskAuthority": "8wTcJdg4Xw3wnvmBu7Sokn3c2UnnHUhuB5g9sfeCMidR",
+        "marketAuthority": "8wTcJdg4Xw3wnvmBu7Sokn3c2UnnHUhuB5g9sfeCMidR",
+        "oracleAuthority": "8wTcJdg4Xw3wnvmBu7Sokn3c2UnnHUhuB5g9sfeCMidR",
+        "adlAuthority": "pDCif8ciTpF9KNUnLWq78i8cRpb9LVbNJqBUwefi4TC",
+        "cancelAuthority": "DKkunAPfdJAf7vuQrh6gvY5tF9JMXFJKev7CGtUffdkp",
+        "backstopAuthority": "GF1sYSqqt2v7sKojPejdGrm4rWZBKCFpP4sFznu4yMF1"
+      },
+      "canonicalMint": "PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A",
+      "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "globalVault": "csZXgw2G58hbiWc9ndxaxrQVYVvqdXgQzYLuznEzHJu",
+      "perpAssetMap": "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+      "globalTraderIndex": [
+        "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK"
+      ],
+      "activeTraderBuffer": [
+        "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok"
+      ],
+      "withdrawQueue": "3c3NTwpg7yW91FxijkHBXwVH1xUifun3Z8TC5eW5Si3K",
+      "exchangeStatusBits": 131,
+      "exchangeStatusFeatures": [
+        "initialized",
+        "active",
+        "gated"
+      ],
+      "runningState": "active",
+      "active": true,
+      "gated": true,
+      "withdrawalsAvailable": true
+    },
+    "markets": [
+      {
+        "symbol": "SOL",
+        "assetId": 0,
+        "marketStatus": "active",
+        "marketPubkey": "71Si24E4uc3oCaPbPZTozC1ptSNNqygjjebxSmErSsC2",
+        "splinePubkey": "EVhkquLbfm5rDRXtZu9FoyDSXX5mYq2EYU6yD8zfKEqM",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "BTC",
+        "assetId": 1,
+        "marketStatus": "active",
+        "marketPubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+        "splinePubkey": "Dh9NrYjzzdvcYgFSbrkATQ1rPkPjDovXWnFVhfWmD2ZF",
+        "tickSize": 100,
+        "baseLotsDecimals": 4,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ETH",
+        "assetId": 2,
+        "marketStatus": "active",
+        "marketPubkey": "9u7aqptdRFbsnnoHtjK13E5JkeM14EW5fAKTRPidVF88",
+        "splinePubkey": "DN7uE4FBSs9Uy6V3GNvAbTdUMufY1hBkdy3JV1UfYdg",
+        "tickSize": 100,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "XRP",
+        "assetId": 3,
+        "marketStatus": "active",
+        "marketPubkey": "CwaHtR69D287PLnoX8zzzk1zqwNQKVJiJQTNs6JrVyna",
+        "splinePubkey": "DTX3dsRdJfx2bUWWKgGAKv3UGfRFHB2NGX7a5DmG81Em",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "HYPE",
+        "assetId": 4,
+        "marketStatus": "active",
+        "marketPubkey": "CEx9Mgz5cAmWwy6D5H2xGrhmwKeC5L7KtYhFhVGtiBaZ",
+        "splinePubkey": "8QFRzJQHcUbVmedQv6TN35ppawVGSPn2k6sFFE8qVzGx",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SKR",
+        "assetId": 5,
+        "marketStatus": "active",
+        "marketPubkey": "HnKUNWrcrpYqK5Uworv2wH6Ki3ciDVDDYqicE5SRAAWs",
+        "splinePubkey": "CBiXToL5bStyjJKcvyMBNfD4JDrj6cmFu8H2ebsBTSDu",
+        "tickSize": 1,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "BNB",
+        "assetId": 6,
+        "marketStatus": "active",
+        "marketPubkey": "4Xd7E3eBXazSoudAMACsNdezA4UuJETURL1S6fqpjcTR",
+        "splinePubkey": "AftmFSqv3xKC1cNjepN72RuHKWLmwrke5V8f8Va7Ss4W",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "DOGE",
+        "assetId": 7,
+        "marketStatus": "active",
+        "marketPubkey": "Hqt5Vom5L3X3RcKysKnBmLAvjYgo6TGAwoheW658h5cz",
+        "splinePubkey": "Fg5UGzY7pJ39zKCsJkcMnvX4kxroZb2waKDusM4RwihS",
+        "tickSize": 1,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AAVE",
+        "assetId": 8,
+        "marketStatus": "active",
+        "marketPubkey": "A6CdPuNY3mp4tsY1ifQoesHKfwYdVv3wqcaKirEGtaMS",
+        "splinePubkey": "6LpsZSmcVU48zpbyFqJhNvVVGDF4keiQYM89ChJtuJLS",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SUI",
+        "assetId": 9,
+        "marketStatus": "active",
+        "marketPubkey": "GQS3qn9EjKYpqoLwpvPVbeW9o1bjFYhc1SRMZYw4iNru",
+        "splinePubkey": "7PNzQtPd1EjVEs9ixAqPb9ynRcNiK27tJ8qpTwjJYYme",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ZEC",
+        "assetId": 10,
+        "marketStatus": "active",
+        "marketPubkey": "FTbbqCP2N2NkUHw1nMPpBhiQCrYGiMQAhK7g1G8NJKEt",
+        "splinePubkey": "A4DMNb5gn8QCTt8NB1zwTHyqUWZShjgonSMtRYFfqNfZ",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "TAO",
+        "assetId": 11,
+        "marketStatus": "active",
+        "marketPubkey": "CoshgxCZygQnS5jJLi24DkuJN4hddRNdPVSmTWrURbHu",
+        "splinePubkey": "6E5o1ZzEwxW7xWwR6YPbYEL53bDpYTtqoQfXLLxXss7j",
+        "tickSize": 100,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "LIT",
+        "assetId": 12,
+        "marketStatus": "active",
+        "marketPubkey": "CuEkf4SopwRHsdYfTy5zE5aohcWXmFh693Fb99nueJ4r",
+        "splinePubkey": "F3TiSunZ73cw3XHF2vd6oyJjZEYrSGG1Etta5h4b2qvs",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MON",
+        "assetId": 13,
+        "marketStatus": "active",
+        "marketPubkey": "7hnu7Fm4UXF3K5wpytJuaSeAjw2XYDN4avgy6ZDKCPhs",
+        "splinePubkey": "ELApxywmv4VRB6iBuycAtJxepKd57oFenMvVfBdNyGab",
+        "tickSize": 1,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "NEAR",
+        "assetId": 14,
+        "marketStatus": "active",
+        "marketPubkey": "AHLLA4oggZssMt1M3sfyZ1z2XWt9m6JjNzjS5getE78q",
+        "splinePubkey": "7cPviQWgKSEiHQVwW99ntVk2EAT6sKffsjCxF4x9BVZ",
+        "tickSize": 100,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "XPL",
+        "assetId": 15,
+        "marketStatus": "active",
+        "marketPubkey": "9HTT4Do4i9NM6Lc8vBE1qPEhEDejuNkza3dnUstyzfcp",
+        "splinePubkey": "EHLJQwwsF2K7ma8md8AeEQvHTpXEYhumJBWrAzXoxxHu",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "FARTCOIN",
+        "assetId": 16,
+        "marketStatus": "active",
+        "marketPubkey": "ERTPfrA1VzpnefeGWUtoWRuE9r8wak5KL3Mm4EYCVgc7",
+        "splinePubkey": "6qiBuFdbYQwFKF9e834HTXrLkYvPdtjgH6QWtY9M4tbD",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ENA",
+        "assetId": 17,
+        "marketStatus": "active",
+        "marketPubkey": "CQJduVF57Eycp6M6fPDv5GBUR2TL5cCiriaLBhoCz4dj",
+        "splinePubkey": "A86xwLL4iaf75Z7kAHDMhwUEGH1ZRbZzYXA3pccentze",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CHIP",
+        "assetId": 18,
+        "marketStatus": "active",
+        "marketPubkey": "7kqxngbXdGsshqN6btUihJsKDJVXPe7ZENk8EAe41bjN",
+        "splinePubkey": "DDNizK5aDRxCj4rFQo3pHW4HR1kasp7Vk9wHRAGzvwv1",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MEGA",
+        "assetId": 19,
+        "marketStatus": "active",
+        "marketPubkey": "6KS7HgwRHZG47d7yJgVQrEJQv3jVCrBwDDRxK3YFCMV4",
+        "splinePubkey": "9MsdsbqstnKxw4hdBmDnRLVGjj49KDkpW4z2iLvQBwQg",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "WTIOIL",
+        "assetId": 21,
+        "marketStatus": "active",
+        "marketPubkey": "aYRsjCr1JEcdPWYeztgRWz8zDTs2mzhQ1hTxNWCmXND",
+        "splinePubkey": "8YutMhx5dJP7mdFCb9XzktmewafUbLmyDdRqZmv2R42U",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "JTO",
+        "assetId": 22,
+        "marketStatus": "active",
+        "marketPubkey": "AJCsYQYT9ezpdcq28yzVkXos5RKhaWrRbDFASgJxNtu9",
+        "splinePubkey": "EbGkB4TxceMrZjtBhj5M8zqS3rwtRVhPHa9UD6hfhdH2",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "VVV",
+        "assetId": 24,
+        "marketStatus": "active",
+        "marketPubkey": "5kPZcErZ12YbqhUHzguCgYyjMVHxpiMAW324KL2jWVHQ",
+        "splinePubkey": "7CyFxgjHDxGt4hU3JoFuiFygAedgmHVY5CYoB2Tdezyx",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "JUP",
+        "assetId": 25,
+        "marketStatus": "active",
+        "marketPubkey": "9vhQ2yo3b23vQ75iK7qQTRcVkqtpLjaWuphkZ2TQiYEE",
+        "splinePubkey": "FCLk7BZ4anY3dv3HeBqjnG2C9PhudP7MpBsvULBBWRjV",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "PUMP",
+        "assetId": 26,
+        "marketStatus": "active",
+        "marketPubkey": "EwveokQBpaTiGkwCHm2yVdwogHm26PRwponFDt7EjEhz",
+        "splinePubkey": "4RaR6tfT53to2dxU9XJT9jdBoS8bPGdDau51ALZa2f3A",
+        "tickSize": 10,
+        "baseLotsDecimals": -2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MET",
+        "assetId": 29,
+        "marketStatus": "active",
+        "marketPubkey": "HxhDqvdDJ9qWaWJ5tvMEdyL1CvZmnBtqA5PTRLyr7CB",
+        "splinePubkey": "DHFD2VwJkyT2hzMpyvnz34TLQuqPJyqnyVhnrx82A6gH",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "WLD",
+        "assetId": 30,
+        "marketStatus": "active",
+        "marketPubkey": "9fpYNmbtByPavdaQ6NV141aUyYLvcrBnNA6FDkh5aGp8",
+        "splinePubkey": "qqoo3u7rtLPrYhZigDy3x4ohe2rmmkAdeWzmWShHFQ9",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ONDO",
+        "assetId": 31,
+        "marketStatus": "active",
+        "marketPubkey": "D1Zzj55T5b4yXF4x7nHpSMVXGZ8xGAnmEqYCzh1ZZHDM",
+        "splinePubkey": "8FAccYePfv4Abg8rDhiKhd1Hq4VBHSceY5vrRNCgeL4P",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "RENDER",
+        "assetId": 32,
+        "marketStatus": "active",
+        "marketPubkey": "FTfbBSVcAbN9XhkYV4N9m4zqVB8jALsUkTnv7vmuhZnG",
+        "splinePubkey": "8vFfEQSn9zopzdSWcpFZEgrXwdRmpgGuHE7zAbGDdWDS",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "VIRTUAL",
+        "assetId": 33,
+        "marketStatus": "active",
+        "marketPubkey": "4vAnWXWaoGCS54S6LWUxfeyNyER7SjgWx17riAuoNQPe",
+        "splinePubkey": "CcEUm5Scr87paTNSeDhkMs1y7noYxmbYtTDjjE7BkzmT",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MORPHO",
+        "assetId": 34,
+        "marketStatus": "active",
+        "marketPubkey": "7HPBU4Z1ZBxy6xSfHhgHfTFNXfGh8E4NVHZKJZcBytie",
+        "splinePubkey": "ChnM99F3drGnKVaFw9WTM8zTZXZAGKo3CtXBrxbxh5sa",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "FET",
+        "assetId": 35,
+        "marketStatus": "active",
+        "marketPubkey": "CZCsCBxHca5LPFd4gEZBi9oSeYYH9fcUJzE45b3raQPN",
+        "splinePubkey": "FXLkRHbG9xiEc98VyuqQgjochrisU53qEvsHWauv4Ckb",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ADA",
+        "assetId": 36,
+        "marketStatus": "active",
+        "marketPubkey": "5A8he2Jx5BN8vYgB2Q6uyjemz33gEbEGxacyqXy6va8q",
+        "splinePubkey": "CjwSMWLqABuMrNP9YtPULsAr389WeNMVpsJKSYsNrFy5",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "XLM",
+        "assetId": 37,
+        "marketStatus": "active",
+        "marketPubkey": "AXewQALSfgppjhfsZ6w5pqV7wNR5ShDRXPPTy7yx7yuE",
+        "splinePubkey": "CFocmzoNqtUwAKk7Ctw8uzZgQrzTjancigkXSV95Mb9K",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "TRX",
+        "assetId": 38,
+        "marketStatus": "active",
+        "marketPubkey": "FksNfo3SvhtTZcAJUGT2fviTbrocavYAPgT4iK8YRkMr",
+        "splinePubkey": "J4MNZw3X6PbGv6cAy4MgbN8SQ3NZcQ9ogTTLNHutiY3e",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "NVDA",
+        "assetId": 39,
+        "marketStatus": "active",
+        "marketPubkey": "AzySnZQCNjkQMtm5ZDd2FjKYTjBoNb5Bv5Dsm3WyRkbj",
+        "splinePubkey": "2t9xoesj3HtbmfyTKgsh6F5SBUZgZKGDtL3QwmMaw7xv",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AAPL",
+        "assetId": 40,
+        "marketStatus": "active",
+        "marketPubkey": "5pheia5Tou27SJnJjQdrRUMpbWmXF5jU7cXMLBt8upzz",
+        "splinePubkey": "DAc9d2y8M2Bc2KuN2VRUWdBWN8idBfJF9Z9gS57eVASq",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SPCX",
+        "assetId": 41,
+        "marketStatus": "active",
+        "marketPubkey": "HCPybc8PFzS3gL2AHWXtT7jT1WDYSva7A6qf9aVGiLMf",
+        "splinePubkey": "Cw1SXqYHP2At3EE1xgSTi4xa6Xu3WrVrCqZAYeHedppS",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "TSLA",
+        "assetId": 42,
+        "marketStatus": "active",
+        "marketPubkey": "9ZKCwuQDRYkxoMhwk8aiKfYmUYfymdtnYhprf995JmD2",
+        "splinePubkey": "2QmJ5bTxadZm9o9vGt5PTU6ho9u3yz5d5xCM5VsSuQeH",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "GOOGL",
+        "assetId": 43,
+        "marketStatus": "active",
+        "marketPubkey": "BssatSRXDNf5J7465caVwLj9tj3tUnCWuBKMUbY2xsxC",
+        "splinePubkey": "8w2WHmvxfDwxWjSratnUW2b6Du97GRjajp8iamMDwxKY",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MU",
+        "assetId": 44,
+        "marketStatus": "active",
+        "marketPubkey": "7STbLCQCPifN3RWFpcaufrTdiTV8s2NY3LiGkqBF9Pdg",
+        "splinePubkey": "8rfvF8ikBBT3pgCHa1WTeybsGwMC5xhs23SAu11BtAmV",
+        "tickSize": 10,
+        "baseLotsDecimals": 4,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AMD",
+        "assetId": 45,
+        "marketStatus": "active",
+        "marketPubkey": "ABBz13DENxvLRLh6pjHxNsxBPNNbEnfiMPPXrx8sK7qN",
+        "splinePubkey": "3ZiUiHKJ4tMBF5VTxaDLi4obFZ8GQEtRxkHJ3iPeio4M",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "INTC",
+        "assetId": 46,
+        "marketStatus": "active",
+        "marketPubkey": "B9upYgp7z7dFxLFMVxxLiCbp2gujrZGCvpCKdAc4xT3Q",
+        "splinePubkey": "31GTt7eSQ4nbZTsVzPYfGcj1xYoT6CUTGw6Uc5L6f64h",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CRWV",
+        "assetId": 47,
+        "marketStatus": "active",
+        "marketPubkey": "2NWXGa6fqhLLMyJsoNhuMHXZuqUdb6DAJRYaQR8CvbB3",
+        "splinePubkey": "FA2ZsKe5DVLuDKtP7H8ZMPgBxpt8gkTDRpWRE9zRRiRW",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MSFT",
+        "assetId": 48,
+        "marketStatus": "active",
+        "marketPubkey": "7tZA5NniJBMKay13po6udExeLSFkFLnuXT6fXcunGaT8",
+        "splinePubkey": "DDBMdCDjPNL3RT7yWhSnf3Bh5zF1bBycFs9Pybc9hDTS",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "META",
+        "assetId": 49,
+        "marketStatus": "active",
+        "marketPubkey": "8pnw1s5jjAyUsJ99hxvHRhb8djoE42ftJ2H1dwAYwRfA",
+        "splinePubkey": "ALidPijar7gzh6NeMPN3i2htCDtwnqCXVTMYG8hrrBmC",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AMZN",
+        "assetId": 50,
+        "marketStatus": "active",
+        "marketPubkey": "6YMH94edtLcktxTosAxsgjPc8ZgrKnG6x6ozRHAykhRs",
+        "splinePubkey": "2azAi6XzPXGzSPDiRZ1LTf7eRF5HvjTya8rAqPWc37rr",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "COIN",
+        "assetId": 51,
+        "marketStatus": "active",
+        "marketPubkey": "5FCgNAooQZtw5So8UtYqjfC75MeA8Dnpn56iUz61W3xN",
+        "splinePubkey": "FKFNR58iEDPdmwnLsYwVz8NURvtNmAkjKv4sRKdDxwLT",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CRCL",
+        "assetId": 52,
+        "marketStatus": "active",
+        "marketPubkey": "8qaFds6uMGjCDwWRZE5qD1JzCEzBdR2RSd1tiB8HHTyX",
+        "splinePubkey": "8JpiZDSBJwoHh1HAr8AggDmrFT6vzwrvyi1wM8evcr4U",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "HOOD",
+        "assetId": 53,
+        "marketStatus": "active",
+        "marketPubkey": "9qQELE9sXDhyVHSzgJfgXHbWfMF77AMgZoAYTxgZZkTr",
+        "splinePubkey": "4y3p41FDQsZu3H2RS42f8ditYuCDCUPs5iVcNuTaPyAK",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MSTR",
+        "assetId": 54,
+        "marketStatus": "active",
+        "marketPubkey": "G86UMmDMW8aAEr6Twi2V2WzVRYQmd6DZBvSeSywnhVDJ",
+        "splinePubkey": "G7PGzFNLQRXQLGLZKRUQtekQtAem74UkWNZPKCG7akbA",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ANSEM",
+        "assetId": 55,
+        "marketStatus": "active",
+        "marketPubkey": "3X4TMR17aZLp9hzK4UZ7YkhHbeCTpVwsQZLA6X11vcAk",
+        "splinePubkey": "BRe4PVK4WDyHhNnGUgcbv9HC3Zb4nffSMnGWrwBSPMmt",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "SKHY",
+        "assetId": 56,
+        "marketStatus": "active",
+        "marketPubkey": "8QXmkGdGyz6PFUzoQAa56oZEjFFMrDhhkT8E1HhzV9Rh",
+        "splinePubkey": "GtoeLcqx43PBhCJxBNyvcT2p9Uu1RjbxVUY2MuMNcp1E",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "TSM",
+        "assetId": 57,
+        "marketStatus": "active",
+        "marketPubkey": "D4pD7YcXo1Nd6DkAYiDQ6Sky9j6S1yJQJ2exd7R9imXZ",
+        "splinePubkey": "DGer2cL44GcLPt8hxvz1tgdbzbvV6dF2A98eKHdM4YTf",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ASML",
+        "assetId": 58,
+        "marketStatus": "active",
+        "marketPubkey": "HN2HKXdadc3CSsdu1bNaXXNrawVZ6EYNpg5pntv2567a",
+        "splinePubkey": "4AbuJvVtyYZ8NCQunKDgxVbrbYaMasoXwT3aPiwRM7oH",
+        "tickSize": 10,
+        "baseLotsDecimals": 4,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "QCOM",
+        "assetId": 59,
+        "marketStatus": "active",
+        "marketPubkey": "64EcgJyq6vgtkpDQU5YLDiJYNbLDBtqjyomvqrbtac1d",
+        "splinePubkey": "F8VCmZ95HKiMN4u5e322665Zn4mtkPzfbHX1maLCaqBy",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ARM",
+        "assetId": 60,
+        "marketStatus": "active",
+        "marketPubkey": "9jdfERWjLnxo9dZpsyRD3hqfFG5oTZrxPugiHJNGXsZx",
+        "splinePubkey": "AD3EnoB8Czc92ftEuribfWRpfjhtEnx5fe5SygPLNtHH",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CBRS",
+        "assetId": 61,
+        "marketStatus": "active",
+        "marketPubkey": "E9ZzHqXra4t3tQAZRNQq5215rpFoXu9pRQD1noqSZC4v",
+        "splinePubkey": "HsaZmcscztVSvNA6XQfkReSs1APRQZG4rz1FZGedX5R",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AMAT",
+        "assetId": 62,
+        "marketStatus": "active",
+        "marketPubkey": "AvPTRe4XjC1xdVhwzUiVwDDfqrqm6eVaKMAnS39raEjW",
+        "splinePubkey": "52udTPMTPt5tViUSvdjhMzSJ8khEFRXtLNirANUJbhHd",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "NBIS",
+        "assetId": 63,
+        "marketStatus": "active",
+        "marketPubkey": "13gh32h3RQszCZze6RzTnd3DZWRLCTYKNNLjS8HxnKeT",
+        "splinePubkey": "4bMhiR2aGPM97rSBqPX5pVPXC5oAjhH8YahsA1nX4YNG",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "PLTR",
+        "assetId": 64,
+        "marketStatus": "active",
+        "marketPubkey": "DqX6VGx2mo7EZsbEhgFeoXNJBReyJphA9QMj8pN9sh55",
+        "splinePubkey": "2JxbRJ4Tct9gsPanfBQByDGGWGp1zEgwhZUvoFPyVj89",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "BABA",
+        "assetId": 65,
+        "marketStatus": "active",
+        "marketPubkey": "2DEhy1RRi9LmPbsQKrX5mvbL7iwBB3xECzwvhy1fGYH2",
+        "splinePubkey": "3UbUxp4vWWKdbunApyEzaZGG9geab6To6hgPDWKPqjdQ",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AVGO",
+        "assetId": 66,
+        "marketStatus": "active",
+        "marketPubkey": "2YrxmiNkyd7ikCorvw2acVyQqRocX9yrvwveX4hxCQZ5",
+        "splinePubkey": "83WU7YLWr2rweH3omAPnw5BdKUErxefJrgEgTxvLD7rv",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CRV",
+        "assetId": 67,
+        "marketStatus": "active",
+        "marketPubkey": "BCVSk4zyh5grRWRzMiDn75rqYmKZ9y99KcyrYGyeMTmK",
+        "splinePubkey": "ZtqBxTf8cuMzWAMQUZ3cKA4mj8cGLivyaZwcnM6X7NL",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "LINK",
+        "assetId": 68,
+        "marketStatus": "active",
+        "marketPubkey": "U33LNenCZH4dZpHyfvcBFGEcvPZ3AsWfLkjhspiEoLK",
+        "splinePubkey": "CmWV5RzshMRAYjEmr2PXJve4SKH32U9DZbPViVx3esfr",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CRWD",
+        "assetId": 69,
+        "marketStatus": "active",
+        "marketPubkey": "4XgPoTWesw4E37zis1ypJuDUPk9m97sPBW8eJ4XV7qd1",
+        "splinePubkey": "GjVYZMgK82sueo1kz5F8uN7d5jKWPxdfF8PWHXTbo5L7",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MRVL",
+        "assetId": 70,
+        "marketStatus": "active",
+        "marketPubkey": "754w7t2WUzYy7urG7TMKPjJ9QXHQQaN2XtGfYyLBYZjG",
+        "splinePubkey": "4gNXFPq4VpV2bYJP5PR72K6HVgZ492WEqZfTWUEYj7Ge",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "IREN",
+        "assetId": 71,
+        "marketStatus": "active",
+        "marketPubkey": "AGBw8hyKQ19Djd1vLueaep5e8M612Q2cBoiA17bER7z3",
+        "splinePubkey": "8PitnFPepRRykHws6CyQiACFYUdcqWNhmw5kv5FWnjaH",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "NET",
+        "assetId": 72,
+        "marketStatus": "active",
+        "marketPubkey": "ACfj7jHeshFZkityUdr6qTYzyc4PMd1G44EhMgYC1uKA",
+        "splinePubkey": "EzgvWVg2GjJneKagsrpHWy4s2rkNymoAzUS94rNPGjWJ",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "NFLX",
+        "assetId": 73,
+        "marketStatus": "active",
+        "marketPubkey": "HFjXg3xNthvP2fTfMXefCu8KMbckKyWmB1PAPwdjU391",
+        "splinePubkey": "EdREFKbprHrDECHrShzVqbuJnGYvf25euBJ6KNffwhpJ",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "MRNA",
+        "assetId": 74,
+        "marketStatus": "active",
+        "marketPubkey": "ErZ7g7oZvnRoS2CCx2mJ53gcAFYubnN8WAcB78aSzM5w",
+        "splinePubkey": "68LkHW3KHFSFQPo8YYRUMxj1gBbxtFTZgyDnh3NHDKCp",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "LLY",
+        "assetId": 75,
+        "marketStatus": "active",
+        "marketPubkey": "92yyZnBGGDb9wohtT2ZZLx6Y8TCKgMZSp8stCvyjZws4",
+        "splinePubkey": "CRhEYT9SYK2E8ifVgSxjUgFbSRi79mzb2Qz1VxNLvMAP",
+        "tickSize": 10,
+        "baseLotsDecimals": 4,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "DELL",
+        "assetId": 76,
+        "marketStatus": "active",
+        "marketPubkey": "gQsEpX7cFLzQ19X3gFVh2wAcukZ1mL2icVqeryub5tc",
+        "splinePubkey": "5Dww9v5NpDJxvNsaLMPs7UU1fqknBVxk6SztixzGJPfg",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ORCL",
+        "assetId": 77,
+        "marketStatus": "active",
+        "marketPubkey": "9JJrvzpzTp5BrnuiGdUNkYZ8veRPgruR61RLmPhcPC8i",
+        "splinePubkey": "31jNHKvekkbzaJ4Ew5ZdJ2o4bBHTHhVvcqcFZmbcRBLs",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SPY",
+        "assetId": 78,
+        "marketStatus": "active",
+        "marketPubkey": "FbkK74mnwf51gyccTJxDLWQNw9yN3Ff8jsUXUCEw4LPZ",
+        "splinePubkey": "57RbXMGfTw9cLu4rYLbiGzymPee2G1s46cEwG9Grw7Fk",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "QQQ",
+        "assetId": 79,
+        "marketStatus": "active",
+        "marketPubkey": "95i7EhCz9oW816FkDYjqoFwE1zbZqXuXPqzfWAESAzSm",
+        "splinePubkey": "AXmyQtcmdBD2ENPt7ZTNX28tDuDRtxXfZscbjytPfETc",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "PONS",
+        "assetId": 80,
+        "marketStatus": "active",
+        "marketPubkey": "Cv9UFv5i3J3S7hJMQaMKvVZGc5cm9g1EHJWm9zzCo2u9",
+        "splinePubkey": "Fx4XE8pTce2abqMECd9BfWPoD62XipjN1FBnndot4z9b",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "STONK",
+        "assetId": 81,
+        "marketStatus": "active",
+        "marketPubkey": "zZvkfVnUiRd2MU9t9Uzthk4CcnZi3kmwAG5pdwGZuoM",
+        "splinePubkey": "DdwRwJCgakaTKxt9nmc6vBPKUeknyopzfYqjmgrQ2MR8",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "UNI",
+        "assetId": 82,
+        "marketStatus": "active",
+        "marketPubkey": "4PgqjUyALHjN8fF6VUBAD9peWmYagqaQb1WhgwqJ88Xd",
+        "splinePubkey": "AzBJ55czyFQjEvTjT2vjdznPfFMtsZgNTmzQYGzf8Epy",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AVAX",
+        "assetId": 83,
+        "marketStatus": "active",
+        "marketPubkey": "8sd8Di5kn94xWXjDGZNQ3wAH1SWjsoLBoY639j9yZN53",
+        "splinePubkey": "12X5N5J4pdnmJi9V5nKZ8mphTNDCT2yD3xpnfBJ7jWfJ",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ARB",
+        "assetId": 84,
+        "marketStatus": "active",
+        "marketPubkey": "7zHdoSkEhNHb7oKTUCfJTnPr83N7DzVXQ8Bk6SgPdujM",
+        "splinePubkey": "JC2vm63FbMCh7sKaK8WHAVwitCL2CbWyHUf3ya7HQ7j",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "FIL",
+        "assetId": 85,
+        "marketStatus": "active",
+        "marketPubkey": "C4KtLwSPjchkbmD3H2kuW7mzLhgKpaYbh15PRqzUPsUe",
+        "splinePubkey": "Hi1Eh7qGQGNy3TbHaV7Y6KjMUMmHL38H4P27jn73n6Vs",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "LTC",
+        "assetId": 86,
+        "marketStatus": "active",
+        "marketPubkey": "HFYNBdwXP1BrnD7eLx7B3NGHi3VqEHdTkQH9FhEUFa8n",
+        "splinePubkey": "DgLtAFyYDJJzdKDSA6Eg4m5MWiixEsGXHd2qyLWbBBWk",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "kBONK",
+        "assetId": 87,
+        "marketStatus": "active",
+        "marketPubkey": "3buzmSTXNBCqkheACHT1epmxNYP3GwMKCFEZiXLwbNrk",
+        "splinePubkey": "9YFLdx4Naj9wojyy7F9DCP9D8NjoZwTTRF5UQQy3yYm",
+        "tickSize": 100,
+        "baseLotsDecimals": -2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "kSHIB",
+        "assetId": 88,
+        "marketStatus": "active",
+        "marketPubkey": "9kGYga7xtQbYr8MZtHXj5TVNqTZVUf8xhcCQGoFfBTjE",
+        "splinePubkey": "4YgPasgYCEn4iqCBSnfy5ouYFF5E61C781orp8YMziXS",
+        "tickSize": 100,
+        "baseLotsDecimals": -2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "kPEPE",
+        "assetId": 89,
+        "marketStatus": "active",
+        "marketPubkey": "Fw9WM8cFMMNxynsvCE5wrVgYNqh6jkmCZCCdHeqM69uU",
+        "splinePubkey": "ATtoA4ANuyfJvWfJD67iPQ8HuEBdn896ryUbkGTWSdWF",
+        "tickSize": 100,
+        "baseLotsDecimals": -2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "RAY",
+        "assetId": 90,
+        "marketStatus": "active",
+        "marketPubkey": "GjjXL4ZG2jSS8sF2vA9eUZg2t7Hoa7Z3YfSp2Q3km3kS",
+        "splinePubkey": "CyNjebv9xGuGfQob6zEjzV3zyJR7NpYw6rVVJAKjRv98",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ZRO",
+        "assetId": 92,
+        "marketStatus": "active",
+        "marketPubkey": "7hWzmBJJTMNe5zWeiRbfo1bJ6FEhKUnJGpa1ficR6RWj",
+        "splinePubkey": "4jn6yhHfR1vuWh4rDH2a5z1uwzFd99i2Qhct6VbnwkUe",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "OPEN",
+        "assetId": 93,
+        "marketStatus": "active",
+        "marketPubkey": "GroqGjZRM6MS3BMxWjBgDunbLeDxh17gMTaDb5HwuB4u",
+        "splinePubkey": "E6aHjx7Ub3Eqf7Kqg5jp23XnMKQWpdnN8yA3khJCVUeW",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "TLT",
+        "assetId": 94,
+        "marketStatus": "active",
+        "marketPubkey": "CB4rQEPWJ4dYyAc8qWMS9qWGiuUJuZ6trfyHyicP73Ru",
+        "splinePubkey": "7NhQZvf62SrA28LffcXJw8mdFrqfscHjvJhqyXQ5in1w",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "IBM",
+        "assetId": 95,
+        "marketStatus": "active",
+        "marketPubkey": "9wqYf8WTagujWni2C9aVFf9TAEz3pSsQvQvWE6cwCbGv",
+        "splinePubkey": "8TGjy5shKGbNxAisLqM88EhjAVgzu3rq4pj2WUxswGnN",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ORCA",
+        "assetId": 96,
+        "marketStatus": "active",
+        "marketPubkey": "Cm5wBBtANNaMVjujv7pvzFnKNSDeqeQ5DfnnjnuehX62",
+        "splinePubkey": "2rueSrdyKJVS6LtYswNSFF7XpREqKrPQNeCVQk3xQ8WB",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "KLAC",
+        "assetId": 100,
+        "marketStatus": "active",
+        "marketPubkey": "BUXkUXAWfWxXc8BssaScmMjm4vPzaTVRXvZQZbrRCqmN",
+        "splinePubkey": "Amakcybic1kUjhoucVjXWXPdJvJumedrTkgyvmW2Dzyx",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "AERO",
+        "assetId": 101,
+        "marketStatus": "active",
+        "marketPubkey": "6KuE4PVkcowHXNpHH8W3z3Co8FSXqYNRrvfnHWqTU7GD",
+        "splinePubkey": "BxQAz1iuaBjngsWzaFHzpWRkW61uZicQPd2mQywiv3C8",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "DRV",
+        "assetId": 102,
+        "marketStatus": "active",
+        "marketPubkey": "Cte542VgZTH4dy2upy32UXBUxarUqu8aTUF4PEkMXWYo",
+        "splinePubkey": "BjiKceS4JKZwfcCxFw3Pkwx9ey9BnitjgaAxZmxgnrLg",
+        "tickSize": 10,
+        "baseLotsDecimals": 0,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "ORE",
+        "assetId": 103,
+        "marketStatus": "active",
+        "marketPubkey": "EuMeE1dTEBg1crFTnub6RCrBi1tMauXciCkiuPAbpwXj",
+        "splinePubkey": "LRPoz4AhHCpinhdjRS5u8Bw41WX9hidgr8xKVGosDwJ",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "METADAO",
+        "assetId": 104,
+        "marketStatus": "active",
+        "marketPubkey": "ERbMYSHzmvNeYxCdQtgPzsfUZ2qKuh9ZuvkCsbQCZXYv",
+        "splinePubkey": "DFiEf2taJ3kyPbC8Z3vzpaFe9aQ3gPyo5Xo7hMMnyPp",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "PANW",
+        "assetId": 108,
+        "marketStatus": "active",
+        "marketPubkey": "6ButqYCkGwh9xafXaPrYcGP2dURNcZzay8uVEe9CTmTy",
+        "splinePubkey": "7Ca6hRTWLCbwFpgq7HjPj8F4UQAxUFBZoE5y5vudAqAG",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CSCO",
+        "assetId": 109,
+        "marketStatus": "active",
+        "marketPubkey": "EvDzhxywsHzPWGxrr8XuhjgABK2FFJCCjgVCdbWQEa2n",
+        "splinePubkey": "DMjCuZ555hz4JXGTB3vjx9i6otohsgG85icvTwJ4X2AG",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "ANT",
+        "assetId": 110,
+        "marketStatus": "active",
+        "marketPubkey": "Bg5hPHqzubUkrVPrVCuQLcPBUhBesiMSADZrJkKykUNM",
+        "splinePubkey": "JAe6q4CeH8HvW6ipcZSGWvni8rAgZerSRGBBqzTB9oSx",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SHAZ",
+        "assetId": 111,
+        "marketStatus": "active",
+        "marketPubkey": "A9tsv1WiD5hu5A3e5UzsUxowab3MCEYk76CgjSwJVMfD",
+        "splinePubkey": "HRuA46AhSVxCXkTtrkePXFrEnRf2SawbVDJTpXubAxTe",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CRDO",
+        "assetId": 112,
+        "marketStatus": "active",
+        "marketPubkey": "42NUzmtWsAEAnhL5dBBPgoSeHPc7qYij8mVvCCTtSEJq",
+        "splinePubkey": "E3iZWNHjtKnk2txeehaj2mGLVpVQaEkuDZZci1YfTqnE",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "CRM",
+        "assetId": 113,
+        "marketStatus": "active",
+        "marketPubkey": "Djf73cHRhpB3LAhmsnbjK2DnKyPEYaPjzfT8GkAappX2",
+        "splinePubkey": "BendRryadRqs81DWjmnEa1ojZoK2Vh2ndZmF5ZsJHV7a",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SNOW",
+        "assetId": 114,
+        "marketStatus": "active",
+        "marketPubkey": "D6M4ApbgXRsEsXeeJ6GN372qdkeADXb94QK5R7G1yxCr",
+        "splinePubkey": "2SkZPJCAj2hF49GTT6QqSAHFmy8Pn9km7Do2zLueuduY",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SOXL",
+        "assetId": 115,
+        "marketStatus": "active",
+        "marketPubkey": "FXAkLHM6Ucot1DTVouUTbmRXvmsd1oEYx67CPrYKctcd",
+        "splinePubkey": "BKh2nKi4PuLJL6dC67Y3TkVsdAwwftBPe2sSkKjvbFEE",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "GOLD",
+        "assetId": 65556,
+        "marketStatus": "active",
+        "marketPubkey": "7B7hDscDNBGFpNGypFygoiANCpdM3JR2PY3JbvPvQtmk",
+        "splinePubkey": "4Xf7mkyTyWfiWnRo4oHjfwopSF46aLk8XciWotfG8voB",
+        "tickSize": 100,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "BP",
+        "assetId": 65627,
+        "marketStatus": "active",
+        "marketPubkey": "As2q5jm9Y58s2Fs9ytpSgpBeWp4Bd1kX252Zjp3yDuo5",
+        "splinePubkey": "GysTHFDeYoW1KfEmKNeV189oyBD3Y5kERSYx22zWPHYR",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "TXN",
+        "assetId": 65633,
+        "marketStatus": "active",
+        "marketPubkey": "6vGf6GW9VBMrnKjYiJHKUMx1EAYbc81StDTSwYTB7r6w",
+        "splinePubkey": "BYAGzELnX2uxbbHymyE8iVEv9qxwZ8E7SPYRPgcvy1Rm",
+        "tickSize": 10,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "PEARL",
+        "assetId": 65634,
+        "marketStatus": "active",
+        "marketPubkey": "8pj8A6z1PcSNegFBAXKP8pg369wH48uooUprjWxaLgfP",
+        "splinePubkey": "BBqgm4BThkQ2kXJWA8yUzzxY6YnpGXrRU9jofJdxLeL7",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "EURUSD",
+        "assetId": 65641,
+        "marketStatus": "active",
+        "marketPubkey": "4Wt8wEQ1Th77qQfSjzq81xMTZcqwDpefompfhg7rZHpg",
+        "splinePubkey": "HyXSUMg1mG4n8UGGg4x2FJAQYPpTpNtQJGELy83peyic",
+        "tickSize": 1,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "GBPUSD",
+        "assetId": 65642,
+        "marketStatus": "active",
+        "marketPubkey": "BbMQ8eAQGjCjVxd4kUP9CMgmoHx2FNhcXYFanAS5hpkJ",
+        "splinePubkey": "7ug33P82SnNQ9AoCreCnBYs8JJQQa2revjnssFBZ3tL1",
+        "tickSize": 1,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "USDJPY",
+        "assetId": 65643,
+        "marketStatus": "active",
+        "marketPubkey": "BYg7gMEExVWeDYsqEKxnFUftWEXqKnVDZkYN3XwzhNTb",
+        "splinePubkey": "GyAnFzT1NMSM1SBTk7CsVJ355u6aLztY2ugBtDFpvYjb",
+        "tickSize": 1,
+        "baseLotsDecimals": 3,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SNDK",
+        "assetId": 131095,
+        "marketStatus": "active",
+        "marketPubkey": "HGFx44Fmfxp6Ggk9n69WLnY6oGABGYiq9crpRHdSsSfJ",
+        "splinePubkey": "74bvCWbbdwiJKW55n2gkasSciEEaS9ghfFD8FdfuB6iY",
+        "tickSize": 100,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": false
+      },
+      {
+        "symbol": "SILVER",
+        "assetId": 131099,
+        "marketStatus": "active",
+        "marketPubkey": "GD4XZsTfAbjromE1zac61AUAhyfXhwFa8soBmUo59WqB",
+        "splinePubkey": "AzLaPv4LcFAMBz1zNaSuFq1nY5tN74tRM8KmSPdwkVWS",
+        "tickSize": 10,
+        "baseLotsDecimals": 2,
+        "isolatedOnly": true
+      },
+      {
+        "symbol": "COPPER",
+        "assetId": 131100,
+        "marketStatus": "active",
+        "marketPubkey": "CYBXMLK8N5SRiWcFRw3vHrLez8bW9uTxSGxr9ZL6MjkJ",
+        "splinePubkey": "5i5vQhcooYbJaU7e1ZenVdiiPNjDSLLtabsiaLAWC8BP",
+        "tickSize": 10,
+        "baseLotsDecimals": 1,
+        "isolatedOnly": true
+      }
+    ]
+  },
+  "markets": [
+    {
+      "symbol": "VIRTUAL",
+      "assetId": 33,
+      "marketStatus": "active",
+      "marketPubkey": "4vAnWXWaoGCS54S6LWUxfeyNyER7SjgWx17riAuoNQPe",
+      "splinePubkey": "CcEUm5Scr87paTNSeDhkMs1y7noYxmbYtTDjjE7BkzmT",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "WTIOIL",
+      "assetId": 21,
+      "marketStatus": "active",
+      "marketPubkey": "aYRsjCr1JEcdPWYeztgRWz8zDTs2mzhQ1hTxNWCmXND",
+      "splinePubkey": "8YutMhx5dJP7mdFCb9XzktmewafUbLmyDdRqZmv2R42U",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "FARTCOIN",
+      "assetId": 16,
+      "marketStatus": "active",
+      "marketPubkey": "ERTPfrA1VzpnefeGWUtoWRuE9r8wak5KL3Mm4EYCVgc7",
+      "splinePubkey": "6qiBuFdbYQwFKF9e834HTXrLkYvPdtjgH6QWtY9M4tbD",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AMAT",
+      "assetId": 62,
+      "marketStatus": "active",
+      "marketPubkey": "AvPTRe4XjC1xdVhwzUiVwDDfqrqm6eVaKMAnS39raEjW",
+      "splinePubkey": "52udTPMTPt5tViUSvdjhMzSJ8khEFRXtLNirANUJbhHd",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "MSFT",
+      "assetId": 48,
+      "marketStatus": "active",
+      "marketPubkey": "7tZA5NniJBMKay13po6udExeLSFkFLnuXT6fXcunGaT8",
+      "splinePubkey": "DDBMdCDjPNL3RT7yWhSnf3Bh5zF1bBycFs9Pybc9hDTS",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "GBPUSD",
+      "assetId": 65642,
+      "marketStatus": "active",
+      "marketPubkey": "BbMQ8eAQGjCjVxd4kUP9CMgmoHx2FNhcXYFanAS5hpkJ",
+      "splinePubkey": "7ug33P82SnNQ9AoCreCnBYs8JJQQa2revjnssFBZ3tL1",
+      "tickSize": 1,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "MET",
+      "assetId": 29,
+      "marketStatus": "active",
+      "marketPubkey": "HxhDqvdDJ9qWaWJ5tvMEdyL1CvZmnBtqA5PTRLyr7CB",
+      "splinePubkey": "DHFD2VwJkyT2hzMpyvnz34TLQuqPJyqnyVhnrx82A6gH",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "KLAC",
+      "assetId": 100,
+      "marketStatus": "active",
+      "marketPubkey": "BUXkUXAWfWxXc8BssaScmMjm4vPzaTVRXvZQZbrRCqmN",
+      "splinePubkey": "Amakcybic1kUjhoucVjXWXPdJvJumedrTkgyvmW2Dzyx",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "LINK",
+      "assetId": 68,
+      "marketStatus": "active",
+      "marketPubkey": "U33LNenCZH4dZpHyfvcBFGEcvPZ3AsWfLkjhspiEoLK",
+      "splinePubkey": "CmWV5RzshMRAYjEmr2PXJve4SKH32U9DZbPViVx3esfr",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "FIL",
+      "assetId": 85,
+      "marketStatus": "active",
+      "marketPubkey": "C4KtLwSPjchkbmD3H2kuW7mzLhgKpaYbh15PRqzUPsUe",
+      "splinePubkey": "Hi1Eh7qGQGNy3TbHaV7Y6KjMUMmHL38H4P27jn73n6Vs",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ENA",
+      "assetId": 17,
+      "marketStatus": "active",
+      "marketPubkey": "CQJduVF57Eycp6M6fPDv5GBUR2TL5cCiriaLBhoCz4dj",
+      "splinePubkey": "A86xwLL4iaf75Z7kAHDMhwUEGH1ZRbZzYXA3pccentze",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CSCO",
+      "assetId": 109,
+      "marketStatus": "active",
+      "marketPubkey": "EvDzhxywsHzPWGxrr8XuhjgABK2FFJCCjgVCdbWQEa2n",
+      "splinePubkey": "DMjCuZ555hz4JXGTB3vjx9i6otohsgG85icvTwJ4X2AG",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "OPEN",
+      "assetId": 93,
+      "marketStatus": "active",
+      "marketPubkey": "GroqGjZRM6MS3BMxWjBgDunbLeDxh17gMTaDb5HwuB4u",
+      "splinePubkey": "E6aHjx7Ub3Eqf7Kqg5jp23XnMKQWpdnN8yA3khJCVUeW",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "WLD",
+      "assetId": 30,
+      "marketStatus": "active",
+      "marketPubkey": "9fpYNmbtByPavdaQ6NV141aUyYLvcrBnNA6FDkh5aGp8",
+      "splinePubkey": "qqoo3u7rtLPrYhZigDy3x4ohe2rmmkAdeWzmWShHFQ9",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "PANW",
+      "assetId": 108,
+      "marketStatus": "active",
+      "marketPubkey": "6ButqYCkGwh9xafXaPrYcGP2dURNcZzay8uVEe9CTmTy",
+      "splinePubkey": "7Ca6hRTWLCbwFpgq7HjPj8F4UQAxUFBZoE5y5vudAqAG",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "PUMP",
+      "assetId": 26,
+      "marketStatus": "active",
+      "marketPubkey": "EwveokQBpaTiGkwCHm2yVdwogHm26PRwponFDt7EjEhz",
+      "splinePubkey": "4RaR6tfT53to2dxU9XJT9jdBoS8bPGdDau51ALZa2f3A",
+      "tickSize": 10,
+      "baseLotsDecimals": -2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ASML",
+      "assetId": 58,
+      "marketStatus": "active",
+      "marketPubkey": "HN2HKXdadc3CSsdu1bNaXXNrawVZ6EYNpg5pntv2567a",
+      "splinePubkey": "4AbuJvVtyYZ8NCQunKDgxVbrbYaMasoXwT3aPiwRM7oH",
+      "tickSize": 10,
+      "baseLotsDecimals": 4,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SOXL",
+      "assetId": 115,
+      "marketStatus": "active",
+      "marketPubkey": "FXAkLHM6Ucot1DTVouUTbmRXvmsd1oEYx67CPrYKctcd",
+      "splinePubkey": "BKh2nKi4PuLJL6dC67Y3TkVsdAwwftBPe2sSkKjvbFEE",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SKHY",
+      "assetId": 56,
+      "marketStatus": "active",
+      "marketPubkey": "8QXmkGdGyz6PFUzoQAa56oZEjFFMrDhhkT8E1HhzV9Rh",
+      "splinePubkey": "GtoeLcqx43PBhCJxBNyvcT2p9Uu1RjbxVUY2MuMNcp1E",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SPCX",
+      "assetId": 41,
+      "marketStatus": "active",
+      "marketPubkey": "HCPybc8PFzS3gL2AHWXtT7jT1WDYSva7A6qf9aVGiLMf",
+      "splinePubkey": "Cw1SXqYHP2At3EE1xgSTi4xa6Xu3WrVrCqZAYeHedppS",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ANT",
+      "assetId": 110,
+      "marketStatus": "active",
+      "marketPubkey": "Bg5hPHqzubUkrVPrVCuQLcPBUhBesiMSADZrJkKykUNM",
+      "splinePubkey": "JAe6q4CeH8HvW6ipcZSGWvni8rAgZerSRGBBqzTB9oSx",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "STONK",
+      "assetId": 81,
+      "marketStatus": "active",
+      "marketPubkey": "zZvkfVnUiRd2MU9t9Uzthk4CcnZi3kmwAG5pdwGZuoM",
+      "splinePubkey": "DdwRwJCgakaTKxt9nmc6vBPKUeknyopzfYqjmgrQ2MR8",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "ETH",
+      "assetId": 2,
+      "marketStatus": "active",
+      "marketPubkey": "9u7aqptdRFbsnnoHtjK13E5JkeM14EW5fAKTRPidVF88",
+      "splinePubkey": "DN7uE4FBSs9Uy6V3GNvAbTdUMufY1hBkdy3JV1UfYdg",
+      "tickSize": 100,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "IREN",
+      "assetId": 71,
+      "marketStatus": "active",
+      "marketPubkey": "AGBw8hyKQ19Djd1vLueaep5e8M612Q2cBoiA17bER7z3",
+      "splinePubkey": "8PitnFPepRRykHws6CyQiACFYUdcqWNhmw5kv5FWnjaH",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "BNB",
+      "assetId": 6,
+      "marketStatus": "active",
+      "marketPubkey": "4Xd7E3eBXazSoudAMACsNdezA4UuJETURL1S6fqpjcTR",
+      "splinePubkey": "AftmFSqv3xKC1cNjepN72RuHKWLmwrke5V8f8Va7Ss4W",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "MEGA",
+      "assetId": 19,
+      "marketStatus": "active",
+      "marketPubkey": "6KS7HgwRHZG47d7yJgVQrEJQv3jVCrBwDDRxK3YFCMV4",
+      "splinePubkey": "9MsdsbqstnKxw4hdBmDnRLVGjj49KDkpW4z2iLvQBwQg",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CRWD",
+      "assetId": 69,
+      "marketStatus": "active",
+      "marketPubkey": "4XgPoTWesw4E37zis1ypJuDUPk9m97sPBW8eJ4XV7qd1",
+      "splinePubkey": "GjVYZMgK82sueo1kz5F8uN7d5jKWPxdfF8PWHXTbo5L7",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SNDK",
+      "assetId": 131095,
+      "marketStatus": "active",
+      "marketPubkey": "HGFx44Fmfxp6Ggk9n69WLnY6oGABGYiq9crpRHdSsSfJ",
+      "splinePubkey": "74bvCWbbdwiJKW55n2gkasSciEEaS9ghfFD8FdfuB6iY",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SUI",
+      "assetId": 9,
+      "marketStatus": "active",
+      "marketPubkey": "GQS3qn9EjKYpqoLwpvPVbeW9o1bjFYhc1SRMZYw4iNru",
+      "splinePubkey": "7PNzQtPd1EjVEs9ixAqPb9ynRcNiK27tJ8qpTwjJYYme",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ZRO",
+      "assetId": 92,
+      "marketStatus": "active",
+      "marketPubkey": "7hWzmBJJTMNe5zWeiRbfo1bJ6FEhKUnJGpa1ficR6RWj",
+      "splinePubkey": "4jn6yhHfR1vuWh4rDH2a5z1uwzFd99i2Qhct6VbnwkUe",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AMZN",
+      "assetId": 50,
+      "marketStatus": "active",
+      "marketPubkey": "6YMH94edtLcktxTosAxsgjPc8ZgrKnG6x6ozRHAykhRs",
+      "splinePubkey": "2azAi6XzPXGzSPDiRZ1LTf7eRF5HvjTya8rAqPWc37rr",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "BTC",
+      "assetId": 1,
+      "marketStatus": "active",
+      "marketPubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+      "splinePubkey": "Dh9NrYjzzdvcYgFSbrkATQ1rPkPjDovXWnFVhfWmD2ZF",
+      "tickSize": 100,
+      "baseLotsDecimals": 4,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "FET",
+      "assetId": 35,
+      "marketStatus": "active",
+      "marketPubkey": "CZCsCBxHca5LPFd4gEZBi9oSeYYH9fcUJzE45b3raQPN",
+      "splinePubkey": "FXLkRHbG9xiEc98VyuqQgjochrisU53qEvsHWauv4Ckb",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "kSHIB",
+      "assetId": 88,
+      "marketStatus": "active",
+      "marketPubkey": "9kGYga7xtQbYr8MZtHXj5TVNqTZVUf8xhcCQGoFfBTjE",
+      "splinePubkey": "4YgPasgYCEn4iqCBSnfy5ouYFF5E61C781orp8YMziXS",
+      "tickSize": 100,
+      "baseLotsDecimals": -2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "IBM",
+      "assetId": 95,
+      "marketStatus": "active",
+      "marketPubkey": "9wqYf8WTagujWni2C9aVFf9TAEz3pSsQvQvWE6cwCbGv",
+      "splinePubkey": "8TGjy5shKGbNxAisLqM88EhjAVgzu3rq4pj2WUxswGnN",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AVAX",
+      "assetId": 83,
+      "marketStatus": "active",
+      "marketPubkey": "8sd8Di5kn94xWXjDGZNQ3wAH1SWjsoLBoY639j9yZN53",
+      "splinePubkey": "12X5N5J4pdnmJi9V5nKZ8mphTNDCT2yD3xpnfBJ7jWfJ",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "LTC",
+      "assetId": 86,
+      "marketStatus": "active",
+      "marketPubkey": "HFYNBdwXP1BrnD7eLx7B3NGHi3VqEHdTkQH9FhEUFa8n",
+      "splinePubkey": "DgLtAFyYDJJzdKDSA6Eg4m5MWiixEsGXHd2qyLWbBBWk",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "LLY",
+      "assetId": 75,
+      "marketStatus": "active",
+      "marketPubkey": "92yyZnBGGDb9wohtT2ZZLx6Y8TCKgMZSp8stCvyjZws4",
+      "splinePubkey": "CRhEYT9SYK2E8ifVgSxjUgFbSRi79mzb2Qz1VxNLvMAP",
+      "tickSize": 10,
+      "baseLotsDecimals": 4,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "USDJPY",
+      "assetId": 65643,
+      "marketStatus": "active",
+      "marketPubkey": "BYg7gMEExVWeDYsqEKxnFUftWEXqKnVDZkYN3XwzhNTb",
+      "splinePubkey": "GyAnFzT1NMSM1SBTk7CsVJ355u6aLztY2ugBtDFpvYjb",
+      "tickSize": 1,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SPY",
+      "assetId": 78,
+      "marketStatus": "active",
+      "marketPubkey": "FbkK74mnwf51gyccTJxDLWQNw9yN3Ff8jsUXUCEw4LPZ",
+      "splinePubkey": "57RbXMGfTw9cLu4rYLbiGzymPee2G1s46cEwG9Grw7Fk",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "MU",
+      "assetId": 44,
+      "marketStatus": "active",
+      "marketPubkey": "7STbLCQCPifN3RWFpcaufrTdiTV8s2NY3LiGkqBF9Pdg",
+      "splinePubkey": "8rfvF8ikBBT3pgCHa1WTeybsGwMC5xhs23SAu11BtAmV",
+      "tickSize": 10,
+      "baseLotsDecimals": 4,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "INTC",
+      "assetId": 46,
+      "marketStatus": "active",
+      "marketPubkey": "B9upYgp7z7dFxLFMVxxLiCbp2gujrZGCvpCKdAc4xT3Q",
+      "splinePubkey": "31GTt7eSQ4nbZTsVzPYfGcj1xYoT6CUTGw6Uc5L6f64h",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CBRS",
+      "assetId": 61,
+      "marketStatus": "active",
+      "marketPubkey": "E9ZzHqXra4t3tQAZRNQq5215rpFoXu9pRQD1noqSZC4v",
+      "splinePubkey": "HsaZmcscztVSvNA6XQfkReSs1APRQZG4rz1FZGedX5R",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "XRP",
+      "assetId": 3,
+      "marketStatus": "active",
+      "marketPubkey": "CwaHtR69D287PLnoX8zzzk1zqwNQKVJiJQTNs6JrVyna",
+      "splinePubkey": "DTX3dsRdJfx2bUWWKgGAKv3UGfRFHB2NGX7a5DmG81Em",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "GOOGL",
+      "assetId": 43,
+      "marketStatus": "active",
+      "marketPubkey": "BssatSRXDNf5J7465caVwLj9tj3tUnCWuBKMUbY2xsxC",
+      "splinePubkey": "8w2WHmvxfDwxWjSratnUW2b6Du97GRjajp8iamMDwxKY",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "PONS",
+      "assetId": 80,
+      "marketStatus": "active",
+      "marketPubkey": "Cv9UFv5i3J3S7hJMQaMKvVZGc5cm9g1EHJWm9zzCo2u9",
+      "splinePubkey": "Fx4XE8pTce2abqMECd9BfWPoD62XipjN1FBnndot4z9b",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "RAY",
+      "assetId": 90,
+      "marketStatus": "active",
+      "marketPubkey": "GjjXL4ZG2jSS8sF2vA9eUZg2t7Hoa7Z3YfSp2Q3km3kS",
+      "splinePubkey": "CyNjebv9xGuGfQob6zEjzV3zyJR7NpYw6rVVJAKjRv98",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ONDO",
+      "assetId": 31,
+      "marketStatus": "active",
+      "marketPubkey": "D1Zzj55T5b4yXF4x7nHpSMVXGZ8xGAnmEqYCzh1ZZHDM",
+      "splinePubkey": "8FAccYePfv4Abg8rDhiKhd1Hq4VBHSceY5vrRNCgeL4P",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "MSTR",
+      "assetId": 54,
+      "marketStatus": "active",
+      "marketPubkey": "G86UMmDMW8aAEr6Twi2V2WzVRYQmd6DZBvSeSywnhVDJ",
+      "splinePubkey": "G7PGzFNLQRXQLGLZKRUQtekQtAem74UkWNZPKCG7akbA",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "PLTR",
+      "assetId": 64,
+      "marketStatus": "active",
+      "marketPubkey": "DqX6VGx2mo7EZsbEhgFeoXNJBReyJphA9QMj8pN9sh55",
+      "splinePubkey": "2JxbRJ4Tct9gsPanfBQByDGGWGp1zEgwhZUvoFPyVj89",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "RENDER",
+      "assetId": 32,
+      "marketStatus": "active",
+      "marketPubkey": "FTfbBSVcAbN9XhkYV4N9m4zqVB8jALsUkTnv7vmuhZnG",
+      "splinePubkey": "8vFfEQSn9zopzdSWcpFZEgrXwdRmpgGuHE7zAbGDdWDS",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CRV",
+      "assetId": 67,
+      "marketStatus": "active",
+      "marketPubkey": "BCVSk4zyh5grRWRzMiDn75rqYmKZ9y99KcyrYGyeMTmK",
+      "splinePubkey": "ZtqBxTf8cuMzWAMQUZ3cKA4mj8cGLivyaZwcnM6X7NL",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "TSLA",
+      "assetId": 42,
+      "marketStatus": "active",
+      "marketPubkey": "9ZKCwuQDRYkxoMhwk8aiKfYmUYfymdtnYhprf995JmD2",
+      "splinePubkey": "2QmJ5bTxadZm9o9vGt5PTU6ho9u3yz5d5xCM5VsSuQeH",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "QQQ",
+      "assetId": 79,
+      "marketStatus": "active",
+      "marketPubkey": "95i7EhCz9oW816FkDYjqoFwE1zbZqXuXPqzfWAESAzSm",
+      "splinePubkey": "AXmyQtcmdBD2ENPt7ZTNX28tDuDRtxXfZscbjytPfETc",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "NBIS",
+      "assetId": 63,
+      "marketStatus": "active",
+      "marketPubkey": "13gh32h3RQszCZze6RzTnd3DZWRLCTYKNNLjS8HxnKeT",
+      "splinePubkey": "4bMhiR2aGPM97rSBqPX5pVPXC5oAjhH8YahsA1nX4YNG",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ZEC",
+      "assetId": 10,
+      "marketStatus": "active",
+      "marketPubkey": "FTbbqCP2N2NkUHw1nMPpBhiQCrYGiMQAhK7g1G8NJKEt",
+      "splinePubkey": "A4DMNb5gn8QCTt8NB1zwTHyqUWZShjgonSMtRYFfqNfZ",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ADA",
+      "assetId": 36,
+      "marketStatus": "active",
+      "marketPubkey": "5A8he2Jx5BN8vYgB2Q6uyjemz33gEbEGxacyqXy6va8q",
+      "splinePubkey": "CjwSMWLqABuMrNP9YtPULsAr389WeNMVpsJKSYsNrFy5",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "TLT",
+      "assetId": 94,
+      "marketStatus": "active",
+      "marketPubkey": "CB4rQEPWJ4dYyAc8qWMS9qWGiuUJuZ6trfyHyicP73Ru",
+      "splinePubkey": "7NhQZvf62SrA28LffcXJw8mdFrqfscHjvJhqyXQ5in1w",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AAPL",
+      "assetId": 40,
+      "marketStatus": "active",
+      "marketPubkey": "5pheia5Tou27SJnJjQdrRUMpbWmXF5jU7cXMLBt8upzz",
+      "splinePubkey": "DAc9d2y8M2Bc2KuN2VRUWdBWN8idBfJF9Z9gS57eVASq",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "EURUSD",
+      "assetId": 65641,
+      "marketStatus": "active",
+      "marketPubkey": "4Wt8wEQ1Th77qQfSjzq81xMTZcqwDpefompfhg7rZHpg",
+      "splinePubkey": "HyXSUMg1mG4n8UGGg4x2FJAQYPpTpNtQJGELy83peyic",
+      "tickSize": 1,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "TXN",
+      "assetId": 65633,
+      "marketStatus": "active",
+      "marketPubkey": "6vGf6GW9VBMrnKjYiJHKUMx1EAYbc81StDTSwYTB7r6w",
+      "splinePubkey": "BYAGzELnX2uxbbHymyE8iVEv9qxwZ8E7SPYRPgcvy1Rm",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "TRX",
+      "assetId": 38,
+      "marketStatus": "active",
+      "marketPubkey": "FksNfo3SvhtTZcAJUGT2fviTbrocavYAPgT4iK8YRkMr",
+      "splinePubkey": "J4MNZw3X6PbGv6cAy4MgbN8SQ3NZcQ9ogTTLNHutiY3e",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "XPL",
+      "assetId": 15,
+      "marketStatus": "active",
+      "marketPubkey": "9HTT4Do4i9NM6Lc8vBE1qPEhEDejuNkza3dnUstyzfcp",
+      "splinePubkey": "EHLJQwwsF2K7ma8md8AeEQvHTpXEYhumJBWrAzXoxxHu",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "UNI",
+      "assetId": 82,
+      "marketStatus": "active",
+      "marketPubkey": "4PgqjUyALHjN8fF6VUBAD9peWmYagqaQb1WhgwqJ88Xd",
+      "splinePubkey": "AzBJ55czyFQjEvTjT2vjdznPfFMtsZgNTmzQYGzf8Epy",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "TSM",
+      "assetId": 57,
+      "marketStatus": "active",
+      "marketPubkey": "D4pD7YcXo1Nd6DkAYiDQ6Sky9j6S1yJQJ2exd7R9imXZ",
+      "splinePubkey": "DGer2cL44GcLPt8hxvz1tgdbzbvV6dF2A98eKHdM4YTf",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "PEARL",
+      "assetId": 65634,
+      "marketStatus": "active",
+      "marketPubkey": "8pj8A6z1PcSNegFBAXKP8pg369wH48uooUprjWxaLgfP",
+      "splinePubkey": "BBqgm4BThkQ2kXJWA8yUzzxY6YnpGXrRU9jofJdxLeL7",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "MON",
+      "assetId": 13,
+      "marketStatus": "active",
+      "marketPubkey": "7hnu7Fm4UXF3K5wpytJuaSeAjw2XYDN4avgy6ZDKCPhs",
+      "splinePubkey": "ELApxywmv4VRB6iBuycAtJxepKd57oFenMvVfBdNyGab",
+      "tickSize": 1,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "DOGE",
+      "assetId": 7,
+      "marketStatus": "active",
+      "marketPubkey": "Hqt5Vom5L3X3RcKysKnBmLAvjYgo6TGAwoheW658h5cz",
+      "splinePubkey": "Fg5UGzY7pJ39zKCsJkcMnvX4kxroZb2waKDusM4RwihS",
+      "tickSize": 1,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "VVV",
+      "assetId": 24,
+      "marketStatus": "active",
+      "marketPubkey": "5kPZcErZ12YbqhUHzguCgYyjMVHxpiMAW324KL2jWVHQ",
+      "splinePubkey": "7CyFxgjHDxGt4hU3JoFuiFygAedgmHVY5CYoB2Tdezyx",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AMD",
+      "assetId": 45,
+      "marketStatus": "active",
+      "marketPubkey": "ABBz13DENxvLRLh6pjHxNsxBPNNbEnfiMPPXrx8sK7qN",
+      "splinePubkey": "3ZiUiHKJ4tMBF5VTxaDLi4obFZ8GQEtRxkHJ3iPeio4M",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SKR",
+      "assetId": 5,
+      "marketStatus": "active",
+      "marketPubkey": "HnKUNWrcrpYqK5Uworv2wH6Ki3ciDVDDYqicE5SRAAWs",
+      "splinePubkey": "CBiXToL5bStyjJKcvyMBNfD4JDrj6cmFu8H2ebsBTSDu",
+      "tickSize": 1,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "kPEPE",
+      "assetId": 89,
+      "marketStatus": "active",
+      "marketPubkey": "Fw9WM8cFMMNxynsvCE5wrVgYNqh6jkmCZCCdHeqM69uU",
+      "splinePubkey": "ATtoA4ANuyfJvWfJD67iPQ8HuEBdn896ryUbkGTWSdWF",
+      "tickSize": 100,
+      "baseLotsDecimals": -2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AERO",
+      "assetId": 101,
+      "marketStatus": "active",
+      "marketPubkey": "6KuE4PVkcowHXNpHH8W3z3Co8FSXqYNRrvfnHWqTU7GD",
+      "splinePubkey": "BxQAz1iuaBjngsWzaFHzpWRkW61uZicQPd2mQywiv3C8",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CRCL",
+      "assetId": 52,
+      "marketStatus": "active",
+      "marketPubkey": "8qaFds6uMGjCDwWRZE5qD1JzCEzBdR2RSd1tiB8HHTyX",
+      "splinePubkey": "8JpiZDSBJwoHh1HAr8AggDmrFT6vzwrvyi1wM8evcr4U",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "JUP",
+      "assetId": 25,
+      "marketStatus": "active",
+      "marketPubkey": "9vhQ2yo3b23vQ75iK7qQTRcVkqtpLjaWuphkZ2TQiYEE",
+      "splinePubkey": "FCLk7BZ4anY3dv3HeBqjnG2C9PhudP7MpBsvULBBWRjV",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "BP",
+      "assetId": 65627,
+      "marketStatus": "active",
+      "marketPubkey": "As2q5jm9Y58s2Fs9ytpSgpBeWp4Bd1kX252Zjp3yDuo5",
+      "splinePubkey": "GysTHFDeYoW1KfEmKNeV189oyBD3Y5kERSYx22zWPHYR",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "MRNA",
+      "assetId": 74,
+      "marketStatus": "active",
+      "marketPubkey": "ErZ7g7oZvnRoS2CCx2mJ53gcAFYubnN8WAcB78aSzM5w",
+      "splinePubkey": "68LkHW3KHFSFQPo8YYRUMxj1gBbxtFTZgyDnh3NHDKCp",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "HOOD",
+      "assetId": 53,
+      "marketStatus": "active",
+      "marketPubkey": "9qQELE9sXDhyVHSzgJfgXHbWfMF77AMgZoAYTxgZZkTr",
+      "splinePubkey": "4y3p41FDQsZu3H2RS42f8ditYuCDCUPs5iVcNuTaPyAK",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "COIN",
+      "assetId": 51,
+      "marketStatus": "active",
+      "marketPubkey": "5FCgNAooQZtw5So8UtYqjfC75MeA8Dnpn56iUz61W3xN",
+      "splinePubkey": "FKFNR58iEDPdmwnLsYwVz8NURvtNmAkjKv4sRKdDxwLT",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "kBONK",
+      "assetId": 87,
+      "marketStatus": "active",
+      "marketPubkey": "3buzmSTXNBCqkheACHT1epmxNYP3GwMKCFEZiXLwbNrk",
+      "splinePubkey": "9YFLdx4Naj9wojyy7F9DCP9D8NjoZwTTRF5UQQy3yYm",
+      "tickSize": 100,
+      "baseLotsDecimals": -2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "MORPHO",
+      "assetId": 34,
+      "marketStatus": "active",
+      "marketPubkey": "7HPBU4Z1ZBxy6xSfHhgHfTFNXfGh8E4NVHZKJZcBytie",
+      "splinePubkey": "ChnM99F3drGnKVaFw9WTM8zTZXZAGKo3CtXBrxbxh5sa",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "LIT",
+      "assetId": 12,
+      "marketStatus": "active",
+      "marketPubkey": "CuEkf4SopwRHsdYfTy5zE5aohcWXmFh693Fb99nueJ4r",
+      "splinePubkey": "F3TiSunZ73cw3XHF2vd6oyJjZEYrSGG1Etta5h4b2qvs",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "METADAO",
+      "assetId": 104,
+      "marketStatus": "active",
+      "marketPubkey": "ERbMYSHzmvNeYxCdQtgPzsfUZ2qKuh9ZuvkCsbQCZXYv",
+      "splinePubkey": "DFiEf2taJ3kyPbC8Z3vzpaFe9aQ3gPyo5Xo7hMMnyPp",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "CHIP",
+      "assetId": 18,
+      "marketStatus": "active",
+      "marketPubkey": "7kqxngbXdGsshqN6btUihJsKDJVXPe7ZENk8EAe41bjN",
+      "splinePubkey": "DDNizK5aDRxCj4rFQo3pHW4HR1kasp7Vk9wHRAGzvwv1",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SHAZ",
+      "assetId": 111,
+      "marketStatus": "active",
+      "marketPubkey": "A9tsv1WiD5hu5A3e5UzsUxowab3MCEYk76CgjSwJVMfD",
+      "splinePubkey": "HRuA46AhSVxCXkTtrkePXFrEnRf2SawbVDJTpXubAxTe",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CRM",
+      "assetId": 113,
+      "marketStatus": "active",
+      "marketPubkey": "Djf73cHRhpB3LAhmsnbjK2DnKyPEYaPjzfT8GkAappX2",
+      "splinePubkey": "BendRryadRqs81DWjmnEa1ojZoK2Vh2ndZmF5ZsJHV7a",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ARB",
+      "assetId": 84,
+      "marketStatus": "active",
+      "marketPubkey": "7zHdoSkEhNHb7oKTUCfJTnPr83N7DzVXQ8Bk6SgPdujM",
+      "splinePubkey": "JC2vm63FbMCh7sKaK8WHAVwitCL2CbWyHUf3ya7HQ7j",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AAVE",
+      "assetId": 8,
+      "marketStatus": "active",
+      "marketPubkey": "A6CdPuNY3mp4tsY1ifQoesHKfwYdVv3wqcaKirEGtaMS",
+      "splinePubkey": "6LpsZSmcVU48zpbyFqJhNvVVGDF4keiQYM89ChJtuJLS",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "DELL",
+      "assetId": 76,
+      "marketStatus": "active",
+      "marketPubkey": "gQsEpX7cFLzQ19X3gFVh2wAcukZ1mL2icVqeryub5tc",
+      "splinePubkey": "5Dww9v5NpDJxvNsaLMPs7UU1fqknBVxk6SztixzGJPfg",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ANSEM",
+      "assetId": 55,
+      "marketStatus": "active",
+      "marketPubkey": "3X4TMR17aZLp9hzK4UZ7YkhHbeCTpVwsQZLA6X11vcAk",
+      "splinePubkey": "BRe4PVK4WDyHhNnGUgcbv9HC3Zb4nffSMnGWrwBSPMmt",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "SOL",
+      "assetId": 0,
+      "marketStatus": "active",
+      "marketPubkey": "71Si24E4uc3oCaPbPZTozC1ptSNNqygjjebxSmErSsC2",
+      "splinePubkey": "EVhkquLbfm5rDRXtZu9FoyDSXX5mYq2EYU6yD8zfKEqM",
+      "tickSize": 100,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "AVGO",
+      "assetId": 66,
+      "marketStatus": "active",
+      "marketPubkey": "2YrxmiNkyd7ikCorvw2acVyQqRocX9yrvwveX4hxCQZ5",
+      "splinePubkey": "83WU7YLWr2rweH3omAPnw5BdKUErxefJrgEgTxvLD7rv",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ORE",
+      "assetId": 103,
+      "marketStatus": "active",
+      "marketPubkey": "EuMeE1dTEBg1crFTnub6RCrBi1tMauXciCkiuPAbpwXj",
+      "splinePubkey": "LRPoz4AhHCpinhdjRS5u8Bw41WX9hidgr8xKVGosDwJ",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "META",
+      "assetId": 49,
+      "marketStatus": "active",
+      "marketPubkey": "8pnw1s5jjAyUsJ99hxvHRhb8djoE42ftJ2H1dwAYwRfA",
+      "splinePubkey": "ALidPijar7gzh6NeMPN3i2htCDtwnqCXVTMYG8hrrBmC",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SNOW",
+      "assetId": 114,
+      "marketStatus": "active",
+      "marketPubkey": "D6M4ApbgXRsEsXeeJ6GN372qdkeADXb94QK5R7G1yxCr",
+      "splinePubkey": "2SkZPJCAj2hF49GTT6QqSAHFmy8Pn9km7Do2zLueuduY",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "COPPER",
+      "assetId": 131100,
+      "marketStatus": "active",
+      "marketPubkey": "CYBXMLK8N5SRiWcFRw3vHrLez8bW9uTxSGxr9ZL6MjkJ",
+      "splinePubkey": "5i5vQhcooYbJaU7e1ZenVdiiPNjDSLLtabsiaLAWC8BP",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "NVDA",
+      "assetId": 39,
+      "marketStatus": "active",
+      "marketPubkey": "AzySnZQCNjkQMtm5ZDd2FjKYTjBoNb5Bv5Dsm3WyRkbj",
+      "splinePubkey": "2t9xoesj3HtbmfyTKgsh6F5SBUZgZKGDtL3QwmMaw7xv",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ARM",
+      "assetId": 60,
+      "marketStatus": "active",
+      "marketPubkey": "9jdfERWjLnxo9dZpsyRD3hqfFG5oTZrxPugiHJNGXsZx",
+      "splinePubkey": "AD3EnoB8Czc92ftEuribfWRpfjhtEnx5fe5SygPLNtHH",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "QCOM",
+      "assetId": 59,
+      "marketStatus": "active",
+      "marketPubkey": "64EcgJyq6vgtkpDQU5YLDiJYNbLDBtqjyomvqrbtac1d",
+      "splinePubkey": "F8VCmZ95HKiMN4u5e322665Zn4mtkPzfbHX1maLCaqBy",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "ORCL",
+      "assetId": 77,
+      "marketStatus": "active",
+      "marketPubkey": "9JJrvzpzTp5BrnuiGdUNkYZ8veRPgruR61RLmPhcPC8i",
+      "splinePubkey": "31jNHKvekkbzaJ4Ew5ZdJ2o4bBHTHhVvcqcFZmbcRBLs",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "NFLX",
+      "assetId": 73,
+      "marketStatus": "active",
+      "marketPubkey": "HFjXg3xNthvP2fTfMXefCu8KMbckKyWmB1PAPwdjU391",
+      "splinePubkey": "EdREFKbprHrDECHrShzVqbuJnGYvf25euBJ6KNffwhpJ",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "DRV",
+      "assetId": 102,
+      "marketStatus": "active",
+      "marketPubkey": "Cte542VgZTH4dy2upy32UXBUxarUqu8aTUF4PEkMXWYo",
+      "splinePubkey": "BjiKceS4JKZwfcCxFw3Pkwx9ey9BnitjgaAxZmxgnrLg",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "TAO",
+      "assetId": 11,
+      "marketStatus": "active",
+      "marketPubkey": "CoshgxCZygQnS5jJLi24DkuJN4hddRNdPVSmTWrURbHu",
+      "splinePubkey": "6E5o1ZzEwxW7xWwR6YPbYEL53bDpYTtqoQfXLLxXss7j",
+      "tickSize": 100,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "HYPE",
+      "assetId": 4,
+      "marketStatus": "active",
+      "marketPubkey": "CEx9Mgz5cAmWwy6D5H2xGrhmwKeC5L7KtYhFhVGtiBaZ",
+      "splinePubkey": "8QFRzJQHcUbVmedQv6TN35ppawVGSPn2k6sFFE8qVzGx",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CRWV",
+      "assetId": 47,
+      "marketStatus": "active",
+      "marketPubkey": "2NWXGa6fqhLLMyJsoNhuMHXZuqUdb6DAJRYaQR8CvbB3",
+      "splinePubkey": "FA2ZsKe5DVLuDKtP7H8ZMPgBxpt8gkTDRpWRE9zRRiRW",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "JTO",
+      "assetId": 22,
+      "marketStatus": "active",
+      "marketPubkey": "AJCsYQYT9ezpdcq28yzVkXos5RKhaWrRbDFASgJxNtu9",
+      "splinePubkey": "EbGkB4TxceMrZjtBhj5M8zqS3rwtRVhPHa9UD6hfhdH2",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "NEAR",
+      "assetId": 14,
+      "marketStatus": "active",
+      "marketPubkey": "AHLLA4oggZssMt1M3sfyZ1z2XWt9m6JjNzjS5getE78q",
+      "splinePubkey": "7cPviQWgKSEiHQVwW99ntVk2EAT6sKffsjCxF4x9BVZ",
+      "tickSize": 100,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "NET",
+      "assetId": 72,
+      "marketStatus": "active",
+      "marketPubkey": "ACfj7jHeshFZkityUdr6qTYzyc4PMd1G44EhMgYC1uKA",
+      "splinePubkey": "EzgvWVg2GjJneKagsrpHWy4s2rkNymoAzUS94rNPGjWJ",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "CRDO",
+      "assetId": 112,
+      "marketStatus": "active",
+      "marketPubkey": "42NUzmtWsAEAnhL5dBBPgoSeHPc7qYij8mVvCCTtSEJq",
+      "splinePubkey": "E3iZWNHjtKnk2txeehaj2mGLVpVQaEkuDZZci1YfTqnE",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "BABA",
+      "assetId": 65,
+      "marketStatus": "active",
+      "marketPubkey": "2DEhy1RRi9LmPbsQKrX5mvbL7iwBB3xECzwvhy1fGYH2",
+      "splinePubkey": "3UbUxp4vWWKdbunApyEzaZGG9geab6To6hgPDWKPqjdQ",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "SILVER",
+      "assetId": 131099,
+      "marketStatus": "active",
+      "marketPubkey": "GD4XZsTfAbjromE1zac61AUAhyfXhwFa8soBmUo59WqB",
+      "splinePubkey": "AzLaPv4LcFAMBz1zNaSuFq1nY5tN74tRM8KmSPdwkVWS",
+      "tickSize": 10,
+      "baseLotsDecimals": 2,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "ORCA",
+      "assetId": 96,
+      "marketStatus": "active",
+      "marketPubkey": "Cm5wBBtANNaMVjujv7pvzFnKNSDeqeQ5DfnnjnuehX62",
+      "splinePubkey": "2rueSrdyKJVS6LtYswNSFF7XpREqKrPQNeCVQk3xQ8WB",
+      "tickSize": 10,
+      "baseLotsDecimals": 1,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "GOLD",
+      "assetId": 65556,
+      "marketStatus": "active",
+      "marketPubkey": "7B7hDscDNBGFpNGypFygoiANCpdM3JR2PY3JbvPvQtmk",
+      "splinePubkey": "4Xf7mkyTyWfiWnRo4oHjfwopSF46aLk8XciWotfG8voB",
+      "tickSize": 100,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": true
+    },
+    {
+      "symbol": "MRVL",
+      "assetId": 70,
+      "marketStatus": "active",
+      "marketPubkey": "754w7t2WUzYy7urG7TMKPjJ9QXHQQaN2XtGfYyLBYZjG",
+      "splinePubkey": "4gNXFPq4VpV2bYJP5PR72K6HVgZ492WEqZfTWUEYj7Ge",
+      "tickSize": 10,
+      "baseLotsDecimals": 3,
+      "isolatedOnly": false
+    },
+    {
+      "symbol": "XLM",
+      "assetId": 37,
+      "marketStatus": "active",
+      "marketPubkey": "AXewQALSfgppjhfsZ6w5pqV7wNR5ShDRXPPTy7yx7yuE",
+      "splinePubkey": "CFocmzoNqtUwAKk7Ctw8uzZgQrzTjancigkXSV95Mb9K",
+      "tickSize": 10,
+      "baseLotsDecimals": 0,
+      "isolatedOnly": false
+    }
+  ],
+  "fixtureNote": "Sanitized structural subset. Descriptions, image URLs, and bulky risk matrices omitted.",
+  "metadataVerification": "LIVE_READ_ONLY"
+}

@@ -1,0 +1,31 @@
+# Trust model
+
+Eventual policies are enforced by the backend. They are not cryptographically enforced by Phoenix, and the system is not trustless. A delegate credential can permit actions beyond the immutable signed policy.
+
+## Native authority
+
+The local capability suite demonstrated that a native child delegate can transfer collateral to the owner's parent account even when collateral sweep is disabled. It rejected the tested direct withdrawal and preference edit. Permissionless sweeps become possible when the owner enables them. Parent synchronization resets the child's sweep preference, so owner setup must restore the preference after synchronization and read it back. Collateral swaps remain unverified.
+
+A dedicated child account limits the tested position's collateral source. It is not a blanket proof of custody isolation, liquidation isolation, cross-market isolation, or restricted delegate capabilities. See the [exact evidence](integration-validation.md).
+
+## Owner authorization
+
+Authentication uses a domain-bound, expiring, single-use Ed25519 message. An authenticated session can save drafts and immutable index versions. Authentication does not grant trading authority.
+
+Policy authorization binds a versioned canonical document containing the owner, account, thesis, policy, nonce, and expiry. The signed message shows its SHA-256 hash and full canonical document. Policy edits require a draft or paused thesis and a fresh signature. Policy approval does not prove the account belongs to the owner and does not initialize or delegate an account in this build.
+
+The policy explicitly chooses whether already-authorized reduce-only exits may continue after expiry. If false, expiry stops exits too. Entry notional and frequency limits do not block authorized risk reduction. These rules are validated in pure domain tests; no live executor runs them.
+
+Revocation must stop delegated execution and warn that an open position can remain unmanaged. The local suite proves owner rotation rejects a subsequent delegated order. The application does not offer an on-chain revocation button because live account mappings and delegation have not been verified. Signing out ends the web session and does not revoke Phoenix authority.
+
+## Credentials and storage
+
+Delegate encryption uses AES-256-GCM with owner, thesis, and account as authenticated associated data. A 32-byte master key stays outside SQLite. Ciphertext integrity and context mismatch are tested. A compromised API process that can read the master key can use delegates, so server hardening and credential protection remain part of the trust model.
+
+The API stores session hashes instead of plaintext tokens. Session cookies are HttpOnly and SameSite Strict, with Secure enabled for HTTPS. Public API access is limited to market observations, metadata, and status. Index histories and wallet records are owner-scoped. Avoid exposing API ports or database files to the public internet.
+
+Simulation has a separate database mode identity and the live collector refuses simulation storage. The browser sandbox has no persistence or transaction route. Probe fixtures are historical evidence, including local VM fills, and are never imported as live data.
+
+## Current safety boundary
+
+The live application cannot arm or submit an order. An environment variable cannot unlock it. Before an executor is introduced, validate live identity/delegation/preferences, lot conversions, price bounds, current position and margin, required signers, signed-byte persistence, finality, and account-specific fills. Resolve uncertain transactions before any replacement. Authorization for a wallet, amounts, and test scope must be explicit; an environment flag alone is insufficient.

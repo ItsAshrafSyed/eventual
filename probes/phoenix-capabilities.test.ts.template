@@ -1,0 +1,143 @@
+import { AccountRole, createKeyPairSignerFromPrivateKeyBytes, address, getSignatureFromTransaction, getTransactionEncoder, getCompiledTransactionMessageDecoder } from '@solana/kit';
+import { FailedTransactionMetadata } from 'litesvm';
+import { expect, test } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { buildRegisterTraderIxResolved, buildSyncParentToChildIxResolved, buildTransferCollateralIxResolved,
+  buildTransferCollateralChildToParentIxResolved, buildDelegateTraderIxResolved, buildPlaceMarketOrderIxResolved,
+  buildMarketOrderPacketFromMarketParams, buildWithdrawFundsIxResolved, buildUpdateTraderPreferenceBitsIx,
+  TraderPreferenceToggleTarget, OrderFlags, Side, getPhoenixTraderSubaccountAddress,
+  type Authority, type TraderAddress,
+} from '../src';
+import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetMarketParams,
+  buildSdkLocalnetWithdrawInput, buildSdkLocalnetTransaction, sdkLocalnetSeedBytes,
+  readSdkLocalnetEffectiveTraderState, readSdkLocalnetEffectiveTraderPosition, readSdkLocalnetTrader,
+  type SdkLocalnetSigners, type SdkLocalnetInstruction,
+} from './test-harness/litesvm';
+
+test('Eventual native delegation capability experiment, local VM only', async () => {
+  const records: unknown[] = [];
+  let completed = false;
+  try {
+    const context = await createSdkLocalnetContext();
+    const owner = context.getActor('taker0');
+    const parent = owner.traderAccount as TraderAddress;
+    const seed = 'eventual-local-fixture-delegate';
+    const delegate = await createKeyPairSignerFromPrivateKeyBytes(sdkLocalnetSeedBytes(seed, context.fixture));
+    const airdrop = context.vm.airdrop(address(delegate.address), 10_000_000_000n as never);
+    expect(airdrop).not.toBeInstanceOf(FailedTransactionMetadata);
+    const signers: SdkLocalnetSigners = { all: [...context.signers.all, delegate],
+      bySeed: new Map(context.signers.bySeed).set(seed, delegate),
+      byName: new Map(context.signers.byName).set(seed, delegate),
+      byAddress: new Map(context.signers.byAddress).set(delegate.address, delegate) };
+    const original = buildSdkLocalnetPlaceOrderContext(context, { actorName: owner.name, symbol: 'BTC' });
+    const exchange = original.exchange;
+    const authority = owner.pubkey as Authority;
+    const child = await getPhoenixTraderSubaccountAddress({ authority, traderPdaIndex: 0, subaccountIndex: 1, phoenixProgramAddress: exchange.phoenixProgramAddress });
+    const trader = { authority, positionAuthority: delegate.address as Authority, traderAccount: child };
+    function state() {
+      const account = context.vm.getAccount(address(child));
+      if (!account || !('data' in account)) return { child: null };
+      return {
+        parentCollateral: readSdkLocalnetEffectiveTraderState(context, parent).state.quoteLotCollateral,
+        childCollateral: readSdkLocalnetEffectiveTraderState(context, child).state.quoteLotCollateral,
+        parentBaseLots: readSdkLocalnetEffectiveTraderPosition(context, parent, 0)?.position.baseLotPosition ?? 0n,
+        childBaseLots: readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n,
+        childPosition: readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position ?? null,
+        childHeader: readSdkLocalnetTrader(context, child),
+      };
+    }
+    async function execute(label: string, instruction: SdkLocalnetInstruction, feePayerSeed: string, ownerMustSign: boolean | null) {
+      const before = state();
+      context.vm.expireBlockhash();
+      const tx = await buildSdkLocalnetTransaction(context.vm, signers, [instruction], { feePayerSeed });
+      const requiredSigners = Object.keys(tx.signatures);
+      if (ownerMustSign === true) expect(requiredSigners).toContain(owner.pubkey);
+      if (ownerMustSign === false) {
+        expect(requiredSigners).not.toContain(owner.pubkey);
+        expect(requiredSigners).toContain(delegate.address);
+      }
+      const simulation = context.vm.simulateTransaction(tx);
+      const accepted = !(simulation instanceof FailedTransactionMetadata);
+      const metadata = simulation.meta();
+      const logs = metadata.logs();
+      const message = getCompiledTransactionMessageDecoder().decode(tx.messageBytes);
+      const innerInstructions = metadata.innerInstructions().flatMap((group, topLevelIndex) => group.map((inner, innerIndex) => ({
+        topLevelIndex, innerIndex, stackHeight: inner.stackHeight(), programId: message.staticAccounts[inner.instruction().programIdIndex()],
+        dataBase64: Buffer.from(inner.instruction().data()).toString('base64'),
+      })));
+      if (accepted) expect(context.vm.sendTransaction(tx)).not.toBeInstanceOf(FailedTransactionMetadata);
+      records.push({ label, evidenceLevel: 'LOCAL_LITESVM', accepted, requiredSigners,
+        signature: getSignatureFromTransaction(tx), signedTransactionBase64: Buffer.from(getTransactionEncoder().encode(tx)).toString('base64'),
+        instruction: { accounts: instruction.accounts, dataBase64: Buffer.from(instruction.data).toString('base64') },
+        error: accepted ? null : simulation.err().toString(), logs, innerInstructions, before, after: state() });
+      return accepted;
+    }
+    expect(await execute('owner-register-child', buildRegisterTraderIxResolved({ exchange, trader: { payer: authority, authority, traderAccount: child }, maxPositions: 1n, traderPdaIndex: 0, traderSubaccountIndex: 1, disableCollateralSweep: true }), owner.seed, true)).toBe(true);
+    expect(readSdkLocalnetTrader(context, child).disableCollateralSweep).toBe(true);
+    expect(readSdkLocalnetTrader(context, child).disablePositionAuthoritySwap).toBe(true);
+    expect(await execute('owner-sync-parent-capabilities', buildSyncParentToChildIxResolved({ exchange, trader: { authority, parentTraderAccount: parent, childTraderAccount: child } }), owner.seed, true)).toBe(true);
+    expect(await execute('owner-restore-preferences-after-sync', buildUpdateTraderPreferenceBitsIx({ traderWallet: authority, traderAccount: child,
+      toggles: [{ target: TraderPreferenceToggleTarget.CollateralSweep, set: false }, { target: TraderPreferenceToggleTarget.PositionAuthoritySwap, set: false }] }), owner.seed, true)).toBe(true);
+    expect(readSdkLocalnetTrader(context, child).disableCollateralSweep).toBe(true);
+    expect(readSdkLocalnetTrader(context, child).disablePositionAuthoritySwap).toBe(true);
+    expect(await execute('owner-fund-child', buildTransferCollateralIxResolved({ exchange, trader: { authority, srcTraderAccount: parent, dstTraderAccount: child }, amount: 1_000_000n }), owner.seed, true)).toBe(true);
+    expect(await execute('owner-native-delegate', buildDelegateTraderIxResolved({ exchange, trader: { authority, traderAccount: child }, newPositionAuthority: delegate.address }), owner.seed, true)).toBe(true);
+    expect(readSdkLocalnetTrader(context, child).positionAuthority).toBe(delegate.address);
+    const marketParams = buildSdkLocalnetMarketParams(context, 'BTC');
+    function order(side: Side, baseUnits: string, reduceOnly = false, account = child) {
+      return buildPlaceMarketOrderIxResolved({ ...original, trader: { ...trader, traderAccount: account },
+        orderPacket: buildMarketOrderPacketFromMarketParams({ side, baseUnits, minBaseUnitsToFill: '0', priceLimitUsd: side === Side.Bid ? '101000' : '99000', orderFlags: reduceOnly ? OrderFlags.ReduceOnly : OrderFlags.None }, marketParams) });
+    }
+    const parentBeforeIsolatedAttempt = readSdkLocalnetEffectiveTraderState(context, parent).state.quoteLotCollateral;
+    expect(await execute('delegate-entry-insufficient-child-margin', order(Side.Bid, '0.01'), seed, false)).toBe(false);
+    expect(readSdkLocalnetEffectiveTraderState(context, parent).state.quoteLotCollateral).toBe(parentBeforeIsolatedAttempt);
+    expect(readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
+    expect(await execute('owner-top-up-child', buildTransferCollateralIxResolved({ exchange, trader: { authority, srcTraderAccount: parent, dstTraderAccount: child }, amount: 1_999_000_000n }), owner.seed, true)).toBe(true);
+    expect(await execute('delegate-entry', order(Side.Bid, '0.01'), seed, false)).toBe(true);
+    const enteredLots = readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n;
+    expect(enteredLots).toBeGreaterThan(0n);
+    expect(readSdkLocalnetEffectiveTraderPosition(context, parent, 0)).toBeNull();
+    expect(await execute('delegate-reduce-only-reduction', order(Side.Ask, '0.004', true), seed, false)).toBe(true);
+    const reducedLots = readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n;
+    expect(reducedLots).toBeGreaterThan(0n);
+    expect(reducedLots).toBeLessThan(enteredLots);
+    expect(await execute('delegate-reduce-only-close', order(Side.Ask, '0.006', true), seed, false)).toBe(true);
+    expect(readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
+    await execute('delegate-reduce-only-cannot-reverse-flat', order(Side.Ask, '0.01', true), seed, false);
+    expect(readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
+    expect(await execute('delegate-parent-order-not-delegated', order(Side.Bid, '0.01', false, parent), seed, false)).toBe(false);
+    // Capability probes record acceptance as evidence, not as a desired custody guarantee.
+    const withdraw = buildSdkLocalnetWithdrawInput(context, { actorName: owner.name, amount: 1n });
+    await execute('delegate-withdraw-attempt', buildWithdrawFundsIxResolved({ exchange: withdraw.exchange,
+      trader: { authority: delegate.address as Authority, traderAccount: child, destinationTokenAccount: withdraw.trader.phoenixTokenAccount }, amount: 1n }), seed, false);
+    await execute('delegate-child-to-parent-transfer', buildTransferCollateralIxResolved({ exchange,
+      trader: { authority, positionAuthority: delegate.address as Authority, srcTraderAccount: child, dstTraderAccount: parent }, amount: 1n }), seed, false);
+    const beforeDisabledSweep = readSdkLocalnetEffectiveTraderState(context, child).state.quoteLotCollateral;
+    await execute('permissionless-sweep-disabled', buildTransferCollateralChildToParentIxResolved({ exchange,
+      trader: { authority, childTraderAccount: child, parentTraderAccount: parent } }), seed, false);
+    expect(readSdkLocalnetEffectiveTraderState(context, child).state.quoteLotCollateral).toBe(beforeDisabledSweep);
+    const delegateSignedSweep = buildTransferCollateralChildToParentIxResolved({ exchange,
+      trader: { authority, positionAuthority: delegate.address as Authority, childTraderAccount: child, parentTraderAccount: parent } });
+    await execute('delegate-signed-sweep-disabled', { ...delegateSignedSweep, accounts: delegateSignedSweep.accounts.map(account =>
+      account.address === delegate.address ? { ...account, role: AccountRole.READONLY_SIGNER } : account) }, seed, false);
+    await execute('delegate-preference-change-attempt', buildUpdateTraderPreferenceBitsIx({ traderWallet: delegate.address as Authority, traderAccount: child,
+      toggles: [{ target: TraderPreferenceToggleTarget.CollateralSweep, set: true }, { target: TraderPreferenceToggleTarget.PositionAuthoritySwap, set: true }] }), seed, false);
+    expect(await execute('owner-restore-preferences-before-revoke', buildUpdateTraderPreferenceBitsIx({ traderWallet: authority, traderAccount: child,
+      toggles: [{ target: TraderPreferenceToggleTarget.CollateralSweep, set: false }, { target: TraderPreferenceToggleTarget.PositionAuthoritySwap, set: false }] }), owner.seed, true)).toBe(true);
+    expect(await execute('owner-fund-before-revocation-test', buildTransferCollateralIxResolved({ exchange,
+      trader: { authority, srcTraderAccount: parent, dstTraderAccount: child }, amount: 2_000_000_000n }), owner.seed, true)).toBe(true);
+    expect(await execute('owner-revoke-native-delegate', buildDelegateTraderIxResolved({ exchange, trader: { authority, traderAccount: child }, newPositionAuthority: address(owner.pubkey) }), owner.seed, true)).toBe(true);
+    expect(readSdkLocalnetTrader(context, child).positionAuthority).toBe(owner.pubkey);
+    expect(await execute('revoked-delegate-entry-rejected', order(Side.Bid, '0.01'), seed, false)).toBe(false);
+    expect(await execute('owner-enable-sweep', buildUpdateTraderPreferenceBitsIx({ traderWallet: authority, traderAccount: child,
+      toggles: [{ target: TraderPreferenceToggleTarget.CollateralSweep, set: true }] }), owner.seed, true)).toBe(true);
+    await execute('permissionless-sweep-enabled', buildTransferCollateralChildToParentIxResolved({ exchange,
+      trader: { authority, childTraderAccount: child, parentTraderAccount: parent } }), seed, false);
+    completed = true;
+  } finally {
+    const output = process.env.EVENTUAL_PROBE_RESULT;
+    if (output) writeFileSync(output, JSON.stringify({ probe: 'phoenix-native-capability-suite', checkedAt: new Date().toISOString(),
+      completed, verification: 'LOCAL_LITESVM_ONLY', externalTransactionsSubmitted: 0,
+      unresolved: ['Collateral swap requires a valid spot-collateral fixture and is not exercised.', 'No live wallet or live thesis account was used.', 'Local fills are in protocol CPI events and state. API reconciliation of these local signatures is not possible.'], records }, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
+  }
+}, 120_000);

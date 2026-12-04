@@ -1,0 +1,29 @@
+{
+  "probe": "phoenix-litesvm-preflight",
+  "checkedAt": "2026-12-04T02:21:43.494Z",
+  "runtime": "v26.9.0",
+  "litesvmVersion": "1.4.1",
+  "vmInitialized": true,
+  "checks": [
+    {
+      "program": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "variable": "RISE_SDK_LOCALNET_ETERNAL_SO",
+      "status": "LOADED_ONLY",
+      "sha256": "de072ffb995179fc20629f9eed1537ae43e02521edc0cba3d4c724d2409f4698",
+      "bytes": 3624048
+    },
+    {
+      "program": "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+      "variable": "RISE_SDK_LOCALNET_EMBER_SO",
+      "status": "LOADED_ONLY",
+      "sha256": "cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0",
+      "bytes": 91480
+    }
+  ],
+  "delegation": "NOT_VERIFIED",
+  "isolation": "NOT_VERIFIED",
+  "transactionsSubmitted": 0,
+  "phoenixTransactionsSimulated": 0,
+  "blocker": null,
+  "nextProbe": "run-phoenix-vm.mjs executes the separate capability suite. This file only checks native VM initialization and artifact loading."
+}

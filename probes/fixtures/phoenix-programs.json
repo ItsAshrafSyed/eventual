@@ -1,0 +1,30 @@
+{
+  "probe": "phoenix-public-program-dump",
+  "checkedAt": "2026-12-04T02:10:35.947Z",
+  "verification": "LIVE_READ_ONLY_ARTIFACT_FETCH",
+  "rpc": "[explicit configured RPC, redacted]",
+  "transactionsSubmitted": 0,
+  "note": "Production artifacts. Compatibility with upstream localnet setup is not established.",
+  "results": [
+    {
+      "name": "phoenix_eternal",
+      "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "programDataAddress": "B5ayDaz9HegiNZqYeBtcFqfZBVSGwjB2CJgHshoSfMQg",
+      "readSlot": 477200859,
+      "deployedSlot": "476706611",
+      "bytes": 3624048,
+      "sha256": "de072ffb995179fc20629f9eed1537ae43e02521edc0cba3d4c724d2409f4698",
+      "output": "/tmp/eventual-phoenix-programs/phoenix_eternal.so"
+    },
+    {
+      "name": "phoenix_ember_program",
+      "programId": "EMBERpYNE6ehWmXymZZS2skiFmCa9V5dp14e1iduM5qy",
+      "programDataAddress": "FMQDVS8VXVWiDDpLce8XBC7UyUqye4x6nFABARvoKkjS",
+      "readSlot": 477200862,
+      "deployedSlot": "395020704",
+      "bytes": 91480,
+      "sha256": "cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0",
+      "output": "/tmp/eventual-phoenix-programs/phoenix_ember_program.so"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-12-04T02:21:05.602Z",
+  "verification": "LIVE_READ_ONLY_RPC_CONFIRMED",
+  "signature": "3pnm3eJdcEBKqCnLU78VRCGeuPdVrS1tTMj7vJymeGiZxpJpMxhF8EuSvgxNhkR9vy5mupe8378RHoyLpWBZvvi3",
+  "httpStatus": 200,
+  "found": true,
+  "slot": 477200237,
+  "blockTime": 1796350101,
+  "transactionError": null,
+  "version": "legacy",
+  "containsPhoenixProgram": true,
+  "scope": "Public market fill, not an Eventual execution",
+  "externalTransactionsSubmitted": 0
+}

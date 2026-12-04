@@ -1,0 +1,18 @@
+CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS challenges (id TEXT PRIMARY KEY, owner TEXT NOT NULL, message TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER);
+CREATE INDEX IF NOT EXISTS challenges_owner ON challenges(owner, expires_at);
+CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, owner TEXT NOT NULL, expires_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS indexes (id TEXT NOT NULL, version INTEGER NOT NULL, owner TEXT NOT NULL, definition TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(id, version));
+CREATE TABLE IF NOT EXISTS theses (id TEXT PRIMARY KEY, owner TEXT NOT NULL, definition TEXT NOT NULL, state TEXT NOT NULL, actual_position_lots TEXT NOT NULL DEFAULT '0', entry_filled INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS policies (thesis_id TEXT NOT NULL REFERENCES theses(id), version INTEGER NOT NULL, document TEXT NOT NULL, hash TEXT NOT NULL UNIQUE, signature TEXT, created_at INTEGER NOT NULL, PRIMARY KEY(thesis_id, version));
+CREATE TABLE IF NOT EXISTS policy_reviews (id TEXT PRIMARY KEY, thesis_id TEXT NOT NULL REFERENCES theses(id), owner TEXT NOT NULL, document TEXT NOT NULL, hash TEXT NOT NULL, message TEXT NOT NULL, nonce TEXT NOT NULL UNIQUE, expires_at INTEGER NOT NULL, used_at INTEGER);
+CREATE TABLE IF NOT EXISTS accounts (thesis_id TEXT PRIMARY KEY REFERENCES theses(id), owner TEXT NOT NULL, account TEXT NOT NULL UNIQUE, delegate_public_key TEXT NOT NULL UNIQUE, verified_at INTEGER);
+CREATE TABLE IF NOT EXISTS credentials (thesis_id TEXT PRIMARY KEY REFERENCES accounts(thesis_id), ciphertext TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS markets (market_id TEXT PRIMARY KEY, metadata TEXT NOT NULL, received_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS observations (id INTEGER PRIMARY KEY, key TEXT NOT NULL, source TEXT NOT NULL, value TEXT NOT NULL, provider_at INTEGER, received_at INTEGER NOT NULL, valid INTEGER NOT NULL, reason TEXT);
+CREATE INDEX IF NOT EXISTS observations_key_time ON observations(key, received_at);
+CREATE TABLE IF NOT EXISTS rule_claims (thesis_id TEXT NOT NULL REFERENCES theses(id), policy_version INTEGER NOT NULL, rule_id TEXT NOT NULL, claimed_at INTEGER NOT NULL, PRIMARY KEY(thesis_id, policy_version, rule_id));
+CREATE TABLE IF NOT EXISTS attempts (id TEXT PRIMARY KEY, thesis_id TEXT NOT NULL REFERENCES theses(id), account TEXT NOT NULL, policy_version INTEGER NOT NULL, rule_id TEXT NOT NULL, status TEXT NOT NULL, signed_bytes BLOB, transaction_id TEXT UNIQUE, blockhash TEXT, last_valid_block_height TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS attempts_unresolved_account ON attempts(account) WHERE status IN ('PREPARED','SUBMITTED','UNCERTAIN','RECONCILING');
+CREATE TABLE IF NOT EXISTS fills (id TEXT PRIMARY KEY, attempt_id TEXT NOT NULL REFERENCES attempts(id), transaction_id TEXT NOT NULL, event_index INTEGER NOT NULL, base_lots TEXT NOT NULL, price_ticks TEXT NOT NULL, confirmed_at INTEGER NOT NULL, UNIQUE(transaction_id, event_index));
+CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, thesis_id TEXT REFERENCES theses(id), kind TEXT NOT NULL, detail TEXT NOT NULL, created_at INTEGER NOT NULL);

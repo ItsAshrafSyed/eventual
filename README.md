@@ -1,0 +1,59 @@
+# Eventual
+
+Trade your thesis, not just the price.
+
+A Phoenix perpetuals thesis workspace with real Jupiter probabilities, immutable prediction indexes, signed off-chain policies, and persistent condition monitoring. Live arming and execution are deliberately disabled. See the [integration report](docs/integration-validation.md) for exact local and live read-only evidence.
+
+## Run locally
+
+Use Node 24.10 or newer and pnpm 12.5.1. Tested with Node 26.9.0 on macOS arm64. No wallet is needed to browse real market data or use the condition sandbox.
+
+```sh
+pnpm install --frozen-lockfile
+cp .env.example .env
+pnpm dev
+```
+
+Open http://localhost:3000. One Hono process owns the API, collectors, worker, and SQLite connection. Next.js serves the frontend and proxies API requests. Development uses polling for Next.js file changes to avoid macOS watcher limits. Restart `pnpm dev` after backend changes.
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm start
+```
+
+`pnpm start` serves the production build plus the API. `pnpm start:api` and `pnpm start:web` can be managed independently. Keep only one API process per database. Stop the development server before production startup on the same ports.
+
+## Configuration and persistence
+
+Copy `.env.example` and set `APP_ORIGIN` to the exact browser origin, without a trailing slash. Wallet authentication rejects another origin. Next.js and the API both read this root environment file. Set API_PORT before building and keep it unchanged at startup, because the production proxy is part of the build. A Wallet Standard Solana wallet with message signing is required to save private drafts and indexes. Authentication and policy approval sign messages, never transactions.
+
+Jupiter keys stay in `JUPITER_API_KEY` on the server. Keyless discovery is supported, with one shared scheduler limited to one request every 2.2 seconds. A large watchlist cannot maintain five-second updates within this budget. Unknown or stale signals stay visibly unknown. There is no provider fallback.
+
+Set `PHOENIX_API_URL` for Phoenix public data and `SOLANA_RPC_URL` for explicit read-only RPC probes. The app does not submit transactions. There is no environment flag that enables trading.
+
+SQLite defaults to `data/eventual.sqlite`. Four migrations apply transactionally at startup. WAL, foreign keys, a busy timeout, and restrictive file permissions are enabled. Use one persistent volume on a VPS or Railway and mount its directory, including WAL files. Set `DATABASE_PATH` to that volume. Back up with SQLite's backup facility or stop the API before copying the database and its sidecars. Do not put the database on ephemeral storage.
+
+Bind the API to `127.0.0.1` behind Next.js by default. `API_HOST=0.0.0.0` is available for a private container network. Terminate HTTPS at a reverse proxy, route public traffic to Next.js, and keep the API and storage private. Set `APP_ORIGIN` to the HTTPS origin. The session cookie becomes Secure for HTTPS origins. Run one API replica.
+
+`DELEGATE_MASTER_KEY` must decode to 32 random bytes when the delegate-vault functions are used. Store it in a platform secret outside SQLite and back it up separately. No delegate key creation or live account setup is exposed by this build. Never enter an owner private key or recovery phrase.
+
+## What runs
+
+- Phoenix metadata and SDK mark streams with stale detection, invalid-on-disconnect behavior, slot replay checks, and reconnect attempts.
+- Jupiter discovery/search, two-sided midpoint validation, shared scheduling, caching, backoff, and observation storage.
+- Integer index scores, immutable versions, AND/OR groups, levels and momentum, with unknown semantics and freshness checks.
+- Wallet challenges, replay protection, sessions, private drafts, immutable signed policy documents, and audit history.
+- A two-second worker that persists condition evaluations. It never claims or submits an order.
+- Durable rule identities, account uniqueness, unresolved-attempt locks, encrypted credential functions, and restart marking for reconciliation. These storage protections are not a functioning live executor.
+- A browser-only condition sandbox. Its synthetic observations never enter live SQLite or collectors.
+
+## Execution gate
+
+Local LiteSVM tests demonstrate native delegate entry, reduce-only reduction and close, child-margin separation, and revocation using public deployed program binaries. These are local VM results. Public fills belong to other traders, not Eventual accounts.
+
+Collateral swap capabilities and live Eventual account identity, trader state, account-specific fill reconciliation, finality, transaction submission uncertainty, and sustained reconnect recovery remain unverified. The application has no live submission implementation. Completing those integrations requires a verified adapter and explicit owner authorization for the wallet, amounts, and test scope before any real-money transaction.
+
+Read the [trust model](docs/trust-model.md), [server contracts](docs/server.md), [architecture](docs/architecture.md), [verification status](docs/verification.md), and [demo walkthrough](docs/demo.md).

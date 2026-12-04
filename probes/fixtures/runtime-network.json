@@ -1,0 +1,418 @@
+{
+  "runtime": "v26.9.0",
+  "platform": "darwin",
+  "arch": "arm64",
+  "checkedAt": "2026-12-04T02:26:08.517Z",
+  "region": "Actual process issued these requests; geographical egress country is not verified",
+  "apiKeyConfigured": false,
+  "intervalMs": 2200,
+  "transactionsSubmitted": 0,
+  "providerTimestamp": "No quote timestamp returned; HTTP Date is not a quote timestamp",
+  "results": [
+    {
+      "name": "jupiter-discovery",
+      "url": "https://api.jup.ag/prediction/v1/events?filter=trending&includeMarkets=true&start=0&end=1",
+      "receivedAt": "2026-12-04T02:25:55.374Z",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "date": "Fri, 04 Dec 2026 02:25:55 GMT",
+        "x-ratelimit-current": "4",
+        "x-ratelimit-remaining": "96",
+        "x-ratelimit-reset": "1796351159"
+      },
+      "body": {
+        "eventCount": 1,
+        "events": [
+          {
+            "eventId": "POLY-30829",
+            "metadata": {
+              "title": "Democratic Presidential Nominee 2028"
+            },
+            "markets": [
+              {
+                "marketId": "POLY-559661",
+                "title": "Jon Ossoff",
+                "status": "open",
+                "result": null,
+                "resolveAt": null,
+                "closeTime": 1857272340,
+                "pricing": {
+                  "buyYesPriceUsd": 227000,
+                  "sellYesPriceUsd": 226000,
+                  "buyNoPriceUsd": 774000,
+                  "sellNoPriceUsd": 773000
+                }
+              },
+              {
+                "marketId": "POLY-559653",
+                "title": "Alexandria Ocasio-Cortez",
+                "status": "open",
+                "result": null,
+                "resolveAt": null,
+                "closeTime": 1857272340,
+                "pricing": {
+                  "buyYesPriceUsd": 171000,
+                  "sellYesPriceUsd": 170000,
+                  "buyNoPriceUsd": 830000,
+                  "sellNoPriceUsd": 829000
+                }
+              },
+              {
+                "marketId": "POLY-559652",
+                "title": "Gavin Newsom",
+                "status": "open",
+                "result": null,
+                "resolveAt": null,
+                "closeTime": 1857272340,
+                "pricing": {
+                  "buyYesPriceUsd": 88000,
+                  "sellYesPriceUsd": 87000,
+                  "buyNoPriceUsd": 913000,
+                  "sellNoPriceUsd": 912000
+                }
+              }
+            ],
+            "marketCount": 58
+          }
+        ]
+      }
+    },
+    {
+      "name": "jupiter-market",
+      "url": "https://api.jup.ag/prediction/v1/markets/POLY-559661",
+      "receivedAt": "2026-12-04T02:25:57.535Z",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "date": "Fri, 04 Dec 2026 02:25:57 GMT",
+        "x-ratelimit-current": "6",
+        "x-ratelimit-remaining": "94",
+        "x-ratelimit-reset": "1796351159"
+      },
+      "body": {
+        "marketId": "POLY-559661",
+        "title": "Jon Ossoff",
+        "status": "open",
+        "result": null,
+        "resolveAt": null,
+        "closeTime": 1857272340,
+        "pricing": {
+          "buyYesPriceUsd": 227000,
+          "sellYesPriceUsd": 226000,
+          "buyNoPriceUsd": 774000,
+          "sellNoPriceUsd": 773000
+        }
+      }
+    },
+    {
+      "name": "jupiter-orderbook",
+      "url": "https://api.jup.ag/prediction/v1/orderbook/POLY-559661",
+      "receivedAt": "2026-12-04T02:25:59.630Z",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json",
+        "date": "Fri, 04 Dec 2026 02:25:59 GMT",
+        "x-ratelimit-current": "6",
+        "x-ratelimit-remaining": "94",
+        "x-ratelimit-reset": "1796351161"
+      },
+      "body": {
+        "yes": {
+          "levelCount": 79,
+          "lowest": [
+            [
+              0,
+              607318.6
+            ],
+            [
+              0,
+              2017.12
+            ],
+            [
+              0,
+              1333.32
+            ]
+          ],
+          "highest": [
+            [
+              22,
+              3387
+            ],
+            [
+              22,
+              1007.54
+            ],
+            [
+              23,
+              45.88
+            ]
+          ]
+        },
+        "no": {
+          "levelCount": 136,
+          "lowest": [
+            [
+              0,
+              10224009.79
+            ],
+            [
+              0,
+              3011008.65
+            ],
+            [
+              0,
+              75916.64
+            ]
+          ],
+          "highest": [
+            [
+              77,
+              283.32
+            ],
+            [
+              77,
+              21
+            ],
+            [
+              77,
+              1623.57
+            ]
+          ]
+        },
+        "yes_dollars": {
+          "levelCount": 79,
+          "lowest": [
+            [
+              "0.0010",
+              607318.6
+            ],
+            [
+              "0.0020",
+              2017.12
+            ],
+            [
+              "0.0030",
+              1333.32
+            ]
+          ],
+          "highest": [
+            [
+              "0.2200",
+              3387
+            ],
+            [
+              "0.2210",
+              1007.54
+            ],
+            [
+              "0.2260",
+              45.88
+            ]
+          ]
+        },
+        "no_dollars": {
+          "levelCount": 136,
+          "lowest": [
+            [
+              "0.0010",
+              10224009.79
+            ],
+            [
+              "0.0020",
+              3011008.65
+            ],
+            [
+              "0.0030",
+              75916.64
+            ]
+          ],
+          "highest": [
+            [
+              "0.7710",
+              283.32
+            ],
+            [
+              "0.7720",
+              21
+            ],
+            [
+              "0.7730",
+              1623.57
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "jupiter-search",
+      "url": "https://api.jup.ag/prediction/v1/events/search?query=bitcoin&limit=1",
+      "receivedAt": "2026-12-04T02:26:01.943Z",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "date": "Fri, 04 Dec 2026 02:26:01 GMT",
+        "x-ratelimit-current": "7",
+        "x-ratelimit-remaining": "93",
+        "x-ratelimit-reset": "1796351165"
+      },
+      "body": {
+        "eventCount": 10,
+        "events": [
+          {
+            "eventId": "POLY-1498427",
+            "metadata": {
+              "title": "Bitcoin Up or Down - December 3, 9:15PM-9:30PM ET"
+            },
+            "markets": [],
+            "marketCount": 0
+          },
+          {
+            "eventId": "POLY-1498443",
+            "metadata": {
+              "title": "Bitcoin Up or Down - December 3, 9:25PM-9:30PM ET"
+            },
+            "markets": [],
+            "marketCount": 0
+          },
+          {
+            "eventId": "POLY-36173",
+            "metadata": {
+              "title": "When will Bitcoin hit $150k?"
+            },
+            "markets": [],
+            "marketCount": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "jupiter-event-detail",
+      "url": "https://api.jup.ag/prediction/v1/events/POLY-1498427",
+      "receivedAt": "2026-12-04T02:26:04.127Z",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "date": "Fri, 04 Dec 2026 02:26:04 GMT",
+        "x-ratelimit-current": "9",
+        "x-ratelimit-remaining": "91",
+        "x-ratelimit-reset": "1796351165"
+      },
+      "body": {
+        "eventId": "POLY-1498427",
+        "metadata": {
+          "title": "Bitcoin Up or Down - December 3, 9:15PM-9:30PM ET"
+        },
+        "markets": [
+          {
+            "marketId": "POLY-7550516-0",
+            "title": "Up",
+            "status": "open",
+            "result": null,
+            "resolveAt": null,
+            "closeTime": 1796351400,
+            "pricing": {
+              "buyYesPriceUsd": 350000,
+              "sellYesPriceUsd": 340000,
+              "buyNoPriceUsd": 0,
+              "sellNoPriceUsd": 0
+            }
+          },
+          {
+            "marketId": "POLY-7550516-1",
+            "title": "Down",
+            "status": "open",
+            "result": null,
+            "resolveAt": null,
+            "closeTime": 1796351400,
+            "pricing": {
+              "buyYesPriceUsd": 660000,
+              "sellYesPriceUsd": 650000,
+              "buyNoPriceUsd": 0,
+              "sellNoPriceUsd": 0
+            }
+          }
+        ],
+        "marketCount": 2
+      }
+    },
+    {
+      "name": "jupiter-additional-event-detail",
+      "url": "https://api.jup.ag/prediction/v1/events/POLY-1498317",
+      "receivedAt": "2026-12-04T02:26:06.138Z",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "date": "Fri, 04 Dec 2026 02:26:06 GMT",
+        "x-ratelimit-current": "8",
+        "x-ratelimit-remaining": "92",
+        "x-ratelimit-reset": "1796351167"
+      },
+      "body": {
+        "eventId": "POLY-1498317",
+        "metadata": {
+          "title": "Bitcoin Up or Down - December 3, 8:45PM-9:00PM ET"
+        },
+        "markets": [
+          {
+            "marketId": "POLY-7550232-0",
+            "title": "Up",
+            "status": "closed",
+            "result": "no",
+            "resolveAt": "2026-12-04T02:04:07.329Z",
+            "closeTime": 1796349600,
+            "pricing": {
+              "buyYesPriceUsd": 0,
+              "sellYesPriceUsd": 0,
+              "buyNoPriceUsd": 0,
+              "sellNoPriceUsd": 0
+            }
+          },
+          {
+            "marketId": "POLY-7550232-1",
+            "title": "Down",
+            "status": "closed",
+            "result": "yes",
+            "resolveAt": "2026-12-04T02:04:07.329Z",
+            "closeTime": 1796349600,
+            "pricing": {
+              "buyYesPriceUsd": 0,
+              "sellYesPriceUsd": 0,
+              "buyNoPriceUsd": 0,
+              "sellNoPriceUsd": 0
+            }
+          }
+        ],
+        "marketCount": 2
+      }
+    },
+    {
+      "name": "jupiter-status",
+      "url": "https://api.jup.ag/prediction/v1/trading-status",
+      "receivedAt": "2026-12-04T02:26:08.325Z",
+      "status": 200,
+      "headers": {
+        "content-type": "application/json; charset=utf-8",
+        "date": "Fri, 04 Dec 2026 02:26:08 GMT",
+        "x-ratelimit-current": "8",
+        "x-ratelimit-remaining": "92",
+        "x-ratelimit-reset": "1796351169"
+      },
+      "body": {
+        "trading_active": true
+      }
+    },
+    {
+      "name": "solana-rpc-version",
+      "url": "[configured RPC, redacted]",
+      "receivedAt": "2026-12-04T02:26:08.516Z",
+      "status": 200,
+      "body": {
+        "result": {
+          "solana-core": "4.4.2",
+          "feature-set": 2681577653
+        }
+      }
+    }
+  ]
+}
