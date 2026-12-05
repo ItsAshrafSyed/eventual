@@ -73,3 +73,11 @@ try {
     env: { ...process.env, CARGO_HOME: '/tmp/eventual-cargo-home' }, stdio: ['ignore', eventFile.fd, 'inherit'],
   });
 } finally { await eventFile.close(); }
+const events = JSON.parse(await readFile(join(root, 'probes/fixtures/phoenix-local-events.json'), 'utf8'));
+for (const label of ['delegate-short-entry-quote-cap', 'delegate-long-entry-quote-cap']) {
+  const summaries = events.filter(item => item.label === label && item.event.TradeSummary).map(item => item.event.TradeSummary);
+  assert.equal(summaries.length, 1, `Expected one decoded TradeSummary for ${label}`);
+  const summary = summaries[0];
+  assert(BigInt(summary.base_lots_filled) > 0n && BigInt(summary.base_lots_filled) < 100n, `${label} must partially fill`);
+  assert(BigInt(summary.quote_lots_filled) > 0n && BigInt(summary.quote_lots_filled) <= 25_000_000n, `${label} gross quote fill exceeded cap`);
+}

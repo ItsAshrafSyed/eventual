@@ -2413,9 +2413,2233 @@
     "instructionPath": [
       0
     ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "Header": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lot_decimals": "4",
+        "prev_sequence_number_slot": "440208000",
+        "quote_lot_decimals": "6",
+        "sequence_number": "5",
+        "signer": [
+          "116",
+          "213",
+          "40",
+          "89",
+          "166",
+          "34",
+          "132",
+          "227",
+          "243",
+          "95",
+          "153",
+          "149",
+          "183",
+          "50",
+          "64",
+          "175",
+          "72",
+          "252",
+          "201",
+          "20",
+          "3",
+          "173",
+          "242",
+          "93",
+          "79",
+          "225",
+          "81",
+          "124",
+          "3",
+          "27",
+          "67",
+          "54"
+        ],
+        "tick_size": "100",
+        "trader_account": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 1,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "OrderPacket": {
+        "next_order_sequence_number": "5",
+        "order_packet": {
+          "kind": {
+            "ImmediateOrCancel": {
+              "cancel_existing": false,
+              "client_order_id": [
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              "last_valid_slot": null,
+              "match_limit": null,
+              "min_base_lots_to_fill": "0",
+              "min_quote_lots_to_fill": "0",
+              "num_base_lots": "100",
+              "num_quote_lots": "25000000",
+              "order_flags": {
+                "flags": "0"
+              },
+              "price_in_ticks": "99000",
+              "self_trade_behavior": "Abort",
+              "side": "ask"
+            }
+          }
+        },
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 2,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "2",
+        "base_lots_before": "0",
+        "funding_payment": "0",
+        "realized_pnl": "0",
+        "trader": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "virtual_quote_lots_after": "-19900000",
+        "virtual_quote_lots_before": "0"
+      }
+    },
+    "eventOrdinal": 3,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "OrderFilled": {
+        "base_lots_filled": "2",
+        "maker": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "maker_base_lot_position": "2",
+        "maker_cumulative_funding_snapshot": "0",
+        "maker_fee_rate": "50",
+        "maker_quote_lot_collateral": "10000009899005",
+        "maker_virtual_quote_lot_position": "-19900000",
+        "order_sequence_number": "18446744073709551614",
+        "price": "99500",
+        "quantity_remaining": "298",
+        "quote_lots_filled": "19900000",
+        "side": "bid"
+      }
+    },
+    "eventOrdinal": 4,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "-2",
+        "base_lots_before": "0",
+        "funding_payment": "0",
+        "realized_pnl": "0",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lots_after": "19900000",
+        "virtual_quote_lots_before": "0"
+      }
+    },
+    "eventOrdinal": 5,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "TradeSummary": {
+        "base_lot_position": "-2",
+        "base_lots_filled": "2",
+        "cumulative_funding_snapshot": "0",
+        "fee_in_quote_lots": "6965",
+        "prev_trade_sequence_number_slot": "440208000",
+        "quote_lot_collateral": "1989293035",
+        "quote_lots_filled": "19900000",
+        "side": "ask",
+        "trade_sequence_number": "4",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lot_position": "19900000"
+      }
+    },
+    "eventOrdinal": 6,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "PricesUpdated": {
+        "asset_id": "0",
+        "asset_sequence_number": "6",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "cumulative_funding_rate": null,
+        "interval_accumulator": null,
+        "new_best_ask": "100500",
+        "new_best_bid": "99500",
+        "new_exchange_perp_price": null,
+        "new_exchange_spot_price": null,
+        "new_last_trade": "99500",
+        "new_mark_price": "100000",
+        "new_mid_spot_diff_ema_ticks": "0",
+        "oracle_signer": null,
+        "prev_asset_sequence_number_slot": "440208000",
+        "settled_contribution": null
+      }
+    },
+    "eventOrdinal": 7,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "MarketSummary": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "mark_price": "100000",
+        "open_interest": "2",
+        "spot_price": "100000",
+        "total_maker_quote_lot_fees": "100995",
+        "total_taker_quote_lot_fees": "706965"
+      }
+    },
+    "eventOrdinal": 8,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-short-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3"
+  },
+  {
+    "event": {
+      "SlotContext": {
+        "slot": "440208000",
+        "timestamp": "0"
+      }
+    },
+    "eventOrdinal": 0,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "Header": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lot_decimals": "4",
+        "prev_sequence_number_slot": "440208000",
+        "quote_lot_decimals": "6",
+        "sequence_number": "6",
+        "signer": [
+          "116",
+          "213",
+          "40",
+          "89",
+          "166",
+          "34",
+          "132",
+          "227",
+          "243",
+          "95",
+          "153",
+          "149",
+          "183",
+          "50",
+          "64",
+          "175",
+          "72",
+          "252",
+          "201",
+          "20",
+          "3",
+          "173",
+          "242",
+          "93",
+          "79",
+          "225",
+          "81",
+          "124",
+          "3",
+          "27",
+          "67",
+          "54"
+        ],
+        "tick_size": "100",
+        "trader_account": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 1,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "OrderPacket": {
+        "next_order_sequence_number": "5",
+        "order_packet": {
+          "kind": {
+            "ImmediateOrCancel": {
+              "cancel_existing": false,
+              "client_order_id": [
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              "last_valid_slot": null,
+              "match_limit": null,
+              "min_base_lots_to_fill": "0",
+              "min_quote_lots_to_fill": "1",
+              "num_base_lots": "100",
+              "num_quote_lots": null,
+              "order_flags": {
+                "flags": "128"
+              },
+              "price_in_ticks": "101000",
+              "self_trade_behavior": "Abort",
+              "side": "bid"
+            }
+          }
+        },
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 2,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "0",
+        "base_lots_before": "2",
+        "funding_payment": "0",
+        "realized_pnl": "200000",
+        "trader": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "virtual_quote_lots_after": "0",
+        "virtual_quote_lots_before": "-19900000"
+      }
+    },
+    "eventOrdinal": 3,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "OrderFilled": {
+        "base_lots_filled": "2",
+        "maker": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "maker_base_lot_position": "0",
+        "maker_cumulative_funding_snapshot": "0",
+        "maker_fee_rate": "50",
+        "maker_quote_lot_collateral": "10000010098000",
+        "maker_virtual_quote_lot_position": "0",
+        "order_sequence_number": "3",
+        "price": "100500",
+        "quantity_remaining": "298",
+        "quote_lots_filled": "20100000",
+        "side": "ask"
+      }
+    },
+    "eventOrdinal": 4,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "0",
+        "base_lots_before": "-2",
+        "funding_payment": "0",
+        "realized_pnl": "-200000",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lots_after": "0",
+        "virtual_quote_lots_before": "19900000"
+      }
+    },
+    "eventOrdinal": 5,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "TradeSummary": {
+        "base_lot_position": "0",
+        "base_lots_filled": "2",
+        "cumulative_funding_snapshot": "0",
+        "fee_in_quote_lots": "7035",
+        "prev_trade_sequence_number_slot": "440208000",
+        "quote_lot_collateral": "1989086000",
+        "quote_lots_filled": "20100000",
+        "side": "bid",
+        "trade_sequence_number": "5",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lot_position": "0"
+      }
+    },
+    "eventOrdinal": 6,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "PricesUpdated": {
+        "asset_id": "0",
+        "asset_sequence_number": "7",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "cumulative_funding_rate": null,
+        "interval_accumulator": null,
+        "new_best_ask": "100500",
+        "new_best_bid": "99500",
+        "new_exchange_perp_price": null,
+        "new_exchange_spot_price": null,
+        "new_last_trade": "100500",
+        "new_mark_price": "100000",
+        "new_mid_spot_diff_ema_ticks": "0",
+        "oracle_signer": null,
+        "prev_asset_sequence_number_slot": "440208000",
+        "settled_contribution": null
+      }
+    },
+    "eventOrdinal": 7,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "MarketSummary": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "mark_price": "100000",
+        "open_interest": "0",
+        "spot_price": "100000",
+        "total_maker_quote_lot_fees": "102000",
+        "total_taker_quote_lot_fees": "714000"
+      }
+    },
+    "eventOrdinal": 8,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-short",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR"
+  },
+  {
+    "event": {
+      "SlotContext": {
+        "slot": "440208000",
+        "timestamp": "0"
+      }
+    },
+    "eventOrdinal": 0,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "Header": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lot_decimals": "4",
+        "prev_sequence_number_slot": "440208000",
+        "quote_lot_decimals": "6",
+        "sequence_number": "7",
+        "signer": [
+          "116",
+          "213",
+          "40",
+          "89",
+          "166",
+          "34",
+          "132",
+          "227",
+          "243",
+          "95",
+          "153",
+          "149",
+          "183",
+          "50",
+          "64",
+          "175",
+          "72",
+          "252",
+          "201",
+          "20",
+          "3",
+          "173",
+          "242",
+          "93",
+          "79",
+          "225",
+          "81",
+          "124",
+          "3",
+          "27",
+          "67",
+          "54"
+        ],
+        "tick_size": "100",
+        "trader_account": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 1,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "OrderPacket": {
+        "next_order_sequence_number": "5",
+        "order_packet": {
+          "kind": {
+            "ImmediateOrCancel": {
+              "cancel_existing": false,
+              "client_order_id": [
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              "last_valid_slot": null,
+              "match_limit": null,
+              "min_base_lots_to_fill": "0",
+              "min_quote_lots_to_fill": "0",
+              "num_base_lots": "100",
+              "num_quote_lots": "25000000",
+              "order_flags": {
+                "flags": "0"
+              },
+              "price_in_ticks": "101000",
+              "self_trade_behavior": "Abort",
+              "side": "bid"
+            }
+          }
+        },
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 2,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "-2",
+        "base_lots_before": "0",
+        "funding_payment": "0",
+        "realized_pnl": "0",
+        "trader": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "virtual_quote_lots_after": "20100000",
+        "virtual_quote_lots_before": "0"
+      }
+    },
+    "eventOrdinal": 3,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "OrderFilled": {
+        "base_lots_filled": "2",
+        "maker": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "maker_base_lot_position": "-2",
+        "maker_cumulative_funding_snapshot": "0",
+        "maker_fee_rate": "50",
+        "maker_quote_lot_collateral": "10000010096995",
+        "maker_virtual_quote_lot_position": "20100000",
+        "order_sequence_number": "3",
+        "price": "100500",
+        "quantity_remaining": "296",
+        "quote_lots_filled": "20100000",
+        "side": "ask"
+      }
+    },
+    "eventOrdinal": 4,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "2",
+        "base_lots_before": "0",
+        "funding_payment": "0",
+        "realized_pnl": "0",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lots_after": "-20100000",
+        "virtual_quote_lots_before": "0"
+      }
+    },
+    "eventOrdinal": 5,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "TradeSummary": {
+        "base_lot_position": "2",
+        "base_lots_filled": "2",
+        "cumulative_funding_snapshot": "0",
+        "fee_in_quote_lots": "7035",
+        "prev_trade_sequence_number_slot": "440208000",
+        "quote_lot_collateral": "1989078965",
+        "quote_lots_filled": "20100000",
+        "side": "bid",
+        "trade_sequence_number": "6",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lot_position": "-20100000"
+      }
+    },
+    "eventOrdinal": 6,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "PricesUpdated": {
+        "asset_id": "0",
+        "asset_sequence_number": "8",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "cumulative_funding_rate": null,
+        "interval_accumulator": null,
+        "new_best_ask": "100500",
+        "new_best_bid": "99500",
+        "new_exchange_perp_price": null,
+        "new_exchange_spot_price": null,
+        "new_last_trade": "100500",
+        "new_mark_price": "100000",
+        "new_mid_spot_diff_ema_ticks": "0",
+        "oracle_signer": null,
+        "prev_asset_sequence_number_slot": "440208000",
+        "settled_contribution": null
+      }
+    },
+    "eventOrdinal": 7,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "MarketSummary": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "mark_price": "100000",
+        "open_interest": "2",
+        "spot_price": "100000",
+        "total_maker_quote_lot_fees": "103005",
+        "total_taker_quote_lot_fees": "721035"
+      }
+    },
+    "eventOrdinal": 8,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-long-entry-quote-cap",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W"
+  },
+  {
+    "event": {
+      "SlotContext": {
+        "slot": "440208000",
+        "timestamp": "0"
+      }
+    },
+    "eventOrdinal": 0,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "Header": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lot_decimals": "4",
+        "prev_sequence_number_slot": "440208000",
+        "quote_lot_decimals": "6",
+        "sequence_number": "8",
+        "signer": [
+          "116",
+          "213",
+          "40",
+          "89",
+          "166",
+          "34",
+          "132",
+          "227",
+          "243",
+          "95",
+          "153",
+          "149",
+          "183",
+          "50",
+          "64",
+          "175",
+          "72",
+          "252",
+          "201",
+          "20",
+          "3",
+          "173",
+          "242",
+          "93",
+          "79",
+          "225",
+          "81",
+          "124",
+          "3",
+          "27",
+          "67",
+          "54"
+        ],
+        "tick_size": "100",
+        "trader_account": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 1,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "OrderPacket": {
+        "next_order_sequence_number": "5",
+        "order_packet": {
+          "kind": {
+            "ImmediateOrCancel": {
+              "cancel_existing": false,
+              "client_order_id": [
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0"
+              ],
+              "last_valid_slot": null,
+              "match_limit": null,
+              "min_base_lots_to_fill": "0",
+              "min_quote_lots_to_fill": "1",
+              "num_base_lots": "100",
+              "num_quote_lots": null,
+              "order_flags": {
+                "flags": "128"
+              },
+              "price_in_ticks": "99000",
+              "self_trade_behavior": "Abort",
+              "side": "ask"
+            }
+          }
+        },
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ]
+      }
+    },
+    "eventOrdinal": 2,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "0",
+        "base_lots_before": "-2",
+        "funding_payment": "0",
+        "realized_pnl": "200000",
+        "trader": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "virtual_quote_lots_after": "0",
+        "virtual_quote_lots_before": "20100000"
+      }
+    },
+    "eventOrdinal": 3,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "OrderFilled": {
+        "base_lots_filled": "2",
+        "maker": [
+          "22",
+          "247",
+          "45",
+          "251",
+          "86",
+          "176",
+          "251",
+          "54",
+          "3",
+          "254",
+          "128",
+          "228",
+          "107",
+          "25",
+          "45",
+          "206",
+          "183",
+          "217",
+          "168",
+          "155",
+          "128",
+          "188",
+          "232",
+          "4",
+          "243",
+          "149",
+          "211",
+          "128",
+          "237",
+          "65",
+          "135",
+          "115"
+        ],
+        "maker_base_lot_position": "0",
+        "maker_cumulative_funding_snapshot": "0",
+        "maker_fee_rate": "50",
+        "maker_quote_lot_collateral": "10000010296000",
+        "maker_virtual_quote_lot_position": "0",
+        "order_sequence_number": "18446744073709551614",
+        "price": "99500",
+        "quantity_remaining": "296",
+        "quote_lots_filled": "19900000",
+        "side": "bid"
+      }
+    },
+    "eventOrdinal": 4,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "PnL": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "base_lots_after": "0",
+        "base_lots_before": "2",
+        "funding_payment": "0",
+        "realized_pnl": "-200000",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lots_after": "0",
+        "virtual_quote_lots_before": "-20100000"
+      }
+    },
+    "eventOrdinal": 5,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "TradeSummary": {
+        "base_lot_position": "0",
+        "base_lots_filled": "2",
+        "cumulative_funding_snapshot": "0",
+        "fee_in_quote_lots": "6965",
+        "prev_trade_sequence_number_slot": "440208000",
+        "quote_lot_collateral": "1988872000",
+        "quote_lots_filled": "19900000",
+        "side": "ask",
+        "trade_sequence_number": "7",
+        "trader": [
+          "79",
+          "77",
+          "246",
+          "180",
+          "180",
+          "195",
+          "8",
+          "225",
+          "202",
+          "53",
+          "139",
+          "112",
+          "188",
+          "33",
+          "80",
+          "117",
+          "40",
+          "94",
+          "42",
+          "132",
+          "215",
+          "115",
+          "46",
+          "188",
+          "198",
+          "44",
+          "250",
+          "116",
+          "153",
+          "56",
+          "61",
+          "254"
+        ],
+        "virtual_quote_lot_position": "0"
+      }
+    },
+    "eventOrdinal": 6,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "PricesUpdated": {
+        "asset_id": "0",
+        "asset_sequence_number": "9",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "cumulative_funding_rate": null,
+        "interval_accumulator": null,
+        "new_best_ask": "100500",
+        "new_best_bid": "99500",
+        "new_exchange_perp_price": null,
+        "new_exchange_spot_price": null,
+        "new_last_trade": "99500",
+        "new_mark_price": "100000",
+        "new_mid_spot_diff_ema_ticks": "0",
+        "oracle_signer": null,
+        "prev_asset_sequence_number_slot": "440208000",
+        "settled_contribution": null
+      }
+    },
+    "eventOrdinal": 7,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "MarketSummary": {
+        "asset_id": "0",
+        "asset_symbol": {
+          "symbol_bytes": [
+            "66",
+            "84",
+            "67",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        },
+        "mark_price": "100000",
+        "open_interest": "0",
+        "spot_price": "100000",
+        "total_maker_quote_lot_fees": "104000",
+        "total_taker_quote_lot_fees": "728000"
+      }
+    },
+    "eventOrdinal": 8,
+    "instructionPath": [
+      0
+    ],
+    "label": "delegate-close-capped-long",
+    "scope": "LOCAL_LITESVM_ONLY",
+    "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx"
+  },
+  {
+    "event": {
+      "SlotContext": {
+        "slot": "440208000",
+        "timestamp": "0"
+      }
+    },
+    "eventOrdinal": 0,
+    "instructionPath": [
+      0
+    ],
     "label": "delegate-child-to-parent-transfer",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "5gW9K314XtSaQFMzEqDSVPrigG69sfswGT6wzzFVvraGGYwqi74qfYti7UN14K1rJi9rfyLzGoyFLWuyERnRKZf1"
+    "signature": "Ja6BLuoxFXEuPLWMUzLKozBijwbHVyacMpbPYDkGjsWmdRVGZmjyiEWkAwwoQsNBVFd26xEe5CNdH2x9d5DYTwK"
   },
   {
     "event": {
@@ -2526,7 +4750,7 @@
           "61",
           "254"
         ],
-        "src_trader_new_collateral_balance": "1989299999",
+        "src_trader_new_collateral_balance": "1988871999",
         "src_trader_prev_sequence_number_slot": "440208000",
         "src_trader_sequence_number": "3"
       }
@@ -2537,7 +4761,7 @@
     ],
     "label": "delegate-child-to-parent-transfer",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "5gW9K314XtSaQFMzEqDSVPrigG69sfswGT6wzzFVvraGGYwqi74qfYti7UN14K1rJi9rfyLzGoyFLWuyERnRKZf1"
+    "signature": "Ja6BLuoxFXEuPLWMUzLKozBijwbHVyacMpbPYDkGjsWmdRVGZmjyiEWkAwwoQsNBVFd26xEe5CNdH2x9d5DYTwK"
   },
   {
     "event": {
@@ -2552,7 +4776,7 @@
     ],
     "label": "owner-restore-preferences-before-revoke",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "59DMDVeLLgHbbtH2kTuCZeEd3fYi9E7briMD8c1YGMWMcTF3tt5NfHfUhVy1fVR4AfYi1jZVeA6SsRhQtasLZLmt"
+    "signature": "48Q8kaMkhPt6Tc2pC68STZGFDw9duWi21YCnkRsaQsXDrWNecFNfS5GMzGo3XTmeCZZDYAvQMTNUqCV8YZDX1tE4"
   },
   {
     "event": {
@@ -2635,7 +4859,7 @@
     ],
     "label": "owner-restore-preferences-before-revoke",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "59DMDVeLLgHbbtH2kTuCZeEd3fYi9E7briMD8c1YGMWMcTF3tt5NfHfUhVy1fVR4AfYi1jZVeA6SsRhQtasLZLmt"
+    "signature": "48Q8kaMkhPt6Tc2pC68STZGFDw9duWi21YCnkRsaQsXDrWNecFNfS5GMzGo3XTmeCZZDYAvQMTNUqCV8YZDX1tE4"
   },
   {
     "event": {
@@ -2650,7 +4874,7 @@
     ],
     "label": "owner-fund-before-revocation-test",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "32ShFCPudx6wAT5efVAkDAwGqPUByBQxL9c9bBMHHdvDz3atnzW8uxVCtxFdxPhPMS6VZuodsGSfXgm8Qpy8VyAE"
+    "signature": "62r8K1XyCfa84wmB1jFJX9t52DBHJBxJc5Faj1DDL5MLPQd6gxWkQZcCUY4i6bdhZVHEcgmRkzdmebXGATeyvaRH"
   },
   {
     "event": {
@@ -2724,7 +4948,7 @@
           "61",
           "254"
         ],
-        "dst_trader_new_collateral_balance": "3989299999",
+        "dst_trader_new_collateral_balance": "3988871999",
         "dst_trader_prev_sequence_number_slot": "440208000",
         "dst_trader_sequence_number": "4",
         "src_trader": [
@@ -2772,7 +4996,7 @@
     ],
     "label": "owner-fund-before-revocation-test",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "32ShFCPudx6wAT5efVAkDAwGqPUByBQxL9c9bBMHHdvDz3atnzW8uxVCtxFdxPhPMS6VZuodsGSfXgm8Qpy8VyAE"
+    "signature": "62r8K1XyCfa84wmB1jFJX9t52DBHJBxJc5Faj1DDL5MLPQd6gxWkQZcCUY4i6bdhZVHEcgmRkzdmebXGATeyvaRH"
   },
   {
     "event": {
@@ -2787,7 +5011,7 @@
     ],
     "label": "owner-revoke-native-delegate",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "cEoTpDkaj9Bjq9sxcGsUEwCcqbx8w7Z7tfUTjZTgpjCLL2uegsEfC81LUfKAfEUqFXJcmBZgMc337uiijgJrvwz"
+    "signature": "5b2yeaYZPorhR5gwLteHEmAYEKRPKHFCxJYU5NCRFyTzxSoWDzDzgEyJy43Rx8ga2Gkfos4x7cuKhvWCXpciSHH9"
   },
   {
     "event": {
@@ -2936,7 +5160,7 @@
     ],
     "label": "owner-revoke-native-delegate",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "cEoTpDkaj9Bjq9sxcGsUEwCcqbx8w7Z7tfUTjZTgpjCLL2uegsEfC81LUfKAfEUqFXJcmBZgMc337uiijgJrvwz"
+    "signature": "5b2yeaYZPorhR5gwLteHEmAYEKRPKHFCxJYU5NCRFyTzxSoWDzDzgEyJy43Rx8ga2Gkfos4x7cuKhvWCXpciSHH9"
   },
   {
     "event": {
@@ -2951,7 +5175,7 @@
     ],
     "label": "owner-enable-sweep",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "K3MQgQ8PQ1pUugJ265ooJpDxxV74EZwiBr6yeU5GUWBPz6LZ2WaexbvCxTVoSjwyeGLNf2rb9jf6P1FXprAcY2E"
+    "signature": "41jedc5JPYUe6dUAArsPHWWKuq7SKDcryrUGeQWwP3yJqYnRcE5a1LHiTz9HYRNTBaxRYppnCq8e4sJ4CeXibVHU"
   },
   {
     "event": {
@@ -3034,7 +5258,7 @@
     ],
     "label": "owner-enable-sweep",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "K3MQgQ8PQ1pUugJ265ooJpDxxV74EZwiBr6yeU5GUWBPz6LZ2WaexbvCxTVoSjwyeGLNf2rb9jf6P1FXprAcY2E"
+    "signature": "41jedc5JPYUe6dUAArsPHWWKuq7SKDcryrUGeQWwP3yJqYnRcE5a1LHiTz9HYRNTBaxRYppnCq8e4sJ4CeXibVHU"
   },
   {
     "event": {
@@ -3049,12 +5273,12 @@
     ],
     "label": "permissionless-sweep-enabled",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "4et9EwqVXzCRfuyKKSJq3WXzL6dDcNuxJbMqJdRFSUSDrrUxttX3rzLMtZLdsSBXYRsAJXxZeFDW5vd5p4cNj71v"
+    "signature": "2qx8NYbXsCZcY6i7SngWtesmad7zMtg8fTBjBvA9hEgXvyLzBh9ez1xZz5SLqSFgsr1CFg24X1ToRq7REkv3LPBr"
   },
   {
     "event": {
       "TraderCollateralTransferred": {
-        "amount": "3989299999",
+        "amount": "3988871999",
         "authority": [
           "99",
           "224",
@@ -3123,7 +5347,7 @@
           "60",
           "85"
         ],
-        "dst_trader_new_collateral_balance": "9999989300000",
+        "dst_trader_new_collateral_balance": "9999988872000",
         "dst_trader_prev_sequence_number_slot": "440208000",
         "dst_trader_sequence_number": "6",
         "src_trader": [
@@ -3171,6 +5395,6 @@
     ],
     "label": "permissionless-sweep-enabled",
     "scope": "LOCAL_LITESVM_ONLY",
-    "signature": "4et9EwqVXzCRfuyKKSJq3WXzL6dDcNuxJbMqJdRFSUSDrrUxttX3rzLMtZLdsSBXYRsAJXxZeFDW5vd5p4cNj71v"
+    "signature": "2qx8NYbXsCZcY6i7SngWtesmad7zMtg8fTBjBvA9hEgXvyLzBh9ez1xZz5SLqSFgsr1CFg24X1ToRq7REkv3LPBr"
   }
 ]

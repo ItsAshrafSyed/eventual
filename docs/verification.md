@@ -4,7 +4,7 @@ This is an implemented Phase Zero and independent application foundation. It is 
 
 ## Automated application checks
 
-On December 4, 2026, Node 26.9.0 and pnpm 12.5.1 passed these commands:
+On December 5, 2026, Node 26.9.0 and pnpm 12.5.1 passed these commands:
 
 ```sh
 pnpm typecheck
@@ -13,7 +13,9 @@ pnpm test
 pnpm build
 ```
 
-The application suite has 104 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, and configurable API proxy ports. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
+The application suite has 119 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
+
+The disconnected execution components additionally test actual SDK price/quantity fields, historical local-VM Ed25519 signatures, transaction tampering, atomic insert failure, uncertain restart recovery, superseded policies, receipt identity and slot checks, duplicate fills, partial entries, partial exits, complete closes, and external position changes. These receipts are synthetic simulation inputs. They do not establish live RPC provenance. See [execution components](execution.md).
 
 These are domain/storage tests, not evidence of a working live order executor. Partial-fill and reduce-only behavior are additionally exercised by the local native VM probe. No live retry, finality, partial-fill continuation, or external-position reconciliation loop exists.
 
@@ -21,7 +23,7 @@ The production build compiles and renders the homepage. Local HTTP checks confir
 
 ## Phase Zero probes
 
-The root agent independently reran `pnpm probe:phoenix:capabilities` with the explicitly configured dumped public binaries. The pinned-source LiteSVM test passed. The official Rust event decoder completed with upstream deprecation warnings and no decoder failures. The resulting fixtures contain 23 local experiment records and 51 decoded protocol events. These local results are not imported by application collectors.
+The root agent independently reran `pnpm probe:phoenix:capabilities` with the explicitly configured dumped public binaries. The pinned-source LiteSVM test passed. The official Rust event decoder completed with upstream deprecation warnings and no decoder failures. The resulting fixtures contain 27 local experiment records and 87 decoded protocol events. Both short and long quote-capped entries partially filled below the gross quote cap and were then closed reduce-only. These local results are not imported by application collectors.
 
 The [integration report](integration-validation.md) records exact SDK versions, program hashes, commands, signer checks, public live reads, and limits. No external transaction was submitted. Public fill signatures belong to other traders.
 
@@ -34,6 +36,8 @@ The decision trail is [decisions.tsv](decisions.tsv). Its first three timestamps
 ## Browser verification
 
 Desktop/mobile visual QA, keyboard traversal, installed-wallet interaction, and browser error-flow exercises remain unverified. Both the browser host and native Computer Use entry points were attempted. The native tool repeatedly returned `Computer Use onboarding is still in progress. Finish setup in cmux, then retry`, including after the user's retry message. No screenshot or browser-success claim is made.
+
+On December 5 a fresh native Chrome state request did not return before cancellation. This retry did not establish browser access or complete any UI checks.
 
 The UI includes responsive layouts, semantic forms, native modal focus handling, accessible observation tables, visible focus styles, and reduced-motion support. Source inspection and a production build do not prove their visual or interactive quality.
 

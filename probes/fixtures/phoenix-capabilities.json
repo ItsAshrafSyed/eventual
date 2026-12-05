@@ -1,6 +1,6 @@
 {
   "probe": "phoenix-native-capability-suite",
-  "checkedAt": "2026-12-04T02:33:09.363Z",
+  "checkedAt": "2026-12-05T08:27:49.311Z",
   "completed": true,
   "verification": "LOCAL_LITESVM_ONLY",
   "externalTransactionsSubmitted": 0,
@@ -2510,14 +2510,1108 @@
       }
     },
     {
+      "label": "delegate-short-entry-quote-cap",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "requiredSigners": [
+        "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
+      ],
+      "signature": "4D7FGqVj2t9ctwsVkQg3C1xBQvGbMoUJGMKR3kCrHbnsH1eaB7qpByEFT8XF3WVE3vQaVT6XUUoWqEGGxTT9Z2d3",
+      "signedTransactionBase64": "AaB+AV6/lfzTQJVq6gMCRjmS6pEOtAqfhU+A16YIow6MW8nqwe+JgfwFrWUWKc0OxMjwZ6VdRnyMcWPo2QbN8g6AAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlOyJDs0qxG4HVw/tOZdfdtbgiGsnWfxQRbXe/rkWGFJYBCAoICQMABAIHAQYFSVp2wPzAYyeRAgEBuIIBAAAAAABkAAAAAAAAAAFAeH0BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "instruction": {
+        "accounts": [
+          {
+            "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+            "role": 0
+          },
+          {
+            "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+            "role": 0
+          },
+          {
+            "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+            "role": 1
+          },
+          {
+            "address": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+            "role": 2
+          },
+          {
+            "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "role": 1
+          },
+          {
+            "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+            "role": 1
+          },
+          {
+            "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+            "role": 1
+          },
+          {
+            "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+            "role": 1
+          },
+          {
+            "address": "FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D",
+            "role": 1
+          },
+          {
+            "address": "9J7gqEXKXmMKRuME4bgKeR3udrUPJLeP1R2bxyfGkS51",
+            "role": 1
+          }
+        ],
+        "dataBase64": "WnbA/MBjJ5ECAQG4ggEAAAAAAGQAAAAAAAAAAUB4fQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      },
+      "error": null,
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Place Market Order",
+        "Program log: Attempting to add position to trader",
+        "Program log: 6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "Program log: Successfully added position to selected trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 168018 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 166389 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 34313 of 200000 compute units",
+        "Program return: EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAriy8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "innerInstructions": [
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 0,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "9weGy7VHmUcAAAAACQAAABEAawBqAGUAbgBlAGoAVwA/AA=="
+        },
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 1,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "jebW8gnRz6oAAAAACQAAAAAAAAAAAAAAAIAKPRoAAAAAAQUAAAAAAAAAgAo9GgAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAGQAAAAEBnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4sAgEBuIIBAAAAAABkAAAAAAAAAAFAeH0BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gUAAAAAAAAAJRb3LftWsPs2A/6A5GsZLc632aibgLzoBPOV04DtQYdzAAAAAEJUQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAoFnQ/v////8D/v////////8ArIQBAAAAAAACAAAAAAAAAGCmLwEAAAAAKgEAAAAAAAAW9y37VrD7NgP+gORrGS3Ot9mom4C86ATzldOA7UGHczIAAAACAAAAAAAAAKBZ0P7//////asJTxgJAAAAAAAAAAAAACVPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/v////////8AAAAAAAAAAGCmLwEAAAAABk9N9rS0wwjhyjWLcLwhUHUoXiqE13MuvMYs+nSZOD3+BAAAAAAAAACACj0aAAAAAAECAAAAAAAAAGCmLwEAAAAANRsAAAAAAAD+/////////2CmLwEAAAAA6zOSdgAAAAAAAAAAAAAAAB0AQlRDAAAAAAAAAAAAAAAAAAAAAAABrIQBAAAAAAABlIgBAAAAAAABrIQBAAAAAAAAAAEAAAAAAAAAAKCGAQAAAAAAAAAABgAAAAAAAACACj0aAAAAAAhCVEMAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAYOKAQAAAAAAAZXJCgAAAAAAoIYBAAAAAACghgEAAAAAAA=="
+        }
+      ],
+      "before": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1989300000",
+        "parentBaseLots": "0",
+        "childBaseLots": "0",
+        "childPosition": null,
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1989300000",
+            "flags": 62,
+            "globalPositionSequenceNumber": 2,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "0",
+            "capacity": "1",
+            "entries": []
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      },
+      "after": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1989293035",
+        "parentBaseLots": "0",
+        "childBaseLots": "-2",
+        "childPosition": {
+          "baseLotPosition": "-2",
+          "virtualQuoteLotPosition": "19900000",
+          "cumulativeFundingSnapshot": "0",
+          "positionSequenceNumber": 3,
+          "accumulatedFundingForActivePosition": "0"
+        },
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1989293035",
+            "flags": 62,
+            "globalPositionSequenceNumber": 3,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "1",
+            "capacity": "1",
+            "entries": [
+              {
+                "key": "0",
+                "value": {
+                  "baseLotPosition": "-2",
+                  "virtualQuoteLotPosition": "19900000",
+                  "cumulativeFundingSnapshot": "0",
+                  "positionSequenceNumber": 3,
+                  "accumulatedFundingForActivePosition": "0"
+                }
+              }
+            ]
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      }
+    },
+    {
+      "label": "delegate-close-capped-short",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "requiredSigners": [
+        "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
+      ],
+      "signature": "3pVFMe9rQpXAWU1uF5YbggFmugaE5MoEbb1kn64Xb45xW5YRuU8k7wy1rus2UYQTVu9d5LqtThnDa9rwRstkJ7eR",
+      "signedTransactionBase64": "AYz8KVKwLSEnLZ6O7Hx49hLMLwMIxOR4/SKCSGYPtOcuxztHA4uxRCt4/JlAGv2SsBbomYC0iQ+mOB8SsUXpoQqAAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlWBZOGOoPCIttNXi6isDmNigXe6Xop1fXCVrX/46hrt0BCAoICQMABAIHAQYFQVp2wPzAYyeRAgABiIoBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAA==",
+      "instruction": {
+        "accounts": [
+          {
+            "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+            "role": 0
+          },
+          {
+            "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+            "role": 0
+          },
+          {
+            "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+            "role": 1
+          },
+          {
+            "address": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+            "role": 2
+          },
+          {
+            "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "role": 1
+          },
+          {
+            "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+            "role": 1
+          },
+          {
+            "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+            "role": 1
+          },
+          {
+            "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+            "role": 1
+          },
+          {
+            "address": "FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D",
+            "role": 1
+          },
+          {
+            "address": "9J7gqEXKXmMKRuME4bgKeR3udrUPJLeP1R2bxyfGkS51",
+            "role": 1
+          }
+        ],
+        "dataBase64": "WnbA/MBjJ5ECAAGIigEAAAAAAGQAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA="
+      },
+      "error": null,
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Place Market Order",
+        "Program log: Attempting to add position to trader",
+        "Program log: 6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "Program log: Successfully added position to selected trader",
+        "Program log: Reduce-only order size is greater than trader position. Original order size: BaseLots(100), new order size: BaseLots(2)",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 163765 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 162136 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 38566 of 200000 compute units",
+        "Program return: EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih AAAAAAAAAAAAAAAAAAAAABvPMgEAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "innerInstructions": [
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 0,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "9weGy7VHmUcAAAAACQAAABEAawBiAGUAbgBlAGoAVwA/AA=="
+        },
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 1,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "jebW8gnRz6oAAAAACQAAAAAAAAAAAAAAAIAKPRoAAAAAAQYAAAAAAAAAgAo9GgAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAGQAAAAEBnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4sAgABiIoBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4FAAAAAAAAACUW9y37VrD7NgP+gORrGS3Ot9mom4C86ATzldOA7UGHcwAAAABCVEMAAAAAAAAAAAAAAAAAQA0DAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAACgWdD+/////wAAAAAAAAAAAwMAAAAAAAAAAZSIAQAAAAAAAgAAAAAAAACgszIBAAAAACoBAAAAAAAAFvct+1aw+zYD/oDkaxktzrfZqJuAvOgE85XTgO1Bh3MyAAAAAAAAAAAAAAAAAAAAAAAAAFC1DE8YCQAAAAAAAAAAAAAlT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4AAAAAQlRDAAAAAAAAAAAAAAAAAMDy/P//////AAAAAAAAAAD+/////////wAAAAAAAAAAYKYvAQAAAAAAAAAAAAAAAAZPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gUAAAAAAAAAgAo9GgAAAAAAAgAAAAAAAACgszIBAAAAAHsbAAAAAAAAAAAAAAAAAAAAAAAAAAAAADALj3YAAAAAAAAAAAAAAAAdAEJUQwAAAAAAAAAAAAAAAAAAAAAAAayEAQAAAAAAAZSIAQAAAAAAAZSIAQAAAAAAAAABAAAAAAAAAACghgEAAAAAAAAAAAcAAAAAAAAAgAo9GgAAAAAIQlRDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFwjgEAAAAAAAEQ5QoAAAAAAKCGAQAAAAAAoIYBAAAAAAA="
+        }
+      ],
+      "before": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1989293035",
+        "parentBaseLots": "0",
+        "childBaseLots": "-2",
+        "childPosition": {
+          "baseLotPosition": "-2",
+          "virtualQuoteLotPosition": "19900000",
+          "cumulativeFundingSnapshot": "0",
+          "positionSequenceNumber": 3,
+          "accumulatedFundingForActivePosition": "0"
+        },
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1989293035",
+            "flags": 62,
+            "globalPositionSequenceNumber": 3,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "1",
+            "capacity": "1",
+            "entries": [
+              {
+                "key": "0",
+                "value": {
+                  "baseLotPosition": "-2",
+                  "virtualQuoteLotPosition": "19900000",
+                  "cumulativeFundingSnapshot": "0",
+                  "positionSequenceNumber": 3,
+                  "accumulatedFundingForActivePosition": "0"
+                }
+              }
+            ]
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      },
+      "after": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1989086000",
+        "parentBaseLots": "0",
+        "childBaseLots": "0",
+        "childPosition": null,
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1989086000",
+            "flags": 62,
+            "globalPositionSequenceNumber": 4,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "0",
+            "capacity": "1",
+            "entries": []
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      }
+    },
+    {
+      "label": "delegate-long-entry-quote-cap",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "requiredSigners": [
+        "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
+      ],
+      "signature": "4Hb5UZJLeHM9DK1TDEs8rBwwckm8rMbkk646Wg4U37nMGgxizzq5TrpKY4FTFUyADhU2iwkWjJoo25XFXjczat4W",
+      "signedTransactionBase64": "AaRa/0ShpJK7nfzdgI4oJGUE/ulfwU6udLlyAwSB86wfF9y8HQsdpjDTz0uDd98vwHKul25iINYAoChLXqdUrw+AAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlIBuUUuTQ1bk20cvayfrkS1OX2Be3vnBpIQLuV7dpxw0BCAoICQMABAIHAQYFSVp2wPzAYyeRAgABiIoBAAAAAABkAAAAAAAAAAFAeH0BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "instruction": {
+        "accounts": [
+          {
+            "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+            "role": 0
+          },
+          {
+            "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+            "role": 0
+          },
+          {
+            "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+            "role": 1
+          },
+          {
+            "address": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+            "role": 2
+          },
+          {
+            "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "role": 1
+          },
+          {
+            "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+            "role": 1
+          },
+          {
+            "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+            "role": 1
+          },
+          {
+            "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+            "role": 1
+          },
+          {
+            "address": "FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D",
+            "role": 1
+          },
+          {
+            "address": "9J7gqEXKXmMKRuME4bgKeR3udrUPJLeP1R2bxyfGkS51",
+            "role": 1
+          }
+        ],
+        "dataBase64": "WnbA/MBjJ5ECAAGIigEAAAAAAGQAAAAAAAAAAUB4fQEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      },
+      "error": null,
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Place Market Order",
+        "Program log: Attempting to add position to trader",
+        "Program log: 6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "Program log: Successfully added position to selected trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 167705 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 166076 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 34626 of 200000 compute units",
+        "Program return: EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih AAAAAAAAAAAAAAAAAAAAABvPMgEAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "innerInstructions": [
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 0,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "9weGy7VHmUcAAAAACQAAABEAawBqAGUAbgBlAGoAVwA/AA=="
+        },
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 1,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "jebW8gnRz6oAAAAACQAAAAAAAAAAAAAAAIAKPRoAAAAAAQcAAAAAAAAAgAo9GgAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAGQAAAAEBnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4sAgABiIoBAAAAAABkAAAAAAAAAAFAeH0BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gUAAAAAAAAAJRb3LftWsPs2A/6A5GsZLc632aibgLzoBPOV04DtQYdzAAAAAEJUQwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/////////wAAAAAAAAAAoLMyAQAAAAADAwAAAAAAAAABlIgBAAAAAAACAAAAAAAAAKCzMgEAAAAAKAEAAAAAAAAW9y37VrD7NgP+gORrGS3Ot9mom4C86ATzldOA7UGHczIAAAD+/////////6CzMgEAAAAAY7EMTxgJAAAAAAAAAAAAACVPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAGBMzf7/////Bk9N9rS0wwjhyjWLcLwhUHUoXiqE13MuvMYs+nSZOD3+BgAAAAAAAACACj0aAAAAAAACAAAAAAAAAKCzMgEAAAAAexsAAAAAAAACAAAAAAAAAGBMzf7/////te+OdgAAAAAAAAAAAAAAAB0AQlRDAAAAAAAAAAAAAAAAAAAAAAABrIQBAAAAAAABlIgBAAAAAAABlIgBAAAAAAAAAAEAAAAAAAAAAKCGAQAAAAAAAAAACAAAAAAAAACACj0aAAAAAAhCVEMAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAV2SAQAAAAAAAYsACwAAAAAAoIYBAAAAAACghgEAAAAAAA=="
+        }
+      ],
+      "before": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1989086000",
+        "parentBaseLots": "0",
+        "childBaseLots": "0",
+        "childPosition": null,
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1989086000",
+            "flags": 62,
+            "globalPositionSequenceNumber": 4,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "0",
+            "capacity": "1",
+            "entries": []
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      },
+      "after": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1989078965",
+        "parentBaseLots": "0",
+        "childBaseLots": "2",
+        "childPosition": {
+          "baseLotPosition": "2",
+          "virtualQuoteLotPosition": "-20100000",
+          "cumulativeFundingSnapshot": "0",
+          "positionSequenceNumber": 5,
+          "accumulatedFundingForActivePosition": "0"
+        },
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1989078965",
+            "flags": 62,
+            "globalPositionSequenceNumber": 5,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "1",
+            "capacity": "1",
+            "entries": [
+              {
+                "key": "0",
+                "value": {
+                  "baseLotPosition": "2",
+                  "virtualQuoteLotPosition": "-20100000",
+                  "cumulativeFundingSnapshot": "0",
+                  "positionSequenceNumber": 5,
+                  "accumulatedFundingForActivePosition": "0"
+                }
+              }
+            ]
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      }
+    },
+    {
+      "label": "delegate-close-capped-long",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "requiredSigners": [
+        "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
+      ],
+      "signature": "48vUFiT2uHU4MKhNL5yaRKHBUYBzqXtm4emQgbVvpZRvZpEXqp5FJMyG7w3uTvZBABuECEFGTQHMQfuKPRQp2VGx",
+      "signedTransactionBase64": "AZzh7egT9+aUl2cEO70BjYi0SdW+40En1Ih02rvc1CaD5qOUu8pamyg+e9YWiSzMV432jgYVHtnnMK5+aMCKTAWAAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKl/1hYEaU+sJWmRRHRYCKdGB1nbhcAYTlBz5RxxN7Dxo0BCAoICQMABAIHAQYFQVp2wPzAYyeRAgEBuIIBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAA==",
+      "instruction": {
+        "accounts": [
+          {
+            "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+            "role": 0
+          },
+          {
+            "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+            "role": 0
+          },
+          {
+            "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+            "role": 1
+          },
+          {
+            "address": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+            "role": 2
+          },
+          {
+            "address": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "role": 1
+          },
+          {
+            "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+            "role": 1
+          },
+          {
+            "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+            "role": 1
+          },
+          {
+            "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+            "role": 1
+          },
+          {
+            "address": "FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D",
+            "role": 1
+          },
+          {
+            "address": "9J7gqEXKXmMKRuME4bgKeR3udrUPJLeP1R2bxyfGkS51",
+            "role": 1
+          }
+        ],
+        "dataBase64": "WnbA/MBjJ5ECAQG4ggEAAAAAAGQAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAA="
+      },
+      "error": null,
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Place Market Order",
+        "Program log: Attempting to add position to trader",
+        "Program log: 6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "Program log: Successfully added position to selected trader",
+        "Program log: Reduce-only order size is greater than trader position. Original order size: BaseLots(100), new order size: BaseLots(2)",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 163782 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 162153 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 38549 of 200000 compute units",
+        "Program return: EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAriy8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "innerInstructions": [
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 0,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "9weGy7VHmUcAAAAACQAAABEAawBiAGUAbgBlAGoAVwA/AA=="
+        },
+        {
+          "topLevelIndex": 0,
+          "innerIndex": 1,
+          "stackHeight": 2,
+          "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "dataBase64": "jebW8gnRz6oAAAAACQAAAAAAAAAAAAAAAIAKPRoAAAAAAQgAAAAAAAAAgAo9GgAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAGQAAAAEBnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4sAgEBuIIBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4FAAAAAAAAACUW9y37VrD7NgP+gORrGS3Ot9mom4C86ATzldOA7UGHcwAAAABCVEMAAAAAAAAAAAAAAAAAQA0DAAAAAAAAAAAAAAAAAP7/////////AAAAAAAAAACgszIBAAAAAAAAAAAAAAAAA/7/////////AKyEAQAAAAAAAgAAAAAAAABgpi8BAAAAACgBAAAAAAAAFvct+1aw+zYD/oDkaxktzrfZqJuAvOgE85XTgO1Bh3MyAAAAAAAAAAAAAAAAAAAAAAAAAMC6D08YCQAAAAAAAAAAAAAlT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4AAAAAQlRDAAAAAAAAAAAAAAAAAMDy/P//////AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAYEzN/v////8AAAAAAAAAAAZPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gcAAAAAAAAAgAo9GgAAAAABAgAAAAAAAABgpi8BAAAAADUbAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEDHi3YAAAAAAAAAAAAAAAAdAEJUQwAAAAAAAAAAAAAAAAAAAAAAAayEAQAAAAAAAZSIAQAAAAAAAayEAQAAAAAAAAABAAAAAAAAAACghgEAAAAAAAAAAAkAAAAAAAAAgAo9GgAAAAAIQlRDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAlgEAAAAAAAHAGwsAAAAAAKCGAQAAAAAAoIYBAAAAAAA="
+        }
+      ],
+      "before": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1989078965",
+        "parentBaseLots": "0",
+        "childBaseLots": "2",
+        "childPosition": {
+          "baseLotPosition": "2",
+          "virtualQuoteLotPosition": "-20100000",
+          "cumulativeFundingSnapshot": "0",
+          "positionSequenceNumber": 5,
+          "accumulatedFundingForActivePosition": "0"
+        },
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1989078965",
+            "flags": 62,
+            "globalPositionSequenceNumber": 5,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "1",
+            "capacity": "1",
+            "entries": [
+              {
+                "key": "0",
+                "value": {
+                  "baseLotPosition": "2",
+                  "virtualQuoteLotPosition": "-20100000",
+                  "cumulativeFundingSnapshot": "0",
+                  "positionSequenceNumber": 5,
+                  "accumulatedFundingForActivePosition": "0"
+                }
+              }
+            ]
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      },
+      "after": {
+        "parentCollateral": "9998000000000",
+        "childCollateral": "1988872000",
+        "parentBaseLots": "0",
+        "childBaseLots": "0",
+        "childPosition": null,
+        "childHeader": {
+          "sequenceNumber": {
+            "sequenceNumber": "3",
+            "lastUpdateSlot": "440208000"
+          },
+          "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "state": {
+            "quoteLotCollateral": "1988872000",
+            "flags": 62,
+            "globalPositionSequenceNumber": 6,
+            "makerFeeOverrideMultiplier": 0,
+            "takerFeeOverrideMultiplier": 0
+          },
+          "maxPositions": 1,
+          "positionAuthority": "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7",
+          "numMarketsWithSplines": 0,
+          "traderPdaIndex": 0,
+          "traderSubaccountIndex": 1,
+          "fundingKey": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "lastDepositSlot": "440208000",
+          "traderPreferenceBits": 3,
+          "traderPreferenceFlags": {
+            "bits": 3,
+            "reservedBits": 0,
+            "hasReservedBits": false,
+            "enabled": [
+              0,
+              1
+            ],
+            "preferences": {
+              "disableCollateralSweep": true,
+              "disablePositionAuthoritySwap": true
+            }
+          },
+          "preferences": {
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true
+          },
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true,
+          "positions": {
+            "len": "0",
+            "capacity": "1",
+            "entries": []
+          },
+          "nativeSolCollateral": "0",
+          "spotCollaterals": [],
+          "lockedDeposit": null,
+          "conditionalOrderBits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "occupiedConditionalOrderIndices": []
+        }
+      }
+    },
+    {
       "label": "delegate-reduce-only-cannot-reverse-flat",
       "evidenceLevel": "LOCAL_LITESVM",
       "accepted": false,
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "3XYNeGw2hmaxqM8ct6xzWWZa4XchRyN2WHRaen1pWQdof29Ghrit1L2ToaPBf95h8SvuY9LmRYQLwMYBizKEfHqo",
-      "signedTransactionBase64": "AX5fDxKsBkxoSEGtseobeqAa4zLiDDX6nUsARMCjaBHHIjlSqwvnth3od4KQocNZwqctQO1R4MQiw0Ho1dL6AQ6AAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlOyJDs0qxG4HVw/tOZdfdtbgiGsnWfxQRbXe/rkWGFJYBCAoICQMABAIHAQYFQVp2wPzAYyeRAgEBuIIBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAA==",
+      "signature": "ebmFBATYcJiNiBn3bmnmiJxjzrbBFGsFUQ9yhXQcBAxycx6nzgW59XG5iQz5pTAGjKzMdZ7Vd5Y5xRewSAoatc3",
+      "signedTransactionBase64": "ASBsnFBLAn8ZLtxU8OC4G/KrIrO6PBQuhHXUhcfoHqp/VARae/lp4vwdSghurzSU9OsvozgPbGpcsklC5hqKlQSAAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlVVCYmBtaTmr3F+vQEk8GMLPBaelmZOjb3LKdM1Y+zWYBCAoICQMABAIHAQYFQVp2wPzAYyeRAgEBuIIBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAA==",
       "instruction": {
         "accounts": [
           {
@@ -2594,12 +3688,12 @@
           "innerIndex": 1,
           "stackHeight": 2,
           "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
-          "dataBase64": "jebW8gnRz6oAAAAAAwAAAAAAAAAAAAAAAIAKPRoAAAAAAQUAAAAAAAAAgAo9GgAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAGQAAAAEBnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4sAgEBuIIBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4FAAAAAAAAAA=="
+          "dataBase64": "jebW8gnRz6oAAAAAAwAAAAAAAAAAAAAAAIAKPRoAAAAAAQkAAAAAAAAAgAo9GgAAAABCVEMAAAAAAAAAAAAAAAAAAAAAAGQAAAAEBnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4sAgEBuIIBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4FAAAAAAAAAA=="
         }
       ],
       "before": {
         "parentCollateral": "9998000000000",
-        "childCollateral": "1989300000",
+        "childCollateral": "1988872000",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -2611,9 +3705,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989300000",
+            "quoteLotCollateral": "1988872000",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -2683,7 +3777,7 @@
       },
       "after": {
         "parentCollateral": "9998000000000",
-        "childCollateral": "1989300000",
+        "childCollateral": "1988872000",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -2695,9 +3789,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989300000",
+            "quoteLotCollateral": "1988872000",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -2773,8 +3867,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "2kcfeSkNd9fB8gyc8Etr59Vvur18dEFj6H99h8c4Xgt3GEXgc5ivp2q6S2oNRUXvwynjzuViwKDQa42HtfH1Vu6z",
-      "signedTransactionBase64": "AVeg/Th+FUJehaY8WlYn1MZk6WAeb+wl/JJPAv+om+axz0OIgCyFvzIvKRYUcukjY82/W/NLoMz/n8XoLdLdFguAAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKez/uDeSe+v9Ao7wZqg9vjyZ9099MMhZSoVUcHIL0Y1TV/Uh4Wfbi2384zXwAvkDYWP3hYLYJdne3coY1/2gFEuMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlWBZOGOoPCIttNXi6isDmNigXe6Xop1fXCVrX/46hrt0BCAoICQMABgIHAQUEQVp2wPzAYyeRAgABiIoBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "signature": "3XH7twXjotn3jjx3tWe5L1MHxVYqByACbF1okgdBtpufd1jrfRaGnAiYqPf4aJiMvjkDpc4MTccTU4dB79R1pUNU",
+      "signedTransactionBase64": "AX4k/yyGW+PkRuDsYXInEBp7A4O/Q7JJPX+G7GpySnjuVS709yb1TvMeVbVsCa3bD+R7H3d2EpnItncYNP+FYwGAAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKez/uDeSe+v9Ao7wZqg9vjyZ9099MMhZSoVUcHIL0Y1TV/Uh4Wfbi2384zXwAvkDYWP3hYLYJdne3coY1/2gFEuMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlaCrA7lyHbD/kEcuu3CBmbUT1Pk1wGSzIJhzxgeoktLsBCAoICQMABgIHAQUEQVp2wPzAYyeRAgABiIoBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
       "instruction": {
         "accounts": [
           {
@@ -2851,7 +3945,7 @@
       ],
       "before": {
         "parentCollateral": "9998000000000",
-        "childCollateral": "1989300000",
+        "childCollateral": "1988872000",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -2863,9 +3957,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989300000",
+            "quoteLotCollateral": "1988872000",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -2935,7 +4029,7 @@
       },
       "after": {
         "parentCollateral": "9998000000000",
-        "childCollateral": "1989300000",
+        "childCollateral": "1988872000",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -2947,9 +4041,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989300000",
+            "quoteLotCollateral": "1988872000",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3025,8 +4119,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "zDQpJk246fV6PzyFfUGCqc3MK8aJyF6VwqvAAvK4JeN3RRX284L9vVH1B4ow5LC8BiY94B1EqMngZS8thbtMrPS",
-      "signedTransactionBase64": "ATFW00TwuNEYZo4STKBi6nPibCYzesRu9qXUKHLAQbA5qFsNW+HVqCWl66NlQ+CXFIja96vjp6iJC5T4pZ3KWAmAAQADDHTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf54+ANaF0Dq2XY2yVB0AmISNDAh7zLTdQ9MtB1pDEaX24HBB1gAekABHg+NBj7eObkDFjR3R/UCCsO5927fxNEHwYMYZQy0bBVTKsGz7nZg20C6er9EFHXqUVJ7DewN2jbwxDko6CGt/I6eRhSaHnNb6D4x9h/IaQ+F1u5OIr60Ws5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqUG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqSAblFLk0NW5NtHL2sn65EtTl9gXt75waSEC7le3accNAQkMCQoDAAQCBQYLCAEHEPEkHW/QH2jZAQAAAAAAAAAA",
+      "signature": "2FM28k8AFxjrHu6VSBoCCLPyuzoc2iihFH8qgJVQyWDyGwQnN6S2JyADKQ2msKb3Do8pQSFzcM69xKuzJRHjErgk",
+      "signedTransactionBase64": "AT5jQd0w+GFyaSuYxihNioQWWdRz/unp6I8KZHV+D7wTrMaBl0r9pgZSo2aJ6j5spaP+u2VVvMlnNVAZt807yQ2AAQADDHTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf54+ANaF0Dq2XY2yVB0AmISNDAh7zLTdQ9MtB1pDEaX24HBB1gAekABHg+NBj7eObkDFjR3R/UCCsO5927fxNEHwYMYZQy0bBVTKsGz7nZg20C6er9EFHXqUVJ7DewN2jbwxDko6CGt/I6eRhSaHnNb6D4x9h/IaQ+F1u5OIr60Ws5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqUG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqY0Xcg3AVpt2V3q2RYucp5F5IbMQ+pD1G2vLd+Y9QRpXAQkMCQoDAAQCBQYLCAEHEPEkHW/QH2jZAQAAAAAAAAAA",
       "instruction": {
         "accounts": [
           {
@@ -3110,7 +4204,7 @@
       ],
       "before": {
         "parentCollateral": "9998000000000",
-        "childCollateral": "1989300000",
+        "childCollateral": "1988872000",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3122,9 +4216,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989300000",
+            "quoteLotCollateral": "1988872000",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3194,7 +4288,7 @@
       },
       "after": {
         "parentCollateral": "9998000000000",
-        "childCollateral": "1989300000",
+        "childCollateral": "1988872000",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3206,9 +4300,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989300000",
+            "quoteLotCollateral": "1988872000",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3284,8 +4378,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "5gW9K314XtSaQFMzEqDSVPrigG69sfswGT6wzzFVvraGGYwqi74qfYti7UN14K1rJi9rfyLzGoyFLWuyERnRKZf1",
-      "signedTransactionBase64": "AeoiKB5+S1mmIZgY44OEQW6RsIeqHExUioKSWxLPNsgLIeq6M4eCcCH9CtAlgFnlVXOUc26rSppFr4vuDFfXlQyAAQAECXTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKznDW+1aOQ+v8lkqQFWw76VY7CBcGfKtpTryD792zfoboVybAsrW8+vZmi3wbg2n7AcmYX8wWfwtCmb8dfR7Cpf9YWBGlPrCVpkUR0WAinRgdZ24XAGE5Qc+UccTew8aNAQcJBwgGAAIDBQQBEJ2jPxvySPthAQAAAAAAAAAA",
+      "signature": "Ja6BLuoxFXEuPLWMUzLKozBijwbHVyacMpbPYDkGjsWmdRVGZmjyiEWkAwwoQsNBVFd26xEe5CNdH2x9d5DYTwK",
+      "signedTransactionBase64": "AQ8m8mm/LPJSpW5UpQ8vSbZyo0lFj78KEJiFhjGoS71xA7bJ7qKTbzL+CZo/UZ7TnOTLJchQxre+DguF0FWA9g6AAQAECXTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKznDW+1aOQ+v8lkqQFWw76VY7CBcGfKtpTryD792zfoboVybAsrW8+vZmi3wbg2n7AcmYX8wWfwtCmb8dfR7CpaTo+rH6ku0kMaqHo+zIM7z3sGMupnNIdZUMAR3ebOeCAQcJBwgGAAIDBQQBEJ2jPxvySPthAQAAAAAAAAAA",
       "instruction": {
         "accounts": [
           {
@@ -3355,12 +4449,12 @@
           "innerIndex": 1,
           "stackHeight": 2,
           "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
-          "dataBase64": "jebW8gnRz6oAAAAAAgAAAAAAAAAAAAAAAIAKPRoAAAAACnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2AQAAAAAAAABPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gMAAAAAAAAAgAo9GgAAAAAfT5J2AAAAAOMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxVBAAAAAAAAACACj0aAAAAAAEMPdcXCQAA"
+          "dataBase64": "jebW8gnRz6oAAAAAAgAAAAAAAAAAAAAAAIAKPRoAAAAACnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2AQAAAAAAAABPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gMAAAAAAAAAgAo9GgAAAAA/x4t2AAAAAOMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxVBAAAAAAAAACACj0aAAAAAAEMPdcXCQAA"
         }
       ],
       "before": {
         "parentCollateral": "9998000000000",
-        "childCollateral": "1989300000",
+        "childCollateral": "1988872000",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3372,9 +4466,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989300000",
+            "quoteLotCollateral": "1988872000",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3444,7 +4538,7 @@
       },
       "after": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3456,9 +4550,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3534,8 +4628,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "4Mf22jig1JiqFrqsN4XgWAwWdLGj4br3xuNGzGthedTbBCv36YxzuQshuk7HvsVvxG9jbQAeiMHEnNjJtdyprSeJ",
-      "signedTransactionBase64": "AafdDg/cSEeKad38GiV34IJGkTldpRNgng5/H1ikbYAztP21OeOwi55DZao7CWUjfYho3J+xOtHYYyM5uwKpjQ+AAQAFCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKY+A3yvq1ajgDhJEb7BmgaKcWXRwq414p1Lvr8y+PdwrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlVVCYmBtaTmr3F+vQEk8GMLPBaelmZOjb3LKdM1Y+zWYBCAkICQYHAgMFBAEIM2Sxc4uH94sA",
+      "signature": "4cWgdg2bANjg6xcrFcAhCjwsv8RJKDPY2PR97Q89qqg6DT2rXcGbPmxX2nJAxokni29AhFaNKEQ2MotNcYGmvQ1Z",
+      "signedTransactionBase64": "AbSszUg0Lyf6+nbcFyd6HHnDsmc82mEYi2tOcVDoHWdRkPKF/+uGmPtZhX6rXXe9gjXDtx0qjw3oMAR5vjkSmASAAQAFCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKY+A3yvq1ajgDhJEb7BmgaKcWXRwq414p1Lvr8y+PdwrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlZxLrM8AlLIF3r3M3V5OGB0vC0ttGH2keom1CvaC98kcBCAkICQYHAgMFBAEIM2Sxc4uH94sA",
       "instruction": {
         "accounts": [
           {
@@ -3610,7 +4704,7 @@
       ],
       "before": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3622,9 +4716,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3694,7 +4788,7 @@
       },
       "after": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3706,9 +4800,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3784,8 +4878,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "2Fwo7hhykVh5ZSBXsK8vfZY8iA79uHXk9sWfQfbST1HnkNwEV3ubi16Dpk2M7B23ftCG7g3f4v5cYePhaF51FDU",
-      "signedTransactionBase64": "AQEVpg9vtgQEKXPOzcaJ0Gwp9x6B8YgaDDlqCpFLHsvX4Lke3sXk9UOaqfzVKKGnDwPTnu2hWvTHNn0V6DYA3AuAAQAECXTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKznDW+1aOQ+v8lkqQFWw76VY7CBcGfKtpTryD792zfoboVybAsrW8+vZmi3wbg2n7AcmYX8wWfwtCmb8dfR7CpWgqwO5ch2w/5BHLrtwgZm1E9T5NcBksyCYc8YHqJLS7AQcJBwgGAAIDBQQBCDNksXOLh/eLAA==",
+      "signature": "4LQQdT1RhCLYBL99DXcAqnrYthYSJVoaDy42c9sCB5x8mvx4tySkvWfs5DvbnK1fVJLzkGQdh1Xp2YTk4xSNJNdG",
+      "signedTransactionBase64": "AabIrdEkRFjOwuC5yTfg5k09Hth6eebCOaOP+0+aeb1EWrtPHZW+Z8kHoDSvSWcIlBbugKY4f3p6eXeDpCyyggOAAQAECXTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKznDW+1aOQ+v8lkqQFWw76VY7CBcGfKtpTryD792zfoboVybAsrW8+vZmi3wbg2n7AcmYX8wWfwtCmb8dfR7CpUvbv62Ljdr+/b1XKHJnlonmKa+BxlX4zVX14arrBBLCAQcJBwgGAAIDBQQBCDNksXOLh/eLAA==",
       "instruction": {
         "accounts": [
           {
@@ -3858,7 +4952,7 @@
       ],
       "before": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3870,9 +4964,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -3942,7 +5036,7 @@
       },
       "after": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -3954,9 +5048,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4032,8 +5126,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "37DuqA5gxRjdLwgmr4Z8rUW3ZX7dodzpbu3VbqQ1AYx4vYtKp74oQYPgAV6Er3fqiCmLZj4n64amGMWDjotDb5mN",
-      "signedTransactionBase64": "AWlmbwmkziO2iL8TH+PBcw0momlIjNuPnZbnPuUrP/mNzSn8QYzr5/2pF3PwdBmL4JatLCTYJb+5FE+BdxzYQg2AAQADBXTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqWNF3INwFabdld6tkWLnKeReSGzEPqQ9Rtry3fmPUEaVwEDBgMEAgAAARAD+XWe7R9amQIAAAAAAQEBAA==",
+      "signature": "27cXrjbokC2UHTYPQEShwBRChLpKvgGybhH3RYAHUx1NWguTwhE7R9Mmq9ZJz3VDQvMJE4NGSyREefrNmT1PxEfa",
+      "signedTransactionBase64": "ATe4L0569QljK7EOJ3VFTBcAZuDDdXvzHJQPUBwpSsW+UPF2/TgxvrOapuQaseqsc8DYeo1JsoTLIXDdK3SWgQmAAQADBXTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2T032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqVWNuSwGZbWj8Qmpl6hXZtsiyljWSI8w5p+GFcdQP8I/gEDBgMEAgAAARAD+XWe7R9amQIAAAAAAQEBAA==",
       "instruction": {
         "accounts": [
           {
@@ -4095,7 +5189,7 @@
       ],
       "before": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4107,9 +5201,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4179,7 +5273,7 @@
       },
       "after": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4191,9 +5285,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4269,8 +5363,8 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "59DMDVeLLgHbbtH2kTuCZeEd3fYi9E7briMD8c1YGMWMcTF3tt5NfHfUhVy1fVR4AfYi1jZVeA6SsRhQtasLZLmt",
-      "signedTransactionBase64": "Ac8mhqHIXaEccbp/p455sk8qiKR1nTRHdOJgYRbbTtgJwsgGCexkanmtTNPItffbWKUdbEf7Fb5RDOzBHDBopweAAQADBWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqWk6Pqx+pLtJDGqh6PsyDO897BjLqZzSHWVDAEd3mznggEDBgMEAgAAARAD+XWe7R9amQIAAAAAAAEAAA==",
+      "signature": "48Q8kaMkhPt6Tc2pC68STZGFDw9duWi21YCnkRsaQsXDrWNecFNfS5GMzGo3XTmeCZZDYAvQMTNUqCV8YZDX1tE4",
+      "signedTransactionBase64": "AZxudflSVo5m1BcMXlR3Nawa/ZhzjVJZyHjo7kXg4ZfcA00D4n/vVFOXbXjSLJSLlqMrMuMzrMNO0PCGVpygdQGAAQADBWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqVl5oUzEAQOa9TSzdO+Y2xlcqBV7SDG8AcWNdfvJE+RewEDBgMEAgAAARAD+XWe7R9amQIAAAAAAAEAAA==",
       "instruction": {
         "accounts": [
           {
@@ -4333,7 +5427,7 @@
       ],
       "before": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4345,9 +5439,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4417,7 +5511,7 @@
       },
       "after": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4429,9 +5523,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4507,8 +5601,8 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "32ShFCPudx6wAT5efVAkDAwGqPUByBQxL9c9bBMHHdvDz3atnzW8uxVCtxFdxPhPMS6VZuodsGSfXgm8Qpy8VyAE",
-      "signedTransactionBase64": "AWVHRCFmOn2kA1pZ/cyaNU0kgWwKBaSR7WSqzrDjUXc5sly/11xZ7S0OUqMMru0+kUMjHzDzwprLPQ70mFwa1weAAQAECWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKFciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKznDW+1aOQ+v8lkqQFWw76VY7CBcGfKtpTryD792zfoboVybAsrW8+vZmi3wbg2n7AcmYX8wWfwtCmb8dfR7CpWcS6zPAJSyBd69zN1eThgdLwtLbRh9pHqJtQr2gvfJHAQcJBwgGAAMCBQQBEJ2jPxvySPthAJQ1dwAAAAAA",
+      "signature": "62r8K1XyCfa84wmB1jFJX9t52DBHJBxJc5Faj1DDL5MLPQd6gxWkQZcCUY4i6bdhZVHEcgmRkzdmebXGATeyvaRH",
+      "signedTransactionBase64": "Afutgq3FbJ4RanUMi8pr2mRgbGR+j26svG1XnMJxAQZ2nGm2Nj7Izeei+W4h8a/3vAKJXMkXka9xA/mB2mihSQyAAQAECWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKFciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKznDW+1aOQ+v8lkqQFWw76VY7CBcGfKtpTryD792zfoboVybAsrW8+vZmi3wbg2n7AcmYX8wWfwtCmb8dfR7CpbADvMGD+urqu01l/7YpNirxtqZGWkS3af6Vz2PHHiPpAQcJBwgGAAMCBQQBEJ2jPxvySPthAJQ1dwAAAAAA",
       "instruction": {
         "accounts": [
           {
@@ -4578,12 +5672,12 @@
           "innerIndex": 1,
           "stackHeight": 2,
           "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
-          "dataBase64": "jebW8gnRz6oAAAAAAgAAAAAAAAAAAAAAAIAKPRoAAAAACmPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKAJQ1dwAAAADjKicvWhFaQwHrd/rTnBemtF+39rpCmDofAyvRHiM8VQUAAAAAAAAAgAo9GgAAAAABeAdgFwkAAE9N9rS0wwjhyjWLcLwhUHUoXiqE13MuvMYs+nSZOD3+BAAAAAAAAACACj0aAAAAAB/jx+0AAAAA"
+          "dataBase64": "jebW8gnRz6oAAAAAAgAAAAAAAAAAAAAAAIAKPRoAAAAACmPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKAJQ1dwAAAADjKicvWhFaQwHrd/rTnBemtF+39rpCmDofAyvRHiM8VQUAAAAAAAAAgAo9GgAAAAABeAdgFwkAAE9N9rS0wwjhyjWLcLwhUHUoXiqE13MuvMYs+nSZOD3+BAAAAAAAAACACj0aAAAAAD9bwe0AAAAA"
         }
       ],
       "before": {
         "parentCollateral": "9998000000001",
-        "childCollateral": "1989299999",
+        "childCollateral": "1988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4595,9 +5689,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "1989299999",
+            "quoteLotCollateral": "1988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4667,7 +5761,7 @@
       },
       "after": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4679,9 +5773,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4757,8 +5851,8 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "cEoTpDkaj9Bjq9sxcGsUEwCcqbx8w7Z7tfUTjZTgpjCLL2uegsEfC81LUfKAfEUqFXJcmBZgMc337uiijgJrvwz",
-      "signedTransactionBase64": "AR5jS3SHYHPdN4y+wt2tSawvFs2smPnI5HST+2f4C+PO8bxmZSxkcp2yVw5RtgSXumcE7QPRi2I9+hz9TvrdHgGAAQADBWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqVL27+ti43a/v29VyhyZ5aJ5imvgcZV+M1V9eGq6wQSwgEDBgMEAgABAAgDpMBqd1t64AA=",
+      "signature": "5b2yeaYZPorhR5gwLteHEmAYEKRPKHFCxJYU5NCRFyTzxSoWDzDzgEyJy43Rx8ga2Gkfos4x7cuKhvWCXpciSHH9",
+      "signedTransactionBase64": "AeVq7ey9OjbJSgkQG8HxC6IFKZBnjO/S++Z9CmVWURo1Ge+eUwLZQwQr9Ton+gjM9eV2v3OdozLFQJ2Oon4wogCAAQADBWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqWyM5UunUa3iJrjNe3JNjljpEWFeljogBDPBhqOj/jagQEDBgMEAgABAAgDpMBqd1t64AA=",
       "instruction": {
         "accounts": [
           {
@@ -4820,7 +5914,7 @@
       ],
       "before": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4832,9 +5926,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4904,7 +5998,7 @@
       },
       "after": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -4916,9 +6010,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -4994,8 +6088,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "4nZRjrpaseq9TSLMv5cMvbQBuQ7cS6ad1YaJKzfFZr67J3TRYoSBqAE99vgyVRQogYnUbS4gC9sss3aABu3HycAN",
-      "signedTransactionBase64": "Ab1W4+M3BGZyq2p2gXv/0JVY5VTzd/CLSRHwWen7cei6ckvWag5rX6cdd+X0GTHs63PVjADFZ276zjcF0Oe5jAuAAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlVjbksBmW1o/EJqZeoV2bbIspY1kiPMOafhhXHUD/CP4BCAoICQMABAIHAQYFQVp2wPzAYyeRAgABiIoBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "signature": "4j9rgX8JhEjDcyTDPDqXGXPgG8ZkfgTBgxUR8YabMqsxtG2vAEk9CLM6BbAUBFb3f28wrzZTA12dRMmdTnVF8Pvz",
+      "signedTransactionBase64": "Abpm4dEnYs+T6Yt5yLfrek8N+D0rYglLKLM3M55H2TmwNyVGjDWzi1W8z/F6oDBsdDVA+fd0G56hfGnof8Dv7wuAAQACCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhMdSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf57P+4N5J76/0CjvBmqD2+PJn3T30wyFlKhVRwcgvRjVNX9SHhZ9uLbfzjNfAC+QNhY/eFgtgl2d7dyhjX/aAUS8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlDsoNtXMmclopvBmtmKzyAWj1yujlCieYOZTJpdW4k1gBCAoICQMABAIHAQYFQVp2wPzAYyeRAgABiIoBAAAAAABkAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
       "instruction": {
         "accounts": [
           {
@@ -5072,7 +6166,7 @@
       ],
       "before": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -5084,9 +6178,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -5156,7 +6250,7 @@
       },
       "after": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -5168,9 +6262,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -5246,8 +6340,8 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "K3MQgQ8PQ1pUugJ265ooJpDxxV74EZwiBr6yeU5GUWBPz6LZ2WaexbvCxTVoSjwyeGLNf2rb9jf6P1FXprAcY2E",
-      "signedTransactionBase64": "AQ+Ot1aqrGYcS1tAGAraV+UP+z7ZDReDtBohBdV8Ptnx37mm5CYWEUaiEUojL29IdWCDLksvCAdx+PPpqTS1cwuAAQADBWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqVl5oUzEAQOa9TSzdO+Y2xlcqBV7SDG8AcWNdfvJE+RewEDBgMEAgAAAQ4D+XWe7R9amQEAAAAAAQA=",
+      "signature": "41jedc5JPYUe6dUAArsPHWWKuq7SKDcryrUGeQWwP3yJqYnRcE5a1LHiTz9HYRNTBaxRYppnCq8e4sJ4CeXibVHU",
+      "signedTransactionBase64": "AZavY26LUyO6W6WNsMgL/cMKK3QZHddoqjhgmUkMQIQicC7euOnpn31pXl2UoRUmORclsrm7TskCYDLi2DQUNQuAAQADBWPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKT032tLTDCOHKNYtwvCFQdSheKoTXcy68xiz6dJk4Pf4dry9cM9Jsm1X/mPk3etwvxhICn8kjDVklqOGkWk5Hys5w1vtWjkPr/JZKkBVsO+lWOwgXBnyraU68g+/ds36G6FcmwLK1vPr2Zot8G4Np+wHJmF/MFn8LQpm/HX0ewqXm8t0pOqxzuu/cVcfHDuMmSJjb+0uwTEzHHXJ5Ugl9PQEDBgMEAgAAAQ4D+XWe7R9amQEAAAAAAQA=",
       "instruction": {
         "accounts": [
           {
@@ -5309,7 +6403,7 @@
       ],
       "before": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -5321,9 +6415,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -5393,7 +6487,7 @@
       },
       "after": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -5405,9 +6499,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -5482,8 +6576,8 @@
       "requiredSigners": [
         "8s4p1vLRkxHJdYkJAdnk1Cxh5Cq2XD5UtDXze3SmCsh7"
       ],
-      "signature": "4et9EwqVXzCRfuyKKSJq3WXzL6dDcNuxJbMqJdRFSUSDrrUxttX3rzLMtZLdsSBXYRsAJXxZeFDW5vd5p4cNj71v",
-      "signedTransactionBase64": "Aba4AmxP4qYFQR1Zr6E/2U5xfXVpZfkQqNxsPbBuv6t6JS5IwU+vHL/8aIaSzDZ95YUO2XBqEzsB7EdfJORJMQ2AAQAFCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKY+A3yvq1ajgDhJEb7BmgaKcWXRwq414p1Lvr8y+PdwrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlsAO8wYP66uq7TWX/tik2KvG2pkZaRLdp/pXPY8ceI+kBCAkICQYHAgMFBAEIM2Sxc4uH94sA",
+      "signature": "2qx8NYbXsCZcY6i7SngWtesmad7zMtg8fTBjBvA9hEgXvyLzBh9ez1xZz5SLqSFgsr1CFg24X1ToRq7REkv3LPBr",
+      "signedTransactionBase64": "AVw64svm05T6xhhO23lD83+rPsjPoolMBBTnL3kcwF1ru8JKFjG3p40cfJbGK7u04YA6WKI7ZZdI2NE2i3450gWAAQAFCnTVKFmmIoTj81+ZlbcyQK9I/MkUA63yXU/hUXwDG0M2Fciqkj3jYQ+ZYS8797hkTDcMkPG77YkIZhf+pS5QjhNPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/uMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxV8MQ5KOghrfyOnkYUmh5zW+g+MfYfyGkPhdbuTiK+tFodSn/sLerr289DPZMHY7ckCDTADrmQGoqVj3tUcLm3RB2vL1wz0mybVf+Y+Td63C/GEgKfySMNWSWo4aRaTkfKY+A3yvq1ajgDhJEb7BmgaKcWXRwq414p1Lvr8y+PdwrOcNb7Vo5D6/yWSpAVbDvpVjsIFwZ8q2lOvIPv3bN+huhXJsCytbz69maLfBuDafsByZhfzBZ/C0KZvx19HsKlLWQ3ciDBQSzTZgFMnXkZuofH+D7XyCb7NMNGiHu0ZXABCAkICQYHAgMFBAEIM2Sxc4uH94sA",
       "instruction": {
         "accounts": [
           {
@@ -5553,12 +6647,12 @@
           "innerIndex": 1,
           "stackHeight": 2,
           "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
-          "dataBase64": "jebW8gnRz6oAAAAAAgAAAAAAAAAAAAAAAIAKPRoAAAAACmPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKH+PH7QAAAABPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gUAAAAAAAAAgAo9GgAAAAAAAAAAAAAAAOMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxVBgAAAAAAAACACj0aAAAAACBbz00YCQAA"
+          "dataBase64": "jebW8gnRz6oAAAAAAgAAAAAAAAAAAAAAAIAKPRoAAAAACmPgN8r6tWo4A4SRG+wZoGinFl0cKuNeKdS76/Mvj3cKP1vB7QAAAABPTfa0tMMI4co1i3C8IVB1KF4qhNdzLrzGLPp0mTg9/gUAAAAAAAAAgAo9GgAAAAAAAAAAAAAAAOMqJy9aEVpDAet3+tOcF6a0X7f2ukKYOh8DK9EeIzxVBgAAAAAAAACACj0aAAAAAEDTyE0YCQAA"
         }
       ],
       "before": {
         "parentCollateral": "9996000000001",
-        "childCollateral": "3989299999",
+        "childCollateral": "3988871999",
         "parentBaseLots": "0",
         "childBaseLots": "0",
         "childPosition": null,
@@ -5570,9 +6664,9 @@
           "key": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
           "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
           "state": {
-            "quoteLotCollateral": "3989299999",
+            "quoteLotCollateral": "3988871999",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },
@@ -5640,7 +6734,7 @@
         }
       },
       "after": {
-        "parentCollateral": "9999989300000",
+        "parentCollateral": "9999988872000",
         "childCollateral": "0",
         "parentBaseLots": "0",
         "childBaseLots": "0",
@@ -5655,7 +6749,7 @@
           "state": {
             "quoteLotCollateral": "0",
             "flags": 62,
-            "globalPositionSequenceNumber": 2,
+            "globalPositionSequenceNumber": 6,
             "makerFeeOverrideMultiplier": 0,
             "takerFeeOverrideMultiplier": 0
           },

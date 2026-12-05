@@ -5,7 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { buildRegisterTraderIxResolved, buildSyncParentToChildIxResolved, buildTransferCollateralIxResolved,
   buildTransferCollateralChildToParentIxResolved, buildDelegateTraderIxResolved, buildPlaceMarketOrderIxResolved,
   buildMarketOrderPacketFromMarketParams, buildWithdrawFundsIxResolved, buildUpdateTraderPreferenceBitsIx,
-  TraderPreferenceToggleTarget, OrderFlags, Side, getPhoenixTraderSubaccountAddress,
+  TraderPreferenceToggleTarget, OrderFlags, Side, quoteLots, getPhoenixTraderSubaccountAddress,
   type Authority, type TraderAddress,
 } from '../src';
 import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetMarketParams,
@@ -103,6 +103,18 @@ test('Eventual native delegation capability experiment, local VM only', async ()
     expect(reducedLots).toBeLessThan(enteredLots);
     expect(await execute('delegate-reduce-only-close', order(Side.Ask, '0.006', true), seed, false)).toBe(true);
     expect(readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
+    for (const side of [Side.Ask, Side.Bid]) {
+      const quoteCap = 25_000_000n;
+      const capped = buildPlaceMarketOrderIxResolved({ ...original, trader,
+        orderPacket: buildMarketOrderPacketFromMarketParams({ side, baseUnits: '0.01', minBaseUnitsToFill: '0', minQuoteLotsToFill: quoteLots(0n),
+          priceLimitUsd: side === Side.Bid ? '101000' : '99000', numQuoteLots: quoteLots(quoteCap) }, marketParams) });
+      expect(await execute(side === Side.Ask ? 'delegate-short-entry-quote-cap' : 'delegate-long-entry-quote-cap', capped, seed, false)).toBe(true);
+      const cappedLots = readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n;
+      expect(side === Side.Ask ? -cappedLots : cappedLots).toBeGreaterThan(0n);
+      expect(side === Side.Ask ? -cappedLots : cappedLots).toBeLessThan(100n);
+      expect(await execute(side === Side.Ask ? 'delegate-close-capped-short' : 'delegate-close-capped-long', order(side === Side.Ask ? Side.Bid : Side.Ask, '0.01', true), seed, false)).toBe(true);
+      expect(readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
+    }
     await execute('delegate-reduce-only-cannot-reverse-flat', order(Side.Ask, '0.01', true), seed, false);
     expect(readSdkLocalnetEffectiveTraderPosition(context, child, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
     expect(await execute('delegate-parent-order-not-delegated', order(Side.Bid, '0.01', false, parent), seed, false)).toBe(false);

@@ -33,7 +33,7 @@ export class Store {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)');
-      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql']] satisfies [number, string][]) {
+      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql'], [5, '005-attempt-evidence.sql']] satisfies [number, string][]) {
         if (this.db.prepare('SELECT version FROM schema_migrations WHERE version=?').get(version)) continue;
         this.db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
         this.db.prepare('INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)').run(version, Date.now());

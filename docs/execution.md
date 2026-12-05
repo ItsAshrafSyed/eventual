@@ -1,0 +1,41 @@
+# Execution components
+
+Live execution remains disabled. These internal modules have no production callers, signing implementation, RPC client, submission endpoint, or worker integration.
+
+## Protected orders
+
+`apps/server/src/phoenix-orders.ts` constructs Phoenix IOC instructions using Rise 0.12.1. It accepts a resolved SDK context, immutable policy, fresh Phoenix mark, and actual position. This context is not proof of account ownership or delegation.
+
+Entry quantities use integer arithmetic and the adverse price boundary. Bids round down and asks round up through the SDK. Entries carry a gross quote cap. Exits use the actual position quantity, an opposing side, and the explicit reduce-only flag. Entry notional and frequency limits do not restrict exits. Expired policies permit exits only when the signed policy explicitly allows them.
+
+The local VM demonstrates that both sides respect a 25-USDC gross quote cap with partial fills. Fees are separate. This does not establish sufficient margin or a fee reserve for live orders. Short entries can fill above the mark, so their gross notional protection also depends on the instruction's quote cap.
+
+`validateSignedPhoenixOrder` compares the serialized transaction message with the approved instruction, exact accounts, fee payer, and blockhash. It verifies the sole delegate's Ed25519 signature. It accepts only v0 transactions with one inline instruction. Lookup tables, additional instructions, and other transaction versions are unsupported.
+
+Solana signs the blockhash, not `lastValidBlockHeight`. The validator deliberately does not return an expiry height. A future RPC adapter must obtain and retain the matching blockhash response. A supplied height alone cannot prove expiry.
+
+## Durable attempts
+
+`apps/server/src/attempts.ts` verifies the stored owner policy signature, current policy version, immutable thesis binding, account mapping, serialized quantity, and exit reduce-only flag. It inserts signed bytes, transaction identity, blockhash metadata, trigger observations, and the durable rule claim in one SQLite transaction. The same transaction changes the thesis to pending. Database uniqueness prevents two unresolved attempts for an account.
+
+An accepted submission can be recorded as submitted. A timeout is uncertain. On restart, `Store.recover` marks unresolved attempts and their theses reconciling while preserving signed bytes and transaction identity. This module never resubmits or replaces a transaction. An expired blockhash or missing status does not release the attempt.
+
+Reconciliation requires an internally supplied finalized success or failure receipt and a matching account observation at or after its transaction slot. Fills have unique transaction/event identities, matching direction, and bounded aggregate quantity. Repeated identical receipts are idempotent. Conflicting receipts fail closed. Confirmed partial entries open their actual position without chasing the remainder. A partial exit, zero-fill entry, reversal, or unexplained position change requires attention. A confirmed complete exit requires a flat observed account.
+
+Receipt types and mode labels do not prove RPC provenance. There is no live receipt ingestion adapter yet. Test receipts are explicitly synthetic and stored only in simulation databases. The historical signed VM transactions belong to public test identities. Tests never use user keys or submit transactions.
+
+Migration 005 adds evidence fields without discarding existing rows or changing their statuses. Older unresolved attempts without those fields require manual inspection.
+
+## Remaining integration gates
+
+Live wiring still requires independently verified account identity, delegation and preferences, market resolution, account-level locking across the full asynchronous operation, current margin and fee reserves, signed-policy and condition revalidation before signing, delegate credential handling, finalized fill ingestion, and durable RPC blockhash evidence. Bounded exit continuation is not implemented. Dropped or expired uncertain attempts remain locked until their outcome is resolved.
+
+Collateral swaps and broader isolation remain unverified. Browser visual QA and owner setup, delegation, and revocation flows remain unfinished. No environment flag enables live submission. No wallet, amount, or real-money test scope has been authorized.
+
+Run the component checks with:
+
+```sh
+pnpm exec vitest run apps/server/src/phoenix-orders.test.ts apps/server/src/attempts.test.ts
+pnpm typecheck
+pnpm lint
+```

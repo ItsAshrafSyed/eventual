@@ -152,7 +152,8 @@ describe('persistent state and recovery', () => {
     legacy.close(); const migrated = store(path);
     expect(migrated.db.prepare('SELECT owner,origin FROM challenges').get()).toMatchObject({ owner: signer.owner, origin: null });
     expect(() => authenticate({ store: migrated, challengeId: 'old-challenge', signature: signer.signature('old message'), origin, now })).toThrow();
-    expect(migrated.db.prepare('SELECT count(*) AS count FROM schema_migrations').get()).toMatchObject({ count: 4 });
+    expect(migrated.db.prepare('SELECT count(*) AS count FROM schema_migrations').get()).toMatchObject({ count: 5 });
+    expect(migrated.db.prepare('SELECT action,receipt FROM attempts').all()).toEqual([]);
     migrated.close(); expect(() => store(path)).not.toThrow();
   });
   it('freezes index versions and enforces ownership of references', () => {

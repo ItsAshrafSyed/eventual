@@ -68,7 +68,7 @@ Installed order, collateral, packet, registration and preference source files we
 | 6d. Delegate collateral swap | Both disabled preferences were read from actual simulated state. No valid spot-collateral plus venue swap fixture was exercised. Cannot claim swap acceptance or rejection. | Unverified, critical gap |
 | 6e. Account separation | Parent order signed by child delegate failed `IncorrectAuthority`. Parent had no BTC position while child traded. Child-margin failure did not draw from parent. Liquidation/cross-market isolation was not tested. | Local LiteSVM, bounded scope |
 | 7. Owner revocation | Owner rotated native position authority back to owner. Delegate order then failed `IncorrectAuthority` while child still had sufficient collateral. A fresh blockhash prevents duplicate-transaction rejection from masquerading as revocation. | Local LiteSVM |
-| 8a. Local actual fills and identities | 51 official decoded protocol events, including OrderFilled and TradeSummary. Entry 100 lots at 100500 ticks, reduction 40 at 99500, close 60 at 99500. Exact quote lots, fees, local signatures and pre/post positions retained. | Local LiteSVM |
+| 8a. Local actual fills and identities | 87 official decoded protocol events, including OrderFilled and TradeSummary. Entry 100 lots at 100500 ticks, reduction 40 at 99500, close 60 at 99500. Both quote-capped entries fill two lots. Exact quote lots, fees, local signatures and pre/post positions retained. | Local LiteSVM |
 | 8b. Public actual fills and transaction identity | SDK market-fill history and all-market fill stream returned quantities, prices, timestamps and signatures. A returned signature was independently confirmed by RPC, with no transaction error and Phoenix in its account keys. These are public fills belonging to other traders. | Live read-only |
 | 8c. Eventual account reconciliation | No live Eventual account or execution exists. Account-history mapping, live trader-state feed, finality/backfill and crash recovery against real fills were not demonstrated. | Unverified, critical gap |
 | 9. Jupiter | Discovery, search, event detail, market detail, orderbook, and trading-status all returned HTTP200 from this process. A previously discovered real event now returned closed markets with yes/no results and an ISO resolveAt. Response shapes validated. No geographical egress country was inferred. | Live read-only |
@@ -110,8 +110,8 @@ United States and South Korea IP restrictions are documented by Jupiter. HTTP200
 | `phoenix-programs.json` | Public program identities, deployment/read slots, hashes and sizes |
 | `phoenix-litesvm.json` | Native VM initialization and explicit artifact-load checks only |
 | `phoenix-vm-provenance.json` | Pinned source archive hash, installed fixture hash, program hashes |
-| `phoenix-capabilities.json` | 23 sequential local experiment records, pre/post state, simulated instruction errors, local signed bytes and CPI bytes |
-| `phoenix-local-events.json` | 51 official decoded successful local CPI events, exact integer strings |
+| `phoenix-capabilities.json` | 27 sequential local experiment records, pre/post state, simulated instruction errors, local signed bytes and CPI bytes |
+| `phoenix-local-events.json` | 87 official decoded successful local CPI events, exact integer strings |
 | `phoenix-streams.json` | Real anonymous mark, orderbook and fills updates, plus public market-fill history |
 | `phoenix-public-transaction.json` | Independent read-only confirmed RPC lookup of a returned public fill signature |
 | `runtime-network.json`, `jupiter-*.json` | Structured, trimmed real Jupiter responses, receipt times and rate headers; RPC version check |
@@ -121,5 +121,9 @@ No credentials, recovery phrases, owner key material or delegate private keys ap
 Root strict TypeScript checking and probe ESLint passed. The pinned-source capability experiment passed all its assertions, and the official Rust event parser reported no failures or skipped frames. Standalone checking of the upstream harness additionally exposed an existing source typing incompatibility in `attachSdkLocalnetSigners` with the selected Kit types. Runtime execution passed; Eventual production code does not import that harness. Rust reported upstream deprecated ADL warnings. Public stream teardown emitted an SDK connection diagnostic after valid updates; reconnect correctness remains unverified.
 
 ## Execution gate
+
+On December 5 the public program bytes were fetched again using an explicitly selected public Solana RPC. Their hashes match the previous run. The restored local VM suite adds long and short IOC orders for 100 base lots with a 25,000,000-quote-lot cap. Both fill two lots. Official decoded trade summaries show 19,900,000 gross quote lots for the short and 20,100,000 for the long, with fees of 6,965 and 7,035 quote lots respectively. Each position is closed reduce-only. `probes/run-phoenix-vm.mjs` asserts the decoded gross quote cap and partial-fill quantities. This is local execution evidence, not live order verification.
+
+The application now contains disconnected [execution components](execution.md) for protected order construction, compiled transaction/signature validation, atomic signed-attempt persistence, and receipt reconciliation. Tests use actual historical local VM transactions and synthetic receipts in simulation storage. No live worker, submitter, or RPC receipt adapter imports these components.
 
 Keep dependent live execution disabled until collateral-swap capabilities, live account identity/delegation/preferences, account-specific fills/reconciliation, signer review, transaction persistence and uncertainty recovery are demonstrated. An environment switch alone is not wallet/amount/test-scope authorization. No authorization to submit real-money transactions has been given.
