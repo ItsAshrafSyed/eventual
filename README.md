@@ -1,8 +1,8 @@
 # Eventual
 
-Trade your thesis, not just the price.
+Eventual is a workspace for building and monitoring Phoenix perpetual trading conditions using Jupiter prediction-market probabilities. Users combine signals into versioned indexes, save private drafts, sign off-chain policies, and explore conditions in a browser sandbox.
 
-A Phoenix perpetuals thesis workspace with real Jupiter probabilities, immutable prediction indexes, signed off-chain policies, and persistent condition monitoring. Live arming and execution are deliberately disabled. See the [integration report](docs/integration-validation.md) for exact local and live read-only evidence.
+The app reads market data and persists condition evaluations. Live arming and trade execution are disabled. See the [integration report](docs/integration-validation.md) for local test results and live read-only checks.
 
 ## Run locally
 
