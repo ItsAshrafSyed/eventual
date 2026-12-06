@@ -32,9 +32,9 @@ Copy `.env.example` and set `APP_ORIGIN` to the exact browser origin, without a 
 
 Jupiter keys stay in `JUPITER_API_KEY` on the server. Keyless discovery is supported, with one shared scheduler limited to one request every 2.2 seconds. A large watchlist cannot maintain five-second updates within this budget. Unknown or stale signals stay visibly unknown. There is no provider fallback.
 
-Set `PHOENIX_API_URL` for Phoenix public data and `SOLANA_RPC_URL` for explicit read-only RPC probes. The app does not submit transactions. There is no environment flag that enables trading.
+Set `PHOENIX_API_URL` for Phoenix public data. Set `HELIUS_API_KEY` for read-only mainnet account checks, or set `SOLANA_RPC_URL` to use an explicit HTTPS RPC instead. Both credentials stay server-side; an explicit RPC takes precedence and there is no automatic fallback. The app does not submit transactions. There is no environment flag that enables trading.
 
-SQLite defaults to `data/eventual.sqlite`. Four migrations apply transactionally at startup. WAL, foreign keys, a busy timeout, and restrictive file permissions are enabled. Use one persistent volume on a VPS or Railway and mount its directory, including WAL files. Set `DATABASE_PATH` to that volume. Back up with SQLite's backup facility or stop the API before copying the database and its sidecars. Do not put the database on ephemeral storage.
+SQLite defaults to `data/eventual.sqlite`. Five migrations apply transactionally at startup. WAL, foreign keys, a busy timeout, and restrictive file permissions are enabled. Use one persistent volume on a VPS or Railway and mount its directory, including WAL files. Set `DATABASE_PATH` to that volume. Back up with SQLite's backup facility or stop the API before copying the database and its sidecars. Do not put the database on ephemeral storage.
 
 Bind the API to `127.0.0.1` behind Next.js by default. `API_HOST=0.0.0.0` is available for a private container network. Terminate HTTPS at a reverse proxy, route public traffic to Next.js, and keep the API and storage private. Set `APP_ORIGIN` to the HTTPS origin. The session cookie becomes Secure for HTTPS origins. Run one API replica.
 
@@ -46,6 +46,7 @@ Bind the API to `127.0.0.1` behind Next.js by default. `API_HOST=0.0.0.0` is ava
 - Jupiter discovery/search, two-sided midpoint validation, shared scheduling, caching, backoff, and observation storage.
 - Integer index scores, immutable versions, AND/OR groups, levels and momentum, with unknown semantics and freshness checks.
 - Wallet challenges, replay protection, sessions, private drafts, immutable signed policy documents, and audit history.
+- Authenticated Phoenix account checks with finalized configuration and a separate provider snapshot. Missing positions remain unavailable; ten-second-old checks require refresh.
 - A two-second worker that persists condition evaluations. It never claims or submits an order.
 - Durable rule identities, account uniqueness, unresolved-attempt locks, encrypted credential functions, and restart marking for reconciliation. These storage protections are not a functioning live executor.
 - A browser-only condition sandbox. Its synthetic observations never enter live SQLite or collectors.

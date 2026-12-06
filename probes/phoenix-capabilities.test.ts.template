@@ -38,6 +38,7 @@ test('Eventual native delegation capability experiment, local VM only', async ()
       const account = context.vm.getAccount(address(child));
       if (!account || !('data' in account)) return { child: null };
       return {
+        childAccount: { dataBase64: Buffer.from(account.data).toString('base64'), programOwner: account.programAddress, executable: account.executable },
         parentCollateral: readSdkLocalnetEffectiveTraderState(context, parent).state.quoteLotCollateral,
         childCollateral: readSdkLocalnetEffectiveTraderState(context, child).state.quoteLotCollateral,
         parentBaseLots: readSdkLocalnetEffectiveTraderPosition(context, parent, 0)?.position.baseLotPosition ?? 0n,

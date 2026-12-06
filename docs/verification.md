@@ -4,7 +4,7 @@ This is an implemented Phase Zero and independent application foundation. It is 
 
 ## Automated application checks
 
-On December 5, 2026, Node 26.9.0 and pnpm 12.5.1 passed these commands:
+On December 6, 2026, Node 26.9.0 and pnpm 12.5.1 passed these commands:
 
 ```sh
 pnpm typecheck
@@ -13,7 +13,7 @@ pnpm test
 pnpm build
 ```
 
-The application suite has 119 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
+The application suite has 141 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
 
 The disconnected execution components additionally test actual SDK price/quantity fields, historical local-VM Ed25519 signatures, transaction tampering, atomic insert failure, uncertain restart recovery, superseded policies, receipt identity and slot checks, duplicate fills, partial entries, partial exits, complete closes, and external position changes. These receipts are synthetic simulation inputs. They do not establish live RPC provenance. See [execution components](execution.md).
 
@@ -31,16 +31,18 @@ The [integration report](integration-validation.md) records exact SDK versions, 
 
 A separate reviewer found and verified fixes for malformed subscription crashes, private index-history exposure, known-close freshness, subscription starvation, fractional leverage parsing, stale Phoenix labels, saved exit-rule visibility, process exit-status propagation, and bounded history retrieval. Core fixes include safe malformed-number validation, source identity, invalid historical marks, and no-rearm entry guards. A second-model audit confirmed that the documented live execution gate matches the code.
 
+The account/snapshot continuation received independent code and trail review. Findings fixed include stale configuration badges, private-fixture publication risk, sequential request deadlines, SDK defaults for omitted positions, response-size buffering, watchlist search starvation, and malformed HTTP200 detail handling. The review requested `gpt-6.1-terra`; the reviewer could not attest its runtime model identity, so cross-family diversity is unproven for this continuation. The root agent ran the checks and network/browser probes; the reviewer did not rerun them.
+
 The decision trail is [decisions.tsv](decisions.tsv). Its first three timestamps were reconstructed estimates. A later audit row explicitly supersedes them. They are not measurement evidence. The cross-model auditor inspected files and fixtures but did not have the full conversation transcript or independently rerun the network probes.
 
 ## Browser verification
 
-Desktop/mobile visual QA, keyboard traversal, installed-wallet interaction, and browser error-flow exercises remain unverified. Both the browser host and native Computer Use entry points were attempted. The native tool repeatedly returned `Computer Use onboarding is still in progress. Finish setup in cmux, then retry`, including after the user's retry message. No screenshot or browser-success claim is made.
+Native Chrome access became available after the earlier cmux onboarding failures. Desktop and mobile (390 × 741) visual checks exercised the overview, recorded charts, thesis and index dialogs, and wallet discovery. A clipped mobile dialog was fixed and inspected again. Keyboard checks covered condition addition/removal and Escape dismissal. Removing a condition preserved the remaining row's decimal threshold. A later desktop pass verified market pagination, matched Bitcoin search results after correcting passive-watchlist starvation, and disabled account inspection without authentication. Wallet discovery detected an installed compatible wallet; no wallet signature or transaction was requested during these checks.
 
-On December 5 a fresh native Chrome state request did not return before cancellation. This retry did not establish browser access or complete any UI checks.
+Authenticated saves, signed wallet/policy flows, and the authenticated account-inspection form have not been exercised end to end in the browser. No screenshot files are committed. These observations do not establish complete accessibility or browser coverage.
 
-The UI includes responsive layouts, semantic forms, native modal focus handling, accessible observation tables, visible focus styles, and reduced-motion support. Source inspection and a production build do not prove their visual or interactive quality.
+The added account tests use serialized account bytes from the actual local VM, including revocation and preference changes. They cover owner/PDA identity, layout bounds, malformed RPC envelopes, API authentication, throttling, credential-error redaction, raw trader-state presence, exact native quantities, duplicate identities, partial snapshot failure, and response-size cancellation. Search tests preserve parent event context across quote refresh and restart, and reject unrelated cached markets in search results. Exact threshold parsing covers decimal probabilities and prices.
 
 ## Unavailable dependent functionality
 
-Live account setup and ownership checks, collateral swap capability verification, sustained stream recovery, live account positions/trader streams, native delegation and revocation UI, signed-transaction persistence within an executor, submission authorization, real order submission, confirmation/fill reconciliation, bounded partial-exit continuation, and live execution history remain blocked or unimplemented. No environment switch enables them. See [trust-model.md](trust-model.md) before extending the system.
+Live account setup, finalized account-position/margin evidence, collateral swap capability verification, sustained stream recovery, continuous account-position/trader streams and gap recovery, native delegation and revocation UI, signed-transaction persistence within an executor, submission authorization, real order submission, confirmation/fill reconciliation, bounded partial-exit continuation, and live execution history remain blocked or unimplemented. No environment switch enables them. See [trust-model.md](trust-model.md) before extending the system.

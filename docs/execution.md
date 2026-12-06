@@ -1,6 +1,6 @@
 # Execution components
 
-Live execution remains disabled. These internal modules have no production callers, signing implementation, RPC client, submission endpoint, or worker integration.
+Live execution remains disabled. The protected-order and attempt modules have no production callers, signing implementation, submission endpoint, or worker integration. A separate read-only RPC adapter checks finalized account configuration. An optional Phoenix HTTP snapshot reports provider positions/margin with explicit missing-data coverage. Neither adapter supplies finalized execution receipts or enables execution.
 
 ## Protected orders
 
@@ -30,7 +30,7 @@ Migration 005 adds evidence fields without discarding existing rows or changing 
 
 Live wiring still requires independently verified account identity, delegation and preferences, market resolution, account-level locking across the full asynchronous operation, current margin and fee reserves, signed-policy and condition revalidation before signing, delegate credential handling, finalized fill ingestion, and durable RPC blockhash evidence. Bounded exit continuation is not implemented. Dropped or expired uncertain attempts remain locked until their outcome is resolved.
 
-Collateral swaps and broader isolation remain unverified. Browser visual QA and owner setup, delegation, and revocation flows remain unfinished. No environment flag enables live submission. No wallet, amount, or real-money test scope has been authorized.
+Collateral swaps and broader isolation remain unverified. Desktop/mobile layouts and builders have received partial browser QA. Signed wallet flows, owner setup, delegation, and revocation flows remain unfinished. No environment flag enables live submission. No wallet, amount, or real-money test scope has been authorized.
 
 Run the component checks with:
 

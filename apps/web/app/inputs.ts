@@ -26,3 +26,19 @@ export function usdInput(value: string): string {
     .replace(/0+$/, "");
   return `${amount / 1_000_000n}${fraction ? `.${fraction}` : ""}`;
 }
+
+export function thresholdInput(value: string, decimals: 2 | 6): string {
+  if (!/^-?\d+$/.test(value)) return '';
+  const amount = BigInt(value);
+  const magnitude = amount < 0n ? -amount : amount;
+  const scale = 10n ** BigInt(decimals);
+  const fraction = (magnitude % scale).toString().padStart(decimals, '0').replace(/0+$/, '');
+  return `${amount < 0n ? '-' : ''}${magnitude / scale}${fraction ? `.${fraction}` : ''}`;
+}
+
+export function thresholdValue(value: string, decimals: 2 | 6, signed: boolean): string | null {
+  const match = /^(-?)(\d{1,30})(?:\.(\d*))?$/.exec(value);
+  if (!match || match[1] === '-' && !signed || (match[3]?.length ?? 0) > decimals) return null;
+  const amount = BigInt(match[2] ?? '0') * 10n ** BigInt(decimals) + BigInt((match[3] ?? '').padEnd(decimals, '0'));
+  return (match[1] === '-' ? -amount : amount).toString();
+}

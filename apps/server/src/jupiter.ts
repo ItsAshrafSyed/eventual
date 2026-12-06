@@ -104,7 +104,7 @@ const marketSchema = z.object({
   result: z.unknown().optional(), resolveAt: z.unknown().optional(), closeTime: z.number().nullable().optional(),
   pricing: z.object({ buyYesPriceUsd: z.number().nullable().optional(), sellYesPriceUsd: z.number().nullable().optional() }).optional(),
 });
-export type Market = { marketId: string; title: string; status: string; closeTime: number | null; probabilityBps: string | null; receivedAt: number; providerAt: null; valid: boolean; reason: string | null };
+export type Market = { marketId: string; title: string; eventTitle: string | null; status: string; closeTime: number | null; probabilityBps: string | null; receivedAt: number; providerAt: null; valid: boolean; reason: string | null };
 
 export class JupiterCollector {
   readonly scheduler: JupiterScheduler;
@@ -120,7 +120,7 @@ export class JupiterCollector {
   constructor({ store, scheduler, now = Date.now }: { store: Store; scheduler: JupiterScheduler; now?: () => number }) {
     if (store.mode !== 'live') throw new Error('Live collectors require a live database');
     this.store = store; this.scheduler = scheduler; this.now = now;
-    const persisted = z.object({ marketId: z.string(), title: z.string(), status: z.string(), closeTime: z.number().nullable().default(null), probabilityBps: z.string().nullable(), receivedAt: z.number(), providerAt: z.null(), valid: z.boolean(), reason: z.string().nullable() });
+    const persisted = z.object({ marketId: z.string(), title: z.string(), eventTitle: z.string().nullable().default(null), status: z.string(), closeTime: z.number().nullable().default(null), probabilityBps: z.string().nullable(), receivedAt: z.number(), providerAt: z.null(), valid: z.boolean(), reason: z.string().nullable() });
     for (const raw of store.db.prepare('SELECT metadata FROM markets').all()) {
       const row = z.object({ metadata: z.string() }).parse(raw);
       const market = persisted.parse(JSON.parse(row.metadata));
@@ -147,39 +147,53 @@ export class JupiterCollector {
     this.subscriptions.set(marketId, { priority: Math.max(priority, existing?.priority ?? 0), lastRequestedAt: existing?.lastRequestedAt ?? this.previousSubscriptions.get(marketId)?.lastRequestedAt ?? 0 });
   }
   async discover(query?: string) {
+    const priority = query ? 2 : -1;
     const path = query ? `/events/search?query=${encodeURIComponent(query)}&limit=12` : '/events?filter=trending&includeMarkets=true&start=0&end=12';
-    const result = await this.scheduler.request({ path, ttl: 60_000, priority: -1 });
+    const result = await this.scheduler.request({ path, ttl: 60_000, priority });
     if (this.stopped) return { markets: [], error: 'Collector stopped' };
-    const valid = result.ok && this.acceptEvents(result.body, result.receivedAt);
-    if (valid && query && result.ok) {
+    const accepted = result.ok ? this.acceptEvents(result.body, result.receivedAt) : null;
+    const discoveredIds = new Set(accepted ?? []);
+    let detailError: string | null = null;
+    if (accepted !== null && query && result.ok) {
       const payload = z.object({ data: z.array(z.object({ eventId: z.string().regex(/^[A-Za-z0-9_-]+$/), markets: z.array(z.unknown()).optional() })) }).safeParse(result.body);
       if (payload.success) {
         // Search omits markets. Limit detail fan-out to protect the shared budget.
-        const details = await Promise.all(payload.data.data.filter(event => !event.markets?.length).slice(0, 3).map(event => this.scheduler.request({ path: `/events/${event.eventId}`, ttl: 60_000, priority: -1 })));
-        if (!this.stopped) for (const detail of details) if (detail.ok) this.acceptEvents({ data: [detail.body] }, detail.receivedAt);
+        const details = await Promise.all(payload.data.data.filter(event => !event.markets?.length).slice(0, 3).map(event => this.scheduler.request({ path: `/events/${event.eventId}`, ttl: 60_000, priority })));
+        if (!this.stopped) for (const detail of details) {
+          if (!detail.ok || !z.object({ markets: z.array(z.unknown()) }).safeParse(detail.body).success) {
+            detailError = 'Some search results are unavailable. Try again shortly.';
+            continue;
+          }
+          for (const id of this.acceptEvents({ data: [detail.body] }, detail.receivedAt) ?? []) discoveredIds.add(id);
+        }
       }
     }
-    return { markets: this.snapshot(), error: valid ? null : result.ok ? 'Jupiter discovery returned an unsupported response' : result.error };
+    return { markets: query ? this.snapshot().filter(market => discoveredIds.has(market.marketId)) : this.snapshot(), error: accepted !== null ? detailError : result.ok ? 'Jupiter discovery returned an unsupported response' : result.error };
   }
   private acceptEvents(body: unknown, receivedAt: number) {
     const payload = z.union([z.object({ data: z.array(z.unknown()) }), z.array(z.unknown())]).safeParse(body);
-    if (!payload.success) return false;
+    if (!payload.success) return null;
     const events = Array.isArray(payload.data) ? payload.data : payload.data.data;
+    const acceptedIds: string[] = [];
     for (const raw of events) {
-      const event = z.object({ markets: z.array(z.unknown()).optional() }).safeParse(raw);
+      const event = z.object({ metadata: z.unknown().optional(), markets: z.array(z.unknown()).optional() }).safeParse(raw);
       if (!event.success) continue;
-      for (const market of event.data.markets ?? []) { this.acceptMarket(market, receivedAt); }
+      const metadata = z.object({ title: z.string().trim().min(1).max(1000) }).safeParse(event.data.metadata);
+      for (const market of event.data.markets ?? []) {
+        const id = this.acceptMarket(market, receivedAt, metadata.success ? { eventTitle: metadata.data.title } : {});
+        if (id) acceptedIds.push(id);
+      }
     }
     // Keep a small visible watchlist within the keyless request budget.
     for (const market of [...this.markets.values()].filter(item => item.valid && item.status === 'open').slice(0, 3)) this.subscribe(market.marketId, 0);
-    return true;
+    return acceptedIds;
   }
-  private acceptMarket(raw: unknown, receivedAt: number, expectedMarketId?: string) {
-    if (this.stopped) return;
+  private acceptMarket(raw: unknown, receivedAt: number, context: { expectedMarketId?: string; eventTitle?: string } = {}) {
+    if (this.stopped) return null;
     const parsed = marketSchema.safeParse(raw);
-    if (!parsed.success || expectedMarketId && parsed.data.marketId !== expectedMarketId) {
-      if (expectedMarketId) this.invalidateMarket(expectedMarketId, receivedAt, 'Jupiter returned an invalid market response');
-      return;
+    if (!parsed.success || context.expectedMarketId && parsed.data.marketId !== context.expectedMarketId) {
+      if (context.expectedMarketId) this.invalidateMarket(context.expectedMarketId, receivedAt, 'Jupiter returned an invalid market response');
+      return null;
     }
     const market = parsed.data;
     const closedByTime = market.closeTime !== undefined && market.closeTime !== null && market.closeTime * 1000 <= receivedAt;
@@ -189,10 +203,11 @@ export class JupiterCollector {
       resolved: market.result !== null && market.result !== undefined || market.resolveAt !== null && market.resolveAt !== undefined,
       providerAt: null, receivedAt, now: this.now(),
     });
-    const quote: Market = { marketId: market.marketId, title: market.title, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
+    const quote: Market = { marketId: market.marketId, title: market.title, eventTitle: context.eventTitle ?? this.markets.get(market.marketId)?.eventTitle ?? null, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
     this.markets.set(market.marketId, quote);
     this.store.db.prepare('INSERT INTO markets(market_id,metadata,received_at) VALUES (?,?,?) ON CONFLICT(market_id) DO UPDATE SET metadata=excluded.metadata,received_at=excluded.received_at').run(market.marketId, JSON.stringify(quote), receivedAt);
     this.store.addObservation({ source: 'jupiter', key: market.marketId, value: result.valid ? result.value : '0', providerAt: null, receivedAt, valid: result.valid, ...(!result.valid ? { reason: result.reason } : {}) });
+    return market.marketId;
   }
   private invalidateMarket(marketId: string, receivedAt: number, reason: string) {
     if (this.stopped) return;
@@ -213,7 +228,7 @@ export class JupiterCollector {
       for (const [marketId, subscription] of due) {
         subscription.lastRequestedAt = now;
         void this.scheduler.request({ path: `/markets/${encodeURIComponent(marketId)}`, ttl: 5000, priority: subscription.priority }).then(result => {
-          if (result.ok) this.acceptMarket(result.body, result.receivedAt, marketId);
+          if (result.ok) this.acceptMarket(result.body, result.receivedAt, { expectedMarketId: marketId });
           else this.invalidateMarket(marketId, this.now(), result.error);
         }).catch(() => { this.scheduler.state.error = 'Jupiter observation could not be stored'; });
       }

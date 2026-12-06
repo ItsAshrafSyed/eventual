@@ -3,6 +3,8 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { z } from 'zod';
+import { accountInspectionSchema } from './phoenix-account.ts';
+import type { PhoenixAccountReader } from './phoenix-account.ts';
 import { authorizationSchema, computeIndex, evaluateGroup, indexSchema, isFresh, policySchema, thesisSchema } from '../../../packages/core/src/index.ts';
 import type { Observation } from '../../../packages/core/src/index.ts';
 import { authenticate, hash, issueChallenge, ownerSchema, policyAuthorization, sessionOwner, verifyOwnerSignature } from './security.ts';
@@ -55,8 +57,10 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
   return evaluation;
 }
 
-export function createApp({ store, collector, phoenix, origin, now = Date.now }: { store: Store; collector: JupiterCollector; phoenix?: PhoenixCollector; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, accountReader, origin, now = Date.now }: { store: Store; collector: JupiterCollector; phoenix?: PhoenixCollector; accountReader?: Pick<PhoenixAccountReader, 'inspect'>; origin: string; now?: () => number }) {
   const app = new Hono<{ Variables: { owner: string } }>();
+  let accountReadPending = false;
+  let nextAccountReadAt = 0;
   const secure = new URL(origin).protocol === 'https:';
   app.use('*', bodyLimit({ maxSize: 64 * 1024, onError: c => c.json({ error: 'Request body exceeds 64KB' }, 413) }));
   app.use('*', async (c, next) => {
@@ -73,7 +77,21 @@ export function createApp({ store, collector, phoenix, origin, now = Date.now }:
     if (error instanceof SyntaxError) return c.json({ error: 'Request body must be valid JSON' }, 400);
     return c.json({ error: 'The request could not be completed. No transaction was submitted.' }, 500);
   });
-  app.get('/api/status', c => c.json({ mode: store.mode, executionEnabled: false, checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions. No transaction submission is implemented.' }));
+  app.get('/api/status', c => c.json({ mode: store.mode, executionEnabled: false, rpcConfigured: Boolean(accountReader), checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions. No transaction submission is implemented.' }));
+  app.post('/api/phoenix/account-inspection', async c => {
+    const body = accountInspectionSchema.parse(await c.req.json());
+    if (store.mode !== 'live') return c.json({ error: 'Live account reads are unavailable in simulation.' }, 409);
+    if (!accountReader) return c.json({ error: 'Configure HELIUS_API_KEY or SOLANA_RPC_URL on the server.' }, 503);
+    if (accountReadPending || now() < nextAccountReadAt) return c.json({ error: 'Account check in progress. Try again shortly.' }, 429);
+    accountReadPending = true; nextAccountReadAt = now() + 2000;
+    try {
+      const configuration = await accountReader.inspect({ owner: c.get('owner'), ...body });
+      const traderState = phoenix ? await phoenix.readTraderState({ owner: c.get('owner'), pdaIndex: configuration.pdaIndex, subaccountIndex: configuration.subaccountIndex }).catch(() => null) : null;
+      return c.json({ ...configuration, traderState });
+    }
+    catch { return c.json({ error: 'Account verification failed. Check the account, ownership and RPC connection.' }, 422); }
+    finally { accountReadPending = false; }
+  });
   app.get('/api/phoenix/markets', c => c.json({ markets: phoenix?.snapshot(now()) ?? [], error: phoenix?.state.error ?? (phoenix ? null : 'Phoenix collector is unavailable') }));
   app.post('/api/auth/challenge', async c => {
     const body = z.object({ owner: ownerSchema }).strict().parse(await c.req.json());
@@ -103,7 +121,8 @@ export function createApp({ store, collector, phoenix, origin, now = Date.now }:
   app.post('/api/search', async c => {
     const { query } = z.object({ query: z.string().trim().min(2).max(100) }).strict().parse(await c.req.json());
     const result = await collector.discover(query);
-    return c.json({ ...markets(), error: result.error });
+    const matched = new Set(result.markets.map(market => market.marketId));
+    return c.json({ markets: markets().markets.filter(market => matched.has(market.marketId)), error: result.error });
   });
   app.get('/api/observations', c => {
     const key = z.string().min(1).max(150).parse(c.req.query('key'));

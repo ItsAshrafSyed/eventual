@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-12-05T20:47:32.925Z",
+  "evidence": "LIVE_READ_ONLY_ACCOUNT_CONFIGURATION",
+  "sdk": "@ellipsis-labs/rise@0.12.1",
+  "rpc": "[configured RPC, redacted]",
+  "transactionsSubmitted": 0,
+  "result": {
+    "account": "JBUARfdh3GNpFxnMxKsxonK8Ge8796j6DD47JZfAUr5e",
+    "owner": "83qdTjJ4rxfBSTzGsVvCqCCE6VNdYQmdjnJLdBYLTRw6",
+    "positionAuthority": "FDbsTgp2ikh9rUGkb1hr492djsaXRLMPSZFf1jifZBCG",
+    "pdaIndex": 0,
+    "subaccountIndex": 0,
+    "slot": "477917131",
+    "receivedAt": 1796503652921,
+    "commitment": "finalized",
+    "checks": {
+      "identity": true,
+      "dedicatedConfiguration": false,
+      "collateralSweepDisabled": false,
+      "delegateSwapDisabled": false,
+      "preferencesKnown": true,
+      "delegateMatches": true
+    },
+    "configurationVerified": false,
+    "executionEnabled": false
+  }
+}

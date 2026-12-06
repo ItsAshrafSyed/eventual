@@ -16,7 +16,7 @@ The keyless budget is one request every 2.2 seconds by default. The interval can
 
 The worker rebuilds subscriptions each cycle and excludes completed, cancelled, and expired theses. It subscribes the latest index versions and frozen versions referenced by active theses. Index constituents inherit their thesis priority. New position subscriptions evict lower-priority subscriptions at capacity. Position and armed-thesis subscriptions receive higher priority. Queue aging cannot overtake a higher priority class.
 
-Search requests use the documented `query` and `limit` parameters. When search omits markets, the collector retrieves details for the first three events through the same scheduler. Search can therefore return partial discovery. Discovery and search results accumulate in the market cache.
+Interactive search and its event-detail lookups have priority 2, above passive watchlists and drafts, below armed theses (5) and positions (10). Background discovery remains priority -1. The browser allows up to 60 seconds for shared-budget search. Search requests use the documented `query` and `limit` parameters. When search omits markets, the collector retrieves details for the first three events through the same scheduler. Search can therefore return partial discovery. Failed or malformed event details return an explicit partial-results error while retaining valid matched markets. Discovery and search results accumulate in the market cache.
 
 ## HTTP interface
 
@@ -24,8 +24,9 @@ All responses prohibit caching. Every write requires an exact `Origin` match wit
 
 | Endpoint | Input or result |
 | --- | --- |
-| `GET /api/status` | Integration gates, collector status, and `executionEnabled: false` |
+| `GET /api/status` | Integration gates, collector status, `rpcConfigured`, and `executionEnabled: false` |
 | `GET /api/markets` | Cached market metadata, normalized quotes, freshness, and collector errors |
+| `POST /api/phoenix/account-inspection` | Authenticated `{account, delegate?}`. Finalized account configuration and an optional separate Phoenix HTTP snapshot for the session owner. No transaction or mapping change. |
 | `GET /api/phoenix/markets` | Phoenix metadata and marks for subscribed symbols |
 | `POST /api/search` | `{query}`. Uses the common request budget. |
 | `GET /api/observations?key=...` | Up to 1,000 stored observations in receipt order. Index observations require their owner's session. |
@@ -53,6 +54,18 @@ The SDK mark stream provides slot and slot index but no provider timestamp. Stor
 The API smoke run at `2026-12-04T02:14:32.498Z` retrieved 115 markets and fresh SOL, BTC, and ETH marks. It reported `executionEnabled: false`. This was read-only network access. It did not create an account, sign an order, or verify delegate execution. Automatic reconnect recovery has not been demonstrated against a forced live disconnection.
 
 Known prediction-market close times are checked before condition evaluation and API reads. Crossing a close time appends an invalid observation immediately, even if the last quote remains within the normal freshness window.
+
+## Phoenix account configuration
+
+`PhoenixAccountReader` reads finalized base64 account data through the configured Solana RPC. It checks the runtime response envelope, Phoenix program owner, non-executable status, bounded decoder layout, embedded owner/account, and derived PDA using Rise 0.12.1. The expected owner always comes from the authenticated session.
+
+The result reports dedicated child configuration, disabled sweep/swap preferences, known preference bits, and an optional expected separate delegate. Omitting the delegate cannot produce `configurationVerified: true`. These are configuration checks, not proof of current positions, margin, liquidation isolation, or execution readiness. Cold trader fields alone are insufficient for those claims.
+
+The endpoint requires the configured origin and wallet session. Simulation databases reject it. Requests share one in-flight read and a two-second minimum interval. Provider failures return a generic error without the RPC URL or API key. The tracked-fixture read-only probe is `node --env-file=.env probes/phoenix-account-read.mts`, restricted to the documented public SDK fixture owner/account, with explicit `PHOENIX_INSPECT_OWNER`, `PHOENIX_INSPECT_ACCOUNT`, and optional `PHOENIX_INSPECT_DELEGATE` public keys.
+
+The optional trader snapshot uses the same SDK client's public `fetch` transport and the official `/v1/trader/state/{authority}?traderPdaIndex=...` endpoint. It has a three-second deadline and cancels responses exceeding 1 MiB while reading. The RPC identity check must succeed before this read. Account indices come from the verified RPC header. Failure preserves the configuration result and returns `traderState: null`.
+
+Snapshot quantities stay exact native integer strings. Displayed margin uses decimal strings, never the SDK's floating `value`. Missing positions stay `null`, rather than an empty array. The raw boundary matters because Rise's high-level schema defaults omitted positions to `[]`. Missing or errored margin remains unavailable. A provider slot is not finalized RPC evidence, and no provider timestamp is inferred. Configuration and snapshot freshness expire independently after ten seconds. This read is not consumed by an executor.
 
 ## Authentication and policy signatures
 

@@ -4,6 +4,7 @@ import type { PhoenixClient } from '@ellipsis-labs/rise';
 import { z } from 'zod';
 import { isFresh } from '../../../packages/core/src/index.ts';
 import type { Store } from './store.ts';
+import { fetchPhoenixTraderState, projectPhoenixTraderState } from './phoenix-trader-state.ts';
 
 const metadataSchema = z.object({ symbol: z.string(), name: z.string(), marketStatus: z.string(), assetId: z.number(), marketPubkey: z.string(), tickSize: z.number(), baseLotsDecimals: z.number(), isolatedOnly: z.boolean(), maxLeverage: z.number(), metadataReceivedAt: z.number() }).strict();
 export type PhoenixMarket = z.infer<typeof metadataSchema>;
@@ -32,6 +33,10 @@ export class PhoenixCollector {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private started = false;
   private readonly store: Store;
+  async readTraderState(input: { owner: string; pdaIndex: number; subaccountIndex: number }) {
+    const response = await fetchPhoenixTraderState(this.client.api, input.owner, input.pdaIndex);
+    return projectPhoenixTraderState({ ...input, response, receivedAt: Date.now() });
+  }
   constructor(store: Store, apiUrl = 'https://perp-api.phoenix.trade') {
     if (store.mode !== 'live') throw new Error('Live collectors require a live database');
     this.store = store;

@@ -29,3 +29,11 @@ Simulation has a separate database mode identity and the live collector refuses 
 ## Current safety boundary
 
 The live application cannot arm or submit an order. An environment variable cannot unlock it. Before an executor is introduced, validate live identity/delegation/preferences, lot conversions, price bounds, current position and margin, required signers, signed-byte persistence, finality, and account-specific fills. Resolve uncertain transactions before any replacement. Authorization for a wallet, amounts, and test scope must be explicit; an environment flag alone is insufficient.
+
+## Account inspection limits
+
+Authenticated account checks bind a finalized RPC trader header to the session owner and derived PDA. Account preferences and delegation are observations at a recorded slot, not permanent approval. The UI marks checks stale after ten seconds.
+
+A separate Phoenix HTTP snapshot can report positions and margin. Its slot is provider-reported, its finality is unverified, and missing fields remain unavailable. It never updates thesis positions, account mappings, or reconciliation receipts. These reads cannot unlock live execution.
+
+The tracked account probes accept only the fixed public SDK fixture identity. They cannot accidentally publish another owner's financial snapshot into fixtures.

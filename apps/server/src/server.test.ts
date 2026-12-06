@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { base58 } from '@scure/base';
+import { z } from 'zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { evaluateGroup } from '../../../packages/core/src/index.ts';
 import type { Authorization, ThesisDefinition } from '../../../packages/core/src/index.ts';
@@ -11,7 +12,7 @@ import { conditionHistory, createApp, evaluateThesis } from './app.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
 import { authenticate, decryptDelegate, encryptDelegate, issueChallenge, policyAuthorization, sessionOwner } from './security.ts';
 import { Store } from './store.ts';
-import { decimalPriceToMicros } from './phoenix.ts';
+import { decimalPriceToMicros, PhoenixCollector } from './phoenix.ts';
 
 const stores: Store[] = [];
 const schedulers: JupiterScheduler[] = [];
@@ -53,6 +54,48 @@ afterEach(() => {
 });
 
 describe('wallet authentication and authorization', () => {
+  it('reads trader state only after owner-bound RPC inspection and keeps partial failures explicit', async () => {
+    const { db, collector, headers, signer } = fixture();
+    const phoenix = new PhoenixCollector(db);
+    const read = vi.spyOn(phoenix, 'readTraderState').mockRejectedValue(new Error('private-provider-detail'));
+    const configuration = { account: signer.owner, owner: signer.owner, positionAuthority: signer.owner, pdaIndex: 7, subaccountIndex: 2,
+      slot: '123', receivedAt: now, commitment: 'finalized' as const, executionEnabled: false as const, configurationVerified: false,
+      checks: { identity: true, dedicatedConfiguration: true, collateralSweepDisabled: true, delegateSwapDisabled: true, preferencesKnown: true, delegateMatches: null } };
+    const inspect = vi.fn().mockResolvedValue(configuration);
+    const app = createApp({ store: db, collector, phoenix, origin, now: () => now, accountReader: { inspect } });
+    const body = JSON.stringify({ account: signer.owner });
+    try {
+      expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers: { origin }, body })).status).toBe(401);
+      expect(read).not.toHaveBeenCalled();
+      const result = await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body });
+      expect(result.status).toBe(200);
+      expect(await result.json()).toEqual({ ...configuration, traderState: null });
+      expect(read).toHaveBeenCalledExactlyOnceWith({ owner: signer.owner, pdaIndex: 7, subaccountIndex: 2 });
+      expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body })).status).toBe(429);
+    } finally { phoenix.stop(); }
+    const deniedRead = vi.fn().mockRejectedValue(new Error('Invalid RPC identity'));
+    const blocked = createApp({ store: db, collector, phoenix, origin, now: () => now, accountReader: { inspect: deniedRead } });
+    expect((await blocked.request('/api/phoenix/account-inspection', { method: 'POST', headers, body })).status).toBe(422);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+  it('keeps account inspection private and reports an unconfigured RPC without reading it', async () => {
+    const { app, headers, signer } = fixture();
+    const body = JSON.stringify({ account: signer.owner });
+    expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body })).status).toBe(401);
+    expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body })).status).toBe(503);
+  });
+  it('binds account inspection to the authenticated wallet, rate-limits it and hides transport errors', async () => {
+    const { db, collector, headers, signer } = fixture();
+    const inspect = vi.fn().mockRejectedValue(new Error('Transport error with private-transport-token'));
+    const app = createApp({ store: db, collector, origin, now: () => now, accountReader: { inspect } });
+    const body = JSON.stringify({ account: signer.owner });
+    const response = await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body });
+    expect(response.status).toBe(422);
+    expect(await response.text()).not.toContain('private-transport-token');
+    expect(inspect).toHaveBeenCalledExactlyOnceWith({ owner: signer.owner, account: signer.owner });
+    expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body })).status).toBe(429);
+    expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body: JSON.stringify({ account: signer.owner, owner: wallet().owner }) })).status).toBe(400);
+  });
   it('verifies a real Ed25519 signature and consumes a challenge once', () => {
     const db = store(); const signer = wallet();
     const challenge = issueChallenge({ store: db, owner: signer.owner, origin, now });
@@ -246,7 +289,7 @@ describe('HTTP boundaries', () => {
     const { app, db, headers, collector } = fixture();
     const old = now - 20001;
     for (const key of ['A', 'B']) db.addObservation({ source: 'jupiter', key, value: '5000', providerAt: null, receivedAt: old, valid: true });
-    vi.spyOn(collector, 'snapshot').mockReturnValue(['A', 'B'].map(marketId => ({ marketId, title: marketId, status: 'open', closeTime: null, probabilityBps: '5000', providerAt: null, receivedAt: old, valid: true, reason: null })));
+    vi.spyOn(collector, 'snapshot').mockReturnValue(['A', 'B'].map(marketId => ({ marketId, title: marketId, eventTitle: null, status: 'open', closeTime: null, probabilityBps: '5000', providerAt: null, receivedAt: old, valid: true, reason: null })));
     const response = await app.request('/api/indexes', { method: 'POST', headers, body: JSON.stringify({ definition: { name: 'Stale', constituents: [{ marketId: 'A', weightBps: 5000, inverted: false }, { marketId: 'B', weightBps: 5000, inverted: false }] } }) });
     expect(response.status).toBe(409);
   });
@@ -272,6 +315,83 @@ describe('HTTP boundaries', () => {
 });
 
 describe('shared Jupiter request budget', () => {
+  it.each([503, 200])('reports partial search failures without hiding valid matched markets (detail HTTP %s)', async status => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => String(input).includes('/events/search')
+      ? Response.json({ data: [{ eventId: 'EVENT-GOOD', markets: [market('POLY-GOOD')] }, { eventId: 'EVENT-UNAVAILABLE', markets: [] }] })
+      : Response.json({}, { status }));
+    const collector = new JupiterCollector({ store: store(), scheduler: scheduler({ fetcher }) });
+    const search = collector.discover('bitcoin'); await vi.advanceTimersByTimeAsync(2200);
+    expect(await search).toMatchObject({ markets: [{ marketId: 'POLY-GOOD' }], error: 'Some search results are unavailable. Try again shortly.' });
+  });
+  it('lets interactive search and details pass the watchlist while preserving armed and position priority', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
+      const url = String(input);
+      if (url.includes('/events/search')) return Response.json({ data: [{ eventId: 'EVENT-SEARCH', markets: [] }] });
+      if (url.endsWith('/events/EVENT-SEARCH')) return Response.json({ markets: [market('POLY-SEARCH')] });
+      return Response.json(market());
+    });
+    const budget = scheduler({ fetcher });
+    const collector = new JupiterCollector({ store: store(), scheduler: budget });
+    const watch = budget.request({ path: '/markets/WATCH', priority: 0 });
+    const armed = budget.request({ path: '/markets/ARMED', priority: 5 });
+    const position = budget.request({ path: '/markets/POSITION', priority: 10 });
+    const search = collector.discover('bitcoin');
+    await vi.advanceTimersByTimeAsync(9000);
+    await Promise.all([watch, armed, position]);
+    expect((await search).markets.map(item => item.marketId)).toEqual(['POLY-SEARCH']);
+    expect(fetcher.mock.calls.map(call => new URL(String(call[0])).pathname)).toEqual([
+      '/prediction/v1/markets/POSITION', '/prediction/v1/markets/ARMED', '/prediction/v1/events/search',
+      '/prediction/v1/events/EVENT-SEARCH', '/prediction/v1/markets/WATCH',
+    ]);
+  });
+  it('retains valid markets when optional event metadata is malformed', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const metadata = [null, { title: null }, { title: '' }, { title: 'x'.repeat(1001) }];
+    const db = store();
+    const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher: vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: metadata.map((value, index) => ({ metadata: value, markets: [market(`POLY-${index}`)] })) })) }) });
+    const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); const result = await discovery;
+    expect(result.error).toBeNull();
+    expect(result.markets).toHaveLength(4);
+    expect(result.markets.every(market => market.valid && market.eventTitle === null)).toBe(true);
+  });
+  it('returns actual search matches without unrelated cached markets or a literal client-query requirement', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
+      const url = String(input);
+      if (url.includes('/events/search')) return Response.json({ data: [{ eventId: 'EVENT-B', markets: [] }] });
+      if (url.includes('/events/EVENT-B')) return Response.json({ metadata: { title: 'Monetary policy' }, markets: [market('POLY-B', { title: 'Rate cut' })] });
+      return Response.json({ data: [{ markets: [market('POLY-A')] }] });
+    });
+    const db = store();
+    const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    const initial = collector.discover(); await vi.advanceTimersByTimeAsync(0); await initial;
+    const search = collector.discover('macro outlook'); await vi.advanceTimersByTimeAsync(7000);
+    expect((await search).markets.map(market => market.marketId)).toEqual(['POLY-B']);
+    expect(collector.snapshot().map(market => market.marketId)).toEqual(['POLY-A', 'POLY-B']);
+    const app = createApp({ store: db, collector, origin, now: () => Date.now() });
+    const response = await app.request('/api/search', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ query: 'macro outlook' }) });
+    expect(response.status).toBe(200);
+    const payload = z.object({ markets: z.array(z.object({ marketId: z.string() })) }).parse(await response.json());
+    expect(payload.markets.map(market => market.marketId)).toEqual(['POLY-B']);
+  });
+  it('preserves the parent event across quote refresh and database reopen', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const directory = mkdtempSync(join(tmpdir(), 'eventual-event-context-')); directories.push(directory);
+    const path = join(directory, 'live.sqlite'); const db = store(path);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => Response.json(String(input).includes('/markets/')
+      ? market('POLY-A', { title: 'Same outcome' })
+      : { data: [{ metadata: { title: 'Event with an explicit deadline' }, markets: [market('POLY-A', { title: 'Same outcome' })] }] }));
+    const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); await discovery;
+    expect(collector.snapshot()[0]?.eventTitle).toBe('Event with an explicit deadline');
+    await collector.tick(now + 5001); await vi.advanceTimersByTimeAsync(7000);
+    expect(fetcher.mock.calls.some(([input]) => String(input).includes('/markets/POLY-A'))).toBe(true);
+    expect(collector.snapshot()[0]).toMatchObject({ eventTitle: 'Event with an explicit deadline', title: 'Same outcome' });
+    const restored = new JupiterCollector({ store: store(path), scheduler: scheduler() });
+    expect(restored.snapshot()[0]?.eventTitle).toBe('Event with an explicit deadline');
+  });
   it('makes a known market close unknown before the normal freshness limit', async () => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const db = store();

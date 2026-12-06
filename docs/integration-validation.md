@@ -127,3 +127,31 @@ On December 5 the public program bytes were fetched again using an explicitly se
 The application now contains disconnected [execution components](execution.md) for protected order construction, compiled transaction/signature validation, atomic signed-attempt persistence, and receipt reconciliation. Tests use actual historical local VM transactions and synthetic receipts in simulation storage. No live worker, submitter, or RPC receipt adapter imports these components.
 
 Keep dependent live execution disabled until collateral-swap capabilities, live account identity/delegation/preferences, account-specific fills/reconciliation, signer review, transaction persistence and uncertainty recovery are demonstrated. An environment switch alone is not wallet/amount/test-scope authorization. No authorization to submit real-money transactions has been given.
+
+## December 6 account configuration and UI continuation
+
+The capability probe was rerun after adding serialized public child-account bytes to each state snapshot. It still passed 27 experiments and decoded 87 protocol events. `apps/server/src/phoenix-account.test.ts` consumes those bytes through the production SDK decoder, rather than manufacturing a passing trader header.
+
+`probes/phoenix-account-read.mts` used the configured Helius RPC to read an existing public SDK fixture identity at finalized slot 477917131. `probes/fixtures/phoenix-account-read.json` records the sanitized result at `2026-12-05T20:47:32.925Z` (December 6 IST). Owner, embedded address, PDA, and expected separate position authority matched. The account was cross subaccount 0 with sweep/swap preferences enabled, so dedicated configuration and overall configuration verification correctly failed. This was an existing public account, not an Eventual account or a user-authorized trade. No transaction was submitted.
+
+Reproduce the public read with:
+
+```sh
+PHOENIX_INSPECT_OWNER=83qdTjJ4rxfBSTzGsVvCqCCE6VNdYQmdjnJLdBYLTRw6 PHOENIX_INSPECT_ACCOUNT=JBUARfdh3GNpFxnMxKsxonK8Ge8796j6DD47JZfAUr5e PHOENIX_INSPECT_DELEGATE=FDbsTgp2ikh9rUGkb1hr492djsaXRLMPSZFf1jifZBCG node --env-file=.env probes/phoenix-account-read.mts
+```
+
+The account reader uses `createSolanaRpc().getAccountInfo` with base64 encoding and finalized commitment, `decodeTrader`, and `getPhoenixTraderSubaccountAddress`. The pinned layout has a 224-byte header, 16-byte map prefix, and 40-byte entries. RPC and decoder bounds are checked before use. Neither cold account fields nor configuration flags prove current exposure, available margin, collateral-swap rejection, or complete isolation. Those execution gates remain unresolved.
+
+Provider keys are configured only in the ignored root `.env`. They are not fixtures or frontend configuration. The Jupiter scheduler budget remains unchanged until the key's actual rate entitlement is verified. Search now retains parent event context and returns only markets belonging to the provider's matching events.
+
+## Trader snapshot validation
+
+`node --env-file=.env probes/phoenix-trader-state.mts` reads only the fixed public SDK fixture owner. The final run at `2026-12-06T01:20:55.700Z` returned HTTP slot `477993959` and an initial anonymous `client.streams.traderState(authority, pdaIndex, signal)` baseline at slot `477993962`. Four subaccounts returned collateral and margin. `probes/fixtures/phoenix-trader-state.json` records sanitized native quantities and source metadata. No transaction was signed or submitted.
+
+The first high-level SDK read appeared to contain four empty position lists. Raw validation showed that the HTTP provider actually omitted all four `positions` fields. Rise 0.12.1's `TraderStateSubaccountSnapshotSchema` defaults those fields to empty arrays. The initial apparent flatness is therefore not evidence that the accounts were flat. The production reader uses `client.api.fetch` on the same official route, validates field presence before normalization, and reports position coverage as unavailable. An explicitly present empty list remains distinct from a missing list.
+
+Only the initial stream baseline was checked. Delta application, sequence-gap recovery, forced reconnects, sustained account freshness, finalized position provenance, and live account-specific fills remain unverified. The SDK emitted a connection diagnostic during teardown after receiving the valid baseline. The probe preserves that limitation rather than treating it as reconnect proof.
+
+The application exposes snapshots only after owner-bound RPC identity verification. Snapshot errors preserve the configuration result. The response is bounded while streaming, and a three-second optional read fits inside the browser's 15-second deadline following the ten-second RPC deadline. No snapshot updates execution state or permits an order. Both tracked account probes restrict inputs to the fixed public fixture identity to avoid publishing private financial data.
+
+Desktop browser QA exposed search starvation behind passive quote polling. Interactive search and its detail lookups now use priority 2, preserving higher armed/position priorities. A fake-clock regression proves the position → armed → search → search detail → watchlist order without raising the provider request budget. Browser search verification is recorded separately in the verification report.

@@ -1,0 +1,78 @@
+import { readFileSync } from 'node:fs';
+import { z } from 'zod';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { inspectPhoenixAccount, resolveSolanaRpcUrl, PhoenixAccountReader } from './phoenix-account.ts';
+afterEach(() => vi.unstubAllGlobals());
+
+const raw = z.object({ records: z.array(z.object({ label: z.string(), after: z.unknown() })) }).parse(JSON.parse(readFileSync(new URL('../../../probes/fixtures/phoenix-capabilities.json', import.meta.url), 'utf8')));
+function snapshot(label: string) {
+  return z.object({ childAccount: z.object({ dataBase64: z.string(), programOwner: z.string(), executable: z.boolean() }), childHeader: z.object({ authority: z.string(), positionAuthority: z.string(), key: z.string() }) }).parse(raw.records.find(record => record.label === label)?.after);
+}
+const delegated = snapshot('owner-native-delegate');
+const expected = { owner: delegated.childHeader.authority, account: delegated.childHeader.key, delegate: delegated.childHeader.positionAuthority };
+function input(label = 'owner-native-delegate') {
+  const value = snapshot(label);
+  return { ...expected, bytes: Buffer.from(value.childAccount.dataBase64, 'base64'), programOwner: value.childAccount.programOwner, executable: value.childAccount.executable, slot: 440208000n, receivedAt: 1800000000000 };
+}
+
+describe('Phoenix trader configuration from actual local VM account bytes', () => {
+  it('verifies the child PDA, owner, separate delegate and disabled preferences', async () => {
+    expect(await inspectPhoenixAccount(input())).toMatchObject({ account: expected.account, owner: expected.owner, positionAuthority: expected.delegate, configurationVerified: true, executionEnabled: false, subaccountIndex: 1, checks: { identity: true, dedicatedConfiguration: true, collateralSweepDisabled: true, delegateSwapDisabled: true, delegateMatches: true } });
+  });
+  it('detects preference reset and owner revocation from real protocol snapshots', async () => {
+    expect(await inspectPhoenixAccount(input('owner-sync-parent-capabilities'))).toMatchObject({ configurationVerified: false, checks: { collateralSweepDisabled: false } });
+    expect(await inspectPhoenixAccount(input('owner-revoke-native-delegate'))).toMatchObject({ configurationVerified: false, checks: { delegateMatches: false } });
+    expect(await inspectPhoenixAccount(input('owner-enable-sweep'))).toMatchObject({ configurationVerified: false, checks: { collateralSweepDisabled: false } });
+  });
+  it('rejects wrong program, executable, owner, embedded account and derived account identity', async () => {
+    await expect(inspectPhoenixAccount({ ...input(), executable: true })).rejects.toThrow('not a Phoenix');
+    await expect(inspectPhoenixAccount({ ...input(), programOwner: expected.owner })).rejects.toThrow('not a Phoenix');
+    await expect(inspectPhoenixAccount({ ...input(), owner: expected.delegate })).rejects.toThrow('owner');
+    await expect(inspectPhoenixAccount({ ...input(), account: expected.owner })).rejects.toThrow('identity');
+    const mutated = input(); expect(mutated.bytes[155]).toBe(1); mutated.bytes[155] = 2;
+    await expect(inspectPhoenixAccount(mutated)).rejects.toThrow('derived');
+  });
+  it('rejects corrupt discriminators, truncated maps and excessive capacity before SDK decoding', async () => {
+    const invalid = input(); invalid.bytes[0] = (invalid.bytes[0] ?? 0) ^ 1;
+    await expect(inspectPhoenixAccount(invalid)).rejects.toThrow();
+    await expect(inspectPhoenixAccount({ ...input(), bytes: input().bytes.subarray(0, 100) })).rejects.toThrow('size');
+    const capacity = input(); capacity.bytes.writeBigUInt64LE(100000000n, 232);
+    await expect(inspectPhoenixAccount(capacity)).rejects.toThrow('entry map');
+    const length = input(); length.bytes.writeBigUInt64LE(2n, 224);
+    await expect(inspectPhoenixAccount(length)).rejects.toThrow('entry map');
+  });
+  it('does not attest delegation without an expected delegate or expose cold balances and positions', async () => {
+    const { delegate: _delegate, ...withoutDelegate } = input(); void _delegate;
+    const result = await inspectPhoenixAccount(withoutDelegate);
+    expect(result.checks.delegateMatches).toBeNull();
+    expect(result.configurationVerified).toBe(false);
+    expect(result).not.toHaveProperty('positionLots');
+    expect(result).not.toHaveProperty('margin');
+    expect(result).not.toHaveProperty('isolationVerified');
+  });
+});
+
+describe('server-only RPC configuration', () => {
+  it('reads through the actual Kit RPC method and verifies the runtime envelope', async () => {
+    const rpcValue = { owner: input().programOwner, executable: false, data: [delegated.childAccount.dataBase64, 'base64'] };
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ jsonrpc: '2.0', id: '1', result: { context: { slot: 440208000 }, value: rpcValue } }));
+    vi.stubGlobal('fetch', fetcher);
+    const reader = new PhoenixAccountReader('https://rpc.example/');
+    expect(await reader.inspect(expected)).toMatchObject({ configurationVerified: true, executionEnabled: false });
+    const request = JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body));
+    expect(request).toMatchObject({ method: 'getAccountInfo', params: [expected.account, { encoding: 'base64' }] });
+    expect(request.params[1].commitment ?? 'finalized').toBe('finalized');
+    for (const value of [{ ...rpcValue, executable: undefined }, { ...rpcValue, data: [delegated.childAccount.dataBase64, 'base58'] }, { ...rpcValue, data: ['!!!!', 'base64'] }]) {
+      fetcher.mockImplementation(async () => Response.json({ jsonrpc: '2.0', id: '1', result: { context: { slot: 440208000 }, value } }));
+      await expect(reader.inspect(expected)).rejects.toThrow();
+    }
+    fetcher.mockImplementation(async () => Response.json({ jsonrpc: '2.0', id: '1', result: { context: {}, value: rpcValue } }));
+    await expect(reader.inspect(expected)).rejects.toThrow();
+  });
+  it('uses an explicit HTTPS RPC before a Helius key and has no automatic fallback', () => {
+    expect(resolveSolanaRpcUrl({})).toBeNull();
+    expect(resolveSolanaRpcUrl({ HELIUS_API_KEY: 'local-test-key' })).toBe('https://mainnet.helius-rpc.com/?api-key=local-test-key');
+    expect(resolveSolanaRpcUrl({ SOLANA_RPC_URL: 'https://rpc.example/', HELIUS_API_KEY: 'local-test-key' })).toBe('https://rpc.example/');
+    for (const url of ['http://rpc.example/', 'https://name:password@rpc.example/', 'invalid']) expect(() => resolveSolanaRpcUrl({ SOLANA_RPC_URL: url })).toThrow('SOLANA_RPC_URL');
+  });
+});

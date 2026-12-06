@@ -1,0 +1,27 @@
+"use client";
+
+import { useState } from "react";
+import { thresholdInput, thresholdValue } from "./inputs";
+import type { Condition } from "../../../packages/core/src/index.ts";
+
+export function ThresholdField({ condition, onChange }: { condition: Condition; onChange: (threshold: string) => void }) {
+  const dollars = condition.kind === "mark" && condition.measure === "level";
+  const decimals = dollars ? 6 : 2;
+  const [value, setValue] = useState(() => thresholdInput(condition.threshold, decimals));
+  const unit = dollars ? "USD" : condition.measure === "relative_change" || condition.kind === "probability" && condition.measure === "level" ? "%" : "points";
+  return (
+    <label>
+      Threshold · {unit}
+      <input
+        inputMode="decimal"
+        value={value}
+        maxLength={38}
+        placeholder="0"
+        onChange={event => {
+          setValue(event.target.value);
+          onChange(thresholdValue(event.target.value, decimals, condition.measure !== "level") ?? "");
+        }}
+      />
+    </label>
+  );
+}

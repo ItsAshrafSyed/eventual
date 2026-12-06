@@ -1,0 +1,221 @@
+{
+  "checkedAt": "2026-12-06T01:20:55.700Z",
+  "evidence": "LIVE_READ_ONLY_TRADER_SNAPSHOT",
+  "sdk": "@ellipsis-labs/rise@0.12.1",
+  "authority": "83qdTjJ4rxfBSTzGsVvCqCCE6VNdYQmdjnJLdBYLTRw6",
+  "traderPdaIndex": 0,
+  "slot": 477993959,
+  "slotIndex": 282,
+  "providerAt": null,
+  "transactionsSubmitted": 0,
+  "subaccounts": [
+    {
+      "source": "phoenix-http",
+      "finality": "provider-reported",
+      "slot": "477993959",
+      "slotIndex": 282,
+      "providerAt": null,
+      "receivedAt": 1796520055138,
+      "subaccountIndex": 0,
+      "sequence": 0,
+      "collateralQuoteLots": "18991581",
+      "positions": null,
+      "positionCoverage": "unavailable",
+      "margin": {
+        "effectiveCollateral": {
+          "ui": "18.991581",
+          "decimals": 6
+        },
+        "initialMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        },
+        "maintenanceMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        }
+      },
+      "marginStatus": "available",
+      "executionEnabled": false
+    },
+    {
+      "source": "phoenix-http",
+      "finality": "provider-reported",
+      "slot": "477993959",
+      "slotIndex": 282,
+      "providerAt": null,
+      "receivedAt": 1796520055138,
+      "subaccountIndex": 1,
+      "sequence": 0,
+      "collateralQuoteLots": "0",
+      "positions": null,
+      "positionCoverage": "unavailable",
+      "margin": {
+        "effectiveCollateral": {
+          "ui": "0.000000",
+          "decimals": 6
+        },
+        "initialMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        },
+        "maintenanceMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        }
+      },
+      "marginStatus": "available",
+      "executionEnabled": false
+    },
+    {
+      "source": "phoenix-http",
+      "finality": "provider-reported",
+      "slot": "477993959",
+      "slotIndex": 282,
+      "providerAt": null,
+      "receivedAt": 1796520055138,
+      "subaccountIndex": 2,
+      "sequence": 0,
+      "collateralQuoteLots": "0",
+      "positions": null,
+      "positionCoverage": "unavailable",
+      "margin": {
+        "effectiveCollateral": {
+          "ui": "0.000000",
+          "decimals": 6
+        },
+        "initialMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        },
+        "maintenanceMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        }
+      },
+      "marginStatus": "available",
+      "executionEnabled": false
+    },
+    {
+      "source": "phoenix-http",
+      "finality": "provider-reported",
+      "slot": "477993959",
+      "slotIndex": 282,
+      "providerAt": null,
+      "receivedAt": 1796520055138,
+      "subaccountIndex": 3,
+      "sequence": 0,
+      "collateralQuoteLots": "0",
+      "positions": null,
+      "positionCoverage": "unavailable",
+      "margin": {
+        "effectiveCollateral": {
+          "ui": "0.000000",
+          "decimals": 6
+        },
+        "initialMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        },
+        "maintenanceMargin": {
+          "ui": "0.000000",
+          "decimals": 6
+        }
+      },
+      "marginStatus": "available",
+      "executionEnabled": false
+    }
+  ],
+  "stream": {
+    "evidence": "LIVE_READ_ONLY_STREAM_BASELINE",
+    "slot": "477993962",
+    "subaccounts": 4
+  },
+  "wireSnapshot": {
+    "authority": "83qdTjJ4rxfBSTzGsVvCqCCE6VNdYQmdjnJLdBYLTRw6",
+    "traderPdaIndex": 0,
+    "slot": 477993959,
+    "slotIndex": 282,
+    "snapshot": {
+      "subaccounts": [
+        {
+          "subaccountIndex": 0,
+          "sequence": 0,
+          "collateral": "18991581",
+          "margin": {
+            "effectiveCollateral": {
+              "ui": "18.991581",
+              "decimals": 6
+            },
+            "initialMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            },
+            "maintenanceMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            }
+          }
+        },
+        {
+          "subaccountIndex": 1,
+          "sequence": 0,
+          "collateral": "0",
+          "margin": {
+            "effectiveCollateral": {
+              "ui": "0.000000",
+              "decimals": 6
+            },
+            "initialMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            },
+            "maintenanceMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            }
+          }
+        },
+        {
+          "subaccountIndex": 2,
+          "sequence": 0,
+          "collateral": "0",
+          "margin": {
+            "effectiveCollateral": {
+              "ui": "0.000000",
+              "decimals": 6
+            },
+            "initialMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            },
+            "maintenanceMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            }
+          }
+        },
+        {
+          "subaccountIndex": 3,
+          "sequence": 0,
+          "collateral": "0",
+          "margin": {
+            "effectiveCollateral": {
+              "ui": "0.000000",
+              "decimals": 6
+            },
+            "initialMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            },
+            "maintenanceMargin": {
+              "ui": "0.000000",
+              "decimals": 6
+            }
+          }
+        }
+      ]
+    }
+  },
+  "scope": "Existing public account. Provider snapshot and first stream baseline only; no finalized position proof, Eventual execution or stream recovery."
+}

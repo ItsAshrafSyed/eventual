@@ -7,6 +7,7 @@ import { createApp, evaluateThesis } from './app.ts';
 import { Store } from './store.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
 import { PhoenixCollector } from './phoenix.ts';
+import { PhoenixAccountReader, resolveSolanaRpcUrl } from './phoenix-account.ts';
 
 const env = z.object({
   API_PORT: z.coerce.number().int().min(1024).max(65535).default(8787),
@@ -16,6 +17,8 @@ const env = z.object({
   SIMULATION_DATABASE_PATH: z.string().default('./data/eventual-simulation.sqlite'),
   JUPITER_REQUEST_INTERVAL_MS: z.coerce.number().int().min(2000).default(2200),
   JUPITER_API_KEY: z.string().optional(),
+  SOLANA_RPC_URL: z.string().optional(),
+  HELIUS_API_KEY: z.string().optional(),
   PHOENIX_API_URL: z.string().url().default('https://perp-api.phoenix.trade'),
 }).parse(process.env);
 if (resolve(env.DATABASE_PATH) === resolve(env.SIMULATION_DATABASE_PATH)) throw new Error('Live and simulation database paths must differ');
@@ -24,7 +27,8 @@ const recovered = store.recover();
 const scheduler = new JupiterScheduler({ intervalMs: env.JUPITER_REQUEST_INTERVAL_MS, ...(env.JUPITER_API_KEY ? { apiKey: env.JUPITER_API_KEY } : {}) });
 const collector = new JupiterCollector({ store, scheduler });
 const phoenix = new PhoenixCollector(store, env.PHOENIX_API_URL);
-const app = createApp({ store, collector, phoenix, origin: env.APP_ORIGIN });
+const rpcUrl = resolveSolanaRpcUrl(env);
+const app = createApp({ store, collector, phoenix, ...(rpcUrl ? { accountReader: new PhoenixAccountReader(rpcUrl) } : {}), origin: env.APP_ORIGIN });
 const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT });
 let evaluating = false;
 const timer = setInterval(() => {

@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usdMicros, leverageBps as parseLeverageBps } from "./inputs";
+import { usdMicros, thresholdInput, leverageBps as parseLeverageBps } from "./inputs";
 import { PolicyReview } from "./policy-review";
+import { marketLabel } from "./market-label";
+import { ThresholdField } from "./threshold-field";
+import { AccountInspection } from "./account-inspection";
 import { getWallets } from "@wallet-standard/app";
 import type { SolanaSignMessageFeature } from "@solana/wallet-standard-features";
 import {
@@ -29,6 +32,7 @@ type View =
 type Market = {
   marketId: string;
   title: string;
+  eventTitle?: string | null;
   status: string;
   probabilityBps: string | null;
   valid: boolean;
@@ -39,6 +43,7 @@ type Market = {
 type Check = { id: string; label: string; status: string; detail: string };
 type Status = {
   executionEnabled: false;
+  rpcConfigured: boolean;
   checks: Check[];
   collectors: {
     jupiter: {
@@ -99,7 +104,7 @@ type Wallet = ReturnType<ReturnType<typeof getWallets>["get"]>[number];
 async function request<T>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, {
     credentials: "same-origin",
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(path === "/search" ? 60000 : 15000),
     ...(body === undefined
       ? {}
       : {
@@ -238,6 +243,7 @@ function ConditionEditor({
   history: Map<string, Observation[]>;
   now: number;
 }) {
+  const [rowIds, setRowIds] = useState(() => group.conditions.map(() => crypto.randomUUID()));
   function update(index: number, patch: Partial<Condition>) {
     onChange({
       ...group,
@@ -264,7 +270,7 @@ function ConditionEditor({
         </select>
       </div>
       {group.conditions.map((condition, i) => (
-        <div className="condition-row" key={i}>
+        <div className="condition-row" key={rowIds[i]}>
           <div className="condition-count">{i + 1}</div>
           <div className="condition-fields">
             <div className="form-grid">
@@ -277,6 +283,7 @@ function ConditionEditor({
                       kind: e.target.value as Condition["kind"],
                       key: "",
                       measure: "level",
+                      threshold: "",
                       windowMs: undefined,
                     })
                   }
@@ -304,7 +311,7 @@ function ConditionEditor({
                   {condition.kind === "probability" &&
                     markets.map((m) => (
                       <option key={m.marketId} value={m.marketId}>
-                        {m.title}
+                        {marketLabel(m)}
                       </option>
                     ))}
                   {condition.kind === "index" &&
@@ -365,18 +372,7 @@ function ConditionEditor({
                   <option value="lte">At most ≤</option>
                 </select>
               </label>
-              <label>
-                Threshold (
-                {condition.kind === "mark" && condition.measure === "level"
-                  ? "USD micros"
-                  : "bps"}
-                )
-                <input
-                  inputMode="numeric"
-                  value={condition.threshold}
-                  onChange={(e) => update(i, { threshold: e.target.value })}
-                />
-              </label>
+              <ThresholdField key={`${condition.kind}:${condition.measure}`} condition={condition} onChange={threshold => update(i, { threshold })} />
             </div>
             {condition.measure !== "level" && (
               <label>
@@ -402,7 +398,7 @@ function ConditionEditor({
               }
             >
               {status.conditions[i]?.truth.toUpperCase() ?? "UNKNOWN"} ·{" "}
-              {status.conditions[i]?.reason ??
+              {!condition.key ? "Choose a source" : !condition.threshold ? "Set a threshold" : status.conditions[i]?.reason ??
                 (status.conditions[i]?.truth === "true"
                   ? "Condition is satisfied"
                   : status.conditions[i]?.truth === "false"
@@ -415,12 +411,13 @@ function ConditionEditor({
               className="icon-button"
               aria-label={`Remove ${label.toLowerCase()} condition ${i + 1}`}
               type="button"
-              onClick={() =>
+              onClick={() => {
+                setRowIds(ids => ids.filter((_, n) => i !== n));
                 onChange({
                   ...group,
                   conditions: group.conditions.filter((_, n) => i !== n),
-                })
-              }
+                });
+              }}
             >
               <Icon name="close" size={16} />
             </button>
@@ -431,7 +428,8 @@ function ConditionEditor({
         <button
           type="button"
           className="text-button"
-          onClick={() =>
+          onClick={() => {
+            setRowIds(ids => [...ids, crypto.randomUUID()]);
             onChange({
               ...group,
               conditions: [
@@ -444,8 +442,8 @@ function ConditionEditor({
                   threshold: "6500",
                 },
               ],
-            })
-          }
+            });
+          }}
         >
           + Add condition
         </button>
@@ -455,15 +453,13 @@ function ConditionEditor({
 }
 function ObservationChart({ observations }: { observations: Observation[] }) {
   const [selected, setSelected] = useState<number | null>(null);
+  const [showTable, setShowTable] = useState(false);
   const ordered = [...observations].sort((a, b) => a.receivedAt - b.receivedAt);
   const data = ordered.filter((o) => o.valid);
   if (data.length < 2)
     return (
-      <Empty title="A chart needs observations" icon="Markets">
-        <p>
-          Real observations will appear here once the collector has enough data.
-          No synthetic series is shown.
-        </p>
+      <Empty title="Collecting observations" icon="Markets">
+        <p>Waiting for recorded observations.</p>
       </Empty>
     );
   const first = data[0]!;
@@ -515,10 +511,7 @@ function ObservationChart({ observations }: { observations: Observation[] }) {
           <small> {valueLabel}</small>
         </strong>
         <span>
-          {new Date(active.receivedAt).toLocaleTimeString()} local receipt ·{" "}
-          {active.providerAt
-            ? "provider timestamp available"
-            : "provider timestamp unavailable"}
+          {new Date(active.receivedAt).toLocaleTimeString()} · Local receipt
         </span>
       </div>
       <svg
@@ -573,9 +566,9 @@ function ObservationChart({ observations }: { observations: Observation[] }) {
           {new Date(last.receivedAt).toLocaleTimeString()}
         </text>
       </svg>
-      <details>
-        <summary>Accessible observation table</summary>
-        <div className="table-scroll">
+      <details onToggle={event => setShowTable(event.currentTarget.open)}>
+        <summary>Observation data</summary>
+        {showTable && <div className="table-scroll">
           <table>
             <thead>
               <tr>
@@ -600,7 +593,7 @@ function ObservationChart({ observations }: { observations: Observation[] }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </div>}
       </details>
     </div>
   );
@@ -629,6 +622,7 @@ export default function Terminal() {
   >(null);
   const [wallets, setWallets] = useState<readonly Wallet[]>([]);
   const [query, setQuery] = useState("");
+  const [searchIds, setSearchIds] = useState<string[] | null>(null);
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
   const [observations, setObservations] = useState<Observation[]>([]);
   const [policyThesis, setPolicyThesis] = useState<SavedThesis | null>(null);
@@ -683,7 +677,10 @@ export default function Terminal() {
     ]);
     const [s, m, session, phoenix] = publicResults;
     if (phoenix.status === "fulfilled")
-      setPhoenixMarkets(phoenix.value.markets);
+      { setPhoenixMarkets(phoenix.value.markets);
+        const initial = phoenix.value.markets.find((market) => market.symbol === "SOL");
+        if (initial) setSelectedMarket(current => current ?? { marketId: initial.symbol, title: `${initial.symbol} · Phoenix mark price`, status: initial.marketStatus, probabilityBps: null, valid: initial.valid, receivedAt: initial.receivedAt, providerAt: null });
+      }
     if (s.status === "fulfilled") {
       setStatus(s.value);
       setFeedError(null);
@@ -948,7 +945,8 @@ export default function Terminal() {
         "/search",
         { query },
       );
-      setMarkets(result.markets);
+      setMarkets(current => [...new Map([...current, ...result.markets].map(market => [market.marketId, market])).values()]);
+      setSearchIds(result.markets.map(market => market.marketId));
       setFeedError(result.error);
     });
   }
@@ -1002,8 +1000,8 @@ export default function Terminal() {
         <div className="sidebar-bottom">
           <div className="trust-mini">
             <Icon name="shield" />
-            <strong>Your thesis. Your limits.</strong>
-            <p>Backend-enforced policies. Delegation requires broader trust.</p>
+            <strong>Backend-enforced limits</strong>
+            <p>Delegation requires trust.</p>
           </div>
           <button
             className={view === "Integration" ? "nav-item active" : "nav-item"}
@@ -1025,7 +1023,7 @@ export default function Terminal() {
             Workspace <span>/</span> <strong>{view}</strong>
           </div>
           <div className="topbar-actions">
-            <span className="phase-badge">PHASE ZERO</span>
+
             <button
               className="wallet-button"
               onClick={() =>
@@ -1034,7 +1032,7 @@ export default function Terminal() {
                       await request("/auth/logout", {});
                       await refresh();
                       setNotice(
-                        "Signed out. No on-chain delegation was changed.",
+                        "Signed out. Delegation is unchanged.",
                       );
                     })
                   : open("wallet")
@@ -1050,32 +1048,32 @@ export default function Terminal() {
         <main id="main">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">PROGRAMMABLE CONVICTION</div>
+              <div className="eyebrow">THESIS WORKSPACE</div>
               <h1>
                 {view === "Overview"
                   ? "Trade your thesis."
                   : view === "Index lab"
-                    ? "Build a broader signal."
+                    ? "Index lab."
                     : view === "Theses"
-                      ? "Your conviction, defined."
+                      ? "Your theses."
                       : view === "Markets"
-                        ? "Read the probabilities."
+                        ? "Markets."
                         : view === "Activity"
-                          ? "Every decision, accounted for."
-                          : "Verify before execution."}
+                          ? "Activity."
+                          : "System status."}
               </h1>
               <p>
                 {view === "Overview"
-                  ? "Prediction signals. Precise conditions. A position with a purpose."
+                  ? "Trade your thesis, not just the price."
                   : view === "Index lab"
-                    ? "Combine probabilities into your own 0–100 expectation score."
+                    ? "Weighted prediction signals. A 0–100 expectation score."
                     : view === "Theses"
-                      ? "Define your entry, protect your exit, and keep the evidence."
+                      ? "One entry. A reduce-only exit."
                       : view === "Markets"
-                        ? "Two-sided Jupiter quotes, normalized into probability."
+                        ? "Phoenix perpetuals · Jupiter predictions"
                         : view === "Activity"
-                          ? "Trigger observations, policy decisions, and confirmed fills."
-                          : "Source inspection is a starting point. Behavioral verification is the gate."}
+                          ? "Triggers, policies and execution history."
+                          : "Connection health and execution readiness."}
               </p>
             </div>
             <button
@@ -1111,153 +1109,44 @@ export default function Terminal() {
           <div className="safety-banner">
             <Icon name="shield" size={18} />
             <div>
-              <strong>Live execution is locked.</strong>
-              <span>
-                {" "}
-                Native delegation passed local VM tests. Collateral swaps and
-                live account reconciliation remain unverified. No funds will
-                move.
-              </span>
+              <strong>Live execution disabled.</strong>
+              <span> Drafts and signals only.</span>
             </div>
             <button onClick={() => setView("Integration")}>View checks</button>
           </div>
           {view === "Overview" && (
             <>
-              <div className="summary-strip">
-                <div>
-                  <span>Open positions</span>
-                  <strong>—</strong>
-                  <small>Phoenix reconciliation unavailable</small>
-                </div>
-                <div>
-                  <span>Saved theses</span>
-                  <strong>
-                    {owner ? theses.length.toString().padStart(2, "0") : "—"}
-                  </strong>
-                  <small>
-                    {owner
-                      ? "Your authenticated workspace"
-                      : "Authenticate to load your workspace"}
-                  </small>
-                </div>
-                <div>
-                  <span>Fresh prediction signals</span>
-                  <strong>
-                    {loading
-                      ? "…"
-                      : freshMarkets.length.toString().padStart(2, "0")}
-                  </strong>
-                  <small>
-                    {markets.length
-                      ? `${markets.length} markets discovered`
-                      : "Waiting for Jupiter discovery"}
-                  </small>
-                </div>
-                <div>
-                  <span>Delegated authority</span>
-                  <strong className="status-word">Not enabled</strong>
-                  <small>No trading permission requested</small>
-                </div>
-              </div>
               <div className="overview-grid">
                 <section className="main-panel">
                   <div className="section-heading">
                     <div>
-                      <span className="section-kicker">THE THESIS LAYER</span>
-                      <h2>A signal becomes a strategy.</h2>
+                      <span className="section-kicker">LIVE OBSERVATIONS</span>
+                      <h2>{selectedMarket ? marketLabel(selectedMarket) : "Phoenix marks"}</h2>
                     </div>
-                    <span className="outline-badge">
-                      ENTRY → POSITION → EXIT
-                    </span>
+                    <span className="outline-badge">READ ONLY</span>
                   </div>
-                  <div className="thesis-flow">
-                    <div>
-                      <span className="flow-icon violet">01</span>
-                      <h3>Define the belief</h3>
-                      <p>
-                        A probability, a price, or your own prediction index.
-                      </p>
-                    </div>
-                    <span className="flow-line" />
-                    <div>
-                      <span className="flow-icon lime">02</span>
-                      <h3>Set the conditions</h3>
-                      <p>Up to three signals. One clear AND or OR group.</p>
-                    </div>
-                    <span className="flow-line" />
-                    <div>
-                      <span className="flow-icon coral">03</span>
-                      <h3>Bound the execution</h3>
-                      <p>An approved entry. A reduce-only exit. No rearming.</p>
-                    </div>
+                  <div className="price-ticker compact-ticker">
+                    {phoenixMarkets.filter(m => ["SOL", "BTC", "ETH"].includes(m.symbol)).map(m => (
+                      <button key={m.symbol} aria-pressed={selectedMarket?.marketId === m.symbol} onClick={() => {
+                        setObservations([]);
+                        setSelectedMarket({ marketId: m.symbol, title: `${m.symbol} · Phoenix mark price`, status: m.marketStatus, probabilityBps: null, valid: m.valid, receivedAt: m.receivedAt, providerAt: null });
+                      }}>
+                        <span>{m.symbol}<small>PERP</small></span>
+                        <strong>{m.markPriceUsdMicros ? `$${units(m.markPriceUsdMicros, 1000000)}` : "—"}</strong>
+                        <span className={freshPhoenix(m) ? "lime-text" : "amber-text"}>{freshPhoenix(m) ? "Fresh" : "Stale"} · {age(m.receivedAt)}</span>
+                      </button>
+                    ))}
                   </div>
-                  <div className="first-thesis">
-                    <div>
-                      <h3>Make your first thesis explicit.</h3>
-                      <p>
-                        Start with the event you believe in. Define what would
-                        change your mind.
-                      </p>
-                    </div>
-                    <button
-                      className="secondary-button"
-                      onClick={() => open("thesis")}
-                    >
-                      Open thesis builder
-                    </button>
-                  </div>
+                  <ObservationChart key={selectedMarket?.marketId} observations={observations} />
                 </section>
                 <section className="signal-panel">
-                  <span className="section-kicker">SYSTEM OBSERVABILITY</span>
-                  <h2>Know what you know.</h2>
-                  <div className="feed-row">
-                    <span>
-                      <i
-                        className={
-                          freshMarkets.length ? "green-dot" : "amber-dot"
-                        }
-                      />
-                      Jupiter predictions
-                    </span>
-                    <strong>
-                      {loading
-                        ? "Checking"
-                        : freshMarkets.length
-                          ? "Receiving"
-                          : "Awaiting data"}
-                    </strong>
-                  </div>
-                  <div className="feed-row">
-                    <span>
-                      <i
-                        className={
-                          phoenixMarkets.some(freshPhoenix)
-                            ? "green-dot"
-                            : "amber-dot"
-                        }
-                      />
-                      Phoenix exchange
-                    </span>
-                    <strong>
-                      {phoenixMarkets.some(freshPhoenix)
-                        ? "Receiving marks"
-                        : "Awaiting marks"}
-                    </strong>
-                  </div>
-                  <div className="feed-row">
-                    <span>Rule evaluation</span>
-                    <strong>Execution locked</strong>
-                  </div>
-                  <p className="feed-note">
-                    Unknown data never becomes a true condition. Phoenix
-                    freshness ≤10s. Predictions ≤20s.
-                  </p>
-                  <button
-                    className="text-button"
-                    onClick={() => setView("Integration")}
-                  >
-                    Inspect integration evidence
-                  </button>
+                  <span className="section-kicker">WORKSPACE STATUS</span>
+                  <h2>Signals & theses</h2>
+                  <div className="feed-row"><span>Jupiter predictions</span><strong>{freshMarkets.length ? `${freshMarkets.length} fresh` : loading ? "Connecting" : "Awaiting data"}</strong></div>
+                  <div className="feed-row"><span>Phoenix marks</span><strong>{phoenixMarkets.some(freshPhoenix) ? "Connected" : "Awaiting data"}</strong></div>
+                  <div className="feed-row"><span>Saved theses</span><strong>{owner ? theses.length : "Wallet required"}</strong></div>
+                  <p className="feed-note">Freshness · Phoenix 10s / predictions 20s</p>
+                  <button className="text-button" onClick={() => setView("Integration")}>System status →</button>
                 </section>
               </div>
               <section className="market-section">
@@ -1274,10 +1163,11 @@ export default function Terminal() {
                   </button>
                 </div>
                 <MarketTable
-                  markets={markets.slice(0, 5)}
+                  markets={[...freshMarkets, ...markets.filter(m => !freshMarkets.includes(m))].slice(0, 5)}
                   loading={loading}
                   error={feedError}
                   onSelect={(m) => {
+                    setObservations([]);
                     setSelectedMarket(m);
                     setView("Markets");
                   }}
@@ -1386,18 +1276,17 @@ export default function Terminal() {
                                     ? (indexes.find(
                                         (x) => x.versionId === c.key,
                                       )?.definition.name ?? c.key)
-                                    : (markets.find((m) => m.marketId === c.key)
-                                        ?.title ?? c.key)}
+                                    : marketLabel(markets.find((m) => m.marketId === c.key) ?? { title: c.key })}
                                 <br />
                                 <em>
                                   {c.measure === "level"
                                     ? "Level"
                                     : `${c.measure === "relative_change" ? "Relative change" : "Point change"} / ${(c.windowMs ?? 0) / 60000} min`}{" "}
                                   {c.operator === "gte" ? "≥" : "≤"}{" "}
-                                  {c.threshold}{" "}
+                                  {thresholdInput(c.threshold, c.kind === "mark" && c.measure === "level" ? 6 : 2)}{" "}
                                   {c.kind === "mark" && c.measure === "level"
-                                    ? "USD micros"
-                                    : "bps"}
+                                    ? "USD"
+                                    : c.measure === "relative_change" || c.kind === "probability" && c.measure === "level" ? "%" : "points"}
                                 </em>
                               </span>
                               <small>
@@ -1502,8 +1391,7 @@ export default function Terminal() {
                         <div className="feed-row" key={c.marketId}>
                           <span>
                             {c.inverted ? "1 − " : ""}
-                            {markets.find((m) => m.marketId === c.marketId)
-                              ?.title ?? c.marketId}
+                            {marketLabel(markets.find((m) => m.marketId === c.marketId) ?? { title: c.marketId })}
                           </span>
                           <strong>{c.weightBps / 100}%</strong>
                         </div>
@@ -1559,7 +1447,7 @@ export default function Terminal() {
                 <div className="section-heading">
                   <div>
                     <span className="section-kicker">PHOENIX PERPETUALS</span>
-                    <h2>The price side of your thesis.</h2>
+                    <h2>Perpetuals</h2>
                   </div>
                   <span className="outline-badge">READ-ONLY FEEDS</span>
                 </div>
@@ -1609,11 +1497,25 @@ export default function Terminal() {
                   </p>
                 )}
                 <p className="fine-print">
-                  {phoenixMarkets.length} markets in Phoenix metadata. Mark
-                  streams subscribe to watched assets. Provider time is
-                  unavailable; freshness uses local receipt.
+                  {phoenixMarkets.length} markets · Local receipt time
                 </p>
               </section>
+              {selectedMarket && (
+                <section className="chart-panel">
+                  <div className="section-heading">
+                    <div>
+                      <span className="section-kicker">
+                        RECORDED OBSERVATIONS
+                      </span>
+                      <h2>{marketLabel(selectedMarket)}</h2>
+                    </div>
+                    <span className="outline-badge">
+                      READ ONLY
+                    </span>
+                  </div>
+                  <ObservationChart key={selectedMarket.marketId} observations={observations} />
+                </section>
+              )}
               <form
                 className="search-form"
                 onSubmit={(e) => {
@@ -1626,7 +1528,8 @@ export default function Terminal() {
                   <input
                     id="market-search"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    disabled={busy}
+                    onChange={(e) => { setQuery(e.target.value); if (!e.target.value.trim()) setSearchIds(null); }}
                     placeholder="Search events, outcomes, or a topic"
                     maxLength={120}
                   />
@@ -1634,12 +1537,14 @@ export default function Terminal() {
                     className="secondary-button"
                     disabled={busy || !query.trim()}
                   >
-                    Search Jupiter
+                    {busy ? "Searching…" : "Search Jupiter"}
                   </button>
                 </div>
               </form>
               <MarketTable
-                markets={markets}
+                key={searchIds?.join(',') ?? 'all'}
+                markets={searchIds ? markets.filter(market => searchIds.includes(market.marketId)) : markets}
+                paginate
                 loading={loading}
                 error={feedError}
                 onSelect={(m) => {
@@ -1647,22 +1552,7 @@ export default function Terminal() {
                   setSelectedMarket(m);
                 }}
               />
-              {selectedMarket && (
-                <section className="chart-panel">
-                  <div className="section-heading">
-                    <div>
-                      <span className="section-kicker">
-                        RECORDED OBSERVATIONS
-                      </span>
-                      <h2>{selectedMarket.title}</h2>
-                    </div>
-                    <span className="outline-badge">
-                      {selectedMarket.status.toUpperCase()}
-                    </span>
-                  </div>
-                  <ObservationChart observations={observations} />
-                </section>
-              )}
+
             </section>
           )}
           {view === "Activity" && (
@@ -1758,6 +1648,7 @@ export default function Terminal() {
                   ))}
                 </div>
               </section>
+              <AccountInspection key={owner ?? "guest"} authenticated={Boolean(owner)} configured={Boolean(status?.rpcConfigured)} inspect={input => request("/phoenix/account-inspection", input)} />
               <section className="trust-section">
                 <Icon name="shield" size={28} />
                 <div>
@@ -1881,12 +1772,12 @@ export default function Terminal() {
             </span>
             <h2 id="dialog-title">
               {modal === "policy"
-                ? "Your explicit execution limits."
+                ? "Execution policy"
                 : modal === "wallet"
-                  ? "Connect with conviction."
+                  ? "Connect wallet"
                   : modal === "index"
-                    ? "Compose your signal."
-                    : "What do you believe?"}
+                    ? "Create index"
+                    : "Create thesis"}
             </h2>
           </div>
           <button
@@ -2002,8 +1893,7 @@ export default function Terminal() {
                 </label>
               </div>
               <p className="fine-print">
-                Markets come from Phoenix metadata. Saving a draft does not
-                initialize an account, delegate, or trade.
+                Drafts do not move funds.
               </p>
               <ConditionEditor
                 label="Entry condition"
@@ -2064,9 +1954,7 @@ export default function Terminal() {
               <div className="builder-warning">
                 <Icon name="shield" />
                 <p>
-                  Owner policy approval, a dedicated isolated account, and
-                  native delegation are required before arming. All three are
-                  gated by integration validation.
+                  Live arming is disabled. Review your conditions in a saved draft.
                 </p>
               </div>
             </div>
@@ -2128,7 +2016,7 @@ export default function Terminal() {
                         )
                         .map((m) => (
                           <option key={m.marketId} value={m.marketId}>
-                            {m.title}
+                            {marketLabel(m)}
                           </option>
                         ))}
                     </select>
@@ -2244,12 +2132,18 @@ function MarketTable({
   loading,
   error,
   onSelect,
+  paginate = false,
 }: {
   markets: Market[];
+  paginate?: boolean;
   loading: boolean;
   error: string | null;
   onSelect: (m: Market) => void;
 }) {
+  const [page, setPage] = useState(0);
+  const pages = Math.max(1, Math.ceil(markets.length / 20));
+  const currentPage = Math.min(page, pages - 1);
+  const visible = paginate ? markets.slice(currentPage * 20, (currentPage + 1) * 20) : markets;
   return (
     <>
       {error && (
@@ -2269,7 +2163,7 @@ function MarketTable({
             </tr>
           </thead>
           <tbody>
-            {markets.map((m) => {
+            {visible.map((m) => {
               const fresh =
                 m.valid &&
                 m.receivedAt !== null &&
@@ -2278,7 +2172,7 @@ function MarketTable({
                 <tr key={m.marketId}>
                   <td>
                     <button className="market-name" onClick={() => onSelect(m)}>
-                      {m.title}
+                      {marketLabel(m)}
                     </button>
                     <span className="market-id">{m.marketId}</span>
                   </td>
@@ -2289,16 +2183,14 @@ function MarketTable({
                     </strong>
                   </td>
                   <td>
-                    <span className={fresh ? "quote-tag valid" : "quote-tag"}>
+                    <span title={m.reason} className={fresh ? "quote-tag valid" : "quote-tag"}>
                       {fresh
-                        ? "Valid midpoint"
+                        ? "Fresh"
                         : m.status !== "open"
                           ? m.status
-                          : "Unknown"}
+                          : m.valid ? "Stale" : "Unknown"}
                     </span>
-                    {!fresh && m.reason && (
-                      <span className="market-id">{m.reason}</span>
-                    )}
+                    {!fresh && m.reason && <span className="sr-only">{m.reason}</span>}
                   </td>
                   <td className="muted mono">{age(m.receivedAt)}</td>
                 </tr>
@@ -2307,6 +2199,12 @@ function MarketTable({
           </tbody>
         </table>
       </div>
+      {paginate && markets.length > 20 && (
+        <div className="table-pagination" aria-label="Market pages">
+          <span>{currentPage * 20 + 1}–{Math.min((currentPage + 1) * 20, markets.length)} of {markets.length}</span>
+          <div><button className="secondary-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button><button className="secondary-button" disabled={currentPage >= pages - 1} onClick={() => setPage(currentPage + 1)}>Next</button></div>
+        </div>
+      )}
       {markets.length === 0 && (
         <Empty
           title={
@@ -2316,14 +2214,7 @@ function MarketTable({
           }
           icon="Markets"
         >
-          <p>
-            {loading
-              ? "Checking the API and shared Jupiter collector."
-              : "No quotes have been received. Discovery and current probabilities will appear when the runtime can reach Jupiter."}
-          </p>
-          <span className="fine-print">
-            No sample prices, fabricated timestamps, or fallback provider.
-          </span>
+          <p>{loading ? "Connecting to Jupiter." : "Search for an event or wait for market data."}</p>
         </Empty>
       )}
     </>
