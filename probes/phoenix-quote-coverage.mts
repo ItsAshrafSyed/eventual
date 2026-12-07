@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { PhoenixCollector } from '../apps/server/src/phoenix.ts';
+import { createApp } from '../apps/server/src/app.ts';
+import { JupiterCollector, JupiterScheduler } from '../apps/server/src/jupiter.ts';
+import { z } from 'zod';
 import { Store } from '../apps/server/src/store.ts';
 
 // Read-only public SDK collector, memory-only database, no RPC/wallet/execution adapter.
@@ -19,7 +22,13 @@ try {
   const unwatched = markets.find(m => m.valid && !['SOL', 'BTC', 'ETH'].includes(m.symbol));
   assert(unwatched);
   assert.equal(store.observations(unwatched.symbol, 1).length, 0, 'Unwatched discovery must not fill SQLite at all-market feed rate');
-  collector.watch(unwatched.symbol);
+  const predictions = new JupiterCollector({ store, scheduler: new JupiterScheduler() });
+  const app = createApp({ store, collector: predictions, phoenix: collector, origin: 'http://localhost:3000' });
+  const response = await app.request(`/api/observations?key=${encodeURIComponent(unwatched.symbol)}`);
+  assert.equal(response.status, 200);
+  const payload = z.object({ observations: z.array(z.object({ key: z.string(), value: z.string(), valid: z.boolean() })) }).parse(await response.json());
+  assert(payload.observations.some(observation => observation.key === unwatched.symbol && observation.value === unwatched.markPriceUsdMicros && observation.valid));
+  predictions.stop();
   const watched = store.observations(unwatched.symbol, 1).at(-1);
   assert(watched?.valid && watched.value === unwatched.markPriceUsdMicros, 'Draft previews must preserve an actual cached observation');
   const active = markets.filter(m => m.marketStatus === 'active');

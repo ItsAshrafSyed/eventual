@@ -23,6 +23,16 @@ const directories: string[] = [];
 const origin = 'http://localhost:3000';
 const now = 1_800_000_000_000;
 
+it('distinguishes verified native fill recovery from an unverified funded mainnet journey', async () => {
+  const { app } = fixture();
+  const response = await app.request('/api/status');
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ executionEnabled: false, checks: expect.arrayContaining([
+    expect.objectContaining({ id: 'fills', status: 'ready' }),
+    expect.objectContaining({ id: 'live-verification', status: 'unverified' }),
+  ]) });
+});
+
 it('refreshes selected prediction quotes outside the watchlist through one shared, deduplicated rate budget', async () => {
   vi.useFakeTimers(); vi.setSystemTime(now);
   const received = new Map<string, number>();
