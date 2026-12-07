@@ -2,6 +2,18 @@
 
 The local native trading journey is functional. No mainnet Eventual transaction has been authorized, signed or submitted.
 
+## Guided frontend refinement · December 7, 2026
+
+The current code passed 324 tests in 26 files, strict TypeScript, ESLint and the production frontend build. Independent source review approved the guided builder, policy handoff, quote refresh and responsive refinements.
+
+In Chrome at localhost, the reviewer manually created a three-market index through the thesis builder. Equal allocation produced 33.34/33.33/33.33%; custom weights were 50/30/20%. Invalid weights disabled saving. Inline discovery preserved the draft. The thesis combined that immutable index, a prediction probability and the BTC mark. All four steps retained the entered values through review.
+
+A disposable wallet signed the canonical policy and separate native setup operations. The browser registered the funding account, deposited 2,000 test USDC, created and delegated the account pair, then explicitly armed the simulation. With its signer disconnected, stale observations kept it flat. Fresh controlled signals produced a confirmed -0.003 BTC entry at $99,500 and a +0.003 BTC reduce-only exit at $100,500. Repeating entry left exactly two attempts and a completed, flat thesis. Owner-signed dual revocation confirmed.
+
+Desktop (1494px) and mobile (390×741) browser views covered navigation, selectors, guided authoring, grouped prediction outcomes, index editing and trigger/fill history. Changing the first 50% market to NO moved the preview from 60 to 50 and saved version 2; the thesis retained version 1. The final pass tightened radio controls, dialog scrolling and the mobile header/footer. See [the sanitized browser journal](../probes/fixtures/guided-browser-demo.json).
+
+These are local native simulation results with controlled observations and test USDC. Mainnet wallet transactions were not tested. Production Try Demo remains a read-only example; the autonomous demo runs locally. The 15-second comprehension and two-minute authoring goals have not been measured in a user study.
+
 ## Browser verification
 
 A disposable browser wallet authenticated, authorized an immutable format-3 policy, deposited 2,000 test USDC and confirmed native paired delegation. After arming, its signer disconnected. The server entered a 30-lot BTC short and closed it reduce-only. The thesis reached COMPLETED at zero lots. Repeating the entry signal did not rearm it.

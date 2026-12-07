@@ -790,6 +790,9 @@ export default function Terminal() {
     else dialog.current?.close();
   }, [modal]);
   useEffect(() => {
+    if (modal === "thesis") dialog.current?.scrollTo({ top: 0 });
+  }, [modal, builderStep, wizardProgress.kind]);
+  useEffect(() => {
     const registry = getWallets();
     setWallets(registry.get());
     const update = () => setWallets(registry.get());
@@ -1365,8 +1368,8 @@ export default function Terminal() {
                                   : c.kind === "index"
                                     ? (indexes.find(
                                         (x) => x.versionId === c.key,
-                                      )?.definition.name ?? c.key)
-                                    : marketLabel(markets.find((m) => m.marketId === c.key) ?? { title: c.key })}
+                                      )?.definition.name ?? "Index unavailable")
+                                    : marketLabel(markets.find((m) => m.marketId === c.key) ?? { title: "Market unavailable" })}
                                 <br />
                                 <em>
                                   {c.measure === "level"
@@ -1481,8 +1484,8 @@ export default function Terminal() {
                       {x.definition.constituents.map((c) => (
                         <div className="feed-row" key={c.marketId}>
                           <span>
-                            {c.inverted ? "1 − " : ""}
-                            {marketLabel(markets.find((m) => m.marketId === c.marketId) ?? { title: c.marketId })}
+                            {c.inverted ? "NO · " : "YES · "}
+                            {marketLabel(markets.find((m) => m.marketId === c.marketId) ?? { title: "Market unavailable" })}
                           </span>
                           <strong>{c.weightBps / 100}%</strong>
                         </div>
@@ -1832,7 +1835,7 @@ export default function Terminal() {
           <div className="wizard-step-body">
             {builderStep === 0 && <section><div className="step-intro"><h3>What position expresses your view?</h3><p>Choose an eligible Phoenix perpetual and give your thesis a name.</p></div>
               <label>Thesis name<input name="thesis-name" value={name} onChange={event => setName(event.target.value)} placeholder="e.g. Bitcoin downside confirmation" maxLength={100} autoFocus /></label>
-              <div className="direction-control" aria-label="Direction"><button type="button" className={direction === "long" ? "active long" : ""} onClick={() => setDirection("long")}>Long <span>Price rises</span></button><button type="button" className={direction === "short" ? "active short" : ""} onClick={() => setDirection("short")}>Short <span>Price falls</span></button></div>
+              <div className="direction-control" aria-label="Direction"><button type="button" aria-pressed={direction === "long"} className={direction === "long" ? "active long" : ""} onClick={() => setDirection("long")}>Long <span>Price rises</span></button><button type="button" aria-pressed={direction === "short"} className={direction === "short" ? "active short" : ""} onClick={() => setDirection("short")}>Short <span>Price falls</span></button></div>
               <label>Perpetual market<input name="position-market-search" type="search" value={marketSearch} onChange={event => setMarketSearch(event.target.value)} placeholder="Search name or symbol" /></label>
               {market && <p className="selected-market">Selected <strong>{market}</strong></p>}
               <div className="market-choices" role="radiogroup" aria-label="Phoenix perpetual market">{phoenixMarkets.filter(item => item.marketStatus === "active" && `${item.symbol} ${item.name}`.toLowerCase().includes(marketSearch.toLowerCase())).map(item => <label className={market === item.symbol ? "market-choice selected" : "market-choice"} key={item.symbol}><input type="radio" name="thesis-market" value={item.symbol} checked={market === item.symbol} onChange={() => selectPosition(item.symbol)} /><span><strong>{item.symbol}</strong><small>{item.name}</small></span><span className="market-choice-price">{freshPhoenix(item) && item.markPriceUsdMicros ? `$${units(item.markPriceUsdMicros, 1000000)}` : "Awaiting price"}<small>Up to {item.maxLeverage}×</small></span></label>)}</div>

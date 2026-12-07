@@ -1,0 +1,290 @@
+{
+  "checkedAt": "2026-12-07T13:09:21.629Z",
+  "verification": "GUIDED_FRONTEND_LOCAL_BROWSER_NATIVE",
+  "origin": "http://localhost:3000",
+  "mode": "simulation",
+  "externalTransactionsSubmitted": 0,
+  "browserObserved": {
+    "manuallyConstructedThesis": true,
+    "inlineIndexAndDiscoveryPreservedDraft": true,
+    "equalWeights": [
+      3334,
+      3333,
+      3333
+    ],
+    "customWeights": [
+      5000,
+      3000,
+      2000
+    ],
+    "invalidWeightDisabledSave": true,
+    "noOutcomePreview": {
+      "before": 60,
+      "after": 50
+    },
+    "policyAuthorized": true,
+    "testUsdcFunding": 2000,
+    "ownerSignerDisconnectedBeforeEntry": true,
+    "staleSignalsStayedFlat": true,
+    "duplicateEntryDidNotRearm": true,
+    "dualRevocationConfirmed": true,
+    "desktopWidth": 1494,
+    "mobileWidth": 390,
+    "mobileHeight": 741
+  },
+  "thesis": {
+    "id": "443e5caa-aaa9-47e7-83df-79aae9cc41ac",
+    "owner": "BAGhYpg8dC2NUpCiBmw7iKURFkPJFK6x3emyzkMeYjcv",
+    "state": "COMPLETED",
+    "actual_position_lots": "0",
+    "definition": {
+      "name": "Three-market downside confirmation",
+      "market": "BTC",
+      "direction": "short",
+      "entry": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "kind": "index",
+            "key": "8da2a84a-ab70-4def-9142-7602427e3315:1",
+            "measure": "level",
+            "operator": "gte",
+            "threshold": "3000"
+          },
+          {
+            "kind": "probability",
+            "key": "POLY-1339768",
+            "measure": "level",
+            "operator": "gte",
+            "threshold": "4500"
+          },
+          {
+            "kind": "mark",
+            "key": "BTC",
+            "measure": "level",
+            "operator": "lte",
+            "threshold": "101000000000"
+          }
+        ]
+      },
+      "exit": {
+        "operator": "OR",
+        "conditions": [
+          {
+            "kind": "index",
+            "key": "8da2a84a-ab70-4def-9142-7602427e3315:1",
+            "measure": "level",
+            "operator": "lte",
+            "threshold": "2000"
+          }
+        ]
+      },
+      "indexVersions": [
+        "8da2a84a-ab70-4def-9142-7602427e3315:1"
+      ],
+      "collateralUsdMicros": "2000000000",
+      "notionalUsdMicros": "300000000",
+      "leverageBps": 10000
+    }
+  },
+  "indexes": [
+    {
+      "id": "8da2a84a-ab70-4def-9142-7602427e3315",
+      "version": 1,
+      "definition": {
+        "name": "Downside basket",
+        "constituents": [
+          {
+            "marketId": "POLY-1339768",
+            "weightBps": 5000,
+            "inverted": false
+          },
+          {
+            "marketId": "POLY-701503",
+            "weightBps": 3000,
+            "inverted": false
+          },
+          {
+            "marketId": "POLY-1339769",
+            "weightBps": 2000,
+            "inverted": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "8da2a84a-ab70-4def-9142-7602427e3315",
+      "version": 2,
+      "definition": {
+        "name": "Downside basket",
+        "constituents": [
+          {
+            "marketId": "POLY-1339768",
+            "weightBps": 5000,
+            "inverted": true
+          },
+          {
+            "marketId": "POLY-701503",
+            "weightBps": 3000,
+            "inverted": false
+          },
+          {
+            "marketId": "POLY-1339769",
+            "weightBps": 2000,
+            "inverted": false
+          }
+        ]
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "rule_id": "entry",
+      "status": "CONFIRMED",
+      "transaction_id": "28jwNeEo6h5k2nXFTAxf9YFmRmtNjNoUq7ktiPmmQ5zbtwyw4u89NMTkEgZNCKTWrjYPCjTbPEb2yApBQzmoSPJM",
+      "trigger_evaluation": {
+        "group": {
+          "operator": "AND",
+          "conditions": [
+            {
+              "kind": "index",
+              "key": "8da2a84a-ab70-4def-9142-7602427e3315:1",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "3000"
+            },
+            {
+              "kind": "probability",
+              "key": "POLY-1339768",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "4500"
+            },
+            {
+              "kind": "mark",
+              "key": "BTC",
+              "measure": "level",
+              "operator": "lte",
+              "threshold": "101000000000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "6000"
+            },
+            {
+              "truth": "true",
+              "value": "6000"
+            },
+            {
+              "truth": "true",
+              "value": "100000000000"
+            }
+          ]
+        },
+        "evaluatedAt": 1796648338701,
+        "latched": false
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "7TMRpr1VNwaf3iKUoCSzBPUrh17g5UhwpQNb48yeZi6f",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "2545b6f4073e0de9bf88fa0ea11e6ab2b69cfb63f73eb7840c58b2df9a3cfbc2"
+      }
+    },
+    {
+      "rule_id": "exit",
+      "status": "CONFIRMED",
+      "transaction_id": "4NELAUiwZTe89QtWAQ8PHZGappZemQgfoa9HfGY2oK6jQEiiM8VmG6EJx3Qe42ot9qipJ5LtQnuZR1KfW4ZZ6cEZ",
+      "trigger_evaluation": {
+        "group": {
+          "operator": "OR",
+          "conditions": [
+            {
+              "kind": "index",
+              "key": "8da2a84a-ab70-4def-9142-7602427e3315:1",
+              "measure": "level",
+              "operator": "lte",
+              "threshold": "2000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "1000"
+            }
+          ]
+        },
+        "evaluatedAt": 1796648346685,
+        "latched": false
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "7TMRpr1VNwaf3iKUoCSzBPUrh17g5UhwpQNb48yeZi6f",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "59212ad5947af0fde2baacad07d66d726071bf3c4a4df955caf7f87303f76824"
+      }
+    }
+  ],
+  "fills": [
+    {
+      "transaction_id": "28jwNeEo6h5k2nXFTAxf9YFmRmtNjNoUq7ktiPmmQ5zbtwyw4u89NMTkEgZNCKTWrjYPCjTbPEb2yApBQzmoSPJM",
+      "event_index": 4,
+      "base_lots": "-30",
+      "price_ticks": "99500",
+      "confirmed_at": 1796648340685
+    },
+    {
+      "transaction_id": "4NELAUiwZTe89QtWAQ8PHZGappZemQgfoa9HfGY2oK6jQEiiM8VmG6EJx3Qe42ot9qipJ5LtQnuZR1KfW4ZZ6cEZ",
+      "event_index": 4,
+      "base_lots": "30",
+      "price_ticks": "100500",
+      "confirmed_at": 1796648348666
+    }
+  ],
+  "ownerOperations": [
+    {
+      "operation": "initialize-funding",
+      "status": "CONFIRMED",
+      "transaction_id": "4Cm5zD841Nnv5jtg7KNPktZhTRRHdomaWXonBYTubx6aXrHFm5cSm7JEWPmV2kyHT33q2ETfxbBHH9BnwntA8XTa"
+    },
+    {
+      "operation": "deposit-usdc",
+      "status": "CONFIRMED",
+      "transaction_id": "5WQqoZTMpYe8jjbApE5g5xQBD7EdXbPvHXWLa7ViHJa8yfGnqbCM2MJq1XmnR3takQ4Vx6bdmTFWBZp4EzkFvi3B"
+    },
+    {
+      "operation": "initialize-thesis",
+      "status": "CONFIRMED",
+      "transaction_id": "55Cy6jgS2KFqyMeMXVFmMVFM5dTJpewyHAFjSMYq1R9DmbGRskT64LrJQy32QC1fVdbWmrDvoMNN75LbsYQAGgCB"
+    },
+    {
+      "operation": "revoke",
+      "status": "CONFIRMED",
+      "transaction_id": "Rg2qAuTq8haCDYRhCE7fY7x6C18K82D9pACEzyJfK6Y1h48njH2Bj66b364UKbVNbvkFH9x7eHjWPDFErkJXZ1j"
+    }
+  ]
+}

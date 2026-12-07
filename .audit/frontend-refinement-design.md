@@ -13,8 +13,11 @@ Live and simulation identities stay separate. Production Try Demo is a read-only
 - [x] Percentage index editor and weighted preview.
 - [x] Searchable grouped Explore and contextual actions.
 - [x] Timeline, status hierarchy and responsive styling.
-- [x] Typecheck, lint, 322 tests, production build and native smoke.
+- [x] Typecheck, lint, 324 tests, production build and native smoke.
 - [x] Independent semantic review. Native authority and policy contracts are unchanged.
-- [ ] Parent desktop/mobile browser QA and final publication.
+- [x] Parent desktop/mobile browser QA, manual guided authoring and native entry/exit after signer disconnection.
+- [x] Final implementation and verification recorded for publication.
 
 The controlled limits are passed through the existing canonical policy endpoint; the authorization callback returns that actual signed policy into the funding summary. A saved backend definition is frozen within the wizard. Explicit index saves disable edits and navigation during quote refresh; background quote polling does not freeze the editor. Known close times suspend previews before the next provider poll. Real provider event/category metadata is used for discovery grouping, including distinct events with identical titles.
+
+The parent browser pass found inherited radio sizing and excess mobile header/footer space. Scoped CSS fixes retain native controls and keyboard behavior. New steps reset dialog scroll. Outcome-first labels distinguish related prediction markets in narrow selectors. The manual 50/30/20 index remained at version 1 in the signed thesis after a separate NO-outcome edit created version 2. The native journal contains exactly two confirmed attempts, two fills and zero final lots. Owner-signed dual revocation confirmed. Evidence: `probes/fixtures/guided-browser-demo.json`.

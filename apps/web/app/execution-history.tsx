@@ -8,7 +8,7 @@ export function ExecutionHistory({ executions, labels }: {executions:ExecutionHi
     {item.trigger ? <div className="trade-reason"><strong>{item.trigger.latched?'Continuing a partially filled exit':`Triggered when ${item.trigger.group.operator === 'AND'?'all':'any'} conditions passed`}</strong>{item.trigger.group.conditions.map((condition,index)=>{
       const result=item.trigger?.result.conditions[index];
       const format=(value:string)=>condition.kind==='mark' && condition.measure==='level' ? `$${thresholdInput(value,6)}` : `${thresholdInput(value,2)}${condition.measure==='relative_change'?'%':condition.kind==='index'?' pts':condition.measure==='change'?' pp':'%'}`;
-      return <p key={index}><span>{labels.get(condition.key) ?? condition.key}</span><b>{result?.value ? format(result.value):'Unknown'}</b><span>{condition.operator === 'gte'?'≥':'≤'} {format(condition.threshold)}{condition.windowMs?` over ${condition.windowMs/60000} min`:''}</span><small>{result?.truth==='true'?'Met':result?.truth==='false'?'Not met':'Unknown'}</small></p>;
+      return <p key={index}><span>{labels.get(condition.key) ?? (condition.kind === 'mark' ? condition.key : condition.kind === 'index' ? 'Index unavailable' : 'Market unavailable')}</span><b>{result?.value ? format(result.value):'Unknown'}</b><span>{condition.operator === 'gte'?'≥':'≤'} {format(condition.threshold)}{condition.windowMs?` over ${condition.windowMs/60000} min`:''}</span><small>{result?.truth==='true'?'Met':result?.truth==='false'?'Not met':'Unknown'}</small></p>;
     })}</div>:<p className="fine-print">Trigger evidence is unavailable for this historical attempt.</p>}
     {item.fills.length ? <div className="fill-list">{item.fills.map(fill=>{
       const market=item.market;

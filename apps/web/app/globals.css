@@ -1664,7 +1664,7 @@ legend {
 .prediction-outcome time { display: block; color: var(--muted); font-size: 10px; margin-top: 5px; }
 .prediction-outcome > strong { font-size: 22px; font-variant-numeric: tabular-nums; }
 .prediction-outcome > strong small { display: block; color: var(--muted); font-size: 9px; margin-top: 3px; }
-.prediction-outcome > .quote-tag { font-size: 9px; padding: 0; background: none; }
+.prediction-outcome > .quote-tag { font-size: 9px; padding: 0; border: 0; background: none; }
 .prediction-outcome > button { font-size: 11px; text-align: right; }
 .builder-dialog { border-radius: 10px; background: #17181e; }
 .wizard-dialog { width: min(1000px, calc(100vw - 48px)); max-width: 1000px; }
@@ -1692,7 +1692,8 @@ legend {
 .selected-market { color: var(--muted); font-size: 11px; margin: -7px 0 12px; }
 .selected-market strong { color: var(--violet); margin-left: 5px; }
 .market-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; max-height: 260px; overflow-y: auto; padding: 2px; }
-.market-choice { display: flex; align-items: center; gap: 10px; border: 1px solid #363740; padding: 13px 12px; border-radius: 5px; cursor: pointer; min-width: 0; }
+.market-choice { display: flex; flex-direction: row; align-items: center; gap: 10px; border: 1px solid #363740; padding: 13px 12px; border-radius: 5px; cursor: pointer; min-width: 0; }
+.market-choice input[type=radio] { width: 16px; height: 16px; min-height: 16px; padding: 0; margin: 0; flex-shrink: 0; }
 .market-choice.selected { border-color: #aa95df; background: #272231; }
 .market-choice > span { min-width: 0; }
 .market-choice strong { display: block; font-size: 13px; }
@@ -1702,7 +1703,9 @@ legend {
 .wizard-condition-grid .condition-set { margin: 0; padding: 16px 14px; min-width: 0; border-radius: 6px; }
 .wizard-condition-grid .condition-row { display: block; padding: 12px 0; position: relative; }
 .wizard-condition-grid .condition-count { display: none; }
-.wizard-condition-grid .condition-fields { min-width: 0; }
+.wizard-condition-grid .condition-fields { min-width: 0; gap: 12px; }
+.wizard-condition-grid .form-grid > label { margin-bottom: 0; }
+.wizard-condition-grid .signal-tool { margin: 0; text-align: left; align-self: flex-start; }
 .wizard-condition-grid .condition-values { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .wizard-condition-grid .condition-fields .form-grid { grid-template-columns: 1fr; }
 .wizard-condition-grid .condition-fields label { font-size: 11px; }
@@ -1753,6 +1756,11 @@ legend {
 .category-filter { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--muted); margin: 0 0 22px; }
 .category-filter select { background: #17181e; color: var(--text); border: 1px solid var(--line); padding: 8px 12px; border-radius: 5px; }
 .index-builder-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+.index-constituent { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 12px 18px; padding: 16px; }
+.index-constituent > .form-grid { grid-column: 2; grid-row: 1; }
+.index-constituent > .signal-tool { grid-column: 1; margin: 0; text-align: left; }
+.index-constituent > button:last-child:not(.signal-tool) { grid-column: 2; text-align: right; }
+.index-total { flex-wrap: wrap; gap: 14px; }
 .execution-list { border-left: 1px solid #43394e; padding-left: 24px; margin-left: 6px; }
 .execution-record { border: 0; border-radius: 7px; background: #17181e; position: relative; }
 .execution-record::before { content: ""; position: absolute; width: 7px; height: 7px; left: -29px; top: 29px; background: var(--violet); border-radius: 50%; }
@@ -1768,12 +1776,14 @@ legend {
   .prediction-outcome > button { grid-column: 1 / -1; justify-self: end; }
 }
 @media(max-width:700px) {
-  .sidebar { padding: 18px 18px 0; }
-  .sidebar .brand { margin-bottom: 16px; font-size: 23px; }
+  .sidebar { padding: 14px 16px 0; }
+  .sidebar .brand { margin-bottom: 10px; font-size: 21px; }
   .sidebar nav { width: 100%; justify-content: space-between; gap: 0; overflow: visible; }
   .sidebar .nav-item { justify-content: center; flex: 1; font-size: 11px; padding: 12px 9px; gap: 7px; }
-  .topbar { height: 56px; padding: 0 20px; }
-  .topbar-actions { gap: 13px; }
+  .topbar { position: fixed; top: 12px; right: 16px; height: 34px; padding: 0; border: 0; z-index: 11; background: transparent; }
+  .topbar-actions { gap: 8px; }
+  .topbar .wallet-button { font-size: 10px; padding: 7px 8px; gap: 6px; letter-spacing: 0; }
+  .topbar .wallet-button svg { width: 14px; height: 14px; }
   main { padding: 28px 20px; }
   .page-heading h1 { font-size: 32px; letter-spacing: -1.2px; }
   .page-heading p { font-size: 13px; margin-top: 12px; }
@@ -1798,18 +1808,22 @@ legend {
   .prediction-outcome > button { grid-column: 2; font-size: 10px; }
   .prediction-outcome > strong { text-align: right; font-size: 20px; }
   .wizard-dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); margin: auto; }
-  .wizard-dialog .dialog-header { padding: 18px; }
-  .wizard-dialog .dialog-header h2 { font-size: 22px; }
+  .wizard-dialog .dialog-header { padding: 12px 18px; }
+  .wizard-dialog .dialog-header h2 { font-size: 20px; margin: 0; }
   .wizard-steps { padding: 15px 14px; gap: 5px; }
   .wizard-steps li { flex-direction: column; align-items: center; gap: 6px; font-size: 10px; }
   .wizard-step-body { padding: 22px 18px; min-height: 320px; }
   .wizard-condition-grid { grid-template-columns: 1fr; gap: 22px; }
   .wizard-condition-grid .condition-fields .form-grid { grid-template-columns: 1fr; }
+  .wizard-condition-grid .condition-values > label:last-child { grid-column: auto; }
   .market-choices { grid-template-columns: 1fr; max-height: 230px; }
   .market-choice { padding: 12px; }
+  .index-constituent { grid-template-columns: 1fr; }
+  .index-constituent > .form-grid { grid-column: 1; grid-row: auto; grid-template-columns: 1fr 1fr; }
+  .index-constituent > button:last-child:not(.signal-tool) { grid-column: 1; justify-self: end; }
   .step-intro h3 { font-size: 20px; }
   .wizard-footer { padding: 14px 18px; flex-wrap: wrap; }
-  .wizard-footer > span { width: 100%; }
+  .wizard-footer > span { display: none; }
   .wizard-footer .button-row { width: 100%; justify-content: flex-end; }
   .wizard-footer button { min-height: 39px; }
   .review-limits { grid-template-columns: 1fr 1fr; gap: 16px; }

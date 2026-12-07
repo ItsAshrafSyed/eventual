@@ -161,7 +161,7 @@ export function PolicyReview({
             <div><dt>Total / order cap</dt><dd>${usdInput(review.document.policy.totalNotionalUsdMicros)} / ${usdInput(review.document.policy.perOrderNotionalUsdMicros)}</dd></div>
             <div><dt>Margin / max leverage</dt><dd>${usdInput(review.document.policy.marginUsdMicros)} / {review.document.policy.maxLeverageBps/10000}×</dd></div>
             <div><dt>Entry bounds</dt><dd>${usdInput(review.document.policy.minEntryPriceUsdMicros)}–${usdInput(review.document.policy.maxEntryPriceUsdMicros)}</dd></div>
-            <div><dt>Slippage / interval</dt><dd>{review.document.policy.slippageBps} bps / {review.document.policy.minTradeIntervalMs/1000}s</dd></div>
+            <div><dt>Slippage / interval</dt><dd>{thresholdInput(String(review.document.policy.slippageBps), 2)}% / {review.document.policy.minTradeIntervalMs/1000}s</dd></div>
             <div><dt>Expires</dt><dd>{new Date(review.document.expiresAt).toLocaleString()}</dd></div>
             <div><dt>Exits after expiry</dt><dd>{review.document.policy.exitsAfterExpiry?'Continue while delegated':'Stop'}</dd></div>
           </dl>
