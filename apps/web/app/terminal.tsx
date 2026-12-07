@@ -1795,7 +1795,7 @@ export default function Terminal() {
         )}
         {modal === "policy" && policyThesis && owner && (
           <PolicyReview
-            key={policyThesis.id}
+            key={`${owner}:${policyThesis.id}`}
             thesis={policyThesis}
             owner={owner}
             request={request}

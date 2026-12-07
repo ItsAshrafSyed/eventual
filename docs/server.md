@@ -24,7 +24,7 @@ All responses prohibit caching. Every write requires an exact `Origin` match wit
 
 | Endpoint | Input or result |
 | --- | --- |
-| `GET /api/status` | Integration gates, collector status, `rpcConfigured`, and `executionEnabled: false` |
+| `GET /api/status` | Integration gates, collector status, `rpcConfigured`, `accountReservationConfigured`, and `executionEnabled: false` |
 | `GET /api/markets` | Cached market metadata, normalized quotes, freshness, and collector errors |
 | `POST /api/phoenix/account-inspection` | Authenticated `{account, delegate?}`. Finalized account configuration and an optional separate Phoenix HTTP snapshot for the session owner. No transaction or mapping change. |
 | `GET /api/phoenix/markets` | Phoenix metadata and marks for subscribed symbols |
@@ -41,7 +41,9 @@ All responses prohibit caching. Every write requires an exact `Origin` match wit
 | `POST /api/theses/:id/arm` | Always HTTP 503 while integration verification is incomplete |
 | `POST /api/theses/:id/pause` | Applies a permitted state transition |
 | `POST /api/theses/:id/cancel` | Applies a permitted state transition, with no open or uncertain position |
-| `POST /api/theses/:id/policy-review` | `{account, policy}`. Returns the canonical document, SHA-256 hash, and exact message. |
+| `GET /api/theses/:id/account` | The owner's public reservation, or null. No credential material. |
+| `POST /api/theses/:id/account` | `{}`. Reserves an unused parent/child namespace and encrypted delegate. No on-chain setup. |
+| `POST /api/theses/:id/policy-review` | `{policy}`. Reserves the pair idempotently. Returns public account scope, canonical document, SHA-256 hash, and exact message. |
 | `POST /api/theses/:id/policy-authorize` | `{reviewId, signature}`. Records one signed immutable policy version. |
 | `GET /api/history` | Owner's audit events, newest first |
 
@@ -73,15 +75,19 @@ Snapshot quantities stay exact native integer strings. Displayed margin uses dec
 
 Wallet verification uses Ed25519 against the base58 Solana public key. A challenge binds the configured origin, owner, nonce, issue time, expiry, and challenge ID. The database also binds the origin so another configured origin cannot consume that challenge. Successful verification consumes the challenge and creates a random twelve-hour session. Only the token hash is stored. Cookies are HTTP-only, SameSite Strict, and Secure when `APP_ORIGIN` is HTTPS. Repeated challenges are rate-limited per owner and globally.
 
-Policy signatures bind the complete thesis, owner, account, policy version, policy limits, nonce, and authorization expiry. Canonical JSON sorts object keys recursively and uses SHA-256. The authorization expiry is the policy expiry. The separate five-minute review expiry limits how long a signature can be submitted for that review. A policy review and signature do not establish on-chain ownership or delegation and do not enable trading.
+Policy signatures bind the complete thesis, owner, account, policy version, policy limits, nonce, and authorization expiry. New version2 documents also bind the reserved parent, funding account, namespace, and delegate. Canonical JSON sorts object keys recursively and uses SHA-256. The authorization expiry is the policy expiry. The separate five-minute review expiry limits how long a signature can be submitted for that review. A policy review and signature do not establish on-chain ownership or delegation and do not enable trading.
 
-Policy edits require a draft or paused thesis and a new review. Review consumption and policy insertion happen in one transaction. Concurrent reviews cannot overwrite the same policy version. The signed message explicitly says whether exits continue after policy expiry. No execution occurs in this implementation, including exits.
+Policy edits require a draft or paused thesis and a new review. Authorization rechecks the current thesis, reserved account scope, canonical hash, and exact message. Review consumption and policy insertion happen in one transaction. Concurrent reviews cannot overwrite the same policy version. The signed message explicitly says whether exits continue after policy expiry. Historical version1 signatures retain their original message format but cannot prepare live attempts. No execution occurs in this implementation, including exits.
 
 ## Recovery and credentials
 
 Rule claims have a unique `(thesis_id, policy_version, rule_id)` identity. An unresolved attempt has a unique account constraint. Restart recovery marks prepared, submitted, and uncertain attempts as reconciling. It preserves signed bytes, transaction identity, blockhash, and validity height. Recovery does not replace, resubmit, or infer an outcome. An outstanding attempt blocks pause/cancel mutations until reconciliation.
 
-AES-256-GCM helpers encrypt delegate material with a fresh nonce and authenticate owner, thesis, and account identity. The master key must decode to 32 bytes and stays outside SQLite. No endpoint accepts, generates, stores, or returns delegate keys while setup is blocked. The helpers are tested with disposable generated data. They have not been used for a live delegate.
+`AccountProvisioner` reserves fresh namespaces 1–100 for flat, unfilled draft or paused theses without unresolved attempts. `PhoenixAccountReader.findUnusedNamespace` checks finalized parent/child presence in batches with a ten-second deadline. Any occupied address excludes that namespace. Existing database reservations are excluded too. There is no cleanup or namespace reuse.
+
+Reservation generates an Ed25519 delegate and encrypts its seed with AES-256-GCM using a fresh nonce and authenticated owner, thesis, and child identity. The account mapping, credential ciphertext, and audit event commit together. Concurrent claims cannot allocate the same stored namespace. Repeat requests verify the encrypted seed derives the recorded public key. Wrong keys or incomplete legacy mappings fail closed. Simulation storage rejects reservation before RPC or key creation.
+
+The master key must decode to 32 bytes and stays outside SQLite. Missing or invalid master configuration disables reservation. Endpoints return public account identities only. They never return seed bytes, ciphertext, or the master key. A reservation remains off-chain until separately authorized owner setup, which this API does not submit.
 
 Each database has a persistent `live` or `simulation` identity. Reopening it in the other mode fails. The live Jupiter collector rejects simulation storage. Live and simulation database paths must differ. There is no live observation-injection or fire-now endpoint.
 

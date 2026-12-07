@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { base58 } from '@scure/base';
 
 const integer = z.string().regex(/^-?(0|[1-9]\d*)$/).max(40);
 const unsigned = z.string().regex(/^(0|[1-9]\d*)$/).max(40);
@@ -200,12 +201,31 @@ export const thesisSchema = z.object({
 });
 export type ThesisDefinition = z.infer<typeof thesisSchema>;
 
-export const authorizationSchema = z.object({
-  version: z.literal(1), owner: id, account: id, thesisId: id,
+const solanaAddress = z.string().min(32).max(44).refine(value => { try { return base58.decode(value).length === 32; } catch { return false; } }, 'Invalid Solana address');
+const pairedScope = {
+  parentAccount: solanaAddress, fundingAccount: solanaAddress, pdaIndex: z.number().int().min(1).max(100),
+  childIndex: z.literal(1), delegatePublicKey: solanaAddress,
+};
+export const accountReservationSchema = z.object({
+  owner: solanaAddress, thesisId: id, account: solanaAddress, ...pairedScope,
+  reservedAt: timestamp, availabilitySlot: unsigned, setupStatus: z.literal('reserved'), executionEnabled: z.literal(false),
+}).strict().refine(value => new Set([value.owner, value.account, value.parentAccount, value.fundingAccount, value.delegatePublicKey]).size === 5, 'Account roles must be distinct');
+export type AccountReservation = z.infer<typeof accountReservationSchema>;
+
+const authorizationFields = {
+  owner: id, account: id, thesisId: id,
   policyVersion: z.number().int().positive(), thesis: thesisSchema, policy: policySchema,
   nonce: z.string().min(16).max(150), expiresAt: timestamp,
-}).strict().superRefine((authorization, ctx) => {
+};
+const nativeScopeSchema = z.object({ kind: z.literal('phoenix-thesis-pair'), ...pairedScope }).strict();
+export const authorizationSchema = z.discriminatedUnion('version', [
+  z.object({ version: z.literal(1), ...authorizationFields }).strict(),
+  z.object({ version: z.literal(2), ...authorizationFields, owner: solanaAddress, account: solanaAddress, nativeScope: nativeScopeSchema }).strict(),
+]).superRefine((authorization, ctx) => {
   if (ctx.issues.length > 0) return;
+  if (authorization.version === 2 && new Set([authorization.owner, authorization.account, authorization.nativeScope.parentAccount, authorization.nativeScope.fundingAccount, authorization.nativeScope.delegatePublicKey]).size !== 5) {
+    ctx.addIssue({ code: 'custom', message: 'Account roles must be distinct' });
+  }
   if (authorization.thesis.market !== authorization.policy.market || authorization.thesis.direction !== authorization.policy.direction) {
     ctx.addIssue({ code: 'custom', message: 'Thesis and policy market or direction differ' });
   }

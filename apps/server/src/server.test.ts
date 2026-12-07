@@ -6,12 +6,15 @@ import { join } from 'node:path';
 import { base58 } from '@scure/base';
 import { z } from 'zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { evaluateGroup } from '../../../packages/core/src/index.ts';
+import { authorizationSchema, evaluateGroup } from '../../../packages/core/src/index.ts';
 import type { Authorization, ThesisDefinition } from '../../../packages/core/src/index.ts';
 import { conditionHistory, createApp, evaluateThesis } from './app.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
-import { authenticate, decryptDelegate, encryptDelegate, issueChallenge, policyAuthorization, sessionOwner } from './security.ts';
+import { authenticate, decryptDelegate, encryptDelegate, issueChallenge, policyAuthorization, sessionOwner, validDelegateMasterKey } from './security.ts';
 import { Store } from './store.ts';
+import { AccountProvisioner } from './account-provisioner.ts';
+import { PhoenixAccountReader } from './phoenix-account.ts';
+import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
 import { decimalPriceToMicros, PhoenixCollector } from './phoenix.ts';
 
 const stores: Store[] = [];
@@ -51,6 +54,7 @@ afterEach(() => {
   for (const value of stores.splice(0)) { try { value.close(); } catch { /* Already closed in restart tests. */ } }
   for (const directory of directories.splice(0)) rmSync(directory, { recursive: true });
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('wallet authentication and authorization', () => {
@@ -137,13 +141,57 @@ describe('wallet authentication and authorization', () => {
     expect(() => decryptDelegate({ encrypted: JSON.stringify(tampered), masterKey, ...identity })).toThrow();
     expect(() => decryptDelegate({ encrypted, masterKey: randomBytes(32).toString('base64'), ...identity })).toThrow();
   });
+  it('decrypts a legacy ciphertext with equivalent valid padded, unpadded, and URL-safe master keys', () => {
+    const bytes = Buffer.alloc(32, 255);
+    const padded = bytes.toString('base64');
+    const url = bytes.toString('base64url');
+    const secret = randomBytes(32);
+    const identity = { owner: wallet().owner, thesisId: 'legacy-thesis', account: wallet().owner };
+    const encrypted = encryptDelegate({ secret, masterKey: padded, ...identity });
+    for (const masterKey of [padded, padded.slice(0, -1), url, url + '=']) {
+      expect(validDelegateMasterKey(masterKey)).toBe(true);
+      expect(decryptDelegate({ encrypted, masterKey, ...identity })).toEqual(secret);
+    }
+    for (const malformed of [padded + '!', padded + '\n', url + '==', padded.replace('/', '-'), 'A'.repeat(42), 'A'.repeat(44), padded.slice(0, -2) + '/=', randomBytes(33).toString('base64')]) {
+      expect(validDelegateMasterKey(malformed)).toBe(false);
+      expect(() => decryptDelegate({ encrypted, masterKey: malformed, ...identity })).toThrow();
+    }
+  });
   it('hashes canonical immutable policy contents and binds all authority fields', () => {
     const document: Authorization = { version: 1, owner: wallet().owner, account: wallet().owner, thesisId: 'thesis', policyVersion: 1, thesis,
       policy: { market: thesis.market, direction: thesis.direction, totalNotionalUsdMicros: '200000000', perOrderNotionalUsdMicros: '200000000', maxLeverageBps: 20000, marginUsdMicros: '100000000', slippageBps: 50, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '1000000000', expiresAt: now + 3600000, minTradeIntervalMs: 10000, exitsAfterExpiry: true }, nonce: '1234567890123456', expiresAt: now + 300000 };
+    const golden = policyAuthorization({ ...document, owner: 'historical-owner', account: 'historical-account' });
+    expect(golden.hash).toBe('a6948352080bc7bd07a335197abe724d73213b83fe9188399fa01987b77869fc');
+    expect(golden.message).toBe(`Eventual execution policy v1\nSHA-256: a6948352080bc7bd07a335197abe724d73213b83fe9188399fa01987b77869fc\n\n${golden.canonicalDocument}\n\nBackend-enforced policy. Phoenix delegation may permit actions beyond this policy. Exits after expiry: continue while delegated.`);
     const original = policyAuthorization(document);
     expect(policyAuthorization({ ...document, policy: { ...document.policy } }).hash).toBe(original.hash);
     for (const changed of [{ ...document, owner: wallet().owner }, { ...document, account: wallet().owner }, { ...document, nonce: '6543210987654321' }, { ...document, expiresAt: now + 200000 }, { ...document, policyVersion: 2 }, { ...document, thesis: { ...thesis, name: 'Changed thesis' } }, { ...document, policy: { ...document.policy, slippageBps: 51 } }]) expect(policyAuthorization(changed).hash).not.toBe(original.hash);
     expect(original.message).toContain('Exits after expiry: continue while delegated');
+  });
+  it('binds every paired authority in v2 and rejects colliding or malformed roles', async () => {
+    const signer = wallet();
+    const pair = await derivePhoenixThesisAccounts({ owner: signer.owner, pdaIndex: 1 });
+    const paired = authorizationSchema.parse({ version: 2, owner: signer.owner, account: pair.childAccount, thesisId: 'thesis', policyVersion: 1, thesis, nonce: '1234567890123456', expiresAt: now + 300000,
+      nativeScope: { kind: 'phoenix-thesis-pair', parentAccount: pair.parentAccount, fundingAccount: pair.fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: wallet().owner },
+      policy: { market: thesis.market, direction: thesis.direction, totalNotionalUsdMicros: '200000000', perOrderNotionalUsdMicros: '200000000', maxLeverageBps: 20000, marginUsdMicros: '100000000', slippageBps: 50, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '1000000000', expiresAt: now + 3600000, minTradeIntervalMs: 10000, exitsAfterExpiry: true } });
+    if (paired.version !== 2) throw new Error('Invalid paired fixture');
+    const original = policyAuthorization(paired);
+    expect(original.message).toContain('child exposure is not the full native authority');
+    for (const changed of [
+      { ...paired, owner: wallet().owner }, { ...paired, account: wallet().owner }, { ...paired, thesisId: 'changed' },
+      { ...paired, nonce: '6543210987654321' }, { ...paired, expiresAt: now + 200000 }, { ...paired, policyVersion: 2 },
+      ...(['parentAccount', 'fundingAccount', 'delegatePublicKey'] as const).map(key => ({ ...paired, nativeScope: { ...paired.nativeScope, [key]: wallet().owner } })),
+      { ...paired, nativeScope: { ...paired.nativeScope, pdaIndex: 2 } },
+    ]) expect(policyAuthorization(changed).hash).not.toBe(original.hash);
+    for (const changed of [
+      { ...paired, nativeScope: { ...paired.nativeScope, delegatePublicKey: paired.owner } },
+      { ...paired, nativeScope: { ...paired.nativeScope, parentAccount: paired.account } },
+      { ...paired, nativeScope: { ...paired.nativeScope, fundingAccount: paired.nativeScope.parentAccount } },
+      { ...paired, nativeScope: { ...paired.nativeScope, pdaIndex: 0 } },
+      { ...paired, nativeScope: { ...paired.nativeScope, pdaIndex: 101 } },
+      { ...paired, nativeScope: { ...paired.nativeScope, childIndex: 2 } },
+      { ...paired, nativeScope: { ...paired.nativeScope, parentAccount: 'invalid' } },
+    ]) expect(authorizationSchema.safeParse(changed).success).toBe(false);
   });
 });
 
@@ -192,11 +240,20 @@ describe('persistent state and recovery', () => {
     legacy.exec(readFileSync(new URL('../migrations/001-initial.sql', import.meta.url), 'utf8'));
     legacy.prepare('INSERT INTO schema_migrations VALUES (1,?)').run(now);
     legacy.prepare('INSERT INTO challenges(id,owner,message,expires_at) VALUES (?,?,?,?)').run('old-challenge', signer.owner, 'old message', now + 300000);
+    legacy.prepare('INSERT INTO theses(id,owner,definition,state,created_at,updated_at) VALUES (?,?,?,?,?,?)').run('legacy-thesis', signer.owner, JSON.stringify(thesis), 'DRAFT', now, now);
+    legacy.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key) VALUES (?,?,?,?)').run('legacy-thesis', signer.owner, 'old-account', 'old-delegate');
+    legacy.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES (?,?)').run('legacy-thesis', 'legacy-ciphertext');
+    legacy.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run('legacy-thesis', 1, 'legacy-document', 'legacy-hash', 'legacy-signature', now);
+    legacy.prepare('INSERT INTO attempts(id,thesis_id,account,policy_version,rule_id,status,signed_bytes,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)').run('old-attempt', 'legacy-thesis', 'old-account', 1, 'entry', 'FAILED', Buffer.from('legacy-bytes'), now, now);
     legacy.close(); const migrated = store(path);
     expect(migrated.db.prepare('SELECT owner,origin FROM challenges').get()).toMatchObject({ owner: signer.owner, origin: null });
     expect(() => authenticate({ store: migrated, challengeId: 'old-challenge', signature: signer.signature('old message'), origin, now })).toThrow();
-    expect(migrated.db.prepare('SELECT count(*) AS count FROM schema_migrations').get()).toMatchObject({ count: 5 });
-    expect(migrated.db.prepare('SELECT action,receipt FROM attempts').all()).toEqual([]);
+    expect(migrated.db.prepare('SELECT count(*) AS count FROM schema_migrations').get()).toMatchObject({ count: 6 });
+    expect(migrated.db.prepare('SELECT account,delegate_public_key,parent_account,pda_index FROM accounts').get()).toMatchObject({ account: 'old-account', delegate_public_key: 'old-delegate', parent_account: null, pda_index: null });
+    expect(migrated.db.prepare('SELECT ciphertext FROM credentials').get()).toMatchObject({ ciphertext: 'legacy-ciphertext' });
+    expect(migrated.db.prepare('SELECT document,hash,signature FROM policies').get()).toMatchObject({ document: 'legacy-document', hash: 'legacy-hash', signature: 'legacy-signature' });
+    expect(migrated.db.prepare('SELECT action,receipt,signed_bytes FROM attempts').get()).toMatchObject({ action: null, receipt: null, signed_bytes: new Uint8Array(Buffer.from('legacy-bytes')) });
+    expect(migrated.getAccountReservation({ owner: signer.owner, thesisId: 'legacy-thesis' })).toBeNull();
     migrated.close(); expect(() => store(path)).not.toThrow();
   });
   it('freezes index versions and enforces ownership of references', () => {
@@ -293,13 +350,29 @@ describe('HTTP boundaries', () => {
     const response = await app.request('/api/indexes', { method: 'POST', headers, body: JSON.stringify({ definition: { name: 'Stale', constituents: [{ marketId: 'A', weightBps: 5000, inverted: false }, { marketId: 'B', weightBps: 5000, inverted: false }] } }) });
     expect(response.status).toBe(409);
   });
-  it('authorizes immutable policy once and requires a fresh review after cancellation', async () => {
-    const { app, db, signer, headers } = fixture();
+  function reservationFixture() {
+    const { db, signer, headers, collector, app: unconfiguredApp } = fixture();
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
+      const request = z.object({ id: z.string(), params: z.tuple([z.array(z.string()), z.unknown()]) }).parse(JSON.parse(String(init?.body)));
+      return Response.json({ jsonrpc: '2.0', id: request.id, result: { context: { slot: 100 }, value: request.params[0].map(() => null) } });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    const reader = new PhoenixAccountReader('https://rpc.example/');
+    const masterKey = randomBytes(32).toString('base64');
+    const accountProvisioner = new AccountProvisioner({ store: db, reader, masterKey });
+    let at = now;
+    const app = createApp({ store: db, collector, accountProvisioner, origin, now: () => at });
+    return { app, unconfiguredApp, db, signer, headers, fetcher, collector, reader, masterKey, accountProvisioner, setTime: (time: number) => { at = time; } };
+  }
+  const body = { policy: { market: thesis.market, direction: thesis.direction, totalNotionalUsdMicros: '200000000', perOrderNotionalUsdMicros: '200000000', maxLeverageBps: 20000, marginUsdMicros: '100000000', slippageBps: 50, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '1000000000', expiresAt: now + 3600000, minTradeIntervalMs: 10000, exitsAfterExpiry: false } };
+  it('authorizes immutable policy once from a synthetic finalized reservation and requires a fresh review after cancellation', async () => {
+    const { app, db, signer, headers } = reservationFixture();
     const saved = db.saveThesis({ owner: signer.owner, definition: thesis, now });
-    const body = { account: wallet().owner, policy: { market: thesis.market, direction: thesis.direction, totalNotionalUsdMicros: '200000000', perOrderNotionalUsdMicros: '200000000', maxLeverageBps: 20000, marginUsdMicros: '100000000', slippageBps: 50, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '1000000000', expiresAt: now + 3600000, minTradeIntervalMs: 10000, exitsAfterExpiry: false } };
     const review = await app.request(`/api/theses/${saved.id}/policy-review`, { method: 'POST', headers, body: JSON.stringify(body) });
     expect(review.status).toBe(200);
-    const result: { reviewId: string; message: string } = await review.json();
+    const result = z.object({ reviewId: z.string(), message: z.string(), document: z.object({ version: z.literal(2) }), account: z.object({ parentAccount: z.string(), account: z.string(), delegatePublicKey: z.string(), setupStatus: z.literal('reserved'), executionEnabled: z.literal(false) }) }).parse(await review.json());
+    expect(result.message).toContain('The parent can trade 32 positions');
+    expect(result.account.parentAccount).toBe((await derivePhoenixThesisAccounts({ owner: signer.owner, pdaIndex: 1 })).parentAccount);
     const authorization = JSON.stringify({ reviewId: result.reviewId, signature: signer.signature(result.message) });
     const authorize = () => app.request(`/api/theses/${saved.id}/policy-authorize`, { method: 'POST', headers, body: authorization });
     db.db.prepare("UPDATE theses SET state='BLOCKED' WHERE id=?").run(saved.id);
@@ -311,6 +384,114 @@ describe('HTTP boundaries', () => {
     db.changeState({ owner: signer.owner, id: saved.id, to: 'CANCELLED', now });
     expect((await authorize()).status).toBe(409);
     expect(db.db.prepare('SELECT count(*) AS count FROM policies').get()).toMatchObject({ count: 1 });
+  });
+  it.each(['wrong-master', 'missing', 'tampered', 'changed-during-validation'] as const)('does not consume an outstanding review when delegate credentials are %s', async failure => {
+    const { app, db, signer, headers, fetcher, collector, reader, masterKey, accountProvisioner } = reservationFixture();
+    const saved = db.saveThesis({ owner: signer.owner, definition: thesis, now });
+    const reviewPath = `/api/theses/${saved.id}/policy-review`;
+    const reviewResponse = await app.request(reviewPath, { method: 'POST', headers, body: JSON.stringify(body) });
+    expect(reviewResponse.status).toBe(200);
+    const review = z.object({ reviewId: z.string(), message: z.string() }).parse(await reviewResponse.json());
+    const encrypted = z.object({ ciphertext: z.string() }).parse(db.db.prepare('SELECT ciphertext FROM credentials WHERE thesis_id=?').get(saved.id)).ciphertext;
+    const account = db.getAccountReservation({ owner: signer.owner, thesisId: saved.id });
+    if (!account) throw new Error('Missing reservation');
+    let authorizeApp = app;
+    if (failure === 'wrong-master') {
+      const restarted = new AccountProvisioner({ store: db, reader, masterKey: randomBytes(32).toString('base64') });
+      authorizeApp = createApp({ store: db, collector, accountProvisioner: restarted, origin, now: () => now });
+    } else if (failure === 'missing') {
+      db.db.prepare('DELETE FROM credentials WHERE thesis_id=?').run(saved.id);
+    } else if (failure === 'tampered') {
+      db.db.prepare('UPDATE credentials SET ciphertext=? WHERE thesis_id=?').run('{}', saved.id);
+    } else {
+      const seed = decryptDelegate({ encrypted, masterKey, ...account });
+      const replacement = encryptDelegate({ secret: seed, masterKey, ...account });
+      seed.fill(0);
+      const validate = accountProvisioner.validateExisting.bind(accountProvisioner);
+      vi.spyOn(accountProvisioner, 'validateExisting').mockImplementationOnce(input => {
+        const validated = validate(input);
+        db.db.prepare('UPDATE credentials SET ciphertext=? WHERE thesis_id=?').run(replacement, saved.id);
+        return validated;
+      });
+    }
+    const authorize = (target: typeof app) => target.request(`/api/theses/${saved.id}/policy-authorize`, { method: 'POST', headers, body: JSON.stringify({ reviewId: review.reviewId, signature: signer.signature(review.message) }) });
+    expect((await authorize(authorizeApp)).status).toBe(409);
+    expect(db.db.prepare('SELECT used_at FROM policy_reviews WHERE id=?').get(review.reviewId)).toMatchObject({ used_at: null });
+    expect(db.db.prepare('SELECT count(*) AS count FROM policies').get()).toMatchObject({ count: 0 });
+    expect(db.history(signer.owner).some(row => row.kind === 'POLICY_AUTHORIZED')).toBe(false);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(db.getAccountReservation(account)).toEqual(account);
+    db.db.prepare('INSERT INTO credentials (thesis_id,ciphertext) VALUES (?,?) ON CONFLICT(thesis_id) DO UPDATE SET ciphertext=excluded.ciphertext').run(saved.id, encrypted);
+    expect((await authorize(app)).status).toBe(200);
+    expect((await authorize(app)).status).toBe(401);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it('keeps reservation private and rejects overrides and invalid policy before RPC', async () => {
+    const { app, unconfiguredApp, db, signer, headers, fetcher } = reservationFixture();
+    const saved = db.saveThesis({ owner: signer.owner, definition: thesis, now });
+    const path = `/api/theses/${saved.id}/account`;
+    const reviewPath = `/api/theses/${saved.id}/policy-review`;
+    const post = (path: string, payload: unknown, customHeaders = headers) => app.request(path, { method: 'POST', headers: customHeaders, body: JSON.stringify(payload) });
+    expect((await app.request(path)).status).toBe(401);
+    expect((await app.request(path, { headers })).status).toBe(200);
+    expect(await (await app.request(path, { headers })).json()).toMatchObject({ account: null, executionEnabled: false });
+    expect((await post(path, {}, { ...headers, origin: 'https://attacker.example' })).status).toBe(403);
+    expect((await post(path, { owner: signer.owner })).status).toBe(400);
+    expect((await post(reviewPath, { ...body, account: signer.owner })).status).toBe(400);
+    expect((await post(reviewPath, { policy: { ...body.policy, market: 'BTC' } })).status).toBe(400);
+    expect((await post(reviewPath, { policy: { ...body.policy, expiresAt: now } })).status).toBe(400);
+    expect((await unconfiguredApp.request(path, { method: 'POST', headers, body: '{}' })).status).toBe(503);
+    expect((await unconfiguredApp.request(reviewPath, { method: 'POST', headers, body: JSON.stringify(body) })).status).toBe(503);
+    expect(await (await unconfiguredApp.request('/api/status')).json()).toMatchObject({ accountReservationConfigured: false });
+    expect(await (await app.request('/api/status')).json()).toMatchObject({ accountReservationConfigured: true });
+    expect(fetcher).not.toHaveBeenCalled();
+    const other = wallet();
+    const challenge = issueChallenge({ store: db, owner: other.owner, origin, now });
+    const { token } = authenticate({ store: db, ...challenge, signature: other.signature(challenge.message), origin, now });
+    const otherHeaders = { ...headers, cookie: `eventual_session=${token}` };
+    expect((await app.request(path, { headers: otherHeaders })).status).toBe(404);
+    expect((await post(path, {}, otherHeaders)).status).toBe(404);
+    const response = await post(path, {});
+    expect(response.status).toBe(200);
+    const reservation = await response.json();
+    expect(reservation).toMatchObject({ account: { setupStatus: 'reserved', executionEnabled: false } });
+    expect(await (await post(path, {})).json()).toEqual(reservation);
+    expect(await (await app.request(path, { headers })).json()).toEqual(reservation);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(reservation)).not.toContain('ciphertext');
+  });
+  it('rejects expired, altered, superseded, other-owner and noncanonical reviews without consumption', async () => {
+    const { app, db, signer, headers, setTime } = reservationFixture();
+    const saved = db.saveThesis({ owner: signer.owner, definition: thesis, now });
+    const reviewPath = `/api/theses/${saved.id}/policy-review`;
+    const authorizePath = `/api/theses/${saved.id}/policy-authorize`;
+    const post = (path: string, payload: unknown) => app.request(path, { method: 'POST', headers, body: JSON.stringify(payload) });
+    const reviewSchema = z.object({ reviewId: z.string(), message: z.string(), hash: z.string(), reviewExpiresAt: z.number(), document: authorizationSchema });
+    const review = reviewSchema.parse(await (await post(reviewPath, body)).json());
+    const authorize = (signature = signer.signature(review.message)) => post(authorizePath, { reviewId: review.reviewId, signature });
+    expect((await authorize(wallet().signature(review.message))).status).toBe(401);
+    setTime(review.reviewExpiresAt);
+    expect((await authorize()).status).toBe(401);
+    setTime(now);
+    const row = z.object({ document: z.string(), nonce: z.string(), message: z.string(), hash: z.string() }).parse(db.db.prepare('SELECT document,nonce,message,hash FROM policy_reviews WHERE id=?').get(review.reviewId));
+    for (const column of ['document', 'nonce', 'message', 'hash'] as const) {
+      db.db.prepare(`UPDATE policy_reviews SET ${column}=? WHERE id=?`).run(row[column] + ' ', review.reviewId);
+      expect((await authorize()).status).toBe(401);
+      db.db.prepare(`UPDATE policy_reviews SET ${column}=? WHERE id=?`).run(row[column], review.reviewId);
+    }
+    const mapping = db.getAccountReservation({ owner: signer.owner, thesisId: saved.id });
+    if (!mapping) throw new Error('Missing paired reservation');
+    db.db.prepare('UPDATE accounts SET delegate_public_key=? WHERE thesis_id=?').run(wallet().owner, saved.id);
+    expect((await authorize()).status).toBe(401);
+    db.db.prepare('UPDATE accounts SET delegate_public_key=? WHERE thesis_id=?').run(mapping.delegatePublicKey, saved.id);
+    db.db.prepare('UPDATE theses SET definition=? WHERE id=?').run(JSON.stringify({ ...thesis, name: 'Changed' }), saved.id);
+    expect((await authorize()).status).toBe(401);
+    db.db.prepare('UPDATE theses SET definition=? WHERE id=?').run(JSON.stringify(thesis), saved.id);
+    expect(db.db.prepare('SELECT used_at FROM policy_reviews WHERE id=?').get(review.reviewId)).toMatchObject({ used_at: null });
+    const competing = reviewSchema.parse(await (await post(reviewPath, body)).json());
+    expect((await post(authorizePath, { reviewId: competing.reviewId, signature: signer.signature(competing.message) })).status).toBe(200);
+    expect((await authorize()).status).toBe(409);
+    expect(db.db.prepare('SELECT used_at FROM policy_reviews WHERE id=?').get(review.reviewId)).toMatchObject({ used_at: null });
   });
 });
 

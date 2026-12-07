@@ -7,6 +7,8 @@ import { createApp, evaluateThesis } from './app.ts';
 import { Store } from './store.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
 import { PhoenixCollector } from './phoenix.ts';
+import { AccountProvisioner } from './account-provisioner.ts';
+import { validDelegateMasterKey } from './security.ts';
 import { PhoenixAccountReader, resolveSolanaRpcUrl } from './phoenix-account.ts';
 
 const env = z.object({
@@ -19,6 +21,7 @@ const env = z.object({
   JUPITER_API_KEY: z.string().optional(),
   SOLANA_RPC_URL: z.string().optional(),
   HELIUS_API_KEY: z.string().optional(),
+  DELEGATE_MASTER_KEY: z.string().optional(),
   PHOENIX_API_URL: z.string().url().default('https://perp-api.phoenix.trade'),
 }).parse(process.env);
 if (resolve(env.DATABASE_PATH) === resolve(env.SIMULATION_DATABASE_PATH)) throw new Error('Live and simulation database paths must differ');
@@ -28,7 +31,9 @@ const scheduler = new JupiterScheduler({ intervalMs: env.JUPITER_REQUEST_INTERVA
 const collector = new JupiterCollector({ store, scheduler });
 const phoenix = new PhoenixCollector(store, env.PHOENIX_API_URL);
 const rpcUrl = resolveSolanaRpcUrl(env);
-const app = createApp({ store, collector, phoenix, ...(rpcUrl ? { accountReader: new PhoenixAccountReader(rpcUrl) } : {}), origin: env.APP_ORIGIN });
+const accountReader = rpcUrl ? new PhoenixAccountReader(rpcUrl) : null;
+const accountProvisioner = accountReader && env.DELEGATE_MASTER_KEY && validDelegateMasterKey(env.DELEGATE_MASTER_KEY) ? new AccountProvisioner({ store, reader: accountReader, masterKey: env.DELEGATE_MASTER_KEY }) : null;
+const app = createApp({ store, collector, phoenix, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), origin: env.APP_ORIGIN });
 const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT });
 let evaluating = false;
 const timer = setInterval(() => {

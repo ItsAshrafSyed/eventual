@@ -60,28 +60,45 @@ export function policyAuthorization(document: Authorization) {
   const parsed = authorizationSchema.parse(document);
   const canonicalDocument = canonical(parsed);
   const digest = hash(canonicalDocument);
-  return { document: parsed, canonicalDocument, hash: digest, message: `Eventual execution policy v1\nSHA-256: ${digest}\n\n${canonicalDocument}\n\nBackend-enforced policy. Phoenix delegation may permit actions beyond this policy. Exits after expiry: ${parsed.policy.exitsAfterExpiry ? 'continue while delegated' : 'stop'}.` };
+  const authorityWarning = parsed.version === 1
+    ? 'Backend-enforced policy. Phoenix delegation may permit actions beyond this policy.'
+    : 'Backend-enforced policy. Native Phoenix grants cover both parent and child. The parent can trade 32 positions; child exposure is not the full native authority. Delegation may permit actions beyond this policy. This signature does not initialize accounts, fund them, or grant delegation.';
+  return { document: parsed, canonicalDocument, hash: digest, message: `Eventual execution policy v${parsed.version}\nSHA-256: ${digest}\n\n${canonicalDocument}\n\n${authorityWarning} Exits after expiry: ${parsed.policy.exitsAfterExpiry ? 'continue while delegated' : 'stop'}.` };
+}
+
+export function validDelegateMasterKey(masterKey: string): boolean {
+  if (!/^(?:[A-Za-z0-9+/]{43}|[A-Za-z0-9_-]{43})=?$/.test(masterKey)) return false;
+  const key = Buffer.from(masterKey, 'base64');
+  try {
+    return key.length === 32 && key.toString('base64').replace(/=$/, '') === masterKey.replace(/=$/, '').replace(/-/g, '+').replace(/_/g, '/');
+  } finally { key.fill(0); }
 }
 
 export function encryptDelegate({ secret, masterKey, owner, thesisId, account }: { secret: Uint8Array; masterKey: string; owner: string; thesisId: string; account: string }): string {
-  if (secret.length !== 64) throw new Error('Delegate secret must contain 64 bytes');
+  if (secret.length !== 32 && secret.length !== 64) throw new Error('Delegate secret must contain 32 or 64 bytes');
+  if (!validDelegateMasterKey(masterKey)) throw new Error('Delegate master key must decode to 32 bytes');
   const key = Buffer.from(masterKey, 'base64');
-  if (key.length !== 32) throw new Error('Delegate master key must decode to 32 bytes');
   const nonce = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, nonce);
+  key.fill(0);
   cipher.setAAD(Buffer.from(JSON.stringify({ version: 1, owner, thesisId, account })));
   const ciphertext = Buffer.concat([cipher.update(secret), cipher.final()]);
   return JSON.stringify({ version: 1, nonce: nonce.toString('base64'), ciphertext: ciphertext.toString('base64'), tag: cipher.getAuthTag().toString('base64') });
 }
 export function decryptDelegate({ encrypted, masterKey, owner, thesisId, account }: { encrypted: string; masterKey: string; owner: string; thesisId: string; account: string }): Buffer {
   const envelope = z.object({ version: z.literal(1), nonce: z.string(), ciphertext: z.string(), tag: z.string() }).strict().parse(JSON.parse(encrypted));
-  const key = Buffer.from(masterKey, 'base64');
-  if (key.length !== 32) throw new Error('Delegate master key must decode to 32 bytes');
+  if (!validDelegateMasterKey(masterKey)) throw new Error('Delegate master key must decode to 32 bytes');
   const nonce = Buffer.from(envelope.nonce, 'base64');
   const tag = Buffer.from(envelope.tag, 'base64');
   if (nonce.length !== 12 || tag.length !== 16) throw new Error('Invalid encrypted delegate');
+  const key = Buffer.from(masterKey, 'base64');
   const decipher = createDecipheriv('aes-256-gcm', key, nonce);
+  key.fill(0);
   decipher.setAAD(Buffer.from(JSON.stringify({ version: 1, owner, thesisId, account })));
   decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(Buffer.from(envelope.ciphertext, 'base64')), decipher.final()]);
+  const plaintext = decipher.update(Buffer.from(envelope.ciphertext, 'base64'));
+  try {
+    const final = decipher.final();
+    try { return Buffer.concat([plaintext, final]); } finally { final.fill(0); }
+  } finally { plaintext.fill(0); }
 }

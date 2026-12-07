@@ -52,6 +52,8 @@ export class AttemptJournal {
       const current = z.object({ version: z.number() }).parse(this.store.db.prepare('SELECT version FROM policies WHERE thesis_id=? ORDER BY version DESC LIMIT 1').get(input.thesisId));
       if (current.version !== input.policyVersion) throw new Error('Policy version superseded');
       const document = authorizationSchema.parse(JSON.parse(policyRow.document));
+      if (document.version === 1 && this.store.mode === 'live') throw new Error('Historical policy cannot prepare a live attempt');
+      if (document.version === 2 && !this.store.matchesAccountScope(document)) throw new Error('Policy native scope differs from reservation');
       const authorization = policyAuthorization(document);
       if (document.owner !== mapping.owner || document.account !== mapping.account || document.thesisId !== thesis.id || document.policyVersion !== input.policyVersion || policyRow.hash !== authorization.hash || !verifyOwnerSignature({ owner: mapping.owner, message: authorization.message, signature: policyRow.signature })) throw new Error('Policy authorization mismatch');
       if (JSON.stringify(document.thesis) !== JSON.stringify(thesis.definition)) throw new Error('Thesis differs from signed policy');

@@ -1,6 +1,7 @@
+import { base58 } from '@scure/base';
 import { describe, expect, it } from 'vitest';
 import {
-  authorizationSchema, checkExecution, chooseRule, computeIndex, conditionGroupSchema,
+  accountReservationSchema, authorizationSchema, checkExecution, chooseRule, computeIndex, conditionGroupSchema,
   conditionSchema, evaluateCondition, evaluateGroup, indexSchema, isFresh, normalizePrediction, policySchema,
   thesisSchema, transition,
 } from './domain.ts';
@@ -172,5 +173,15 @@ describe('policy limits and lifecycle', () => {
     expect(authorizationSchema.safeParse({ ...authorization, policy: { ...policy, market: 'BTC' } }).success).toBe(false);
     expect(authorizationSchema.safeParse({ ...authorization, expiresAt: policy.expiresAt + 1 }).success).toBe(false);
     expect(policySchema.safeParse({ ...policy, perOrderNotionalUsdMicros: '300000000' }).success).toBe(false);
+    const [owner, account, parentAccount, fundingAccount, delegatePublicKey] = [1, 2, 3, 4, 5].map(value => base58.encode(new Uint8Array(32).fill(value)));
+    const scope = { parentAccount, fundingAccount, delegatePublicKey, pdaIndex: 1, childIndex: 1 };
+    const paired = { ...authorization, version: 2, owner, account, nativeScope: { kind: 'phoenix-thesis-pair', ...scope } };
+    expect(authorizationSchema.safeParse(paired).success).toBe(true);
+    expect(authorizationSchema.safeParse({ ...paired, version: 1 }).success).toBe(false);
+    expect(authorizationSchema.safeParse({ ...paired, nativeScope: undefined }).success).toBe(false);
+    const reservation = { owner, account, ...scope, thesisId: 'thesis', reservedAt: now, availabilitySlot: '18446744073709551615', setupStatus: 'reserved', executionEnabled: false };
+    expect(accountReservationSchema.safeParse(reservation).success).toBe(true);
+    expect(accountReservationSchema.safeParse({ ...reservation, setupStatus: 'initialized' }).success).toBe(false);
+    expect(accountReservationSchema.safeParse({ ...reservation, delegatePublicKey: owner }).success).toBe(false);
   });
 });

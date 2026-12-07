@@ -2,9 +2,10 @@ import { DatabaseSync } from 'node:sqlite';
 import { chmodSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { hash } from './security.ts';
 import { z } from 'zod';
-import { freshnessMs, indexSchema, isFresh, observationSchema, stateSchema, thesisSchema, transition } from '../../../packages/core/src/index.ts';
-import type { IndexDefinition, Observation, ThesisDefinition } from '../../../packages/core/src/index.ts';
+import { accountReservationSchema, freshnessMs, indexSchema, isFresh, observationSchema, stateSchema, thesisSchema, transition } from '../../../packages/core/src/index.ts';
+import type { AccountReservation, Authorization, IndexDefinition, Observation, ThesisDefinition } from '../../../packages/core/src/index.ts';
 
 const thesisRow = z.object({ id: z.string(), owner: z.string(), definition: z.string(), state: stateSchema, actual_position_lots: z.string(), entry_filled: z.number(), created_at: z.number(), updated_at: z.number() });
 const indexRow = z.object({ id: z.string(), version: z.number(), owner: z.string(), definition: z.string(), created_at: z.number() });
@@ -33,13 +34,30 @@ export class Store {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)');
-      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql'], [5, '005-attempt-evidence.sql']] satisfies [number, string][]) {
+      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql'], [5, '005-attempt-evidence.sql'], [6, '006-paired-accounts.sql']] satisfies [number, string][]) {
         if (this.db.prepare('SELECT version FROM schema_migrations WHERE version=?').get(version)) continue;
         this.db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
         this.db.prepare('INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)').run(version, Date.now());
       }
       this.db.exec('COMMIT');
     } catch (error) { this.db.exec('ROLLBACK'); throw error; }
+  }
+  getAccountReservation({ owner, thesisId }: { owner: string; thesisId: string }): AccountReservation | null {
+    const raw = this.db.prepare('SELECT owner, thesis_id AS thesisId, account, parent_account AS parentAccount, funding_account AS fundingAccount, pda_index AS pdaIndex, child_index AS childIndex, delegate_public_key AS delegatePublicKey, reserved_at AS reservedAt, availability_slot AS availabilitySlot FROM accounts WHERE owner=? AND thesis_id=?').get(owner, thesisId);
+    if (!raw || [raw.parentAccount, raw.fundingAccount, raw.pdaIndex, raw.childIndex, raw.reservedAt, raw.availabilitySlot].every(value => value === null)) return null;
+    return accountReservationSchema.parse({ ...raw, setupStatus: 'reserved', executionEnabled: false });
+  }
+  matchesValidatedReservation({ account, credentialFingerprint }: { account: AccountReservation; credentialFingerprint: string }): boolean {
+    const row = z.object({ ciphertext: z.string() }).optional().parse(this.db.prepare('SELECT ciphertext FROM credentials WHERE thesis_id=?').get(account.thesisId));
+    return JSON.stringify(this.getAccountReservation(account)) === JSON.stringify(account) && Boolean(row && hash(row.ciphertext) === credentialFingerprint);
+  }
+  matchesAccountScope(document: Authorization): boolean {
+    if (document.version !== 2) return false;
+    const mapping = this.getAccountReservation(document);
+    if (!mapping) return false;
+    const scope = document.nativeScope;
+    return document.account === mapping.account && scope.parentAccount === mapping.parentAccount && scope.fundingAccount === mapping.fundingAccount
+      && scope.pdaIndex === mapping.pdaIndex && scope.childIndex === mapping.childIndex && scope.delegatePublicKey === mapping.delegatePublicKey;
   }
   close() { this.db.close(); }
   transaction<T>(work: () => T): T {

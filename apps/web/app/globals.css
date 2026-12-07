@@ -1521,6 +1521,25 @@ legend {
   word-break: break-all;
   line-height: 1.7;
 }
+.policy-scope {
+  margin: 20px 0;
+}
+.policy-scope > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.policy-scope dt {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 7px;
+}
+.policy-scope dd {
+  margin: 0;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
 .phoenix-desk {
   margin-bottom: 36px;
   padding-bottom: 28px;

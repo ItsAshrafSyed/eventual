@@ -5,6 +5,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { accountInspectionSchema } from './phoenix-account.ts';
 import type { PhoenixAccountReader } from './phoenix-account.ts';
+import type { AccountProvisioner } from './account-provisioner.ts';
 import { authorizationSchema, computeIndex, evaluateGroup, indexSchema, isFresh, policySchema, thesisSchema } from '../../../packages/core/src/index.ts';
 import type { Observation } from '../../../packages/core/src/index.ts';
 import { authenticate, hash, issueChallenge, ownerSchema, policyAuthorization, sessionOwner, verifyOwnerSignature } from './security.ts';
@@ -57,7 +58,7 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
   return evaluation;
 }
 
-export function createApp({ store, collector, phoenix, accountReader, origin, now = Date.now }: { store: Store; collector: JupiterCollector; phoenix?: PhoenixCollector; accountReader?: Pick<PhoenixAccountReader, 'inspect'>; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, origin, now = Date.now }: { store: Store; collector: JupiterCollector; phoenix?: PhoenixCollector; accountReader?: Pick<PhoenixAccountReader, 'inspect'>; accountProvisioner?: AccountProvisioner; origin: string; now?: () => number }) {
   const app = new Hono<{ Variables: { owner: string } }>();
   let accountReadPending = false;
   let nextAccountReadAt = 0;
@@ -77,7 +78,7 @@ export function createApp({ store, collector, phoenix, accountReader, origin, no
     if (error instanceof SyntaxError) return c.json({ error: 'Request body must be valid JSON' }, 400);
     return c.json({ error: 'The request could not be completed. No transaction was submitted.' }, 500);
   });
-  app.get('/api/status', c => c.json({ mode: store.mode, executionEnabled: false, rpcConfigured: Boolean(accountReader), checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions. No transaction submission is implemented.' }));
+  app.get('/api/status', c => c.json({ mode: store.mode, executionEnabled: false, rpcConfigured: Boolean(accountReader), accountReservationConfigured: store.mode === 'live' && Boolean(accountProvisioner), checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions. No transaction submission is implemented.' }));
   app.post('/api/phoenix/account-inspection', async c => {
     const body = accountInspectionSchema.parse(await c.req.json());
     if (store.mode !== 'live') return c.json({ error: 'Live account reads are unavailable in simulation.' }, 409);
@@ -180,36 +181,78 @@ export function createApp({ store, collector, phoenix, accountReader, origin, no
       catch { return c.json({ error: 'This thesis cannot make that transition. An open or uncertain position requires reconciliation.' }, 409); }
     });
   }
+  app.get('/api/theses/:id/account', c => {
+    const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
+    if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
+    return c.json({ account: store.getAccountReservation(identity), executionEnabled: false });
+  });
+  app.post('/api/theses/:id/account', async c => {
+    z.object({}).strict().parse(await c.req.json());
+    const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
+    if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
+    if (store.mode !== 'live') return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
+    if (!accountProvisioner) return c.json({ error: 'Server account reservation is not configured.' }, 503);
+    try { return c.json({ account: await accountProvisioner.reserve({ ...identity, now: now() }), executionEnabled: false }); }
+    catch { return c.json({ error: 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
+  });
   app.post('/api/theses/:id/policy-review', async c => {
     const thesis = store.listTheses(c.get('owner')).find(item => item.id === c.req.param('id'));
     if (!thesis) return c.json({ error: 'Thesis not found' }, 404);
     if (!['DRAFT', 'PAUSED'].includes(thesis.state)) return c.json({ error: 'Pause the thesis before changing its policy' }, 409);
-    const body = z.object({ account: ownerSchema, policy: policySchema }).strict().parse(await c.req.json());
-    const latest = z.object({ version: z.number().nullable() }).parse(store.db.prepare('SELECT max(version) AS version FROM policies WHERE thesis_id=?').get(thesis.id));
-    const document = authorizationSchema.parse({ version: 1, owner: c.get('owner'), account: body.account, thesisId: thesis.id, policyVersion: (latest.version ?? 0) + 1, thesis: thesis.definition, policy: body.policy, nonce: randomBytes(24).toString('hex'), expiresAt: body.policy.expiresAt });
-    if (document.expiresAt <= now()) return c.json({ error: 'Policy has already expired' }, 400);
-    const review = policyAuthorization(document);
-    const reviewId = randomUUID();
-    const reviewExpiresAt = Math.min(document.expiresAt, now() + 5 * 60_000);
-    store.db.prepare('INSERT INTO policy_reviews(id,thesis_id,owner,document,hash,message,nonce,expires_at) VALUES (?,?,?,?,?,?,?,?)').run(reviewId, thesis.id, c.get('owner'), review.canonicalDocument, review.hash, review.message, document.nonce, reviewExpiresAt);
-    return c.json({ reviewId, reviewExpiresAt, hash: review.hash, message: review.message, document: review.document, warning: 'Account ownership and isolation are not verified. Signing this policy does not enable trading.' });
+    const body = z.object({ policy: policySchema }).strict().parse(await c.req.json());
+    const fields = { owner: c.get('owner'), thesisId: thesis.id, thesis: thesis.definition, policy: body.policy, nonce: randomBytes(24).toString('hex'), expiresAt: body.policy.expiresAt };
+    authorizationSchema.parse({ ...fields, version: 1, account: fields.owner, policyVersion: 1 });
+    if (fields.expiresAt <= now()) return c.json({ error: 'Policy has already expired' }, 400);
+    if (store.mode !== 'live') return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
+    if (!accountProvisioner) return c.json({ error: 'Server account reservation is not configured.' }, 503);
+    let account;
+    try { account = await accountProvisioner.reserve({ owner: fields.owner, thesisId: thesis.id, now: now() }); }
+    catch { return c.json({ error: 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
+    return store.transaction(() => {
+      const current = store.listTheses(fields.owner).find(item => item.id === thesis.id);
+      if (!current || !['DRAFT', 'PAUSED'].includes(current.state) || current.actualPositionLots !== '0' || current.entryFilled || JSON.stringify(current.definition) !== JSON.stringify(fields.thesis)) return c.json({ error: 'Thesis changed. Request a fresh review.' }, 409);
+      if (fields.expiresAt <= now()) return c.json({ error: 'Policy has already expired' }, 400);
+      const latest = z.object({ version: z.number().nullable() }).parse(store.db.prepare('SELECT max(version) AS version FROM policies WHERE thesis_id=?').get(thesis.id));
+      const nativeScope = { kind: 'phoenix-thesis-pair', parentAccount: account.parentAccount, fundingAccount: account.fundingAccount, pdaIndex: account.pdaIndex, childIndex: account.childIndex, delegatePublicKey: account.delegatePublicKey };
+      const document = authorizationSchema.parse({ ...fields, version: 2, account: account.account, nativeScope, policyVersion: (latest.version ?? 0) + 1 });
+      if (!store.matchesAccountScope(document)) return c.json({ error: 'Account reservation changed. Request a fresh review.' }, 409);
+      const review = policyAuthorization(document);
+      const reviewId = randomUUID();
+      const reviewExpiresAt = Math.min(document.expiresAt, now() + 5 * 60_000);
+      store.db.prepare('INSERT INTO policy_reviews(id,thesis_id,owner,document,hash,message,nonce,expires_at) VALUES (?,?,?,?,?,?,?,?)').run(reviewId, thesis.id, fields.owner, review.canonicalDocument, review.hash, review.message, document.nonce, reviewExpiresAt);
+      return c.json({ reviewId, reviewExpiresAt, hash: review.hash, message: review.message, document: review.document, account, warning: 'Accounts are reserved only. Signing does not initialize, fund or delegate accounts, or enable trading.' });
+    });
   });
   app.post('/api/theses/:id/policy-authorize', async c => {
-    const thesis = store.listTheses(c.get('owner')).find(item => item.id === c.req.param('id'));
-    if (!thesis) return c.json({ error: 'Thesis not found' }, 404);
-    if (!['DRAFT', 'PAUSED'].includes(thesis.state)) return c.json({ error: 'Pause the thesis before authorizing a policy' }, 409);
+    const owner = c.get('owner');
+    const thesisId = c.req.param('id');
     const body = z.object({ reviewId: z.string().uuid(), signature: z.string().max(100) }).strict().parse(await c.req.json());
-    const row = z.object({ id: z.string(), thesis_id: z.string(), owner: z.string(), document: z.string(), hash: z.string(), message: z.string(), expires_at: z.number(), used_at: z.number().nullable() }).optional().parse(store.db.prepare('SELECT * FROM policy_reviews WHERE id=? AND owner=? AND thesis_id=?').get(body.reviewId, c.get('owner'), c.req.param('id')));
-    if (!row || row.used_at !== null || row.expires_at <= now() || !verifyOwnerSignature({ owner: c.get('owner'), message: row.message, signature: body.signature })) return c.json({ error: 'Policy authorization rejected' }, 401);
-    const document = authorizationSchema.parse(JSON.parse(row.document));
+    if (store.mode !== 'live' || !accountProvisioner) return c.json({ error: 'Server account reservation is unavailable.' }, 503);
     try {
-      store.transaction(() => {
-        if (store.db.prepare('UPDATE policy_reviews SET used_at=? WHERE id=? AND used_at IS NULL').run(now(), row.id).changes !== 1) throw new Error('Review already used');
-        store.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(row.thesis_id, document.policyVersion, row.document, row.hash, body.signature, now());
-        store.audit({ owner: c.get('owner'), thesisId: row.thesis_id, kind: 'POLICY_AUTHORIZED', detail: { version: document.policyVersion, hash: row.hash, executionEnabled: false }, now: now() });
+      const validated = await accountProvisioner.validateExisting({ owner, thesisId }).catch(() => null);
+      return store.transaction(() => {
+        const thesis = store.listTheses(owner).find(item => item.id === thesisId);
+        if (!thesis) return c.json({ error: 'Thesis not found' }, 404);
+        if (!['DRAFT', 'PAUSED'].includes(thesis.state) || thesis.actualPositionLots !== '0' || thesis.entryFilled ||
+          store.db.prepare("SELECT id FROM attempts WHERE thesis_id=? AND status IN ('PREPARED','SUBMITTED','UNCERTAIN','RECONCILING')").get(thesisId)) return c.json({ error: 'Thesis is not eligible for authorization.' }, 409);
+        const row = z.object({ id: z.string(), thesis_id: z.string(), owner: z.string(), document: z.string(), hash: z.string(), message: z.string(), nonce: z.string(), expires_at: z.number(), used_at: z.number().nullable() }).optional().parse(store.db.prepare('SELECT * FROM policy_reviews WHERE id=? AND owner=? AND thesis_id=?').get(body.reviewId, owner, thesisId));
+        const at = now();
+        if (!row || row.used_at !== null || row.expires_at <= at) return c.json({ error: 'Policy authorization rejected' }, 401);
+        const document = authorizationSchema.parse(JSON.parse(row.document));
+        const review = policyAuthorization(document);
+        if (document.version !== 2 || document.owner !== owner || document.thesisId !== thesisId || document.nonce !== row.nonce || document.expiresAt <= at
+          || JSON.stringify(document.thesis) !== JSON.stringify(thesis.definition) || !store.matchesAccountScope(document)
+          || row.document !== review.canonicalDocument || row.hash !== review.hash || row.message !== review.message ||
+          !verifyOwnerSignature({ owner, message: review.message, signature: body.signature })) return c.json({ error: 'Policy authorization rejected' }, 401);
+        const latest = z.object({ version: z.number().nullable() }).parse(store.db.prepare('SELECT max(version) AS version FROM policies WHERE thesis_id=?').get(thesisId));
+        if (document.policyVersion !== (latest.version ?? 0) + 1) return c.json({ error: 'Policy version changed. Request a fresh review.' }, 409);
+        if (!validated || !store.matchesValidatedReservation(validated)) return c.json({ error: 'Policy authorization rejected. Request a fresh review.' }, 409);
+        if (store.db.prepare('UPDATE policy_reviews SET used_at=? WHERE id=? AND used_at IS NULL').run(at, row.id).changes !== 1) throw new Error('Review already used');
+        store.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(thesisId, document.policyVersion, row.document, row.hash, body.signature, at);
+        store.audit({ owner, thesisId, kind: 'POLICY_AUTHORIZED', detail: { version: document.policyVersion, hash: row.hash, executionEnabled: false }, now: at });
+        return c.json({ hash: row.hash, policyVersion: document.policyVersion, executionEnabled: false });
       });
-    } catch { return c.json({ error: 'Policy version changed. Request a fresh review.' }, 409); }
-    return c.json({ hash: row.hash, policyVersion: document.policyVersion, executionEnabled: false });
+    } catch { return c.json({ error: 'Policy authorization rejected. Request a fresh review.' }, 409); }
   });
   app.get('/api/history', c => c.json({ history: store.history(c.get('owner')) }));
   app.notFound(c => c.json({ error: 'Not found' }, 404));

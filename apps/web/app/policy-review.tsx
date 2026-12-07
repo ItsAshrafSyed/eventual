@@ -6,7 +6,10 @@ import { usdMicros, usdInput, leverageBps } from "./inputs";
 import { getWallets } from "@wallet-standard/app";
 import type { SolanaSignMessageFeature } from "@solana/wallet-standard-features";
 import { policySchema } from "../../../packages/core/src/index.ts";
-import type { ThesisDefinition } from "../../../packages/core/src/index.ts";
+import type {
+  AccountReservation,
+  ThesisDefinition,
+} from "../../../packages/core/src/index.ts";
 
 type Review = {
   reviewId: string;
@@ -14,6 +17,7 @@ type Review = {
   message: string;
   reviewExpiresAt: number;
   warning: string;
+  account: AccountReservation;
 };
 function micros(value: FormDataEntryValue | null): string {
   if (typeof value !== "string" || !/^\d+(\.\d{1,6})?$/.test(value))
@@ -57,7 +61,6 @@ export function PolicyReview({
       });
       setReview(
         await request<Review>(`/theses/${thesis.id}/policy-review`, {
-          account: data.get("account"),
           policy,
         }),
       );
@@ -127,8 +130,8 @@ export function PolicyReview({
       <div className="builder-body">
         <h3>Off-chain policy recorded</h3>
         <p>
-          Live execution remains disabled. This signature did not create an
-          account or grant Phoenix delegation.
+          Account pair reserved. On-chain setup is still required. Live execution
+          remains disabled.
         </p>
       </div>
     );
@@ -139,23 +142,41 @@ export function PolicyReview({
           {error}
         </div>
       )}
-      {review ? (
+      {review && (
         <div className="builder-body">
           <span className="outline-badge amber-text">
-            BACKEND-ENFORCED POLICY
+            RESERVED · SETUP REQUIRED
           </span>
+          <dl className="policy-scope">
+            <div>
+              <dt>Trading child</dt>
+              <dd>{review.account.account}</dd>
+            </div>
+            <div>
+              <dt>Parent · 32-position capacity</dt>
+              <dd>{review.account.parentAccount}</dd>
+            </div>
+            <div>
+              <dt>Delegate</dt>
+              <dd>{review.account.delegatePublicKey}</dd>
+            </div>
+          </dl>
           <p>{review.warning}</p>
           <p className="fine-print">
-            Review every bound field before signing. Delegation can allow
-            collateral movement beyond this policy. Previously authorized exits
-            continue after expiry only if the signed document explicitly allows
-            it.
+            Native delegation covers both accounts, including parent trading.
+            Eventual enforces the narrower policy limits on its backend.
           </p>
           <div className="policy-hash">
             <span>Canonical SHA-256</span>
             <code>{review.hash}</code>
           </div>
-          <pre className="policy-document">{review.message}</pre>
+          <pre
+            className="policy-document"
+            tabIndex={0}
+            aria-label="Full signed policy"
+          >
+            {review.message}
+          </pre>
           <div className="button-row">
             <button
               className="primary-button"
@@ -173,8 +194,9 @@ export function PolicyReview({
             </button>
           </div>
         </div>
-      ) : (
+      )}
         <form
+          hidden={review !== null}
           onSubmit={(event) => {
             event.preventDefault();
             void prepare(event.currentTarget);
@@ -182,21 +204,10 @@ export function PolicyReview({
         >
           <div className="builder-body">
             <p>
-              Approve an immutable policy for{" "}
-              <strong>{thesis.definition.name}</strong>. Account ownership and
-              isolation remain unverified, so authorization cannot enable
-              execution.
+              Set limits for <strong>{thesis.definition.name}</strong>. Review
+              reserves a dedicated account pair and encrypted delegate. On-chain
+              setup is a separate step.
             </p>
-            <label>
-              Dedicated Phoenix account public key
-              <input
-                name="account"
-                required
-                minLength={32}
-                maxLength={44}
-                placeholder="Public account address only"
-              />
-            </label>
             <div className="form-grid">
               <label>
                 Total notional cap · USD
@@ -308,7 +319,6 @@ export function PolicyReview({
             </button>
           </div>
         </form>
-      )}
     </div>
   );
 }

@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-07T02:33:22.815Z",
+  "evidence": "LIVE_READ_ONLY_PRESENCE_AND_LOCAL_RESERVATION",
+  "sdk": "@ellipsis-labs/rise@0.12.1",
+  "rpc": "[configured RPC, redacted]",
+  "ownerKind": "fresh disposable generated signer; not the user wallet",
+  "storage": "isolated temporary live-mode SQLite, deleted after probe",
+  "observationsInserted": 0,
+  "transactionsSubmitted": 0,
+  "nativeSetupPerformed": false,
+  "executionEnabled": false,
+  "account": {
+    "owner": "FZaCdEUb5BcjMfrmrBe74yCex7fewFC5DvjC7pZqL63W",
+    "thesisId": "7904aa79-ddb2-48e9-a97c-7a19e25be77a",
+    "account": "GuMrETYRXMdbhCYJ4msuy3n7MxShkU6dawuCab7Ag8hb",
+    "parentAccount": "3Xf2FHVsE9Cq43CHguN7jDNoY4fcccnLqd8vgoEJFX2b",
+    "fundingAccount": "BBmwtbo7VZxfYzpd7ZVbdXHbypjfegmUFmcSdmSMYfRS",
+    "pdaIndex": 1,
+    "childIndex": 1,
+    "delegatePublicKey": "eaAkfRAgNUyhHS1VCKxVtiz2SaBP3BgiAAghQQAF1oX",
+    "reservedAt": 1796610802799,
+    "availabilitySlot": "478419207",
+    "setupStatus": "reserved",
+    "executionEnabled": false
+  },
+  "policyFormat": 2,
+  "policyVersion": 1,
+  "policyHash": "fa9180339390d65d85d6647ec8855f0fb83d6d4fc3167bc35d1b393252670a68",
+  "localChecks": {
+    "ownerSignatureAccepted": true,
+    "replayRejected": true,
+    "encryptedDelegateSurvivedRestart": true
+  }
+}

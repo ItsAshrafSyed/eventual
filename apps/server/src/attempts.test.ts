@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { Store } from './store.ts';
 import { AttemptJournal } from './attempts.ts';
 import { policyAuthorization } from './security.ts';
+import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
 import type { Authorization, ThesisDefinition } from '../../../packages/core/src/index.ts';
 
 const now = 1_800_000_000_000;
@@ -27,8 +28,8 @@ const thesisDefinition: ThesisDefinition = {
   exit: { operator: 'AND', conditions: [{ kind: 'mark', key: 'BTC', measure: 'level', operator: 'lte', threshold: '1' }] },
 };
 
-function setup(path = ':memory:') {
-  const store = new Store({ path, mode: 'simulation' }); stores.push(store);
+function setup(path = ':memory:', mode: Store['mode'] = 'simulation') {
+  const store = new Store({ path, mode }); stores.push(store);
   // Public upstream localnet seed. This never derives or accesses a user's owner key.
   const seed = createHash('sha256').update('rise-sdk-localnet-v1-taker-0000').digest();
   const key = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), seed]), format: 'der', type: 'pkcs8' });
@@ -46,8 +47,11 @@ function setup(path = ':memory:') {
     version: 1, owner, account: child, thesisId: draft.id, policyVersion: 1, thesis: thesisDefinition, nonce: 'local-test-policy-nonce', expiresAt: now + 60000,
     policy: { market: 'BTC', direction: 'long', totalNotionalUsdMicros: '2000000000', perOrderNotionalUsdMicros: '2000000000', maxLeverageBps: 10000, marginUsdMicros: '2000000000', slippageBps: 100, minEntryPriceUsdMicros: '99000000000', maxEntryPriceUsdMicros: '101000000000', expiresAt: now + 60000, minTradeIntervalMs: 0, exitsAfterExpiry: true },
   };
-  const authorized = policyAuthorization(document);
-  store.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(draft.id, 1, JSON.stringify(document), authorized.hash, sign(null, Buffer.from(authorized.message), key).toString('base64'), now);
+  function authorize(value: Authorization) {
+    const authorized = policyAuthorization(value);
+    store.db.prepare('INSERT OR REPLACE INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(draft.id, value.policyVersion, JSON.stringify(value), authorized.hash, sign(null, Buffer.from(authorized.message), key).toString('base64'), now);
+  }
+  authorize(document);
   store.db.prepare("UPDATE theses SET state='ARMED' WHERE id=?").run(draft.id);
   const journal = new AttemptJournal(store);
   function prepare(label = 'delegate-entry', at = now, expectedPosition?: string) {
@@ -57,14 +61,41 @@ function setup(path = ':memory:') {
     const message = getCompiledTransactionMessageDecoder().decode(getTransactionDecoder().decode(signedBytes).messageBytes);
     const instruction = { programAddress: PHOENIX_PROGRAM_ADDRESS, accounts: item.instruction.accounts, data: Buffer.from(item.instruction.dataBase64, 'base64') };
     const packet = getPlaceMarketOrderDecoder().decode(instruction.data);
-    return journal.prepare({ mode: 'simulation', thesisId: draft.id, policyVersion: 1, action: label.includes('entry') ? 'entry' : 'exit', expectedPositionLots: expectedPosition ?? item.before.childBaseLots,
+    return journal.prepare({ mode, thesisId: draft.id, policyVersion: 1, action: label.includes('entry') ? 'entry' : 'exit', expectedPositionLots: expectedPosition ?? item.before.childBaseLots,
       order: { instruction, signedBaseLots: (packet.side === Side.Bid ? packet.numBaseLots : -packet.numBaseLots).toString() },
       signedBytes, blockhash: message.lifetimeToken ?? '', lastValidBlockHeight: '100', observations: [], now: at });
   }
-  return { store, owner, draft, journal, child, prepare, bytes };
+  return { store, owner, draft, journal, child, prepare, bytes, document, delegate, authorize };
 }
 
 describe('durable attempt journal with local VM transactions', () => {
+  it('refuses history-only v1 authorizations in live storage before persistence', () => {
+    const f = setup(':memory:', 'live');
+    expect(() => f.prepare()).toThrow('Historical policy');
+    expect(f.store.db.prepare('SELECT * FROM attempts').all()).toEqual([]);
+    expect(f.store.db.prepare('SELECT * FROM rule_claims').all()).toEqual([]);
+  });
+  it('rejects v2 scope mismatch in live storage before storing an order or a claim', async () => {
+    const f = setup(':memory:', 'live');
+    const pair = await derivePhoenixThesisAccounts({ owner: f.owner, pdaIndex: 1 });
+    f.store.db.prepare('UPDATE accounts SET account=?,parent_account=?,funding_account=?,pda_index=?,child_index=?,reserved_at=?,availability_slot=? WHERE thesis_id=?').run(pair.childAccount, pair.parentAccount, pair.fundingAccount, 1, 1, now, '123', f.draft.id);
+    const valid: Authorization = { ...f.document, version: 2, account: pair.childAccount, nativeScope: { kind: 'phoenix-thesis-pair', parentAccount: pair.parentAccount, fundingAccount: pair.fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: f.delegate } };
+    const alternate = await derivePhoenixThesisAccounts({ owner: f.owner, pdaIndex: 2 });
+    for (const modified of [
+      { ...valid, account: alternate.childAccount },
+      { ...valid, nativeScope: { ...valid.nativeScope, parentAccount: alternate.parentAccount } },
+      { ...valid, nativeScope: { ...valid.nativeScope, fundingAccount: alternate.parentAccount } },
+      { ...valid, nativeScope: { ...valid.nativeScope, pdaIndex: 2 } },
+      { ...valid, nativeScope: { ...valid.nativeScope, delegatePublicKey: alternate.childAccount } },
+    ]) {
+      f.authorize(modified);
+      expect(() => f.prepare()).toThrow('Policy native scope differs');
+    }
+    f.authorize(valid);
+    expect(() => f.prepare()).toThrow('Order account differs from mapping');
+    expect(f.store.db.prepare('SELECT * FROM attempts').all()).toEqual([]);
+    expect(f.store.db.prepare('SELECT * FROM rule_claims').all()).toEqual([]);
+  });
   it('atomically persists signed bytes, identity and rule claim before submission', () => {
     const f = setup();
     const result = f.prepare();

@@ -34,11 +34,13 @@ Jupiter keys stay in `JUPITER_API_KEY` on the server. Keyless discovery is suppo
 
 Set `PHOENIX_API_URL` for Phoenix public data. Set `HELIUS_API_KEY` for read-only mainnet account checks, or set `SOLANA_RPC_URL` to use an explicit HTTPS RPC instead. Both credentials stay server-side; an explicit RPC takes precedence and there is no automatic fallback. The app does not submit transactions. There is no environment flag that enables trading.
 
-SQLite defaults to `data/eventual.sqlite`. Five migrations apply transactionally at startup. WAL, foreign keys, a busy timeout, and restrictive file permissions are enabled. Use one persistent volume on a VPS or Railway and mount its directory, including WAL files. Set `DATABASE_PATH` to that volume. Back up with SQLite's backup facility or stop the API before copying the database and its sidecars. Do not put the database on ephemeral storage.
+SQLite defaults to `data/eventual.sqlite`. Migrations apply transactionally at startup. WAL, foreign keys, a busy timeout, and restrictive file permissions are enabled. Use one persistent volume on a VPS or Railway and mount its directory, including WAL files. Set `DATABASE_PATH` to that volume. Back up with SQLite's backup facility or stop the API before copying the database and its sidecars. Do not put the database on ephemeral storage.
 
 Bind the API to `127.0.0.1` behind Next.js by default. `API_HOST=0.0.0.0` is available for a private container network. Terminate HTTPS at a reverse proxy, route public traffic to Next.js, and keep the API and storage private. Set `APP_ORIGIN` to the HTTPS origin. The session cookie becomes Secure for HTTPS origins. Run one API replica.
 
-`DELEGATE_MASTER_KEY` must decode to 32 random bytes when the delegate-vault functions are used. Store it in a platform secret outside SQLite and back it up separately. No delegate key creation or live account setup is exposed by this build. Never enter an owner private key or recovery phrase.
+`DELEGATE_MASTER_KEY` must decode to 32 random bytes for account reservation. Store it in a platform secret outside SQLite and back it up separately. Losing it makes existing encrypted delegates unusable. Missing or invalid configuration disables reservation and new policy reviews. Never enter an owner private key or recovery phrase.
+
+Preparing a policy review reserves an unused Phoenix parent/child namespace and generates its encrypted delegate. Both accounts and the delegate are bound into the version2 signed document. Reservation is off-chain and does not initialize, fund, or delegate either account. Each wallet has 100 fresh namespaces; occupied or previously reserved namespaces are skipped. Cleanup and reuse are not implemented.
 
 ## What runs
 

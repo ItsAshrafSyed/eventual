@@ -1,4 +1,5 @@
-import { address, createSolanaRpc } from '@solana/kit';
+import { address, createDefaultRpcTransport, createSolanaRpcFromTransport } from '@solana/kit';
+import type { RpcTransport } from '@solana/kit';
 import { decodeTrader, getPhoenixTraderSubaccountAddress, PHOENIX_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
 import { z } from 'zod';
 import { ownerSchema } from './security.ts';
@@ -78,11 +79,43 @@ export async function inspectPhoenixAccount(input: InspectionIdentity & NativeAc
 }
 
 export class PhoenixAccountReader {
-  private readonly rpc: ReturnType<typeof createSolanaRpc>;
+  private readonly rpc: ReturnType<typeof createSolanaRpcFromTransport>;
   constructor(url: string) {
     const validated = resolveSolanaRpcUrl({ SOLANA_RPC_URL: url });
     if (!validated) throw new Error('Solana RPC is not configured');
-    this.rpc = createSolanaRpc(validated);
+    const envelopeSchema = z.object({ jsonrpc: z.literal('2.0'), id: z.string() });
+    const transport: RpcTransport = async <TResponse>(request: Parameters<RpcTransport>[0]) => {
+      const expected = envelopeSchema.parse(request.payload);
+      // A fresh transport prevents Kit from coalescing requests with distinct IDs.
+      const response = await createDefaultRpcTransport({ url: validated })<TResponse>(request);
+      if (envelopeSchema.parse(response).id !== expected.id) throw new Error('Invalid Solana RPC response');
+      return response;
+    };
+    this.rpc = createSolanaRpcFromTransport(transport);
+  }
+  async findUnusedNamespace(owner: string, excludedIndices: ReadonlySet<number>) {
+    const abortSignal = AbortSignal.timeout(10000);
+    const candidates = await Promise.all(Array.from({ length: 100 }, (_, index) => index + 1)
+      .filter(index => !excludedIndices.has(index)).map(pdaIndex => derivePhoenixThesisAccounts({ owner, pdaIndex })));
+    let previousSlot: bigint | undefined;
+    for (let offset = 0; offset < candidates.length; offset += 50) {
+      abortSignal.throwIfAborted();
+      const batch = candidates.slice(offset, offset + 50);
+      const keys = batch.flatMap(candidate => [candidate.parentAccount, candidate.childAccount]);
+      const response = z.object({ context: rpcContextSchema, value: z.array(z.union([z.null(), z.object({})])) }).parse(
+        await this.rpc.getMultipleAccounts(keys.map(address), {
+          encoding: 'base64', commitment: 'finalized', dataSlice: { offset: 0, length: 0 },
+          ...(previousSlot === undefined ? {} : { minContextSlot: previousSlot }),
+        }).send({ abortSignal }).catch(() => { throw new Error('Solana RPC namespace read failed'); }));
+      abortSignal.throwIfAborted();
+      const receivedAt = Date.now();
+      if (response.value.length !== keys.length || (previousSlot !== undefined && response.context.slot < previousSlot)) throw new Error('Invalid namespace observation');
+      previousSlot = response.context.slot;
+      const index = batch.findIndex((_candidate, index) => response.value[index * 2] === null && response.value[index * 2 + 1] === null);
+      const available = batch[index];
+      if (available) return { ...available, availabilitySlot: previousSlot.toString(), receivedAt };
+    }
+    throw new Error('No unused Phoenix account namespace');
   }
   async inspect(input: InspectionIdentity) {
     const expected = accountInspectionSchema.parse({ account: input.account, ...(input.delegate ? { delegate: input.delegate } : {}) });
