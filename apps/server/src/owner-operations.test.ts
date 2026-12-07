@@ -30,7 +30,7 @@ async function fixture(mode: Store['mode'] = 'live') {
   const doc = policyAuthorization({ version: 2, owner, thesisId, account: pair.childAccount, nativeScope: { kind: 'phoenix-thesis-pair', parentAccount: pair.parentAccount, fundingAccount: pair.fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: delegate }, policyVersion: 1, thesis, nonce: '1234567890123456', expiresAt: now + 10000, policy: { market: 'SOL', direction: 'long', marginUsdMicros: '100', totalNotionalUsdMicros: '100', perOrderNotionalUsdMicros: '100', maxLeverageBps: 10000, slippageBps: 10, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '100', expiresAt: now + 10000, minTradeIntervalMs: 0, exitsAfterExpiry: false } });
   db.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(thesisId, 1, doc.canonicalDocument, doc.hash, sign(null, Buffer.from(doc.message), keys.privateKey).toString('base64'), now);
   const exchange: OwnerOperationContext['exchange'] = { ...sdk.addresses, phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS, logAuthorityAddress: PHOENIX_LOG_AUTHORITY_ADDRESS, globalConfigurationAddress: PHOENIX_GLOBAL_CONFIGURATION_ADDRESS, usdcMint: sdk.mints[0].pubkey, canonicalMint: sdk.mints[1].pubkey };
-  const state: OwnerOperationContext['state'] = { slot: '10', funding: null, parent: null, child: null, childAuthority: null, parentAuthority: null, usdcAtoms: '1000', receiptAtoms: '0', configuredPair: false, fundingOwnerOnly: false, fundingFlat: false, pairFlat: false, withdrawalCapacity: '1000', withdrawalFeeAtoms: '0', queuedWithdrawalAtoms: '0', withdrawalRemainingBudgetAtoms: '1000', fundingWithdrawalReady: false, childWithdrawalReady: false, parentWithdrawalReady: false };
+  const state: OwnerOperationContext['state'] = { delegateLamports: '0', delegateBalanceSlot: '10', delegateSystemAccount: true, slot: '10', funding: null, parent: null, child: null, childAuthority: null, parentAuthority: null, usdcAtoms: '1000', receiptAtoms: '0', configuredPair: false, fundingOwnerOnly: false, fundingFlat: false, pairFlat: false, withdrawalCapacity: '1000', withdrawalFeeAtoms: '0', queuedWithdrawalAtoms: '0', withdrawalRemainingBudgetAtoms: '1000', fundingWithdrawalReady: false, childWithdrawalReady: false, parentWithdrawalReady: false };
   const context: OwnerOperationContext = { state, exchange, traderTokens: { usdcTokenAccount: await getAssociatedTokenAccountAddress(owner, exchange.usdcMint), phoenixTokenAccount: await getAssociatedTokenAccountAddress(owner, exchange.canonicalMint) } };
   let receipt: Awaited<ReturnType<OwnerOperationReader['ownerReceipt']>> = null;
   let height = 100n;
@@ -116,7 +116,7 @@ it('unsigned expiry never unlocks from an account observation older than the fin
     const identity = { ...f.identity, id: prepared.id };
     expect((await f.service.confirm(identity)).status).toBe('PREPARED');
     await expect(f.prepare({ operation: 'initialize-funding' })).rejects.toThrow('unresolved');
-    Object.assign(f.context.state, { slot: '101' });
+    Object.assign(f.context.state, { slot: '101', delegateBalanceSlot: '101' });
     expect((await f.service.confirm(identity)).status).toBe('EXPIRED');
   } finally { f.db.close(); }
 });
@@ -191,4 +191,98 @@ it('rejects an old native delegation grant after emergency backend pause',async(
   expect(()=>service.sign({...f.identity,id:prepared.id,signedTransaction:f.signed(prepared.unsignedTransaction!)})).toThrow('paused');
   expect(f.service.list(f.identity)[0]?.status).toBe('PREPARED');
  }finally{f.db.close();}
+});
+
+it('claims mainnet owner submission once before I/O and never resends an uncertain operation after restart', async () => {
+  const f = await fixture();
+  try {
+    let sends = 0;
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const mode = { kind: 'mainnet' as const, verify: async () => {}, send: async (bytes: Uint8Array) => {
+      sends++;
+      expect(f.db.db.prepare('SELECT status,signed_bytes FROM owner_operations').get()).toMatchObject({status:'UNCERTAIN',signed_bytes:bytes});
+      await pending;
+      throw new Error('Submission timed out');
+    } };
+    const service = new OwnerOperations(f.db, f.reader, () => now, undefined, mode);
+    const prepared = await service.prepare({...f.identity,request:{operation:'initialize-funding'}});
+    expect(prepared).toMatchObject({ signingEnabled:true,submissionEnabled:true,cluster:'solana:mainnet' });
+    const identity = {...f.identity,id:prepared.id};
+    service.sign({...identity,signedTransaction:f.signed(prepared.unsignedTransaction!)});
+    const first = service.submit(identity);
+    expect((await service.submit(identity)).status).toBe('UNCERTAIN');
+    expect(sends).toBe(1);
+    release?.();
+    await expect(first).rejects.toThrow('timed out');
+    const restarted = new OwnerOperations(f.db, f.reader, () => now, undefined, mode);
+    expect((await restarted.submit(identity)).status).toBe('UNCERTAIN');
+    expect(sends).toBe(1);
+    expect(() => restarted.sign({...identity,signedTransaction:f.signed(prepared.unsignedTransaction!)})).toThrow('no longer prepared');
+  } finally {f.db.close();}
+});
+
+it('funds only the reserved System delegate and confirms its exact finalized SOL credit', async () => {
+  const f = await fixture();
+  try {
+    Object.assign(f.context.state,{delegateLamports:'20',delegateBalanceSlot:'10',delegateSystemAccount:false});
+    await expect(f.prepare({operation:'fund-delegate',amountLamports:'1000000'})).rejects.toThrow('verified System');
+    Object.assign(f.context.state,{delegateSystemAccount:true});
+    const prepared = await f.prepare({operation:'fund-delegate',amountLamports:'1000000'});
+    const transaction = f.signed(prepared.unsignedTransaction!);
+    const identity = {...f.identity,id:prepared.id};
+    f.service.sign({...identity,signedTransaction:transaction});
+    f.setReceipt({slot:11n,transaction:[transaction,'base64'],meta:{err:null}});
+    Object.assign(f.context.state,{slot:'11',delegateLamports:'1000019',delegateBalanceSlot:'11'});
+    expect((await f.service.confirm(identity)).status).toBe('UNCERTAIN');
+    Object.assign(f.context.state,{delegateLamports:'1000020',delegateBalanceSlot:'10'});
+    expect((await f.service.confirm(identity)).status).toBe('UNCERTAIN');
+    Object.assign(f.context.state,{delegateBalanceSlot:'11'});
+    expect((await f.service.confirm(identity)).status).toBe('CONFIRMED');
+  } finally {f.db.close();}
+});
+
+it('pauses delegated execution immediately even when program verification prevents native revocation preparation', async () => {
+  const f = await fixture();
+  try {
+    const service = new OwnerOperations(f.db, f.reader, () => now, undefined, {kind:'mainnet',send:async()=>{throw new Error('Must not send');},verify:async()=>{throw new Error('Native program changed');}});
+    await expect(service.prepare({...f.identity,request:{operation:'revoke'}})).rejects.toThrow('Native program changed');
+    expect(service.backendPaused(f.identity)).toBe(true);
+    expect(f.db.db.prepare('SELECT count(*) AS count FROM owner_operations').get()).toEqual({count:0});
+  } finally {f.db.close();}
+});
+
+it('rejects native delegation when the owner pauses during transport verification', async () => {
+  const f=await fixture();
+  try {
+    Object.assign(f.context.state,{funding:'100',fundingOwnerOnly:true,fundingFlat:true});
+    const account=f.db.getAccountReservation(f.identity);if(!account)throw new Error('Missing account');
+    f.db.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES(?,?)').run(f.identity.thesisId,'fixture');
+    let broadcasts=0;
+    const service=new OwnerOperations(f.db,f.reader,()=>now,{validateExisting:async()=>({account,credentialFingerprint:hash('fixture')})},{kind:'mainnet',verify:async()=>{},send:async(_bytes,beforeSend)=>{
+      await Promise.resolve();
+      f.db.db.prepare('UPDATE accounts SET owner_execution_paused=1 WHERE thesis_id=?').run(f.identity.thesisId);
+      beforeSend?.();broadcasts++;throw new Error('Unexpected broadcast');
+    }});
+    const prepared=await service.prepare({...f.identity,request:{operation:'initialize-thesis',amountUsdcAtoms:'100'}});
+    const identity={...f.identity,id:prepared.id};
+    service.sign({...identity,signedTransaction:f.signed(prepared.unsignedTransaction!)});
+    await expect(service.submit(identity)).rejects.toThrow('paused');
+    expect(broadcasts).toBe(0);
+    expect(service.list(f.identity)[0]?.status).toBe('UNCERTAIN');
+  } finally {f.db.close();}
+});
+
+
+it('expires a historical unsigned review without treating newly observed delegate fee fields as account effects', async () => {
+  const f=await fixture();
+  try {
+    const prepared=await f.prepare({operation:'initialize-funding'});
+    const row=f.db.db.prepare('SELECT before_state FROM owner_operations WHERE id=?').get(prepared.id);
+    const before=JSON.parse(String(row?.before_state));delete before.delegateLamports;delete before.delegateBalanceSlot;delete before.delegateSystemAccount;
+    f.db.db.prepare('UPDATE owner_operations SET before_state=? WHERE id=?').run(JSON.stringify(before),prepared.id);
+    f.setHeight(121n);f.setExpirySlot(101n);
+    Object.assign(f.context.state,{slot:'101',delegateBalanceSlot:'102',delegateLamports:'1000000',delegateSystemAccount:true});
+    expect((await f.service.confirm({...f.identity,id:prepared.id})).status).toBe('EXPIRED');
+  }finally{f.db.close();}
 });

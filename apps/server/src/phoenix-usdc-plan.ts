@@ -1,4 +1,4 @@
-import { isSignerRole } from '@solana/kit';
+import { AccountRole, address, isSignerRole } from '@solana/kit';
 import { buildDepositIxsResolved, buildWithdrawIxsResolved, EMBER_PROGRAM_ADDRESS, PHOENIX_PROGRAM_ADDRESS, SPL_ATA_PROGRAM_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
 import type { BuildDepositIxsResolvedInput, BuildWithdrawIxsResolvedInput } from '@ellipsis-labs/rise';
 import { z } from 'zod';
@@ -13,11 +13,12 @@ export const ownerOperationRequestSchema = z.discriminatedUnion('operation', [
   z.strictObject({ operation: z.literal('initialize-thesis'), amountUsdcAtoms: atoms }),
   z.strictObject({ operation: z.literal('withdraw-usdc'), amountUsdcAtoms: atoms, source: z.enum(['funding','thesis-child','thesis-parent']).default('thesis-child') }),
   z.strictObject({ operation: z.literal('revoke') }),
+  z.strictObject({ operation: z.literal('fund-delegate'), amountLamports: atoms }),
 ]);
 export type OwnerOperationRequest = z.infer<typeof ownerOperationRequestSchema>;
 export const ownerReviewStateSchema = z.object({ slot: z.string(), funding: z.string().nullable(), child: z.string().nullable(), parent: z.string().nullable(),
   childAuthority: z.string().nullable(), parentAuthority: z.string().nullable(), usdcAtoms: z.string(), receiptAtoms: z.string(), configuredPair: z.boolean(),
-  fundingOwnerOnly: z.boolean(), fundingFlat: z.boolean(), pairFlat: z.boolean(), withdrawalCapacity: z.string(), withdrawalFeeAtoms: z.string(), queuedWithdrawalAtoms: z.string(), withdrawalRemainingBudgetAtoms: z.string(), fundingWithdrawalReady: z.boolean(), childWithdrawalReady: z.boolean(), parentWithdrawalReady: z.boolean() });
+  fundingOwnerOnly: z.boolean(), fundingFlat: z.boolean(), pairFlat: z.boolean(), withdrawalCapacity: z.string(), withdrawalFeeAtoms: z.string(), queuedWithdrawalAtoms: z.string(), withdrawalRemainingBudgetAtoms: z.string(), fundingWithdrawalReady: z.boolean(), childWithdrawalReady: z.boolean(), parentWithdrawalReady: z.boolean(), delegateLamports: z.string().nullable().default(null), delegateBalanceSlot: z.string().nullable().default(null), delegateSystemAccount: z.boolean().default(false) });
 export type OwnerReviewState = z.infer<typeof ownerReviewStateSchema>;
 export type OwnerOperationContext = { state: OwnerReviewState; exchange: BuildWithdrawIxsResolvedInput['exchange']; traderTokens: Pick<BuildDepositIxsResolvedInput['trader'], 'usdcTokenAccount' | 'phoenixTokenAccount'> };
 
@@ -31,8 +32,13 @@ export async function buildOwnerOperation({ account, request, context, marginCap
   const { owner, pdaIndex, childIndex, fundingAccount, childAccount, parentAccount } = pair;
   if (pair.childAccount !== account.account || pair.parentAccount !== account.parentAccount || pair.fundingAccount !== account.fundingAccount || String(exchange.usdcMint) === exchange.canonicalMint) throw new Error('Unsupported owner scope or USDC configuration');
   const amount = 'amountUsdcAtoms' in request ? BigInt(request.amountUsdcAtoms) : 0n;
-  if (request.operation !== 'revoke' && request.operation !== 'withdraw-usdc' && (!marginCap || amount > BigInt(marginCap))) throw new Error('A current signed policy with sufficient assigned margin is required');
+  if (request.operation !== 'revoke' && request.operation !== 'withdraw-usdc' && request.operation !== 'fund-delegate' && (!marginCap || amount > BigInt(marginCap))) throw new Error('A current signed policy with sufficient assigned margin is required');
   switch (request.operation) {
+    case 'fund-delegate': {
+      if (!state.delegateSystemAccount || state.delegateLamports === null) throw new Error('Delegate must be a verified System account');
+      const data = Buffer.alloc(12); data.writeUInt32LE(2); data.writeBigUInt64LE(BigInt(request.amountLamports), 4);
+      return [{ programAddress: address('11111111111111111111111111111111'), accounts: [{ address: owner, role: AccountRole.WRITABLE_SIGNER }, { address: address(account.delegatePublicKey), role: AccountRole.WRITABLE }], data }];
+    }
     case 'initialize-funding': {
       if (state.funding !== null) throw new Error('Funding account already exists');
       return (await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-parent', owner, pdaIndex: 0 } })).instructions;

@@ -47,6 +47,14 @@ test('arbitrary disposable browser-style owner and delegate execute through reus
     }
     const ownerService=new OwnerOperations(store,runtime.ownerReader,Date.now,undefined,{kind:'local-native-simulation'});
     const identity={owner,thesisId:thesis.id};
+    const feeBefore=(await read()).state.delegateLamports;
+    const feeReview=await ownerService.prepare({...identity,request:{operation:'fund-delegate',amountLamports:'1000000'}});
+    if(!feeReview.unsignedTransaction||feeBefore===null)throw new Error('Missing native delegate fee review');
+    const feeSigned=await signTransaction([ownerKey],getTransactionDecoder().decode(Buffer.from(feeReview.unsignedTransaction,'base64')));
+    ownerService.sign({...identity,id:feeReview.id,signedTransaction:Buffer.from(getTransactionEncoder().encode(feeSigned)).toString('base64')});
+    expect((await ownerService.submit({...identity,id:feeReview.id},bytes=>runtime.sendOwnerSigned(bytes,{...identity,id:feeReview.id}))).status).toBe('CONFIRMED');
+    expect((await read()).state.delegateLamports).toBe((BigInt(feeBefore)+1000000n).toString());
+    expect((await ownerService.submit({...identity,id:feeReview.id},()=>{throw new Error('Duplicate owner submission');})).status).toBe('CONFIRMED');
     const abandoned=await ownerService.prepare({...identity,request:{operation:'initialize-funding'}});
     const abandonedBytes=abandoned.unsignedTransaction;
     if(!abandonedBytes)throw new Error('No owner review bytes');

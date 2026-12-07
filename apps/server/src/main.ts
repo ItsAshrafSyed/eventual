@@ -12,6 +12,8 @@ import { ExecutionWorker } from './execution-worker.ts';
 import { productionExecutionPort } from './phoenix-execution.ts';
 import { OwnerOperations } from './owner-operations.ts';
 import { AccountProvisioner } from './account-provisioner.ts';
+import { createMainnetProgramVerifier } from './mainnet-programs.ts';
+import { createVerifiedSolanaRpc } from './phoenix-account.ts';
 import { validDelegateMasterKey } from './security.ts';
 import { PhoenixAccountReader, resolveSolanaRpcUrl } from './phoenix-account.ts';
 
@@ -38,9 +40,12 @@ const rpcUrl = resolveSolanaRpcUrl(env);
 const accountReader = rpcUrl ? new PhoenixAccountReader(rpcUrl) : null;
 const accountProvisioner = accountReader && env.DELEGATE_MASTER_KEY && validDelegateMasterKey(env.DELEGATE_MASTER_KEY) ? new AccountProvisioner({ store, reader: accountReader, masterKey: env.DELEGATE_MASTER_KEY }) : null;
 const ownerReader = rpcUrl ? new PhoenixOwnerReader(rpcUrl) : null;
-const ownerOperations = ownerReader ? new OwnerOperations(store, ownerReader, Date.now, accountProvisioner ?? undefined) : null;
-const execution = rpcUrl && accountReader && ownerReader ? new ExecutionWorker(store, productionExecutionPort(accountReader, ownerReader, rpcUrl), env.DELEGATE_MASTER_KEY) : null;
-const app = createApp({ store, collector, phoenix, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), origin: env.APP_ORIGIN });
+const executionEnabled = Boolean(accountProvisioner);
+const verifyPrograms = rpcUrl ? createMainnetProgramVerifier(createVerifiedSolanaRpc(rpcUrl)) : undefined;
+const port = rpcUrl && accountReader && ownerReader ? productionExecutionPort(accountReader, ownerReader, rpcUrl, executionEnabled, verifyPrograms) : null;
+const execution = port ? new ExecutionWorker(store, port, env.DELEGATE_MASTER_KEY) : null;
+const ownerOperations = ownerReader ? new OwnerOperations(store, ownerReader, Date.now, accountProvisioner ?? undefined, executionEnabled && port && verifyPrograms ? { kind: 'mainnet', send: (bytes, beforeSend) => port.sendExact(bytes, beforeSend), verify: verifyPrograms } : undefined) : null;
+const app = createApp({ store, collector, phoenix, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), ...(execution ? { execution } : {}), origin: env.APP_ORIGIN });
 const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT });
 let evaluating = false;
 const timer = setInterval(async () => {
@@ -88,7 +93,7 @@ const timer = setInterval(async () => {
 }, 2000);
 void collector.tick();
 void phoenix.start();
-process.stdout.write(JSON.stringify({ event: 'server_started', port: env.API_PORT, executionEnabled: false, recoveredAttempts: recovered }) + '\n');
+process.stdout.write(JSON.stringify({ event: 'server_started', port: env.API_PORT, executionEnabled, recoveredAttempts: recovered }) + '\n');
 let stopping = false;
 const stop = () => { if (stopping) return; stopping = true; clearInterval(timer); collector.stop(); phoenix.stop(); server.close(() => { store.close(); }); };
 process.on('SIGINT', stop); process.on('SIGTERM', stop);

@@ -38,9 +38,12 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
 
 export type LocalNativeControls = {scope?:'hosted-browser-session';worker:ExecutionWorker;fundWallet(owner:string):Promise<void>;fundDelegate(delegate:string):Promise<void>;sendOwnerSigned(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string}):Promise<string>;fire(phase:'entry'|'exit'|'stale'):Promise<void>;advanceWithdrawalCooldown():Promise<void>};
 
-export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'>; localNative?:LocalNativeControls; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
   if (localNative && (store.mode !== 'simulation' || (!['localhost','127.0.0.1'].includes(new URL(origin).hostname) && !(localNative.scope === 'hosted-browser-session' && new URL(origin).protocol === 'https:' && new URL(origin).origin === origin)))) throw new Error('Native demo requires simulation storage and a loopback or isolated hosted origin');
   const localSimulation = Boolean(localNative && store.mode === 'simulation');
+  if (execution && store.mode !== 'live') throw new Error('Production execution requires live storage');
+  const executionWorker = localNative?.worker ?? execution;
+  const executionEnabled = executionWorker?.executionEnabled === true;
   const accountMode = store.mode === 'live' || localSimulation;
   const app = new Hono<{ Variables: { owner: string } }>();
   let accountReadPending = false;
@@ -59,9 +62,9 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
   app.onError((error, c) => {
     if (error instanceof z.ZodError) return c.json({ error: 'Invalid request', issues: error.issues.map(item => ({ path: item.path.join('.'), message: item.message })) }, 400);
     if (error instanceof SyntaxError) return c.json({ error: 'Request body must be valid JSON' }, 400);
-    return c.json({ error: 'The request could not be completed. No transaction was submitted.' }, 500);
+    return c.json({ error: 'The request could not be completed. Check recorded outcomes before retrying.' }, 500);
   });
-  app.get('/api/status', c => c.json({ mode: store.mode, localNativeSimulation:localSimulation, executionEnabled:localSimulation, rpcConfigured: Boolean(accountReader), ownerOperationsConfigured: accountMode && Boolean(ownerOperations), ownerSubmissionEnabled: localSimulation, accountReservationConfigured: accountMode && Boolean(accountProvisioner), checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions. Mainnet submission is disabled.' }));
+  app.get('/api/status', c => c.json({ mode: store.mode, localNativeSimulation:localSimulation, executionEnabled, rpcConfigured: Boolean(accountReader), ownerOperationsConfigured: accountMode && Boolean(ownerOperations), ownerSubmissionEnabled: localSimulation || ownerOperations?.submissionEnabled === true, accountReservationConfigured: accountMode && Boolean(accountProvisioner), checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions.' }));
   app.post('/api/phoenix/account-inspection', async c => {
     const body = accountInspectionSchema.parse(await c.req.json());
     if (!accountMode) return c.json({ error: 'Live account reads are unavailable in simulation.' }, 409);
@@ -157,9 +160,12 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
   });
   app.post('/api/theses/:id/arm', async c => {
     if (!store.listTheses(c.get('owner')).some(thesis => thesis.id === c.req.param('id'))) return c.json({ error: 'Thesis not found' }, 404);
-    if (localNative) { try { await localNative.worker.arm(c.req.param('id')); return c.json({armed:true,mode:'simulation'}); } catch(error) {return c.json({error:error instanceof Error?error.message:'Native arming failed'},409);} }
-    store.audit({ owner: c.get('owner'), thesisId: c.req.param('id'), kind: 'ARM_BLOCKED', detail: { checks: integrationChecks.map(check => check.id) }, now: now() });
-    return c.json({ error: 'Mainnet execution is disabled. Native simulation is verified; a real-money test requires explicit wallet, amount and scope approval.', checks: integrationChecks }, 503);
+    if (!executionEnabled || !executionWorker) {
+      store.audit({ owner: c.get('owner'), thesisId: c.req.param('id'), kind: 'ARM_BLOCKED', detail: { reason: 'Execution is unavailable' }, now: now() });
+      return c.json({ error: 'Execution is unavailable. Configure the server RPC and delegate encryption key.' }, 503);
+    }
+    try { await executionWorker.arm(c.req.param('id')); return c.json({ armed: true, mode: store.mode }); }
+    catch (error) { return c.json({ error: error instanceof Error ? error.message : 'Native arming failed' }, 409); }
   });
   for (const [action, to] of [['pause', 'PAUSED'], ['cancel', 'CANCELLED']] satisfies (readonly [string, 'PAUSED' | 'CANCELLED'])[]) {
     app.post(`/api/theses/:id/${action}`, c => {
@@ -170,7 +176,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
   app.get('/api/theses/:id/account', c => {
     const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
     if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
-    return c.json({ account: store.getAccountReservation(identity), executionEnabled: false });
+    return c.json({ account: store.getAccountReservation(identity), executionEnabled });
   });
   app.post('/api/theses/:id/account', async c => {
     z.object({}).strict().parse(await c.req.json());
@@ -178,14 +184,14 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
     if (!accountMode) return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
     if (!accountProvisioner) return c.json({ error: 'Server account reservation is not configured.' }, 503);
-    try { const account = await accountProvisioner.reserve({ ...identity, now: now() }); if(localNative) await localNative.fundDelegate(account.delegatePublicKey); return c.json({ account, executionEnabled: localSimulation }); }
+    try { const account = await accountProvisioner.reserve({ ...identity, now: now() }); if(localNative) await localNative.fundDelegate(account.delegatePublicKey); return c.json({ account, executionEnabled }); }
     catch { return c.json({ error: 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
   });
   app.get('/api/theses/:id/owner-operations', c => {
     const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
     if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
     if (!ownerOperations || !accountMode) return c.json({ error: 'Owner operations are not configured.' }, 503);
-    return c.json({ operations: ownerOperations.list(identity), backendPaused: ownerOperations.backendPaused(identity), submissionEnabled: false });
+    return c.json({ operations: ownerOperations.list(identity), backendPaused: ownerOperations.backendPaused(identity), submissionEnabled: localSimulation || ownerOperations.submissionEnabled });
   });
   app.post('/api/theses/:id/owner-operations', async c => {
     const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
@@ -196,18 +202,16 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     catch { return c.json({ error: 'Owner operation could not be prepared. Verify signed policy, account state, wallet balance, deposit cooldown, immediate withdrawal liquidity, protocol fees, unresolved operations and network simulation. Queued withdrawals are not supported. No transaction was submitted.' }, 409); }
   });
   app.post('/api/theses/:id/owner-operations/:operationId/sign', async c => {
-    if (!localNative || !ownerOperations) return c.json({error:'Mainnet signing and submission are disabled pending explicit activation approval.'},503);
+    if (!ownerOperations || (!localNative && !ownerOperations.submissionEnabled)) return c.json({ error: 'Owner signing and submission are unavailable.' }, 503);
     const body=ownerSignedSchema.parse(await c.req.json());
     const identity={owner:c.get('owner'),thesisId:c.req.param('id'),id:c.req.param('operationId')};
     try {
       const operation=ownerOperations.sign({...identity,...body});
       if(operation.status==='CONFIRMED') return c.json({operation});
-      const transactionId=await localNative.sendOwnerSigned(Buffer.from(body.signedTransaction,'base64'),identity);
-      if(transactionId!==operation.transactionId) throw new Error('Native submission identity differs');
-      return c.json({operation:await ownerOperations.confirm(identity)});
+      return c.json({ operation: await ownerOperations.submit(identity, localNative ? bytes => localNative.sendOwnerSigned(bytes, identity) : undefined) });
     } catch {
       store.db.prepare("UPDATE owner_operations SET status='UNCERTAIN',updated_at=? WHERE id=? AND owner=? AND thesis_id=? AND status='SIGNED_REVIEW_ONLY'").run(now(),identity.id,identity.owner,identity.thesisId);
-      return c.json({error:'Local outcome is unresolved. Check the recorded operation before continuing.'},409);
+      return c.json({error:'Transaction outcome is unresolved. Check the recorded operation before continuing.'},409);
     }
   });
   app.post('/api/theses/:id/owner-operations/:operationId/confirm', async c => {

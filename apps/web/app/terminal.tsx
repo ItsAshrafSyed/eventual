@@ -303,13 +303,13 @@ function ConditionEditor({
                   }
                 >
                   <option value="probability">Prediction probability</option>
-                  <option value="mark">Phoenix mark price</option>
+                  <option value="mark">Mark price</option>
                   <option value="index">Prediction index</option>
                 </select>
               </label>
               <label>
                 {condition.kind === "mark"
-                  ? "Verified Phoenix market"
+                  ? "Market"
                   : "Source"}
                 <select name="condition-source"
                   value={condition.key}
@@ -467,7 +467,6 @@ function ConditionEditor({
 }
 function ObservationChart({ observations }: { observations: Observation[] }) {
   const [selected, setSelected] = useState<number | null>(null);
-  const [showTable, setShowTable] = useState(false);
   const ordered = [...observations].sort((a, b) => a.receivedAt - b.receivedAt);
   const data = ordered.filter((o) => o.valid);
   if (data.length < 2)
@@ -525,7 +524,7 @@ function ObservationChart({ observations }: { observations: Observation[] }) {
           <small> {valueLabel}</small>
         </strong>
         <span>
-          {new Date(active.receivedAt).toLocaleTimeString()} · Local receipt
+          {new Date(active.receivedAt).toLocaleTimeString()}
         </span>
       </div>
       <svg
@@ -580,35 +579,7 @@ function ObservationChart({ observations }: { observations: Observation[] }) {
           {new Date(last.receivedAt).toLocaleTimeString()}
         </text>
       </svg>
-      <details onToggle={event => setShowTable(event.currentTarget.open)}>
-        <summary>Observation data</summary>
-        {showTable && <div className="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Local receipt</th>
-                <th>
-                  Value ({first.source === "phoenix" ? "USD micros" : "bps"})
-                </th>
-                <th>Provider time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.map((o, i) => (
-                <tr key={i}>
-                  <td>{new Date(o.receivedAt).toISOString()}</td>
-                  <td>{o.value}</td>
-                  <td>
-                    {o.providerAt
-                      ? new Date(o.providerAt).toISOString()
-                      : "Unavailable"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>}
-      </details>
+
     </div>
   );
 }
@@ -641,7 +612,6 @@ export default function Terminal() {
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
   const [observations, setObservations] = useState<Observation[]>([]);
   const [policyThesis, setPolicyThesis] = useState<SavedThesis | null>(null);
-  const [example, setExample] = useState<{ready:boolean;name:string;description:string;reason:string|null}|null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),5000);return()=>clearTimeout(timer);},[notice]);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -703,7 +673,7 @@ export default function Terminal() {
     if (phoenix.status === "fulfilled")
       { setPhoenixMarkets(phoenix.value.markets);
         const initial = phoenix.value.markets.find((market) => market.symbol === "SOL") ?? phoenix.value.markets[0];
-        if (initial) setSelectedMarket(current => current ?? { marketId: initial.symbol, title: `${initial.symbol} · Phoenix mark price`, status: initial.marketStatus, probabilityBps: null, valid: initial.valid, receivedAt: initial.receivedAt, providerAt: null });
+        if (initial) setSelectedMarket(current => current ?? { marketId: initial.symbol, title: `${initial.symbol} · Mark price`, status: initial.marketStatus, probabilityBps: null, valid: initial.valid, receivedAt: initial.receivedAt, providerAt: null });
       }
     if (s.status === "fulfilled") {
       if(s.value.localNativeSimulation) await registerLocalDemoWallet();
@@ -849,7 +819,7 @@ export default function Terminal() {
     };
   }, [modal, entry, exit, addEnabled, trimEnabled, add, trim]);
 
-  useEffect(()=>{if(!status)return;let cancelled=false;void request<{ready:boolean;name:string;description:string;reason:string|null}>("/example").then(result=>{if(!cancelled)setExample(result);}).catch(()=>{if(!cancelled)setExample({ready:false,name:"BTC downside hedge",description:"Combine a three-market downside index with Bitcoin price confirmation.",reason:"Example data is unavailable. Refresh market feeds."});});return()=>{cancelled=true;};},[Boolean(status),status?.localNativeSimulation]);
+
   function open(kind: typeof modal) {
     setError(null);
     if (kind === "index") {
@@ -1012,7 +982,6 @@ export default function Terminal() {
           </span>
           eventual<span className="brand-period">.</span>
         </a>
-        <div className="workspace-label">PERSONAL WORKSPACE</div>
         <nav aria-label="Main navigation">
           {nav.map((item) => (
             <button
@@ -1036,15 +1005,11 @@ export default function Terminal() {
           >
             <Icon name="Integration" />
             System status
-            <span className="amber-dot" />
           </button>
         </div>
       </aside>
       <div className="main-shell">
         <header className="topbar">
-          <div className="breadcrumb">
-            Workspace <span>/</span> <strong>{view}</strong>
-          </div>
           <div className="topbar-actions">
 
             <button
@@ -1107,7 +1072,7 @@ export default function Terminal() {
             </button>
           </div>
           {status?.localNativeSimulation && <div className="simulation-banner" role="status"><strong>{status.hostedNativeSimulation ? 'NATIVE SIMULATION' : 'LOCAL SIMULATION'}</strong><span>Test USDC · controlled signals · native fills</span>{status.hostedNativeSimulation && <><span>Resets after 15 min without actions or on restart</span><button className="text-button" disabled={busy} onClick={()=>void run(async()=>{await request('/demo/reset',{});window.location.reload();})}>Reset demo</button></>}</div>}
-          {(view === "Overview" || view === "Theses" && theses.length === 0) && <section className="journey-strip"><div><span className="eyebrow">PREDICTIONS → THESIS → POSITION</span><h2>{example?.name ?? "Trade the event behind the move."}</h2><p>{example?.description ?? "Combine prediction odds and Phoenix prices. Authorize once, then let your thesis execute."}</p><ol><li>Build a thesis</li><li>Approve limits</li><li>Fund USDC & delegate</li><li>Arm & observe</li></ol></div><button className="primary-button" disabled={busy || Boolean(owner && !example?.ready)} onClick={()=>{if(!owner){open("wallet");return;}void run(async()=>{const result=await request<{thesis:SavedThesis}>("/example",{});await refresh();setPolicyThesis(result.thesis);setView("Theses");open("policy");});}}>{owner?"Use example thesis":"Connect to start"}</button>{owner && example?.reason && <small>{example.reason}</small>}</section>}
+          {(view === "Overview" || view === "Theses" && theses.length === 0) && <p className="journey-steps">Build a thesis <span aria-hidden="true">→</span> Approve limits <span aria-hidden="true">→</span> Fund USDC & delegate <span aria-hidden="true">→</span> Arm</p>}
           {status?.localNativeSimulation && owner && <div className="demo-controls"><strong>Controlled signals</strong><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"entry"});await refresh();})}>Fire Now · entry signal</button><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"exit"});await refresh();})}>Fire Now · exit signal</button><button className="text-button" onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"stale"});await refresh();})}>Test stale data</button><button className="text-button" onClick={()=>void run(async()=>{for(const wallet of getWallets().get().filter(item=>item.name === demoWalletName)){const feature=wallet.features["standard:disconnect"];if(feature && typeof feature === 'object' && 'disconnect' in feature && typeof feature.disconnect === 'function')await feature.disconnect();}setNotice("Wallet signer disconnected. The authorized server worker continues.");})}>Disconnect signer</button></div>}
           {notice && (
             <div className="notice" role="status">
@@ -1131,11 +1096,11 @@ export default function Terminal() {
               {error}
             </div>
           )}
-          {!status?.localNativeSimulation && <div className="safety-banner">
+          {status && !status.executionEnabled && !status.localNativeSimulation && <div className="safety-banner">
             <Icon name="shield" size={18} />
             <div>
-              <strong>{status?.localNativeSimulation ? "Local native execution only." : "Live execution disabled."}</strong>
-              <span>{status?.localNativeSimulation ? " Test USDC, no mainnet funds." : " Drafts and signals only."}</span>
+              <strong>{status?.localNativeSimulation ? "Local native execution only." : "Execution unavailable."}</strong>
+              <span>{status?.localNativeSimulation ? " Test USDC, no mainnet funds." : " Server configuration required."}</span>
             </div>
             <button onClick={() => setView("Integration")}>View checks</button>
           </div>}
@@ -1145,16 +1110,16 @@ export default function Terminal() {
                 <section className="main-panel">
                   <div className="section-heading">
                     <div>
-                      <span className="section-kicker">{status?.localNativeSimulation ? "SIMULATION OBSERVATIONS" : "LIVE OBSERVATIONS"}</span>
-                      <h2>{selectedMarket ? marketLabel(selectedMarket) : "Phoenix marks"}</h2>
+                      <span className="section-kicker">{status?.localNativeSimulation ? "SIMULATED PRICES" : "PRICES"}</span>
+                      <h2>{selectedMarket ? marketLabel(selectedMarket) : "Mark prices"}</h2>
                     </div>
-                    <span className="outline-badge">READ ONLY</span>
+
                   </div>
                   <div className="price-ticker compact-ticker">
                     {phoenixMarkets.filter(m => ["SOL", "BTC", "ETH"].includes(m.symbol)).map(m => (
                       <button key={m.symbol} aria-pressed={selectedMarket?.marketId === m.symbol} onClick={() => {
                         setObservations([]);
-                        setSelectedMarket({ marketId: m.symbol, title: `${m.symbol} · Phoenix mark price`, status: m.marketStatus, probabilityBps: null, valid: m.valid, receivedAt: m.receivedAt, providerAt: null });
+                        setSelectedMarket({ marketId: m.symbol, title: `${m.symbol} · Mark price`, status: m.marketStatus, probabilityBps: null, valid: m.valid, receivedAt: m.receivedAt, providerAt: null });
                       }}>
                         <span>{m.symbol}<small>PERP</small></span>
                         <strong>{m.markPriceUsdMicros ? `$${units(m.markPriceUsdMicros, 1000000)}` : "—"}</strong>
@@ -1165,19 +1130,16 @@ export default function Terminal() {
                   <ObservationChart key={selectedMarket?.marketId} observations={observations} />
                 </section>
                 <section className="signal-panel">
-                  <span className="section-kicker">WORKSPACE STATUS</span>
                   <h2>Signals & theses</h2>
-                  <div className="feed-row"><span>Jupiter predictions</span><strong>{freshMarkets.length ? `${freshMarkets.length} fresh` : loading ? "Connecting" : "Awaiting data"}</strong></div>
-                  <div className="feed-row"><span>Phoenix marks</span><strong>{phoenixMarkets.some(freshPhoenix) ? "Connected" : "Awaiting data"}</strong></div>
+                  <div className="feed-row"><span>Predictions</span><strong>{freshMarkets.length ? `${freshMarkets.length} fresh` : loading ? "Connecting" : "Awaiting data"}</strong></div>
+                  <div className="feed-row"><span>Prices</span><strong>{phoenixMarkets.some(freshPhoenix) ? "Connected" : "Awaiting data"}</strong></div>
                   <div className="feed-row"><span>Saved theses</span><strong>{owner ? theses.length : "Wallet required"}</strong></div>
-                  <p className="feed-note">Freshness · Phoenix 10s / predictions 20s</p>
                   <button className="text-button" onClick={() => setView("Integration")}>System status →</button>
                 </section>
               </div>
               <section className="market-section">
                 <div className="section-heading">
                   <div>
-                    <span className="section-kicker">THE SIGNAL DESK</span>
                     <h2>Prediction markets</h2>
                   </div>
                   <button
@@ -1341,7 +1303,7 @@ export default function Terminal() {
                           Review policy
                         </button>
                         <button className="secondary-button" onClick={() => { setPolicyThesis(t); open("owner-operations"); }}>USDC & owner setup</button>
-                        {status?.localNativeSimulation && ["DRAFT","PAUSED"].includes(t.state) && <button className="primary-button" disabled={busy} onClick={()=>void run(async()=>{await request(`/theses/${t.id}/arm`,{});await refresh();})}>Arm simulation</button>}
+                        {status?.executionEnabled && ["DRAFT","PAUSED"].includes(t.state) && <button className="primary-button" disabled={busy} onClick={()=>void run(async()=>{await request(`/theses/${t.id}/arm`,{});await refresh();})}>{status?.localNativeSimulation ? "Arm simulation" : "Arm thesis"}</button>}
                         <button
                           className="text-button"
                           onClick={() => setView("Integration")}
@@ -1486,7 +1448,7 @@ export default function Terminal() {
                           setObservations([]);
                           setSelectedMarket({
                             marketId: m.symbol,
-                            title: `${m.symbol} · Phoenix mark price`,
+                            title: `${m.symbol} · Mark price`,
                             status: m.marketStatus,
                             probabilityBps: null,
                             valid: m.valid,
@@ -1521,7 +1483,7 @@ export default function Terminal() {
                   </p>
                 )}
                 <p className="fine-print">
-                  {phoenixMarkets.length} markets · Local receipt time
+                  {phoenixMarkets.length} markets
                 </p>
               </section>
               {selectedMarket && (
@@ -1533,9 +1495,7 @@ export default function Terminal() {
                       </span>
                       <h2>{marketLabel(selectedMarket)}</h2>
                     </div>
-                    <span className="outline-badge">
-                      READ ONLY
-                    </span>
+
                   </div>
                   <ObservationChart key={selectedMarket.marketId} observations={observations} />
                 </section>
@@ -1634,7 +1594,7 @@ export default function Terminal() {
                 <div className="section-heading">
                   <h2>Connections & execution</h2>
                   <span className="outline-badge amber-text">
-                    {status?.localNativeSimulation ? "SIMULATION" : "MAINNET DISABLED"}
+                    {status?.localNativeSimulation ? "SIMULATION" : status?.executionEnabled ? "MAINNET" : "UNAVAILABLE"}
                   </span>
                 </div>
                 <div className="checks">
@@ -1670,22 +1630,11 @@ export default function Terminal() {
                 </div>
               </section>
               <AccountInspection key={owner ?? "guest"} authenticated={Boolean(owner)} configured={Boolean(status?.rpcConfigured)} inspect={input => request("/phoenix/account-inspection", input)} />
-              <section className="trust-section">
-                <Icon name="shield" size={28} />
-                <div>
-                  <h2>A clear trust boundary.</h2>
-                  <p>
-                    Limits are enforced by Eventual. Phoenix grants broader native authority.
-                  </p>
-                  <p>
-                    Revocation stops execution and may leave an open position unmanaged.
-                  </p>
-                </div>
-              </section>
+
               <section className="simulation-panel">
                 <div>
                   <span className="section-kicker">
-                    ISOLATED CONDITION SANDBOX
+                    CONDITION TESTER
                   </span>
                   <h2>Inspect a condition.</h2>
                   <p>
@@ -1769,15 +1718,6 @@ export default function Terminal() {
       >
         <div className="dialog-header">
           <div>
-            <span className="section-kicker">
-              {(modal === "policy" || modal === "owner-operations")
-                ? "OWNER AUTHORIZATION"
-                : modal === "wallet"
-                  ? "YOUR WORKSPACE"
-                  : modal === "index"
-                    ? "CUSTOM PREDICTION INDEX"
-                    : "THE THESIS BUILDER"}
-            </span>
             <h2 id="dialog-title">
               {modal === "owner-operations" ? "USDC & owner setup" : modal === "policy"
                 ? "Execution policy"
@@ -1874,13 +1814,13 @@ export default function Terminal() {
               </label>
               <div className="form-grid">
                 <label>
-                  Phoenix market
+                  Market
                   <select name="thesis-market"
                     value={market}
                     onChange={(e) => setMarket(e.target.value)}
                     required
                   >
-                    <option value="">Select a Phoenix market</option>
+                    <option value="">Select market</option>
                     {phoenixMarkets.map((m) => (
                       <option value={m.symbol} key={m.symbol}>
                         {m.symbol} · {m.name}
@@ -1901,9 +1841,6 @@ export default function Terminal() {
                   </select>
                 </label>
               </div>
-              <p className="fine-print">
-                Drafts do not move funds.
-              </p>
               <ConditionEditor
                 label="Entry condition"
                 group={entry}
@@ -1961,15 +1898,9 @@ export default function Terminal() {
                   Notional is exposure. Collateral secures it.
                 </p>
               </fieldset>
-              <div className="builder-warning">
-                <Icon name="shield" />
-                <p>
-                  Review and authorize the saved draft before arming.
-                </p>
-              </div>
             </div>
             <div className="dialog-footer">
-              <span>Inactive draft · No funds moved</span>
+              <span>Authorize before arming.</span>
               <button className="primary-button" disabled={busy}>
                 {busy ? "Saving…" : "Save thesis draft"}
               </button>

@@ -1,7 +1,7 @@
 import * as decoder from './phoenix-events.ts';
 import { createSolanaRpcFromTransport } from '@solana/kit';
 import { describe, expect, it, vi } from 'vitest';
-import { createReadOnlyExecutionPort, ExecutionWorker, projectedNativeExposure } from './execution-worker.ts';
+import { createMainnetExecutionPort, ExecutionWorker, projectedNativeExposure } from './execution-worker.ts';
 import { Store } from './store.ts';
 
 const masterKey = Buffer.alloc(32,1).toString('base64');
@@ -9,7 +9,7 @@ describe('production execution remains disabled', () => {
   it('cannot submit or arm, even with a valid key and RPC transport', async () => {
     let calls=0;
     const rpc=createSolanaRpcFromTransport(async () => { calls++; throw new Error('Unexpected RPC call'); });
-    const port=createReadOnlyExecutionPort(rpc,async()=> { throw new Error('Unexpected account read'); });
+    const port=createMainnetExecutionPort(rpc,async()=> { throw new Error('Unexpected account read'); });
     await expect(port.sendExact(Buffer.alloc(1))).rejects.toThrow('Mainnet execution is disabled');
     const store=new Store({path:':memory:',mode:'live'});
     try {
@@ -30,7 +30,7 @@ import { base58 } from '@scure/base';
 import { getPhoenixSplineCollectionAddress, PHOENIX_PROGRAM_ADDRESS, PHOENIX_LOG_AUTHORITY_ADDRESS, PHOENIX_GLOBAL_CONFIGURATION_ADDRESS } from '@ellipsis-labs/rise';
 import type { ResolvedPlaceOrderContext } from '@ellipsis-labs/rise';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
-import { policyAuthorization } from './security.ts';
+import { encryptDelegate, policyAuthorization } from './security.ts';
 import type { ExecutionEvidence, NativeExecutionPort } from './execution-worker.ts';
 import type { ThesisDefinition, ThesisState } from '../../../packages/core/src/index.ts';
 
@@ -39,7 +39,7 @@ async function monitorFixture(mode: Store['mode'], state: ThesisState = 'POSITIO
   const ownerKey = await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32,17));
   const owner = await getAddressFromPublicKey(ownerKey.publicKey);
   const sampleAddress = (n:number) => address(base58.encode(new Uint8Array(32).fill(n)));
-  const delegate = sampleAddress(18), pair = await derivePhoenixThesisAccounts({owner,pdaIndex:1});
+  const delegate = await getAddressFromPublicKey((await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32,18))).publicKey), pair = await derivePhoenixThesisAccounts({owner,pdaIndex:1});
   const market = sampleAddress(19) as ResolvedPlaceOrderContext['market']['marketAddress'];
   const definition: ThesisDefinition = {name:'Position monitor',market:'BTC',direction:'long',collateralUsdMicros:'1000000000',notionalUsdMicros:'100000000',leverageBps:10000,indexVersions:[],entry:{operator:'AND',conditions:[{kind:'mark',key:'BTC',measure:'level',operator:'gte',threshold:'1000'}]},exit:{operator:'AND',conditions:[{kind:'mark',key:'BTC',measure:'level',operator:'lte',threshold:'1'}]}};
   const now=1_900_000_000_000;
@@ -57,7 +57,7 @@ async function monitorFixture(mode: Store['mode'], state: ThesisState = 'POSITIO
   const f={evidence,reads:0,signingCalls:0};
   const unexpected=async()=>{f.signingCalls++;throw new Error('Unexpected order or receipt call');};
   const port:NativeExecutionPort={scope:mode==='live'?'read-only':'local-native-simulation',inspect:async()=>{f.reads++;return f.evidence;},latestBlockhash:unexpected,simulateExact:unexpected,sendExact:unexpected,finalizedTransaction:unexpected};
-  return {store,owner,thesis,worker:new ExecutionWorker(store,port,mode==='live'?undefined:masterKey,()=>now),f,now,position:()=>store.listTheses(owner)[0],check:()=>store.db.prepare('SELECT verified_at,last_position_slot FROM accounts WHERE thesis_id=?').get(thesis.id),noOrders:()=>{expect(f.signingCalls).toBe(0);expect(store.db.prepare('SELECT count(*) AS count FROM attempts').get()).toEqual({count:0});expect(store.db.prepare('SELECT count(*) AS count FROM fills').get()).toEqual({count:0});}};
+  return {store,owner,thesis,port,worker:new ExecutionWorker(store,port,mode==='live'?undefined:masterKey,()=>now),f,now,position:()=>store.listTheses(owner)[0],check:()=>store.db.prepare('SELECT verified_at,last_position_slot FROM accounts WHERE thesis_id=?').get(thesis.id),noOrders:()=>{expect(f.signingCalls).toBe(0);expect(store.db.prepare('SELECT count(*) AS count FROM attempts').get()).toEqual({count:0});expect(store.db.prepare('SELECT count(*) AS count FROM fills').get()).toEqual({count:0});}};
 }
 
 describe('continuous native position monitoring without a firing rule',()=>{
@@ -137,4 +137,43 @@ it('continues native position monitoring while paused without executing rules',a
   expect(t.position()).toMatchObject({state:'REQUIRES_ATTENTION',actualPositionLots:'4'});
   t.noOrders();
  }finally{t.store.close();}
+});
+
+
+it.each(['ready','paused','stale'] as const)('rechecks %s evidence after transport verification on an advancing finalized bank', async scenario => {
+  const t = await monitorFixture('live', 'ARMED');
+  try {
+    const reservation = t.store.getAccountReservation({ owner: t.owner, thesisId: t.thesis.id });
+    if (!reservation) throw new Error('Missing reservation');
+    t.store.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES(?,?)').run(t.thesis.id, encryptDelegate({ ...reservation, secret: Buffer.alloc(32,18), masterKey }));
+    t.store.addObservation({source:'phoenix',key:'BTC',value:'1000000000',receivedAt:t.now,providerAt:null,valid:true});
+    const initial = { ...t.f.evidence, delegateFeeLamports: '1000000', margin: { kind: 'available' as const, slot: 10n, receivedAt: t.now, effectiveCollateralQuoteLots: '1000000000', healthy: true }, nativeMark: { kind: 'available' as const, priceTicks: '1', slot: 10n, receivedAt: t.now } };
+    let reads = 0, broadcasts = 0, currentNow = t.now;
+    const send = vi.fn(async (_bytes: Uint8Array, beforeSend?: () => void) => {
+      if (scenario === 'paused') t.store.db.prepare('UPDATE accounts SET owner_execution_paused=1 WHERE thesis_id=?').run(t.thesis.id);
+      if (scenario === 'stale') currentNow += 10001;
+      beforeSend?.();
+      broadcasts++;
+      const row = t.store.db.prepare('SELECT transaction_id,status,signed_bytes FROM attempts').get();
+      expect(row?.status).toBe('PREPARED'); expect(row?.signed_bytes).toBeInstanceOf(Uint8Array);
+      return String(row?.transaction_id);
+    });
+    const port: NativeExecutionPort = { ...t.port, scope: 'mainnet',
+      inspect: async () => ++reads === 1 ? initial : { ...initial, slot: 12n, margin: { ...initial.margin, slot: 12n }, nativeMark: { ...initial.nativeMark, slot: 12n } },
+      latestBlockhash: async () => ({ blockhash: (await import('@solana/kit')).blockhash(t.owner), lastValidBlockHeight: 200n }),
+      simulateExact: async () => ({ accepted: true, slot: 11n }), sendExact: send,
+    };
+    const worker = new ExecutionWorker(t.store, port, masterKey, () => currentNow);
+    if (scenario !== 'ready') {
+      expect(await worker.tick(t.thesis.id)).toMatchObject({kind:'blocked'});
+      expect(broadcasts).toBe(0);
+      expect(t.store.db.prepare('SELECT count(*) AS count FROM attempts').get()).toEqual({count:0});
+      return;
+    }
+    expect(await worker.tick(t.thesis.id)).toMatchObject({kind:'submitted'});
+    expect(send).toHaveBeenCalledOnce();
+    expect(t.store.db.prepare('SELECT status FROM attempts').get()).toEqual({status:'SUBMITTED'});
+    expect(await worker.tick(t.thesis.id)).toMatchObject({kind:'blocked'});
+    expect(send).toHaveBeenCalledOnce();
+  } finally { t.store.close(); }
 });

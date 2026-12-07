@@ -14,7 +14,7 @@ pnpm demo:prepare
 pnpm demo
 ```
 
-Open **http://localhost:3000**. Select **Eventual demo wallet**, then **Use example thesis**. Review and sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Activity** explains each trigger and shows actual native fills.
+Open **http://localhost:3000**. Select **Eventual demo wallet**, then build an index and thesis. The BTC downside hedge example is available through `POST /api/example` for scripted demos. Review and sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Activity** explains each trigger and shows actual native fills.
 
 The demo runs the actual Phoenix, Ember and Hawkeye programs in LiteSVM. Its USDC and prediction signals are simulated. Its transaction identities have no public-chain explorer links. The browser creates a disposable signing key; Eventual never receives that private key. Keep the tab open through the journey. A reload creates a new disposable wallet. Each demo server launch creates a separate temporary database and native VM.
 
@@ -38,7 +38,9 @@ pnpm dev
 
 Set `JUPITER_API_KEY`, and optionally `HELIUS_API_KEY` or an explicit `SOLANA_RPC_URL`. Set `DELEGATE_MASTER_KEY` to 32 random bytes encoded as base64 for encrypted account reservations. Keep keys server-side. Never supply an owner private key or recovery phrase.
 
-**Mainnet arming, transaction signing and submission are disabled.** Real-data mode supports discovery, charts, builders, wallet authentication, signed policies, account checks and unsigned owner-operation review. It does not move real funds. There is no environment flag that enables real-money trading.
+**Mainnet execution is enabled when RPC and the delegate encryption key are configured.** Authenticate your wallet, build and sign an immutable policy, register the funding account, deposit USDC, create the delegated pair and fund its signer with SOL for network fees. Each setup transaction needs wallet approval. Arm the thesis to authorize autonomous execution within the signed policy. The worker verifies native authority, fresh data, margin, limits and price protection before each order. Missing configuration keeps execution unavailable.
+
+The native programs are pinned to independently checked artifacts. An upgrade blocks execution until revalidated. Local native execution is verified; an Eventual mainnet entry/exit has **not** been tested. The owner will conduct that real-money test. No mainnet transaction was submitted during implementation.
 
 ## Architecture and trust
 

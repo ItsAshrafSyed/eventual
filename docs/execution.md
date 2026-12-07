@@ -1,12 +1,12 @@
 # Execution reference
 
-`ExecutionWorker` connects cached conditions, immutable format-3 policies, native account evidence, protected order construction and durable receipts. Mainnet arming and submission remain disabled. The local native runtime demonstrates the complete execution path.
+`ExecutionWorker` connects cached conditions, immutable format-3 policies, native account evidence, protected order construction and durable receipts. Mainnet arming and submission use the same verified execution pipeline when RPC and a valid delegate encryption key are configured. The local native runtime demonstrates the complete execution path.
 
 ## Owner setup
 
 `AccountProvisioner` reserves an unused namespace from 1 through 100 and encrypts a separate delegate. The funding account is the owner's PDA0/subaccount0. Each thesis gets a new parent at subaccount0 and child at subaccount1 in its reserved namespace. Setup registers and configures both, synchronizes the child and transfers the approved collateral. Both accounts require native delegation and revocation.
 
-`OwnerOperations` accepts a discriminated request for registration, USDC deposit, paired setup, immediate USDC withdrawal or dual revocation. It derives addresses server-side, prepares owner-only instructions, simulates them and stores the reviewed bytes. A wallet-returned signature must match the exact message and authenticated owner. Confirmations require actual receipts and expected native effects. Prepared, signed and uncertain owner operations retain durable locks.
+`OwnerOperations` accepts a discriminated request for registration, USDC deposit, paired setup, immediate USDC withdrawal, separate delegate SOL fee funding or dual revocation. It derives addresses server-side, prepares owner-only instructions, simulates them and stores the reviewed bytes. A wallet-returned signature must match the exact message and authenticated owner. Confirmations require actual receipts and expected native effects. Prepared, signed and uncertain owner operations retain durable locks. Mainnet submission claims the signed operation as uncertain before network I/O. Repeated requests and restarts reconcile it without resubmitting. Wallet-approved SOL funding is separate from USDC collateral and confirms the exact finalized delegate balance increase. Arming requires sufficient delegate fee balance.
 
 Revocation pauses backend use before native planning. It remains available despite uncertain trade outcomes or configuration drift. It does not delete uncertainty records or claim that authority already cleared. An old prepared grant cannot bypass the pause.
 
@@ -23,7 +23,7 @@ USDC withdrawals use the verified fee-bearing native instruction. Review disting
 7. Build an SDK IOC market order with a price limit. Reductions carry native ReduceOnly.
 8. Recheck authority, sign only with the delegate and simulate the exact signed bytes.
 9. Reinspect state and revalidate the same instruction before atomically claiming the rule and persisting bytes, identity and blockhash validity.
-10. Submit only through the explicitly bound local-native port. Production submission throws.
+10. Submit the exact persisted bytes through the mode-bound port. Mainnet verifies genesis and pinned deployed programs, runs RPC preflight and disables RPC resubmission retries. A returned signature is not confirmation.
 11. Reconcile finalized transaction metadata, actual fills and subsequent native position evidence.
 
 Entry, add and trim are one-shot rules. Exits activate only after a confirmed entry fill. Partial entry accepts the fill without chasing the remainder. Partial exit permits at most three reconciled reduction attempts with proven progress, or requires attention. Completed theses cannot rearm.

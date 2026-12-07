@@ -358,3 +358,22 @@ Native authority is therefore broader than an order-only grant. Eventual's signe
 
 
 Application validation after these changes passed 301 tests in 24 files, strict TypeScript, ESLint and the production frontend build. Both native authority runners passed separately. An additional standalone static check of the extracted SDK test suite reports a pre-existing `AccountRole`/signer typing error in its `tests/test-harness/localnet.ts:968`; that upstream harness was not changed or suppressed. After resolving source/installed nominal-brand identity in the temporary check configuration, the new swap probe itself has no reported type errors. The application's normal typecheck does not compile the external SDK test harness.
+
+
+## Mainnet activation implementation · December 7
+
+This section supersedes earlier statements that mainnet arming, wallet signing and submission are disabled. It does not claim live trading verification.
+
+The production worker and owner-operation paths are connected. With a configured RPC and valid delegate master key, users can sign reviewed owner setup/funding/delegation/revocation transactions, authorize an immutable format-3 policy and arm autonomous entry, exit, add and trim rules. Owner transaction bytes and identity are durable before a one-time submission claim. Uncertain transactions are reconciled without replacement or resubmission. SOL network fees are funded through a separately reviewed owner transfer; USDC remains the only collateral.
+
+Mainnet RPC submission uses the installed Kit 8.4.0 `sendTransaction` API, exact signed bytes, preflight and zero RPC retries. Genesis and Phoenix/Ember/Hawkeye program identities are checked. Full artifacts are hashed initially; each subsequent check verifies the native loader pointer and pinned deployment slot. A changed program blocks execution. Program upgrades can still occur between checking and execution; this is an RPC/backend control, not an on-chain policy bound.
+
+An independent read-only program check at `2026-12-07T11:13:25.471Z` matched all three pinned hashes. Phoenix was read at slot 478565678 (deployment 476706611), Ember at 478565683 (deployment 395020704), Hawkeye at 478565685 (deployment 466314629). This retrieved public program data and submitted zero transactions. It establishes current artifact identity only.
+
+The worker now accepts a later finalized account bank after signed simulation when position, market, authority, margin, fresh conditions, policy and the exact signed instruction still pass revalidation. The former upper-slot comparison would otherwise prevent execution on an advancing production chain.
+
+Validation commands are `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build` and `node probes/run-local-demo.mjs --smoke`. Unit coverage exercises mainnet transport parameters and rejection gates, advancing-bank execution, exactly-once owner claims, restart/timeout uncertainty, exact finalized SOL credit and immediate backend revocation pause even when native artifact validation fails. Native end-to-end verification remains local LiteSVM with controlled capital and signals. No owner mainnet account was created, funded, delegated or traded during this change. Mainnet entry/exit and authenticated browser-wallet transactions remain for the owner's live test.
+
+The final local check completed 313 tests in 25 files, strict server/frontend TypeScript, lint, a production Next.js build and the actual native smoke journey including owner SOL funding. No tests submitted public-chain transactions. Browser visual verification is a separate local check.
+
+The cleaned terminal was inspected in local Chrome at desktop width and a 390px mobile viewport. Wallet authentication with the disposable simulation wallet succeeded; builder layout and Escape dismissal worked. Redundant breadcrumbs, workspace labels, preset promotion, raw observation tables and repeated draft warnings were removed. This visual check used isolated simulation storage and submitted no mainnet transactions.

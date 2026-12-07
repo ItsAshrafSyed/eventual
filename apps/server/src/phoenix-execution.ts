@@ -1,13 +1,15 @@
+import { address } from '@solana/kit';
 import { phoenixAuthoritySchema, derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
-import { createReadOnlyExecutionPort } from './execution-worker.ts';
+import { createMainnetExecutionPort } from './execution-worker.ts';
 import type { NativeExecutionPort } from './execution-worker.ts';
 import { createVerifiedSolanaRpc, requireNativeExposureEvidence } from './phoenix-account.ts';
 import type { PhoenixAccountReader } from './phoenix-account.ts';
 import type { PhoenixOwnerReader } from './phoenix-owner-reader.ts';
 
-export function productionExecutionPort(reader: PhoenixAccountReader, ownerReader: PhoenixOwnerReader, rpcUrl: string): NativeExecutionPort {
+export function productionExecutionPort(reader: PhoenixAccountReader, ownerReader: PhoenixOwnerReader, rpcUrl: string, enabled = false, verifyPrograms?: () => Promise<void>): NativeExecutionPort {
+  const rpc = createVerifiedSolanaRpc(rpcUrl);
   const assets = new Map<string, number>();
-  return createReadOnlyExecutionPort(createVerifiedSolanaRpc(rpcUrl), async (reservation, symbol) => {
+  return createMainnetExecutionPort(rpc, async (reservation, symbol) => {
     const identity = { owner: reservation.owner, account: reservation.account, delegate: reservation.delegatePublicKey };
     const knownAsset = assets.get(symbol);
     let observation = await reader.snapshot({ ...identity, ...(knownAsset === undefined ? {} : { assetId: knownAsset }) });
@@ -32,6 +34,7 @@ export function productionExecutionPort(reader: PhoenixAccountReader, ownerReade
     } catch { /* Reductions do not depend on available margin; increases fail the explicit margin gate. */ }
     const hasOrders = (state: typeof snapshot.child) => state.positions.some(item => item.restingOrders && (item.restingOrders.askOrdersHead !== null || item.restingOrders.bidOrdersHead !== null)) || Boolean(state.numMarketsWithSplines || state.occupiedConditionalOrderIndices.length);
     return {
+      delegateFeeLamports: (await rpc.getBalance(address(reservation.delegatePublicKey), { commitment: 'finalized', minContextSlot: BigInt(snapshot.slot) }).send({ abortSignal: AbortSignal.timeout(10000) })).value.toString(),
       account: observation.account, owner: observation.owner, delegate: observation.positionAuthority, parentAccount: reservation.parentAccount,
       slot: BigInt(snapshot.slot), receivedAt: snapshot.receivedAt, configurationVerified: observation.configurationVerified,
       market: { symbol, assetId: market.assetId, tickSize: market.tickSize, baseLotsDecimals: market.baseLotsDecimals },
@@ -42,5 +45,5 @@ export function productionExecutionPort(reader: PhoenixAccountReader, ownerReade
       nativeMark: asset?.kind === 'available' && asset.totals.baseLots === (position?.baseLots ?? '0') ? { kind: 'available', priceTicks: asset.totals.markPriceTicks, slot: BigInt(asset.slot), receivedAt: asset.receivedAt } : { kind: 'unavailable', reason: 'Native mark and position evidence unavailable' },
       margin: verifiedMargin && margin.kind === 'available' ? { kind: 'available', slot: BigInt(margin.slot), receivedAt: margin.receivedAt, effectiveCollateralQuoteLots: margin.totals.effectiveCollateralQuoteLots, healthy: true } : { kind: 'unavailable', reason: 'Native USDC margin verification failed' },
     };
-  });
+  }, enabled, verifyPrograms);
 }

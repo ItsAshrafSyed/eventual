@@ -42,7 +42,7 @@ export function AccountInspection({ authenticated, configured, inspect }: {
     <section className="account-inspection workspace-section">
       <div className="section-heading">
         <h2>Account checks</h2>
-        <span className="outline-badge">READ ONLY</span>
+
       </div>
       <form onSubmit={async event => {
         event.preventDefault(); setBusy(true); setError(null); setResult(null);
@@ -63,9 +63,9 @@ export function AccountInspection({ authenticated, configured, inspect }: {
       {result && <div aria-live="polite">
         <div className="inspection-checks">{Object.entries(result.checks).map(([key, value]) => <div key={key}><span>{labels[key as keyof Inspection['checks']]}</span><strong className={configurationFresh && value === true ? "lime-text" : "amber-text"}>{!configurationFresh ? "Stale · refresh" : value === null ? "Not checked" : value ? "Verified" : "Blocked"}</strong></div>)}</div>
         {result.parentAccount && <details className="delegation-scope"><summary>Required setup scope · two accounts</summary><dl><dt>Parent</dt><dd>{result.parentAccount}</dd><dt>Child</dt><dd>{result.account}</dd></dl><p className="fine-print">When delegated, the signer can also trade the 32-position parent. Revocation must clear both accounts.</p></details>}
-        <p className="fine-print">Finalized slot {result.slot} · {new Date(result.receivedAt).toLocaleTimeString()} local receipt · Execution disabled</p>
+        <p className="fine-print">Finalized slot {result.slot} · {new Date(result.receivedAt).toLocaleTimeString()}</p>
         {snapshot && <div className="trader-snapshot">
-          <div className="section-heading"><h3>Native account state</h3><span className="outline-badge">{configurationFresh ? "FINALIZED" : "STALE · REFRESH"}</span></div>
+          <div className="section-heading"><h3>Account state</h3><span className="outline-badge">{configurationFresh ? "FINALIZED" : "STALE · REFRESH"}</span></div>
           {accounts.map((native, index) => <div key={native.account} className="native-account-state">
             <div className="section-heading"><h4>{index === 0 ? "Trading account" : "Parent account"}</h4></div>
             <div className="inspection-checks">
@@ -73,7 +73,7 @@ export function AccountInspection({ authenticated, configured, inspect }: {
               <div><span>Initial margin</span><strong>{native.nativeMargin.kind === "available" ? `$${thresholdInput(native.nativeMargin.totals.initialMarginQuoteLots, 6)}` : "Unavailable"}</strong></div>
               <div><span>Effective collateral</span><strong>{native.nativeMargin.kind === "available" ? `$${thresholdInput(native.nativeMargin.totals.effectiveCollateralQuoteLots, 6)}` : "Unavailable"}</strong></div>
             </div>
-            {native.positions.length ? <div className="table-scroll"><table><caption className="sr-only">Finalized {index === 0 ? "trading account" : "parent"} positions in native Phoenix lots</caption><thead><tr><th>Market</th><th>Signed base lots</th><th>Position sequence</th></tr></thead><tbody>{native.positions.map(position => <tr key={position.assetId}><td>{position.symbol}</td><td>{position.baseLots}</td><td>{position.positionSequenceNumber}</td></tr>)}</tbody></table></div> : <p className="fine-print">No perp positions.</p>}
+            {native.positions.length ? <div className="table-scroll"><table><caption className="sr-only">Finalized {index === 0 ? "trading account" : "parent"} positions in native Phoenix lots</caption><thead><tr><th>Market</th><th>Signed base lots</th></tr></thead><tbody>{native.positions.map(position => <tr key={position.assetId}><td>{position.symbol}</td><td>{position.baseLots}</td></tr>)}</tbody></table></div> : <p className="fine-print">No perp positions.</p>}
             {(native.spotCollaterals.length > 0 || native.lockedDeposit) && <p className="fine-print amber-text">Additional collateral or locks present. Margin verification required.</p>}
             {native.nativeMargin.kind === "available" && <p className="fine-print">Margin view · finalized slot {native.nativeMargin.slot} · {now >= native.nativeMargin.receivedAt && now - native.nativeMargin.receivedAt <= freshnessMs.phoenix ? "Fresh" : "Stale · refresh"}</p>}
           </div>)}

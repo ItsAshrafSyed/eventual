@@ -126,7 +126,8 @@ test('Eventual autonomous disposable native entry, add, trim, exit and restart',
       if (result instanceof FailedTransactionMetadata) throw new Error(`Exact native order rejected: ${result.meta().logs().join('\n')}`);
       return { slot, accepted: true };
     },
-    async sendExact(bytes) {
+    async sendExact(bytes, beforeSend) {
+      beforeSend?.();
       const tx = getTransactionDecoder().decode(bytes), id = getSignatureFromTransaction(tx);
       expect(Object.keys(tx.signatures)).toEqual([delegate.pubkey]);
       const persisted = store.db.prepare('SELECT status,signed_bytes,expected_position_lots FROM attempts WHERE transaction_id=?').get(id);

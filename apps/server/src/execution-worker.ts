@@ -17,9 +17,11 @@ import { decodeFinalizedOrder, nativeMarketSchema } from './phoenix-events.ts';
 import type { NativeMarket } from './phoenix-events.ts';
 import { buildProtectedPhoenixOrder } from './phoenix-orders.ts';
 import { decryptDelegate, hash, validDelegateMasterKey } from './security.ts';
+import { createMainnetProgramVerifier } from './mainnet-programs.ts';
 import type { Store } from './store.ts';
 
 export type ExecutionEvidence = {
+  delegateFeeLamports?: string;
   account: string; owner: string; delegate: string; parentAccount: string;
   slot: bigint; receivedAt: number; configurationVerified: boolean;
   market: NativeMarket; context: ResolvedPlaceOrderContext;
@@ -28,25 +30,30 @@ export type ExecutionEvidence = {
   margin: { kind: 'available'; slot: bigint; receivedAt: number; effectiveCollateralQuoteLots: string; healthy: boolean } | { kind: 'unavailable'; reason: string };
 };
 export type NativeExecutionPort = {
-  scope: 'read-only' | 'local-native-simulation';
+  scope: 'read-only' | 'mainnet' | 'local-native-simulation';
   inspect(reservation: AccountReservation, market: string): Promise<ExecutionEvidence>;
   latestBlockhash(): Promise<{ blockhash: Blockhash; lastValidBlockHeight: bigint }>;
   simulateExact(bytes: Uint8Array, minSlot: bigint): Promise<{ slot: bigint; accepted: boolean }>;
-  sendExact(bytes: Uint8Array): Promise<string>;
+  sendExact(bytes: Uint8Array, beforeSend?: () => void): Promise<string>;
   finalizedTransaction(transactionId: string): Promise<unknown>;
 };
 
-type Rpc = Pick<ReturnType<typeof createSolanaRpcFromTransport>, 'getTransaction' | 'getLatestBlockhash' | 'simulateTransaction' | 'getGenesisHash'>;
-export function createReadOnlyExecutionPort(rpc: Rpc, inspect: NativeExecutionPort['inspect']): NativeExecutionPort {
+type Rpc = Pick<ReturnType<typeof createSolanaRpcFromTransport>, 'getTransaction' | 'getLatestBlockhash' | 'simulateTransaction' | 'getGenesisHash' | 'sendTransaction' | 'getMultipleAccounts'>;
+export function createMainnetExecutionPort(rpc: Rpc, inspect: NativeExecutionPort['inspect'], enabled = false, verifyPrograms = createMainnetProgramVerifier(rpc)): NativeExecutionPort {
   const verifyMainnet = async () => { if (await rpc.getGenesisHash().send({ abortSignal: AbortSignal.timeout(10000) }) !== '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d') throw new Error('RPC is not Solana mainnet'); };
   return {
-    scope: 'read-only', async inspect(reservation, market) { await verifyMainnet(); return inspect(reservation, market); },
+    scope: enabled ? 'mainnet' : 'read-only', async inspect(reservation, market) { await verifyMainnet(); if (enabled) await verifyPrograms(); return inspect(reservation, market); },
     latestBlockhash: async () => (await rpc.getLatestBlockhash({ commitment: 'finalized' }).send({ abortSignal: AbortSignal.timeout(10000) })).value,
     simulateExact: async (bytes, minSlot) => {
       const result = await rpc.simulateTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', commitment: 'finalized', sigVerify: true, replaceRecentBlockhash: false, minContextSlot: minSlot }).send({ abortSignal: AbortSignal.timeout(10000) });
       return { slot: result.context.slot, accepted: result.value.err === null };
     },
-    async sendExact() { throw new Error('Mainnet execution is disabled'); },
+    async sendExact(bytes, beforeSend) {
+      if (!enabled) throw new Error('Mainnet execution is disabled');
+      await verifyMainnet(); await verifyPrograms();
+      beforeSend?.();
+      return rpc.sendTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', skipPreflight: false, preflightCommitment: 'finalized', maxRetries: 0n }).send({ abortSignal: AbortSignal.timeout(20000) });
+    },
     finalizedTransaction: async transactionId => { await verifyMainnet(); return rpc.getTransaction(signature(transactionId), { commitment: 'finalized', encoding: 'base64', maxSupportedTransactionVersion: 0 }).send({ abortSignal: AbortSignal.timeout(10000) }); },
   };
 }
@@ -101,10 +108,12 @@ export class ExecutionWorker {
   private readonly now: () => number;
   constructor(store: Store, port: NativeExecutionPort, masterKey?: string, now = Date.now) {
     this.store = store; this.port = port; this.masterKey = masterKey; this.now = now;
-    if (port.scope === 'local-native-simulation' && (!masterKey || !validDelegateMasterKey(masterKey))) throw new Error('Invalid delegate master key');
+    if (port.scope !== 'read-only' && (!masterKey || !validDelegateMasterKey(masterKey))) throw new Error('Invalid delegate master key');
     if ((store.mode === 'simulation') !== (port.scope === 'local-native-simulation')) throw new Error('Execution port mode mismatch');
     this.journal = new AttemptJournal(store);
   }
+
+  get executionEnabled() { return this.port.scope !== 'read-only'; }
 
   private blocked(owner: string, thesisId: string, reason: string) {
     const previous = z.object({ detail: z.string() }).optional().parse(this.store.db.prepare("SELECT detail FROM audit WHERE thesis_id=? AND kind='EXECUTION_BLOCKED' ORDER BY id DESC LIMIT 1").get(thesisId));
@@ -170,9 +179,9 @@ export class ExecutionWorker {
     });
   }
 
-  /** Only the disposable native simulation can arm. Production remains locked. */
+  /** A signed policy and verified native authority are required in either execution mode. */
   async arm(thesisId: string) {
-    if (this.store.mode !== 'simulation' || this.port.scope !== 'local-native-simulation') throw new Error('Live arming is disabled');
+    if (!this.executionEnabled) throw new Error('Live arming is disabled');
     const { thesis, document } = executionPolicy(this.store, thesisId);
     if (document.version !== 3 || document.expiresAt <= this.now()) throw new Error('Current unexpired format-3 owner authorization required');
     const reservation = this.store.getAccountReservation(document);
@@ -183,6 +192,7 @@ export class ExecutionWorker {
       assertOwnerExecutionAllowed(this.store, thesisId, thesis.owner);
       const evidence = await this.port.inspect(reservation, thesis.definition.market).catch(() => { throw new Error('Native account inspection unavailable'); });
       await assertTradingEvidence(evidence, reservation, thesis.definition.market, this.now());
+      if (this.port.scope === 'mainnet' && (!evidence.delegateFeeLamports || BigInt(evidence.delegateFeeLamports) < 10000n)) throw new Error('Fund delegate network fees before arming');
       if (evidence.actualPositionLots !== '0' || evidence.unsupportedCollateral || evidence.margin.kind !== 'available' || !evidence.margin.healthy || evidence.margin.slot < evidence.slot || !fresh(evidence.margin.receivedAt, this.now())) throw new Error('Account is not eligible to arm');
       return this.store.transaction(() => {
         const loaded = executionPolicy(this.store, thesisId, document.policyVersion);
@@ -192,7 +202,7 @@ export class ExecutionWorker {
         const entryClaimed = Boolean(this.store.db.prepare("SELECT 1 FROM rule_claims WHERE thesis_id=? AND rule_id='entry'").get(thesisId));
         const state = transition({ from: loaded.thesis.state, to: 'ARMED', actualPositionLots: loaded.thesis.actualPositionLots, entryFilled: loaded.thesis.entryFilled, entryClaimed });
         this.store.db.prepare('UPDATE theses SET state=?,updated_at=? WHERE id=?').run(state, this.now(), thesisId);
-        this.store.audit({ owner: thesis.owner, thesisId, kind: 'THESIS_ARMED_LOCAL_NATIVE', detail: { policyVersion: document.policyVersion, account: reservation.account }, now: this.now() });
+        this.store.audit({ owner: thesis.owner, thesisId, kind: this.store.mode === 'simulation' ? 'THESIS_ARMED_LOCAL_NATIVE' : 'THESIS_ARMED', detail: { policyVersion: document.policyVersion, account: reservation.account }, now: this.now() });
       });
     } finally { this.pending.delete(reservation.account); }
   }
@@ -229,7 +239,7 @@ export class ExecutionWorker {
       let evidence = await this.port.inspect(reservation, current.definition.market).catch(() => { throw new Error('Native account inspection unavailable'); });
       const monitored = await this.monitor(reservation, current.definition.market, evidence);
       if (monitored.kind !== 'ready') return monitored;
-      if (this.store.mode !== 'simulation' || this.port.scope !== 'local-native-simulation') return { kind: 'idle' as const };
+      if (!this.executionEnabled) return { kind: 'idle' as const };
       const masterKey = this.masterKey;
       if (!masterKey) throw new Error('Delegate master key unavailable');
       const { thesis, document } = executionPolicy(this.store, thesisId);
@@ -300,18 +310,21 @@ export class ExecutionWorker {
       const verified = await this.port.inspect(reservation, thesis.definition.market).catch(() => { throw new Error('Final native account inspection unavailable'); });
       const finalMonitor = await this.monitor(reservation, thesis.definition.market, verified);
       if (finalMonitor.kind !== 'ready') return finalMonitor;
-      if (verified.slot < evidence.slot || verified.slot > simulation.slot || JSON.stringify(nativeMarketSchema.parse(verified.market)) !== JSON.stringify(nativeMarketSchema.parse(evidence.market)) || verified.actualPositionLots !== evidence.actualPositionLots) throw new Error('Native state changed during exact simulation');
+      if (verified.slot < evidence.slot || JSON.stringify(nativeMarketSchema.parse(verified.market)) !== JSON.stringify(nativeMarketSchema.parse(evidence.market)) || verified.actualPositionLots !== evidence.actualPositionLots) throw new Error('Native state changed during exact simulation');
       evidence = verified;
-      const final = preflight();
-      if (!Buffer.from(final.order.instruction.data).equals(Buffer.from(initial.order.instruction.data)) || JSON.stringify(final.order.instruction.accounts) !== JSON.stringify(initial.order.instruction.accounts)) throw new Error('Approved order changed during simulation');
-      const prepared = this.journal.prepare({ mode: this.store.mode, thesisId, policyVersion: document.policyVersion, action: selected.action, ruleId: selected.ruleId, expectedPositionLots: evidence.actualPositionLots, order: final.order, signedBytes: bytes, blockhash: lifetime.blockhash, lastValidBlockHeight: lifetime.lastValidBlockHeight.toString(), observations: final.rule.observations, triggerEvaluation: final.rule.triggerEvaluation, nativeMarket: evidence.market, credentialFingerprint, now: final.at });
+      let prepared: ReturnType<AttemptJournal['prepare']> | undefined;
       try {
-        assertOwnerExecutionAllowed(this.store, thesisId, row.owner);
-        const signature = await this.port.sendExact(bytes);
-        if (signature !== prepared.transactionId) throw new Error('Submission identity mismatch');
+        const signature = await this.port.sendExact(bytes, () => {
+          assertCurrentAuthority();
+          const final = preflight();
+          if (!Buffer.from(final.order.instruction.data).equals(Buffer.from(initial.order.instruction.data)) || JSON.stringify(final.order.instruction.accounts) !== JSON.stringify(initial.order.instruction.accounts)) throw new Error('Approved order changed before submission');
+          prepared = this.journal.prepare({ mode: this.store.mode, thesisId, policyVersion: document.policyVersion, action: selected.action, ruleId: selected.ruleId, expectedPositionLots: evidence.actualPositionLots, order: final.order, signedBytes: bytes, blockhash: lifetime.blockhash, lastValidBlockHeight: lifetime.lastValidBlockHeight.toString(), observations: final.rule.observations, triggerEvaluation: final.rule.triggerEvaluation, nativeMarket: evidence.market, credentialFingerprint, now: final.at });
+        });
+        if (!prepared || signature !== prepared.transactionId) throw new Error('Submission identity mismatch');
         this.journal.recordSubmission({ id: prepared.id, outcome: 'accepted', now: this.now() });
         return { kind: 'submitted' as const, attemptId: prepared.id };
-      } catch {
+      } catch (error) {
+        if (!prepared) throw error;
         this.journal.recordSubmission({ id: prepared.id, outcome: 'uncertain', now: this.now() });
         return { kind: 'pending' as const };
       }
