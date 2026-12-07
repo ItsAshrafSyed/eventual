@@ -215,15 +215,6 @@ svg {
 .sidebar-bottom .amber-dot {
   margin-left: auto;
 }
-.network {
-  border-top: 1px solid var(--line);
-  margin-top: 19px;
-  padding: 19px 10px 0;
-  display: flex;
-  justify-content: space-between;
-  color: #7f8291;
-  font-size: 10px;
-}
 .main-shell {
   margin-left: 226px;
 }
@@ -1643,11 +1634,11 @@ legend {
 .trade-reason>strong {font-size:13px;color:var(--lime)}
 .trade-reason p {font-size:13px;margin:12px 0}
 .trade-reason p>span:first-child {flex:1}
-.trade-reason p>span:last-child {color:var(--muted)}
+.trade-reason p>small {color:var(--muted)}
 .fill-list {margin:20px 0;max-width:850px}
 .execution-record footer {padding-top:14px;border-top:1px solid var(--line)}
 .execution-record a {color:var(--violet)}
-@media(max-width:650px){.execution-record header{align-items:flex-start;flex-direction:column}.trade-reason p{flex-wrap:wrap}.trade-reason p>span:first-child{flex-basis:100%}.execution-record footer{flex-wrap:wrap}}
+@media(max-width:650px){.execution-record header{align-items:flex-start;flex-direction:column}.trade-reason p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 12px}.trade-reason p>span:first-child{grid-column:1/-1}.trade-reason p>span{min-width:0;overflow-wrap:anywhere}.execution-record footer{flex-wrap:wrap}}
 .simulation-banner {display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--amber);color:var(--amber);padding:14px 18px;margin-bottom:24px;font-size:12px}
 .journey-strip {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:26px 0 30px;margin-bottom:24px;border-block:1px solid var(--line)}
 .journey-strip h2 {font-size:25px;letter-spacing:-.7px;margin:10px 0}.journey-strip p{max-width:600px;color:var(--muted);line-height:1.6}.journey-strip ol{display:flex;gap:24px;flex-wrap:wrap;padding-left:18px;font-size:12px;color:var(--lime)}

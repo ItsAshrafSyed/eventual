@@ -1,4 +1,6 @@
-# Deploy the isolated native demo
+# Isolated native demo deployment reference
+
+The user chose local demo testing. The temporary extra Railway deployment is stopped with auto-deploy disabled, and its Vercel project was removed. These instructions are a reference, not an active deployment.
 
 This is a separate simulation service. Do not replace the production API, reuse its database or attach its provider credentials. The native demo executes the actual Phoenix, Ember and Hawkeye programs in LiteSVM with test capital and controlled observations. Its transaction identities do not exist on a public chain.
 
@@ -39,4 +41,4 @@ node probes/run-local-demo.mjs --hosted-smoke
 APP_ORIGIN=https://demo.example.com API_PORT=8789 node probes/run-local-demo.mjs --hosted
 ```
 
-The host-side check verified two independent native contexts, including private test USDC, Fire Now phases and thesis journals. One macOS run sampled RSS at 160,727,040 bytes before contexts, 229,703,680 after one and 255,852,544 after two. These samples are not Linux peak-memory or Railway free-tier verification. The actual local HTTP server passed health, native initialization, bounded capacity, reset and expired-session rejection checks on port 8789. It was shut down after verification. No local Docker executable was available. A successful Railway image build and hosted browser journey remain required.
+The host-side check verified two independent native contexts, including private test USDC, Fire Now phases and thesis journals. One macOS run sampled RSS at 160,727,040 bytes before contexts, 229,703,680 after one and 255,852,544 after two. These samples are not Linux peak-memory or Railway free-tier verification. The actual local HTTP server passed health, native initialization, bounded capacity, reset and expired-session rejection checks on port 8789. It was shut down after verification. No local Docker executable was available. The temporary Railway Linux build subsequently passed both native smoke gates, including two-context isolation (sampled RSS 183,558,144 / 244,961,280 / 300,273,664 bytes). A hosted browser journey was not completed, and the extra deployment is now stopped.

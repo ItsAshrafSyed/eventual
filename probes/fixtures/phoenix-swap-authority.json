@@ -1,0 +1,3154 @@
+{
+  "provenance": {
+    "commit": "84e95e5946aae60d4911ec509d43c1c27d5d3a62",
+    "sdkVersion": "0.12.1",
+    "sourceArchiveSha256": "76606d47327a01302de7157ca15457d5e72649200d98a664eefb2376bfce6426",
+    "installedFixtureSha256": "20c1b873dae14b356ec0adf61ebf409f96e4a2948125ebf32a19c1347605f21f",
+    "templateSha256": "d573e6efd78794880e8673fb72df1f408c7dc892f27522e67a4ed1fedb445f84",
+    "binaries": [
+      {
+        "bytes": 3624048,
+        "sha256": "de072ffb995179fc20629f9eed1537ae43e02521edc0cba3d4c724d2409f4698"
+      },
+      {
+        "bytes": 91480,
+        "sha256": "cbf33bb02b0f6b30dcc8083e80ee7e3e9565647236b084074fc754aa6753ded0"
+      }
+    ],
+    "runtime": "v26.9.0"
+  },
+  "completed": true,
+  "checkedAt": "2026-12-07T10:47:52.842Z",
+  "verification": "LOCAL_LITESVM_ONLY",
+  "externalTransactionsSubmitted": 0,
+  "controlledFixture": "Native/SPL spot metadata, native SPL mints and pre-funded SPL Token settlement; no AMM or live quote",
+  "nativeSolFeature": 2,
+  "observedSplSpotFeature": 8,
+  "unresolved": [
+    "No live wallet, external AMM or mainnet transaction was used"
+  ],
+  "records": [
+    {
+      "label": "parent-owner-native-buy-with-restriction-enabled",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "juG52tam7buCfDuKBTeGcwo1tsktyAEhay52KTkk9h7RhnCL2UV6o4ep1r6pgR17wPb8QQePsMmos9cojwhJGeV",
+      "before": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 183378 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181814 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 180365 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 170041 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168414 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 32183 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-native-buy-with-restriction-enabled",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "4Bk2JqNBUPgcT1qka9RbokSd374gcQhWLhUnGfPTDsXLcgVUweVfc2nbjPKvWssgcqMX2T3N58VK5a62t6XwdqHp",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194502 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192876 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8461 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "parent-delegate-native-sell-with-restriction-enabled",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "JWW5CvKUtedJmNeeBAh5MTkCjoxGWfJNkUAKd6mWe2QRwXKuDRQa3i6bSjZnJEGCFhcaETqE214MEXRUKTF7ftB",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194481 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192855 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8482 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "parent-owner-native-sell-with-restriction-enabled",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "4mkppQkb2BS8hbPE6MHCTbgaq1MTAVEZP89ANAXYGutjPN2S8Xk681xUZzYboNU5N4xeHS2fVVSHiUtM2inH4gvj",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 172173 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 170547 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10601 of 180551 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 167090 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 165228 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 159421 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 157795 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 42802 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-native-buy-with-restriction-disabled-positive-control",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "NHGqPyXkRPR4817LnSUQUaUasSW8J2ziLA5f1dBAWeefmd4JYoNpJUaEmxAZCJmWWbdynMRcGnt2cNnPmWVWoEv",
+      "before": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 183349 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181785 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 180336 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 170012 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168385 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 32212 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-native-sell-with-restriction-disabled-positive-control",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "s6Wgi1WcLSwNwy3tCpzGmnPgvtuMF1S96Dax3G7xFtDCAVDo2RiFYZBW46Z29fTENAmjvpzYWDHzGwj8eCMJ5q9",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false
+      },
+      "after": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 172144 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 170518 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10601 of 180522 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 167061 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 165199 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 159392 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 157766 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 42831 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-native-buy-after-restoring-restriction",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "2BtT1WsRdEANDAp9YRbj7oKMQBqQfaDHn41hbdWAfyALqgkmhcqLpkcXGi8vi42pGaFvmRLAUuwT5DvaVFXzCbay",
+      "before": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194502 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192876 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8461 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-owner-native-buy-with-restriction-enabled",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "5gESQ1sTjVV6qQR7PbA3n4x5ELQGm8eFFNbQbhaytST9yNMefoRQckgnovZgzhfQ2rkump7qW5eBBKPhvdaLWCRy",
+      "before": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 183492 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181928 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 180479 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 170236 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168609 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 31988 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-native-buy-with-restriction-enabled",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "4SaVK5dx2s5wDKA9TgsgsnbDv3GsZ64q2FDUQzhxyzNHymGmerT8UQEJgjm9tmP3nmaEsG24TEen3vDjwgakXfJG",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194502 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192876 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8461 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-delegate-native-sell-with-restriction-enabled",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "3ADHBfCBncfRZVgguKTXcwUV5noBvggC6nddDGwHhC8YmRAtTdZVvudMrneFEn8m68zbL5hQ4eygZrCLEfnVmsYz",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194481 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192855 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8482 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-owner-native-sell-with-restriction-enabled",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "3qB2EGjZhFzR2fzVdx9ujuXqYDpQRDgKyg7hZa2f5MBUZ4SsZKVvTKbnbXTzsPzmthFk1aUbjtpfedVmPqcmY8Gs",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 172292 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 170666 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10563 of 180632 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 167209 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 165347 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 159616 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 157990 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 42607 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-native-buy-with-restriction-disabled-positive-control",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "3C7F3xp1Fbu1CPH9FrguEuv4MmV1geV3jJ8EGQBfZBP2vMo652BTJ1nQqtmWvXqwHJ3RGDeWkdBLJ7YrkQbwgX4e",
+      "before": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 183463 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181899 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 180450 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 170207 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168580 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 32017 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-native-sell-with-restriction-disabled-positive-control",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "5tghVWJ6iv3SiowK7v2LPfGjbUidh6yDRnDKMgXdgykrU9PizRBs4pjEvHkACV3wda539CGwJomDH9VUZRfRntGg",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false
+      },
+      "after": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 172263 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 170637 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10563 of 180603 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 167180 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 165318 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 159587 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 157961 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 42636 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-native-buy-after-restoring-restriction",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "jCuSMJDwEBPtfgsuQ1vW3AumNzkGutHtwX8cingtozSKZatVL26D18ZSxi7PkB42b6QfwsCT1nfofT7SeQFEpiY",
+      "before": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194502 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192876 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8461 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "spot-feature-single-bit-0",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_SIMULATION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 8195 } }",
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "2i4sdWYCWjW62pwY5wVNCUtKouUJLmxtjjGLZodr3jYhBzU5s6FABrk7Bn37LyDEoU9eQdDnBYNY3zswWkbTA6X7",
+      "before": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: Spot collateral is disabled",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 192168 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 190542 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: ExchangeSpotCollateralDisabled: Spot collateral is disabled",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10712 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x2003"
+      ]
+    },
+    {
+      "label": "spot-feature-single-bit-2",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_SIMULATION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 8195 } }",
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "FserB7ZZSs4shug1ovqfH7obhEN25ZSgTvkT11bvSxpHFEWjUzFya7sdBTMSk4CQxYEDvSP8KiNqJ5TDF9hKMe6",
+      "before": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: Spot collateral is disabled",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 192049 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 190423 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: ExchangeSpotCollateralDisabled: Spot collateral is disabled",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10831 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x2003"
+      ]
+    },
+    {
+      "label": "spot-feature-single-bit-3",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_SIMULATION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "4261xP1LA3EdY1A7yRc3RqEuNdjNUBnhTTkuy9hZggW8dA8zGo7xHrfDfnjfpdfvTiVgzZCK7w2k1CunF8xDUbAT",
+      "before": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 171832 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 170245 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 168795 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 167101 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 158364 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 156737 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 43860 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-owner-quote-buy-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "63tPrTjkBjXvtVbRRS699qUcTDXCCC1DLX3yc85NaBHgLUaiuYt8cYJX6fGhQixQa7ckXJeSZ35tZuUsGuVACPCj",
+      "before": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 171832 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 170245 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 168795 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 167101 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 158364 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 156737 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 43860 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-quote-buy-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "2KWVZC12aFnv3MjdbAyvDy9RXcQuF4adWpmYaJD2Mm7DaM22LmE2YMKcG7z3MKBGbQ8FSEXUprHvg8HEmcRSNenH",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194232 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192606 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8731 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "parent-delegate-quote-buy-enabled-positive-control",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "5RPd7YFsndqVbxh4CiUjRsAqSLgsgy5pubBbzVHtFFRtsbXuEFqfRvrsGpbA6ehU1BybStAVbZueR3iLLFbcdmDP",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 170665 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 169078 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 167628 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 165934 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 157174 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 155547 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 45050 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-owner-sol-sell-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "5k6KWb8AC4oHYKY2QhiqvpcbRpJ1yEq1DgQ7sQY4VqpqCdoY3KD6XRSKA12Ub1JMPMKAj9PGcQzFG9ptuPfX9pJr",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 175639 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 174083 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 172634 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 160351 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 158724 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 41873 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-sol-sell-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "2yh6nyrX7AGR7Q1kQkUNmyi3LdMHu2wdwnKg7dxYcSFX1tfqdNiF4CZ21P31fdBhsmcF8xYSySjnM2299N39PhTL",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194324 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192698 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8639 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "parent-delegate-sol-sell-enabled-positive-control",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "5UB9ssJJh3Ct3TqyoSsUEArpYopAP2fyREFPJJHtrTVKUbqKkUuydV6YUDz5mYsj7ZNMG1zX6yHctrT89J6NpTng",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "20000000",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "20000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 174528 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 172972 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 171523 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 161144 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 159517 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 41080 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-owner-sol-buy-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "sol-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "3SmK1fSaUdCB5wNPAJvVrqi6EQH5LBykEoZD11KCZGQWzUdBxTYeLS7XiGkFMpWEjsfhX3qwXTWDjvnp47GHZfdi",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "20000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "20000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 161011 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 159385 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10572 of 169360 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 155923 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 154229 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 144398 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 142772 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 57825 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-sol-buy-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "sol-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "QpmiaJPzexBnnpxNGBUyHnEeSfUVxbPbTCA3ybmX8n6oLWkaMTeZ4eLRQj6Ycg7RsPev9sHQx6yXoKMMucD8mvR",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194302 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192676 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8661 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "parent-delegate-sol-buy-enabled-positive-control",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "sol-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "3cQ8JNEC28AtP8axwvWEeFK1xmKxkCgFwanESJoQfnL6dw4Wb6LFm7BSvCFVyWQAay8QbdeFaw8SA8vSKy3A9hFk",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 159838 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 158212 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10601 of 168216 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 154750 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 153056 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 144992 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 143366 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 57231 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-owner-spot-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "spot",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "5tQt92RVyetXVQid47Tb5wP92JHtd1x8MPboqcjJ5zfPjm7E3WfTFxQHmHEcGvRtAiezC4B2qEGqFou9u4xfuYcb",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSpot",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 173351 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 171774 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 170324 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 168630 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 157927 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 156300 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 44297 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-spot-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "spot",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "2foYc2nqY52jo4qtpsTjQxLsAjG3BQpQzvuhzN1F6Gi7neXuLDCjNRoNhYdHFnJXx39pux93qYFBP8rY5PiZ8CUZ",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSpot",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194156 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192530 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8807 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "parent-delegate-spot-enabled-positive-control",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "spot",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "2jpxA4XrFvjqTeCFso2mugsb7fbodgAX2VYjSCrTujL8HJQpT49pqBpPvf8UprjDAmsMVHKzeCDHGHUner7pnK5d",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          },
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSpot",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 172168 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 170591 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 169141 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 167447 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 158647 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 157020 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 43577 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-owner-quote-sell-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "2D1pJFPKwsBe8XRuh9NZ9dfJv2LSLHpeWJQgR33BLZGorw3jzGauP9jtdUPDfEAm5hGzNpM3UxP3iXZrWE9mr7Xw",
+      "before": {
+        "quoteLots": "98000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176768 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 175192 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 173742 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 171880 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 163443 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 161816 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 38781 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "parent-delegate-quote-sell-restricted",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "3dMLsXr5exjJcDE9pP6Fn4kJsKgTBTtwPdiY8JAXWTkmQRWbULKQhs3WdD94pWMVVcPV35R8ahwQ16LLphuyx7ch",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194232 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192606 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8731 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "parent-delegate-quote-sell-enabled-positive-control",
+      "account": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+      "path": "quote-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "4nFTWNSqa3XGtkcp5jdtfSfHsoobgMm8xBHXXoDQ8ecd6b4yNSgVy5HCpXGNijTn8JPpEUdG6fTDQ8z49AkJYJtF",
+      "before": {
+        "quoteLots": "99000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "100000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": []
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176708 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 175132 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 173682 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 171820 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 165280 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 163653 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 36944 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-quote-buy-restricted",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "2UhcJ4HsjGPdNJNoJ27BHarf1LBZfkgZSTaMkXBG54MN8oxzJxXu7qLN36HpKff4hF88bjYyVog8Kt2r75kGNeSS",
+      "before": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 177946 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176359 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 174909 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 173215 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 164554 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 162927 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 37670 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-quote-buy-restricted",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "4GLgxPqGUoJpM9gR9AgVD5uuQNTT6M7zrYSJ7WUykL1SpeJYxxWFHYjuXZn7DxQ5Ayz6BwzdWas9A9G1WyHrqYMD",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194232 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192606 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8731 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-delegate-quote-buy-enabled-positive-control",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "5magbhnQHQWkm3PVYZeDUEYdpA1cvKvNRTiS3s384pHWpYb2viV1B2Cc2iZQmF8NPaWcMSDp2WgfKrYqJNaZYSUm",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "1898000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 176779 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 175192 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 173742 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 172048 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 163364 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 161737 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 38860 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-prepare-spot-input",
+      "account": "6bnW1kWCzUz5mmaj5h4CFb7t6GALYzwZe4LQFQ4WV2rE",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "3tZWnFFNGp4BMwr6enmoPi9XiuhzqMVUWAkegR8kxNew29nQ4SJ8YhhJL4N5HhsNbxqLaSF5WRWaLPgFa3fTvfTZ",
+      "before": {
+        "quoteLots": "1000000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 177832 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176245 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 174795 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 173101 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 164364 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 162737 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 37860 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-sol-sell-restricted",
+      "account": "6bnW1kWCzUz5mmaj5h4CFb7t6GALYzwZe4LQFQ4WV2rE",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "24uK7DyhAVSn5sbvCyGnKNumzHeqbMCirfCYz5Pf3CRE8UEeWnghM4Vb4TZTEzpaafMEkSfzn4hypPRRkBs2Fdx8",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194324 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192698 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8639 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-owner-sol-sell-positive-control",
+      "account": "6bnW1kWCzUz5mmaj5h4CFb7t6GALYzwZe4LQFQ4WV2rE",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "52i3t17xUuFVRS9F6uJvo3hzsJYcYg59TiwWoxpFcLhMVqjGrS7xDFx6jmBbxuN7SQFGtqLxG1X8WR77JoDyhk4N",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181608 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 180052 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 178603 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 168244 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 166617 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 33980 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-prepare-spot-input",
+      "account": "HBXQkwhsbwmKhGwweetfPwVBQWtmH2opQVhuEmR1hFFi",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "2uaYRhAK7YYTEBWWXsW5LoCLbLJ4giRWZrR8U7jTLzfEFkMbuPymHYC2BuPmZ2Y5LgMSRXgg1xj1Ea6MER669T1i",
+      "before": {
+        "quoteLots": "1000000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 179446 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 177859 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 176409 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 174715 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 166054 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 164427 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 36170 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-sol-sell-enabled-positive-control",
+      "account": "HBXQkwhsbwmKhGwweetfPwVBQWtmH2opQVhuEmR1hFFi",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "hVbF7HRTHoz2ZEvVr5BZz7pTgvskVLic2Y8fJsqqozRfE6REMZUe586hnGidE3FikA1WYyK2th5Q1yYFivZcC8F",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 183193 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181637 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 180188 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 169905 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168278 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 32319 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-prepare-native-input",
+      "account": "524N2MnQB7e3E6urzCxAoHEBsRu79x6QhQPxH4yPnmpN",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "5nezNVyc566uxXneaxw2YSWxWK11rPh8MDeabs7LkSNgxDCxYi4d387W8eyLDDMpraBZmeTd6woLts8zYBMgAbgF",
+      "before": {
+        "quoteLots": "1000000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 183378 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181814 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 180365 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 170046 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168419 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 32178 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-sol-buy-restricted",
+      "account": "524N2MnQB7e3E6urzCxAoHEBsRu79x6QhQPxH4yPnmpN",
+      "path": "sol-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "5sxNmkbLvW4k8F5YSGtcEh7NEM6nKMLJpJkYeYmGRibZhpmkxNZ7zLBjBqe5gfNuDcgn3taQsXievdd3sfvTrZtG",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194302 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192676 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8661 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-owner-sol-buy-positive-control",
+      "account": "524N2MnQB7e3E6urzCxAoHEBsRu79x6QhQPxH4yPnmpN",
+      "path": "sol-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "fXov4iK6wvbkYhDnQtakbWQFAa3c8ws7SsHBfdvymm9hGiDmfFbqxsiziWVobBtFDwRCvN7PE22upnMTxU4yguq",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 163987 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 162361 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10601 of 172365 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 158899 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 157205 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 149164 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 147538 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 53059 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-prepare-native-input",
+      "account": "A8S3SokRTfzKuA4ezgWsFXgDaoiufBaK11FCCcAajxw",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "3bB9JzCrzgkDTTaqwecCpQ7AbTsjhYfDKYaakmGUNfrr42fcKDMpjzyJVLWRh6Bbs131RyhiwibKi42LgAy3eHYK",
+      "before": {
+        "quoteLots": "1000000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": true
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapNative",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 183381 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181817 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 180368 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 170051 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168424 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 32173 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-sol-buy-enabled-positive-control",
+      "account": "A8S3SokRTfzKuA4ezgWsFXgDaoiufBaK11FCCcAajxw",
+      "path": "sol-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "kEPWTDam1tQTs6aogSApNYcySKPqQQSaGRhSZRR9Z2Gn8QXxwb3HSgfAXBV5vdU5QguwjMJTwWHyb8TyddBwPQp",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "10000000",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294901760,
+            "balance": "10000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program log: Phoenix Eternal: WithdrawNativeSol",
+        "Program log: Signer is the native SOL authority PDA, this can only be called via self-CPI",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 162461 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [3]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 160835 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 10600 of 170838 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 157373 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 155679 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 147640 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 146014 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 54583 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-prepare-spot-input",
+      "account": "7L3ALJ4NWZBrddCwKMTC22pN84PJAin1qKMtVSPT7yHg",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "41uDjQLkc3L6uoX7P1pBbDgzNjhishGEaGQ1epP4y4vda9fvzjd9MVxJzcUyyWT3rrxXBX7pMXSRz9uqhUJe9M6i",
+      "before": {
+        "quoteLots": "1000000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 177832 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176245 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 174795 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 173101 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 164364 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 162737 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 37860 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-spot-restricted",
+      "account": "7L3ALJ4NWZBrddCwKMTC22pN84PJAin1qKMtVSPT7yHg",
+      "path": "spot",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "2sPYWAvg1ATCzQw21zKuhj3qxD8nJaD2vCnsPhae4gbzQ4rAMS2zLGP2yb8nTe481U9YN94wHJz9h6Q8VChDVJyP",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSpot",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194156 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192530 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8807 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-owner-spot-positive-control",
+      "account": "7L3ALJ4NWZBrddCwKMTC22pN84PJAin1qKMtVSPT7yHg",
+      "path": "spot",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "5rDBDng1EBxQeHBwprYeNssNZ637X8AudZooSJKCcoCYnnkNiHVEw995gC4aMgPoQCQ7uu9na4TQDteSyZFvxokp",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSpot",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 179320 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 177743 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 176293 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 174599 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 165822 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 164195 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 36402 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-prepare-spot-input",
+      "account": "BC6rsQ8M5A4TGqJxEGLqKcbTVCoVVTriyRpEwvz9bGFN",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "5zjPZGDw3GNV2WyFuZWqYR8Z67bhGeZ5omakAPX8wYkLTanRmegKiLyyNFMLabpTdoC5YryBJc82T8Cu6P8JfpEN",
+      "before": {
+        "quoteLots": "1000000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 174946 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 173359 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 171909 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 170215 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 161554 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 159927 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 40670 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-spot-enabled-positive-control",
+      "account": "BC6rsQ8M5A4TGqJxEGLqKcbTVCoVVTriyRpEwvz9bGFN",
+      "path": "spot",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "2xEYsPEwoFQjE7kv7QDUXQyytEY56JNEQEDSqDNepJqv854vig39REYjmpQVfQccPvracbqAAToi3joVW5HbeNjc",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294852611,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSpot",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176405 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 174828 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 173378 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 171684 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 162983 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 161356 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 39241 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-prepare-spot-input",
+      "account": "12VQ1dwGdGPJKBoZnwbNakYMP18ANVdbDBC3hqu9JwVQ",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "3j6WhegSQa57nVSCLbX7aRg7qVvZkthxAtxvfp5xvYRws3SFC3tsjHgTmAqgkc5w1t6FN76Mzt5tgeWzaE7Qw7uD",
+      "before": {
+        "quoteLots": "1000000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": []
+      },
+      "after": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 176335 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 174748 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 173298 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 171604 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 162869 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 161242 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 39355 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-owner-partial-swap-extra-source",
+      "account": "12VQ1dwGdGPJKBoZnwbNakYMP18ANVdbDBC3hqu9JwVQ",
+      "path": "quote-buy",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "4AyVWp1DmjxCc5vwqqabVFCk64n5pvQdqvHa1WybCnWvDUUpS1QfGGKAtmkPXUbsjh2zxGgdaHdPTUXyp8qWBkQh",
+      "before": {
+        "quoteLots": "999000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "998000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: CollateralSwap: transferring 1000000 quote tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 175197 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 173610 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 172160 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 spot tokens to custody",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 170466 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 161708 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 160081 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 40516 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-partial-swap-restricted",
+      "account": "12VQ1dwGdGPJKBoZnwbNakYMP18ANVdbDBC3hqu9JwVQ",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "eWNYDozxy1xpv5oPMW17X2YVeS9wNQj3SZTHZGBGzAHDbz6mTuXdGBLsSy597wFu6ji76nURho8VPb6uU5evcwD",
+      "before": {
+        "quoteLots": "998000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "998000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194324 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192698 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8639 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-owner-partial-swap-capacity-control",
+      "account": "12VQ1dwGdGPJKBoZnwbNakYMP18ANVdbDBC3hqu9JwVQ",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 16406 } }",
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "3favGdJWhnmDa6qknCZut1sX6nEQTRdx9Zo3q3A41Gnr4HUC5pBa25sMRuxJpCbLKfT75jXz7YbcN2tZLuBGuMZk",
+      "before": {
+        "quoteLots": "998000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "998000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 180142 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 178586 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 177137 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program log: failed to persist native SOL collateral",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 172406 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 170780 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: TraderAccountMapFull: Trader account has no free entry for a new position or balance",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 30582 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x4016"
+      ]
+    },
+    {
+      "label": "child-delegate-partial-swap-enabled-capacity-control",
+      "account": "12VQ1dwGdGPJKBoZnwbNakYMP18ANVdbDBC3hqu9JwVQ",
+      "path": "sol-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 16406 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "ecq8XF7XiXFNaGN43FodNiBpwwTMSm28cue2srk55ApPe27cGYcvkyxWRFJXrMMuvz4RmyziGT8UWS3MWn45gFt",
+      "before": {
+        "quoteLots": "998000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "998000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithSol",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 180113 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 178557 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 118 of 177108 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 10000000 lamports to trader account",
+        "Program 11111111111111111111111111111111 invoke [2]",
+        "Program 11111111111111111111111111111111 success",
+        "Program log: failed to persist native SOL collateral",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 172377 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 170751 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: TraderAccountMapFull: Trader account has no free entry for a new position or balance",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 30611 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x4016"
+      ]
+    },
+    {
+      "label": "child-owner-quote-sell-restricted",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "path": "quote-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "transactionId": "4NMmUKBP1xz7oGPLDuLzqzd2s1r7BogjKmcmAKgWjeqUQFD9oRxLrHFKrFqJbT1m8WgkFHrfTBS4aoCPGQiKUu3E",
+      "before": {
+        "quoteLots": "1898000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "2000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181390 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 179814 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 178364 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176502 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 168141 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 166514 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 34083 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "child-delegate-quote-sell-restricted",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "path": "quote-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: InstructionErrorCustom { code: 4097 } }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "44MjsC5jsGnF3iVp4yWx4UqgAaPY8Ws7nEHp3xSqSCCSH6tn4YiDrMSMX9YkKSLvYJA5yaXgEDV9BhQHFr1uZEfW",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": true,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194232 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192606 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program log: AuthPositionAuthoritySwapDisabled: Swaps signed by the position authority are disabled for this trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8731 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: custom program error: 0x1001"
+      ]
+    },
+    {
+      "label": "child-delegate-quote-sell-enabled-positive-control",
+      "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+      "path": "quote-sell",
+      "verification": "LOCAL_LITESVM_TRANSACTION",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "transactionId": "ig82coV6ZccZ2e16mmc8vA9Dn7ehXdJbNADCQ5aSvpof6SC8PNWW2pseVcJJvUEojS9Z2tt6wSUFNkG3SCKMAQm",
+      "before": {
+        "quoteLots": "1899000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": [
+          {
+            "assetIndex": 4294836227,
+            "balance": "1000000",
+            "maxPerTraderBalanceOverride": null
+          }
+        ]
+      },
+      "after": {
+        "quoteLots": "1900000000",
+        "nativeSolCollateral": "0",
+        "disablePositionAuthoritySwap": false,
+        "spot": []
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: SwapSpotWithUsdc",
+        "Program log: transferring 1000000 tokens from custody to the signer",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 181330 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 179754 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 84 of 178304 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program log: transferring 1000000 quote tokens to global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 76 of 176442 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 169978 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 168351 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 32246 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    }
+  ]
+}

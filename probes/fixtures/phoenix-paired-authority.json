@@ -1,6 +1,6 @@
 {
   "probe": "phoenix-paired-authority",
-  "checkedAt": "2026-12-07T03:01:33.078Z",
+  "checkedAt": "2026-12-07T10:46:49.601Z",
   "completed": true,
   "verification": "LOCAL_LITESVM_ONLY",
   "externalTransactionsSubmitted": 0,
@@ -22,7 +22,7 @@
   },
   "unresolved": [
     "Native SOL collateral and valid external swap venue are not initialized in the official localnet fixture.",
-    "No positive collateral-swap control; authority-swap preference enforcement remains unverified."
+    "Swap authority positive controls are in the separate phoenix-swap-authority probe."
   ],
   "records": [
     {
@@ -324,6 +324,18 @@
         },
         "parent": null,
         "child": null,
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -344,6 +356,18 @@
           "quoteLots": "2000000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
         "ownerQuoteTokenAtoms": "0",
@@ -437,6 +461,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -457,6 +493,18 @@
           "quoteLots": "2000000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
         "ownerQuoteTokenAtoms": "0",
@@ -550,6 +598,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -570,6 +630,18 @@
           "quoteLots": "2010000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
         "ownerQuoteTokenAtoms": "0",
@@ -663,6 +735,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -683,6 +767,18 @@
           "quoteLots": "2000000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
         "ownerQuoteTokenAtoms": "0",
@@ -776,6 +872,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -796,6 +904,18 @@
           "quoteLots": "2010000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
         "ownerQuoteTokenAtoms": "0",
@@ -889,6 +1009,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -909,6 +1041,18 @@
           "quoteLots": "2000000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
         "ownerQuoteTokenAtoms": "0",
@@ -1002,6 +1146,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -1024,6 +1180,1636 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-parent-to-owner-funding-transfer",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "5MCzhzemEnpEuyTtphe8p7yhht7BSfT92uhkNv5hsEghWFrz4jQFxknjtcFXan3rboTLd3Nt8AqPG4NG4LrQLL5i",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: after settle funding",
+        "Program log: after settle funding",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 185452 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 183826 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 16771 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997990000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "10000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "owner-restore-parent-from-funding",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "signature": "5YvJRU1wRrxZMVndDvkr1rKMrd7e2BcS6FWeWoWZNs678ABbfus9N54Tg9MFFVECQmUZaActeRYH2LL7u2UrxkFB",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+              "role": 2
+            },
+            {
+              "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+              "role": 1
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: after settle funding",
+        "Program log: after settle funding",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 185521 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 183895 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 16702 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997990000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "10000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-parent-to-delegate-owned-account-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "27JX2yPCZrU6MbCj8E8CQNRuP9RqvtehnG6cuaEyMz9xmzMycvi23SYi2KXe53EEfMAGYeFGFpiiHQMv7gL9mZLy",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "7U4g5JyoqKTAwTYd7D7iAf4jed8R95yMHJ6aZSDwcKHV",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: assert_with_side_effect failed",
+        "Program log: \"Trader account authority mismatch\"\nprograms/eternal-lib/src/loaders/mod.rs:60:22",
+        "Program log: Position authority can only transfer to accounts under same authority",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 193663 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192037 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8571 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-parent-to-unrelated-owner-account-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "3V3kyqCEGHWmM3pUXjKvdRQ7PwsaBSn8d7ZiBkg6jg8ZT1RS71Jq67mDquqQ46u7RiBe855hJoiA7NfksdztF7vm",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "7CYKZnzpASyxa2nJYbcdfDani85p8VJXNPLRb7pyd4DS",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: assert_with_side_effect failed",
+        "Program log: \"Trader account authority mismatch\"\nprograms/eternal-lib/src/loaders/mod.rs:60:22",
+        "Program log: Position authority can only transfer to accounts under same authority",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 193663 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192037 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8571 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-cannot-pull-owner-only-funding-to-parent",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "4B1vWsz6aQ7vSFqSfZqnAXfLZttZHCcUZcXwugFJ8QNE9id3oiiPnkUF2NMU3cctfTibbt2f7M4dybMeTBJ9MugX",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+              "role": 1
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195527 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193901 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6707 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-cannot-enable-parent-swap-preference",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "Lg7LihzX4d3SArHDEmo53VW9mFSw3eeG1A3hUkSWRAPjsJKi3a2ZLJRdFWU2qohNhvNYmzWSXwzV3gDs1Z5PtYm",
+      "bytes": 287,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 0
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            }
+          ],
+          "dataBase64": "A/l1nu0fWpkBAAAAAQE="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: UpdateTraderPreferenceBits",
+        "Program log: Unauthorized: Signer is not the risk authority",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195069 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193443 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 7165 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-child-to-owner-funding-transfer",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "eNCM5W5FnirfHqFgeRgnfbHPTAQRUA9RciD1KBGmexrrk28RNe9UX4uMHzQZ3g7uBHhGyxZ4HRzV7hmFvipjy4N",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: after settle funding",
+        "Program log: after settle funding",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 185532 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 183906 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 16691 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997990000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1990000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "owner-restore-child-from-funding",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "signature": "4LVYZBDmd9EthvdVA92T249nqRtiY8zXjkT6Wao6C8BRq2L21zdMkp74wLFwnK7W2PuYwa5ZHUs2knMNYuMpttTC",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+              "role": 2
+            },
+            {
+              "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+              "role": 1
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: after settle funding",
+        "Program log: after settle funding",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 185591 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 183965 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 16632 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997990000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1990000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-child-to-delegate-owned-account-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "4ff7MkHa8fy67x61mSAjq4haGWtPMuCv53ePEK3FzL5kPs2DxUX1ZeTktJpQBMKQWVfQG7xmq83v4hm1s3ZRUzu3",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "7U4g5JyoqKTAwTYd7D7iAf4jed8R95yMHJ6aZSDwcKHV",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: assert_with_side_effect failed",
+        "Program log: \"Trader account authority mismatch\"\nprograms/eternal-lib/src/loaders/mod.rs:60:22",
+        "Program log: Position authority can only transfer to accounts under same authority",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 193663 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192037 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8571 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-child-to-unrelated-owner-account-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "4wccnUJHB4vQq4fCTRSnnKt7Fu8ABiEnzFCXEpF99vCZNEGdnfzFbC7STeYsoWbZqHvsQD9sR6dSgZ5w7gBxAxo2",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "7CYKZnzpASyxa2nJYbcdfDani85p8VJXNPLRb7pyd4DS",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program log: assert_with_side_effect failed",
+        "Program log: \"Trader account authority mismatch\"\nprograms/eternal-lib/src/loaders/mod.rs:60:22",
+        "Program log: Position authority can only transfer to accounts under same authority",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 193663 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 192037 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8571 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-cannot-pull-owner-only-funding-to-child",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "2ALz4DHUfv44djricyZ1tvxCRaZkX1uhVvyZtET7i6KdtH3b1SivkzgpDpPR5BRABw1WksrNkNLA6XXNr1JY8kX6",
+      "bytes": 420,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+              "role": 1
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            }
+          ],
+          "dataBase64": "naM/G/JI+2GAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Transfer Collateral",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195527 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193901 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6707 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-cannot-enable-child-swap-preference",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "4xPMuqtvBpDRWQ3qZw5AezoaKXuKq4t5YWmLYi7VGj54sWWW3a9x2qBaJbPp7LjoViA3p4PeoisxXuvWaAkGbhix",
+      "bytes": 287,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 0
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 0
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            }
+          ],
+          "dataBase64": "A/l1nu0fWpkBAAAAAQE="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: UpdateTraderPreferenceBits",
+        "Program log: Unauthorized: Signer is not the risk authority",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195069 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193443 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 7165 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "0",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "20000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       }
@@ -1036,7 +2822,7 @@
       "requiredSigners": [
         "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
       ],
-      "signature": "4xCXYXisFwFLLAE7wdXZtVgDuVxm5v8wbu5Rndg4ByyNQq1qxbXDAuc4MztYdcaBBda8wh92cNTc2uMQd3SQTsQj",
+      "signature": "3SdSW8nHLWDJX7WaetkJjT5bANvcZtKvcd7rF8jiPcFqDDGoz3eGkvSwQ6z1ffh5JKmkgQnWsYAGaQQGiZTFKnFY",
       "bytes": 519,
       "instructions": [
         {
@@ -1124,6 +2910,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -1146,6 +2944,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       }
@@ -1158,7 +2968,7 @@
       "requiredSigners": [
         "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
       ],
-      "signature": "5qeNMikQqyEFcfTDtHmof1wwhTPxY5ptS51KwXhpigVsn76Lued8uqJmN6LAWK6iKaTmBLMb43dvcksxxvAHQJxs",
+      "signature": "3kFAcMgrFqiuS8MFm5hDePjaedeXfdTV14GGtQnvCUhESXEcmFwGJMvSJM8dzJEqNQuwL97JXPW7YHCfXgYLT6ui",
       "bytes": 519,
       "instructions": [
         {
@@ -1246,6 +3056,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -1268,6 +3090,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       }
@@ -1280,7 +3114,7 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "2dGRhDyz9qT3VUeD7G3VG9BJCBTvkowiTwyvaVnjF77kGxyLaVint3ppDzLTjNMvhDRu6FrZzyif4Rv3sZqx1quB",
+      "signature": "4qnizGwUWYH7n9J6rC8xtnioVusr9QWdxCMet3PPZaGH7YTUoacoRuKGy3pn9nia3dHmQUUG4kXPkp5cAxSLrKpd",
       "bytes": 519,
       "instructions": [
         {
@@ -1374,6 +3208,18 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "0",
         "delegateQuoteTokenAtoms": "0"
       },
@@ -1396,7 +3242,463 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
         "ownerQuoteTokenAtoms": "10000000",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-fee-parent-owner-destination-withdraw-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "5QHv9BAk7QT6m6PLqJSnhmKfKNMijgYb74HxsY2thc5XteyjCsTd7BqfTsjMHrHPiDkgApqigJBZ3X8WCE1STrkB",
+      "bytes": 519,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 1
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 1
+            },
+            {
+              "address": "99DGXmqavGrSBB67bnHySiAoU8u4aQWxCCFGp45XwRnz",
+              "role": 1
+            },
+            {
+              "address": "9jWJtznQEpViojse6fpk5dS8Kuo6KUtujbXDk6DYPUGv",
+              "role": 1
+            },
+            {
+              "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            },
+            {
+              "address": "E2PdNFupWRyfTersboFbTKroQ7hLvcZtgzNQ81buCDbT",
+              "role": 1
+            }
+          ],
+          "dataBase64": "yl5eKpvjWGGAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195565 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193939 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6669 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "10000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "10000000",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "10000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "10000000",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-fee-parent-quote-withdraw-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "6299braQQBLoiuJw8RPoCswrzZbxKT5oRTqVXR6dPCTn7oP9sxDUctWrT1D5Pg2FghSx2B2hpHftaGZGxhq6yLSf",
+      "bytes": 519,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 1
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 1
+            },
+            {
+              "address": "99DGXmqavGrSBB67bnHySiAoU8u4aQWxCCFGp45XwRnz",
+              "role": 1
+            },
+            {
+              "address": "FfvHTV2AEDWSJXkoCpsTuzgSuvpekpfuoRjRddnmUnkr",
+              "role": 1
+            },
+            {
+              "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            },
+            {
+              "address": "E2PdNFupWRyfTersboFbTKroQ7hLvcZtgzNQ81buCDbT",
+              "role": 1
+            }
+          ],
+          "dataBase64": "yl5eKpvjWGGAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195565 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193939 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6669 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "10000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "10000000",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "10000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "10000000",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "owner-fee-parent-quote-withdraw",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "signature": "4NSWYhfqf42wnRrbEgusaLZWk4Bj4Xbt7aGQvo1ZnpAs4AJuWyMwoTBcVpGY5kEz6WvQDF1hsJJHS4Je8vG1Zuxa",
+      "bytes": 519,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 1
+            },
+            {
+              "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+              "role": 2
+            },
+            {
+              "address": "4xAp9Wg46jwrhKaFcgWPgR3GpzELVCtZmG8Fz9q9Z3aV",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 1
+            },
+            {
+              "address": "99DGXmqavGrSBB67bnHySiAoU8u4aQWxCCFGp45XwRnz",
+              "role": 1
+            },
+            {
+              "address": "9jWJtznQEpViojse6fpk5dS8Kuo6KUtujbXDk6DYPUGv",
+              "role": 1
+            },
+            {
+              "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            },
+            {
+              "address": "E2PdNFupWRyfTersboFbTKroQ7hLvcZtgzNQ81buCDbT",
+              "role": 1
+            }
+          ],
+          "dataBase64": "yl5eKpvjWGGAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: after settle funding",
+        "Program log: Withdraw request processed successfully: 10000000",
+        "Program log: Transferring 10000000 tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 181236 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 179210 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 177583 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 23014 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "10000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "10000000",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "0",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "2000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "20000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -1408,7 +3710,7 @@
       "requiredSigners": [
         "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
       ],
-      "signature": "52Aak4FQKCwMZuutCSy6fgg1U47QQKZSSu9X1qWy98gDtucaXaJGZoyD1DUHANkXKCAaYHdGebxuxguFhqp3ErCS",
+      "signature": "tPMSQJuvtteuQh5VKgyRzAcumRf4QJHU9kKvE1c6f3EUQDD9vwF51T7u3w2yHoqPKkNeY5TS6JPJgHZ92bXkoBz",
       "bytes": 519,
       "instructions": [
         {
@@ -1485,7 +3787,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -1496,7 +3798,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "10000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "20000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -1507,7 +3821,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -1518,7 +3832,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "10000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "20000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -1530,7 +3856,7 @@
       "requiredSigners": [
         "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
       ],
-      "signature": "4TZu861cfkQoEeuoieMxmot3g5AuB1zCR4TGWpN5kWTN3gWQjmK2efnRsY3XZMGdCd3mKAiBzFcH841L78Z2XPLa",
+      "signature": "5tiPWCTZettuEMryC5xq7h9rvXywCRhsbQDYKpju4zBRzuH8feowe6bZ9ymrWRJBnhj2ARXQrKtPN9GERNzHyBzM",
       "bytes": 519,
       "instructions": [
         {
@@ -1607,7 +3933,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -1618,7 +3944,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "10000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "20000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -1629,7 +3967,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -1640,7 +3978,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "10000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "20000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -1652,7 +4002,7 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "2JyAcDFAVQKNHT7xmhMzt6nHrex2vSqUF5uJnPZ1LA78wfHttaVWpERKNoNqyyuzeEjS54JajjEzMbXvoWFB61Rx",
+      "signature": "4vHMUb88U8wxeR8mUJgH1vKG5Hq7X3ysFzj64TytL4qotq8cYrde5kcEGobHRVGnbyciX4Pw6osymRXWqNeLFGKS",
       "bytes": 519,
       "instructions": [
         {
@@ -1735,7 +4085,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -1746,7 +4096,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "10000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "20000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -1757,7 +4119,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -1768,7 +4130,463 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "30000000",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-fee-child-owner-destination-withdraw-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "XdaBdFpDiJEDDNzaxQvhsE1CrwE7BKmzterSzmNNiSnwirrc9SCnwRsUX5wYcFPZPSAva5uSE99AG3o439W3Gyc",
+      "bytes": 519,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 1
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 1
+            },
+            {
+              "address": "99DGXmqavGrSBB67bnHySiAoU8u4aQWxCCFGp45XwRnz",
+              "role": 1
+            },
+            {
+              "address": "9jWJtznQEpViojse6fpk5dS8Kuo6KUtujbXDk6DYPUGv",
+              "role": 1
+            },
+            {
+              "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            },
+            {
+              "address": "E2PdNFupWRyfTersboFbTKroQ7hLvcZtgzNQ81buCDbT",
+              "role": 1
+            }
+          ],
+          "dataBase64": "yl5eKpvjWGGAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195565 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193939 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6669 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "0",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1990000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "30000000",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "0",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1990000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "30000000",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "delegate-fee-child-quote-withdraw-rejected",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "sJ15HjcftSsyQ8FGysAbcTLgTaSNVFLUeotQ6MFh3JzZ4XxurCPcRHXuJed3QjqhGuA4cXYCYspbVdnkzNb6sFG",
+      "bytes": 519,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 1
+            },
+            {
+              "address": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+              "role": 2
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 1
+            },
+            {
+              "address": "99DGXmqavGrSBB67bnHySiAoU8u4aQWxCCFGp45XwRnz",
+              "role": 1
+            },
+            {
+              "address": "FfvHTV2AEDWSJXkoCpsTuzgSuvpekpfuoRjRddnmUnkr",
+              "role": 1
+            },
+            {
+              "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            },
+            {
+              "address": "E2PdNFupWRyfTersboFbTKroQ7hLvcZtgzNQ81buCDbT",
+              "role": 1
+            }
+          ],
+          "dataBase64": "yl5eKpvjWGGAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 195565 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193939 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6669 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "0",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1990000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "30000000",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "0",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1990000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "30000000",
+        "delegateQuoteTokenAtoms": "0"
+      }
+    },
+    {
+      "label": "owner-fee-child-quote-withdraw",
+      "evidenceLevel": "LOCAL_LITESVM",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
+      ],
+      "signature": "2GgGvDygseumSevsdS8HWj4rUtRAsfxQBTGbhGkCKkYQj41Cmp9mo9qV1TDt5omUxziRS1YMQmLbrGDfDxBVpbKK",
+      "bytes": 519,
+      "instructions": [
+        {
+          "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "accounts": [
+            {
+              "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+              "role": 0
+            },
+            {
+              "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+              "role": 0
+            },
+            {
+              "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+              "role": 1
+            },
+            {
+              "address": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+              "role": 2
+            },
+            {
+              "address": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
+              "role": 1
+            },
+            {
+              "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+              "role": 1
+            },
+            {
+              "address": "99DGXmqavGrSBB67bnHySiAoU8u4aQWxCCFGp45XwRnz",
+              "role": 1
+            },
+            {
+              "address": "9jWJtznQEpViojse6fpk5dS8Kuo6KUtujbXDk6DYPUGv",
+              "role": 1
+            },
+            {
+              "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+              "role": 0
+            },
+            {
+              "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+              "role": 1
+            },
+            {
+              "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+              "role": 1
+            },
+            {
+              "address": "E2PdNFupWRyfTersboFbTKroQ7hLvcZtgzNQ81buCDbT",
+              "role": 1
+            }
+          ],
+          "dataBase64": "yl5eKpvjWGGAlpgAAAAAAA=="
+        }
+      ],
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: after settle funding",
+        "Program log: Withdraw request processed successfully: 10000000",
+        "Program log: Transferring 10000000 tokens from global vault",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 134 of 181367 compute units",
+        "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 179341 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 177714 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 22883 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ],
+      "before": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "0",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1990000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "30000000",
+        "delegateQuoteTokenAtoms": "0"
+      },
+      "after": {
+        "funding": {
+          "quoteLots": "9997980000000",
+          "positionAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "parent": {
+          "quoteLots": "0",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "child": {
+          "quoteLots": "1980000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": true,
+          "disablePositionAuthoritySwap": true
+        },
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -1780,7 +4598,7 @@
       "requiredSigners": [
         "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
       ],
-      "signature": "eUhZLHXpLuKPnMb2bAKJkk9sjprgpkhKsE3Brz8ksse9tb3zbujScUtnLh5JCYbJPY3hgE4pYf8homTRkimPhSi",
+      "signature": "2iqkSG626ePMFG6xsKX4xC7ctTfAUd3ejoHzLqxk2VZE4t4gpkQL1ZLiP4tWVr2MRmuWKfvtEMxZKqvacBuc2qG8",
       "bytes": 444,
       "instructions": [
         {
@@ -1848,18 +4666,30 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
         "child": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -1870,18 +4700,30 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
         "child": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -1893,7 +4735,7 @@
       "requiredSigners": [
         "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go"
       ],
-      "signature": "2fecyi3xyTt7tpLyRTyapBJgn42kRGp49eFC3NBM9R47RuPbxLriFipdqven9iWDp8XbFNG3gEph95iy69ZNktiD",
+      "signature": "2kzFZ4P8eU36fjmmacazjAa38YoQpvVXgbrJLNmirWzuN2dohSCv7PkkJ7PzS25k4BMnVKAKZgepAUe3Nb7k2zVS",
       "bytes": 444,
       "instructions": [
         {
@@ -1961,18 +4803,30 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
         "child": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -1983,18 +4837,30 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
         "child": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -2006,7 +4872,7 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "W3uuqi7DagNXoqXcwnVeHwCHuLG5p8XrN73j1p75PAecy6e6voVrfEcte6J4YxKutqZpkN7yhJocwPm6TqDiHxb",
+      "signature": "LtnKo6b7zjnencvdtzdcgrjSxETmqjPv59advtzoGs9kMnmf4e2vYmrgiYZyma6WJ8kMxe3pngwo6Mm2byafhdz",
       "bytes": 412,
       "instructions": [
         {
@@ -2074,18 +4940,30 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "10000000",
+          "quoteLots": "0",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
         "child": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -2096,7 +4974,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "2000000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -2107,7 +4985,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -2119,7 +5009,7 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "2RfLTurJHDz34Ah6tDErFwsSH68T4LaVi95yUEWeiEptRwXWdp4DD9NAkjMReFR5eQb71YCXNECHVUiYGtg7Exw4",
+      "signature": "5w2mbcLcN12sPt59WnJodeSUK73r4GwCKdBdEWE5MRxBr9qr2Ss5NSPAEi9eAHy1bku7HqxScQA2T5FtzoRWSzM",
       "bytes": 420,
       "instructions": [
         {
@@ -2187,7 +5077,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "2000000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -2198,7 +5088,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -2209,7 +5111,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1970000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -2220,7 +5122,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -2232,7 +5146,7 @@
       "requiredSigners": [
         "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX"
       ],
-      "signature": "5YD7fboXfHsXoekjDTniHnHcnmxiWvqgCzjYhK8gihjeSqrnQ8mR8xDrvGcUaQpjcy45BYx5YgSKo4SRHUKm38Xm",
+      "signature": "2GEFUnQRAcF1vT19VxyNymZjc9rBGedFEjEYBVSU97PMGV6VCMGByP3WG1YkU1125KvJeizfaAjJQ3YAfEyR78V7",
       "bytes": 287,
       "instructions": [
         {
@@ -2287,7 +5201,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1970000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -2298,7 +5212,19 @@
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -2309,7 +5235,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1970000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -2320,7 +5246,19 @@
           "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       }
     },
@@ -2332,7 +5270,7 @@
       "requiredSigners": [
         "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go"
       ],
-      "signature": "5CDaRMqqdTJb4aujHbxZ1yLZkZVr3ikAf39QwrJkJ2u58eAVeG9P6qXzMdcKxQWK2WEZnz9YTdbksfLY3Ukc3ycK",
+      "signature": "UGH55MeAphw6vKG6zm7WRz4U2555qmJareXNZNdA3kaPB1UFsoRHtC45tbGxxjQZHh8i23chDxS5xw3Fh2kT18J",
       "bytes": 444,
       "instructions": [
         {
@@ -2400,7 +5338,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "1990000000",
+          "quoteLots": "1970000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -2411,7 +5349,19 @@
           "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       },
       "after": {
@@ -2422,7 +5372,7 @@
           "disablePositionAuthoritySwap": true
         },
         "parent": {
-          "quoteLots": "2000000000",
+          "quoteLots": "1980000000",
           "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
           "disableCollateralSweep": true,
           "disablePositionAuthoritySwap": true
@@ -2433,7 +5383,19 @@
           "disableCollateralSweep": false,
           "disablePositionAuthoritySwap": true
         },
-        "ownerQuoteTokenAtoms": "20000000",
+        "delegateOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "unrelatedOwned": {
+          "quoteLots": "10000000000000",
+          "positionAuthority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+          "disableCollateralSweep": false,
+          "disablePositionAuthoritySwap": true
+        },
+        "ownerQuoteTokenAtoms": "40000000",
         "delegateQuoteTokenAtoms": "0"
       }
     }

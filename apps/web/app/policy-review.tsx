@@ -176,7 +176,7 @@ export function PolicyReview({
           </dl>
           </details><p className="fine-print">Off-chain approval. Native setup follows separately.</p>
           <p className="fine-print">
-            Both accounts receive native delegation, including parent trading. Eventual enforces the narrower policy.
+            Native delegation permits parent trading and collateral transfers between your accounts. Eventual enforces the narrower policy.
           </p>
           <div className="policy-hash">
             <span>Canonical SHA-256</span>

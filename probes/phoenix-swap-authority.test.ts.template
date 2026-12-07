@@ -1,0 +1,259 @@
+import { writeFileSync } from 'node:fs';
+import { AccountRole, address, createKeyPairSignerFromPrivateKeyBytes, getAddressEncoder, getSignatureFromTransaction, lamports, type Address } from '@solana/kit';
+import { FailedTransactionMetadata, SimulatedTransactionInfo } from 'litesvm';
+import { expect, test } from 'vitest';
+import { buildSwapNativeIx, buildSwapSpotWithUsdcIx, buildSwapSpotWithSolIx, buildSwapSpotWithSpotIx, decodePerpAssetMap, getAssociatedTokenAccountAddress, getPhoenixTraderWalletAddress, buildCreateAssociatedTokenAccountIdempotentSync, buildTransferCollateralIxResolved, packVenueInstructions, SwapDirection, buildUpdateTraderPreferenceBitsIx, TraderPreferenceToggleTarget, decodeGlobalConfiguration, decodeTokenAccount, SPL_TOKEN_PROGRAM_ADDRESS, GLOBAL_FEATURE_NATIVE_SOL_COLLATERALS, SPOT_COLLATERAL_FLAG_IS_ACTIVE, type Authority, type TraderAddress, type MintAddress, type TokenAccountAddress } from '../src';
+import { buildPhoenixOwnerPlan } from '__EVENTUAL_OWNER_PLANNER__';
+import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetTransaction, readSdkLocalnetEffectiveTraderState, readSdkLocalnetTrader, sdkLocalnetSeedBytes, type SdkLocalnetInstruction } from './test-harness/litesvm';
+
+test('native collateral swap authority controls with positive settlement controls', async () => {
+  const context = await createSdkLocalnetContext();
+  const { vm } = context;
+  const owner = context.getActor('taker0'), delegate = context.getActor('taker1'), pool = context.getActor('stopLossTaker');
+  const { exchange } = buildSdkLocalnetPlaceOrderContext(context, { actorName: owner.name, symbol: 'BTC' });
+  const configAccount = vm.getAccount(exchange.globalConfigurationAddress);
+  if (!('data' in configAccount)) throw new Error('Missing native global configuration');
+  const configData = Buffer.from(configAccount.data);
+  // Published GlobalConfigPrefixRaw and SpotCollateralMetadata offsets in the pinned Rust SDK.
+  configData.writeUInt32LE(configData.readUInt32LE(508) | GLOBAL_FEATURE_NATIVE_SOL_COLLATERALS, 508);
+  const spot = 776, oracle = spot + 112;
+  configData.fill(0, spot, spot + 320);
+  configData.writeUInt32LE(9, spot + 32);
+  configData.writeBigUInt64LE(1_000_000_000_000n, spot + 40);
+  configData.writeBigUInt64LE(10_000_000_000_000n, spot + 48);
+  configData.writeBigUInt64LE(1_000_000_000_000n, spot + 80);
+  configData[spot + 104] = SPOT_COLLATERAL_FLAG_IS_ACTIVE;
+  configData.writeBigUInt64LE(1n, oracle);
+  configData.writeBigUInt64LE(vm.getClock().slot, oracle + 8);
+  configData.writeBigUInt64LE(100_000_000n, oracle + 16);
+  configData[oracle + 24] = 6;
+  configData[oracle + 26] = 2;
+  configData.writeBigUInt64LE(1_000_000n, oracle + 64);
+  configData.writeBigUInt64LE(1n, oracle + 72);
+  vm.setAccount({ ...configAccount, data: configData });
+  const config = decodeGlobalConfiguration(configData);
+  expect(config.nativeSolSpotMetadata).toMatchObject({ decimals: 9, isActive: true, positionAuthoritySwapDisabled: false, oraclePrice: { ticks: 100_000_000n, baseLotDecimals: 0, tickSize: 1n } });
+  const plan = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey, pdaIndex: 1, childIndex: 1, delegate: delegate.pubkey, collateralQuoteLots: '2000000000' } });
+  if (plan.operation !== 'initialize-thesis') throw new Error('Wrong owner plan');
+  await context.sendInstructions(plan.instructions, { feePayerSeed: owner.seed });
+  vm.warpToSlot(vm.getClock().slot + config.depositCooldownPeriodInSlots + 1n);
+  const records: unknown[] = [];
+  function state(account: TraderAddress) {
+    const header = readSdkLocalnetTrader(context, account);
+    return { quoteLots: readSdkLocalnetEffectiveTraderState(context, account).state.quoteLotCollateral, nativeSolCollateral: header.nativeSolCollateral, disablePositionAuthoritySwap: header.disablePositionAuthoritySwap };
+  }
+  let sequence = 0;
+  async function swap(label: string, account: TraderAddress, actor: typeof owner, expected: boolean, direction = SwapDirection.Buy) {
+    vm.warpToSlot(vm.getClock().slot + config.depositCooldownPeriodInSlots + 1n);
+    const output = await createKeyPairSignerFromPrivateKeyBytes(sdkLocalnetSeedBytes(`eventual-swap-output-${sequence++}`, context.fixture));
+    const reserve = 2_039_280n, outputLamports = 10_000_000n, quoteInput = 1_000_000n;
+    const data = Buffer.alloc(165);
+    data.set(getAddressEncoder().encode(address('So11111111111111111111111111111111111111112')), 0);
+    data.set(getAddressEncoder().encode(address(actor.pubkey)), 32);
+    data.writeBigUInt64LE(outputLamports - reserve, 64); data[108] = 1; data.writeUInt32LE(1, 109); data.writeBigUInt64LE(reserve, 113);
+    vm.setAccount({ address: output.address, programAddress: SPL_TOKEN_PROGRAM_ADDRESS, data, lamports: lamports(outputLamports), executable: false, space: BigInt(data.length) });
+    expect(decodeTokenAccount(data).amount).toBe(outputLamports - reserve);
+    const transfer = Buffer.alloc(9); transfer[0] = 3; transfer.writeBigUInt64LE(quoteInput, 1);
+    const venue = packVenueInstructions(actor.pubkey, [
+      { programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: address(actor.phoenixTokenAccount), role: AccountRole.WRITABLE }, { address: address(pool.phoenixTokenAccount), role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.READONLY_SIGNER }], data: transfer },
+      { programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: output.address, role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.READONLY_SIGNER }], data: Uint8Array.of(9) },
+    ]);
+    const nativeInput = state(account).nativeSolCollateral;
+    const quoteOutput = nativeInput / 10n;
+    let settlement = venue;
+    if (direction === SwapDirection.Sell) {
+      const approve = Buffer.alloc(9); approve[0] = 4; approve.writeBigUInt64LE(quoteOutput, 1);
+      await context.sendInstructions([{ programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: address(pool.phoenixTokenAccount), role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.READONLY }, { address: address(pool.pubkey), role: AccountRole.READONLY_SIGNER }], data: approve }], { feePayerSeed: pool.seed });
+      const solTransfer = Buffer.alloc(12); solTransfer.writeUInt32LE(2); solTransfer.writeBigUInt64LE(nativeInput, 4);
+      const quoteTransfer = Buffer.alloc(9); quoteTransfer[0] = 3; quoteTransfer.writeBigUInt64LE(quoteOutput, 1);
+      settlement = packVenueInstructions(actor.pubkey, [
+        { programAddress: address('11111111111111111111111111111111'), accounts: [{ address: address(actor.pubkey), role: AccountRole.WRITABLE_SIGNER }, { address: address(pool.pubkey), role: AccountRole.WRITABLE }], data: solTransfer },
+        { programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: address(pool.phoenixTokenAccount), role: AccountRole.WRITABLE }, { address: address(actor.phoenixTokenAccount), role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.READONLY_SIGNER }], data: quoteTransfer },
+      ]);
+    }
+    const ix = await buildSwapNativeIx({ ...exchange, signer: actor.pubkey as Authority, traderAccount: account, mint: config.canonicalTokenMintKey, perpAssetMap: exchange.perpAssetMap, signerQuoteTokenAccount: actor.phoenixTokenAccount as Parameters<typeof buildSwapNativeIx>[0]['signerQuoteTokenAccount'], withdrawQueue: config.withdrawQueueKey, direction, amountIn: direction === SwapDirection.Buy ? quoteInput : nativeInput, minAmountOut: direction === SwapDirection.Buy ? outputLamports : quoteOutput, venue: settlement });
+    const before = state(account);
+    vm.expireBlockhash();
+    const tx = await buildSdkLocalnetTransaction(vm, context.signers, [ix], { feePayerSeed: actor.seed });
+    expect(Object.keys(tx.signatures)).toEqual([actor.pubkey]);
+    const result = vm.sendTransaction(tx);
+    const accepted = !(result instanceof FailedTransactionMetadata), error = result instanceof FailedTransactionMetadata ? result.err().toString() : null;
+    const logs = (result instanceof FailedTransactionMetadata ? result.meta() : result).logs();
+    const after = state(account);
+    records.push({ label, account, accepted, error, requiredSigners: Object.keys(tx.signatures), transactionId: getSignatureFromTransaction(tx), before, after, logs });
+    expect(accepted, `${label}: ${error}\n${logs.join('\n')}`).toBe(expected);
+    if (accepted && direction === SwapDirection.Buy) { expect(after.quoteLots).toBe(before.quoteLots - quoteInput); expect(after.nativeSolCollateral).toBe(before.nativeSolCollateral + outputLamports); }
+    else if (accepted) { expect(after.quoteLots).toBe(before.quoteLots + quoteOutput); expect(after.nativeSolCollateral).toBe(0n); }
+    else { expect(error).toMatch(/code: 4097/); expect(logs.some(log => log.includes('AuthPositionAuthoritySwapDisabled'))).toBe(true); expect(after).toEqual(before); }
+  }
+  await context.sendInstructions([buildTransferCollateralIxResolved({ exchange, trader: { authority: owner.pubkey as Authority, srcTraderAccount: plan.childAccount, dstTraderAccount: plan.parentAccount }, amount: 100_000_000n })], { feePayerSeed: owner.seed });
+  for (const [name, account] of [['parent', plan.parentAccount], ['child', plan.childAccount]] as const) {
+    await swap(`${name}-owner-native-buy-with-restriction-enabled`, account, owner, true);
+    await swap(`${name}-delegate-native-buy-with-restriction-enabled`, account, delegate, false);
+    await swap(`${name}-delegate-native-sell-with-restriction-enabled`, account, delegate, false, SwapDirection.Sell);
+    await swap(`${name}-owner-native-sell-with-restriction-enabled`, account, owner, true, SwapDirection.Sell);
+    await context.sendInstructions([buildUpdateTraderPreferenceBitsIx({ traderWallet: owner.pubkey as Authority, traderAccount: account, toggles: [{ target: TraderPreferenceToggleTarget.PositionAuthoritySwap, set: true }] })], { feePayerSeed: owner.seed });
+    await swap(`${name}-delegate-native-buy-with-restriction-disabled-positive-control`, account, delegate, true);
+    await swap(`${name}-delegate-native-sell-with-restriction-disabled-positive-control`, account, delegate, true, SwapDirection.Sell);
+    await context.sendInstructions([buildUpdateTraderPreferenceBitsIx({ traderWallet: owner.pubkey as Authority, traderAccount: account, toggles: [{ target: TraderPreferenceToggleTarget.PositionAuthoritySwap, set: false }] })], { feePayerSeed: owner.seed });
+    await swap(`${name}-delegate-native-buy-after-restoring-restriction`, account, delegate, false);
+  }
+  const mintTemplate = vm.getAccount(address(context.fixture.mints.find(mint => mint.name === 'fakeUsdc')!.pubkey));
+  const assetMapAccount = vm.getAccount(exchange.perpAssetMap);
+  if (!('data' in mintTemplate) || !('data' in assetMapAccount)) throw new Error('Missing spot fixture accounts');
+  const mints = await Promise.all(['a', 'b'].map(async suffix => {
+    const key = await createKeyPairSignerFromPrivateKeyBytes(sdkLocalnetSeedBytes(`eventual-spot-mint-${suffix}`, context.fixture));
+    const data = Buffer.from(mintTemplate.data); data.writeBigUInt64LE(0n, 36);
+    vm.setAccount({ ...mintTemplate, address: key.address, data });
+    return key.address as MintAddress;
+  }));
+  const mapData = Buffer.from(assetMapAccount.data), collectionIndex = mapData.readUInt32LE(24), collection = 48 + collectionIndex * 1584;
+  expect(mapData.length).toBeGreaterThanOrEqual(collection + 1584);
+  mapData.writeBigUInt64LE(BigInt(collectionIndex + 1), 32);
+  mapData.fill(0, collection, collection + 1584); mapData.write('EVENTUAL-SPOT', collection, 'ascii'); mapData.writeUInt16LE(collectionIndex, collection + 16); mapData[collection + 1583] = 1;
+  const spotAssetIndexes = mints.map((_, index) => 0xfffe0000 + (index << 14) + collectionIndex);
+  for (let i = 0; i < mints.length; i++) {
+    const entry = collection + 24 + i * 344, metadata = entry + 24;
+    mapData.write(`TEST${i}`, entry, 'ascii'); mapData.writeUInt32LE(spotAssetIndexes[i], entry + 16);
+    configData.copy(mapData, metadata, spot, spot + 320);
+    mapData.set(getAddressEncoder().encode(mints[i]), metadata); mapData.writeUInt32LE(6, metadata + 32);
+    mapData.writeBigUInt64LE(1_000_000n, metadata + 112 + 16);
+  }
+  mapData.writeUInt32LE(collectionIndex + 1, 24);
+  vm.setAccount({ ...assetMapAccount, data: mapData });
+  expect(decodePerpAssetMap(mapData).spotCollaterals.map(item => item.assetIndex)).toEqual(spotAssetIndexes);
+  const token = async (wallet: Address, mint: MintAddress) => {
+    const ata = await getAssociatedTokenAccountAddress(wallet, mint);
+    await context.sendInstructions([buildCreateAssociatedTokenAccountIdempotentSync({ payer: context.getSigner('payer').address as Authority, ataAddress: ata, owner: wallet, mint })], { feePayerSeed: 'payer' });
+    return ata;
+  };
+  const ownerTokens = await Promise.all(mints.map(mint => token(owner.pubkey as Authority, mint)));
+  const delegateTokens = await Promise.all(mints.map(mint => token(delegate.pubkey as Authority, mint)));
+  const poolTokens = await Promise.all(mints.map(mint => token(pool.pubkey as Authority, mint)));
+  for (let i = 0; i < mints.length; i++) {
+    const data = Buffer.alloc(9); data[0] = 7; data.writeBigUInt64LE(100_000_000n, 1);
+    await context.sendInstructions([{ programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: mints[i], role: AccountRole.WRITABLE }, { address: poolTokens[i], role: AccountRole.WRITABLE }, { address: context.getSigner('payer').address, role: AccountRole.READONLY_SIGNER }], data }], { feePayerSeed: 'payer' });
+  }
+  for (const account of [plan.parentAccount, plan.childAccount]) for (const mint of mints) await token(await getPhoenixTraderWalletAddress(account, exchange.phoenixProgramAddress), mint);
+  const preference = async (account: TraderAddress, allow: boolean) => {
+    await context.sendInstructions([buildUpdateTraderPreferenceBitsIx({ traderWallet: owner.pubkey as Authority, traderAccount: account, toggles: [{ target: TraderPreferenceToggleTarget.PositionAuthoritySwap, set: allow }] })], { feePayerSeed: owner.seed });
+    expect(readSdkLocalnetTrader(context, account).disablePositionAuthoritySwap).toBe(!allow);
+  };
+  const spotState = (account: TraderAddress) => ({ ...state(account), spot: readSdkLocalnetTrader(context, account).spotCollaterals });
+  async function spotSwap(label: string, account: TraderAddress, actor: typeof owner, path: 'quote-buy' | 'quote-sell' | 'sol-buy' | 'sol-sell' | 'spot', expected: boolean | RegExp | null, source = 0) {
+    vm.warpToSlot(vm.getClock().slot + config.depositCooldownPeriodInSlots + 1n);
+    const tokens = actor.pubkey === owner.pubkey ? ownerTokens : delegateTokens;
+    const amount = 1_000_000n, solAmount = 10_000_000n;
+    const transferToken = (src: TokenAccountAddress, dst: TokenAccountAddress, quantity: bigint): SdkLocalnetInstruction => {
+      const data = Buffer.alloc(9); data[0] = 3; data.writeBigUInt64LE(quantity, 1);
+      return { programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: src, role: AccountRole.WRITABLE }, { address: dst, role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.READONLY_SIGNER }], data };
+    };
+    const inputQuote = path === 'quote-buy', inputSol = path === 'sol-buy', outputQuote = path === 'quote-sell', outputSol = path === 'sol-sell';
+    const destination = path === 'spot' ? 1 : source;
+    const venueIxs: SdkLocalnetInstruction[] = [];
+    if (inputSol) {
+      const data = Buffer.alloc(12); data.writeUInt32LE(2); data.writeBigUInt64LE(solAmount, 4);
+      venueIxs.push({ programAddress: address('11111111111111111111111111111111'), accounts: [{ address: address(actor.pubkey), role: AccountRole.WRITABLE_SIGNER }, { address: address(pool.pubkey), role: AccountRole.WRITABLE }], data });
+    } else venueIxs.push(transferToken(inputQuote ? actor.phoenixTokenAccount as TokenAccountAddress : tokens[source], inputQuote ? pool.phoenixTokenAccount as TokenAccountAddress : poolTokens[source], amount));
+    if (outputSol) {
+      const key = await createKeyPairSignerFromPrivateKeyBytes(sdkLocalnetSeedBytes(`eventual-spot-wsol-${sequence++}`, context.fixture));
+      const data = Buffer.alloc(165); data.set(getAddressEncoder().encode(address('So11111111111111111111111111111111111111112'))); data.set(getAddressEncoder().encode(address(actor.pubkey)), 32); data.writeBigUInt64LE(solAmount - 2_039_280n, 64); data[108] = 1; data.writeUInt32LE(1, 109); data.writeBigUInt64LE(2_039_280n, 113);
+      vm.setAccount({ address: key.address, programAddress: SPL_TOKEN_PROGRAM_ADDRESS, data, lamports: lamports(solAmount), executable: false, space: BigInt(data.length) });
+      venueIxs.push({ programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: key.address, role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.READONLY_SIGNER }], data: Uint8Array.of(9) });
+    } else {
+      const sourceToken = outputQuote ? pool.phoenixTokenAccount as TokenAccountAddress : poolTokens[destination];
+      const data = Buffer.alloc(9); data[0] = 4; data.writeBigUInt64LE(amount, 1);
+      await context.sendInstructions([{ programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: sourceToken, role: AccountRole.WRITABLE }, { address: address(actor.pubkey), role: AccountRole.READONLY }, { address: address(pool.pubkey), role: AccountRole.READONLY_SIGNER }], data }], { feePayerSeed: pool.seed });
+      venueIxs.push(transferToken(sourceToken, outputQuote ? actor.phoenixTokenAccount as TokenAccountAddress : tokens[destination], amount));
+    }
+    const base = { ...exchange, signer: actor.pubkey as Authority, traderAccount: account, perpAssetMap: exchange.perpAssetMap, withdrawQueue: config.withdrawQueueKey, amountIn: inputSol ? solAmount : amount, minAmountOut: outputSol ? solAmount : amount, venue: packVenueInstructions(actor.pubkey, venueIxs) };
+    const ix = path === 'spot'
+      ? await buildSwapSpotWithSpotIx({ ...base, srcMint: mints[source], dstMint: mints[destination], signerSrcTokenAccount: tokens[source], signerDstTokenAccount: tokens[destination] })
+      : path.startsWith('quote') ? await buildSwapSpotWithUsdcIx({ ...base, quoteMint: config.canonicalTokenMintKey, spotMint: mints[source], signerQuoteTokenAccount: actor.phoenixTokenAccount as TokenAccountAddress, signerSpotTokenAccount: tokens[source], direction: inputQuote ? SwapDirection.Buy : SwapDirection.Sell })
+      : await buildSwapSpotWithSolIx({ ...base, spotMint: mints[source], signerSpotTokenAccount: tokens[source], direction: inputSol ? SwapDirection.Buy : SwapDirection.Sell });
+    const before = spotState(account); vm.expireBlockhash();
+    const tx = await buildSdkLocalnetTransaction(vm, context.signers, [ix], { feePayerSeed: actor.seed }); expect(Object.keys(tx.signatures)).toEqual([actor.pubkey]);
+    const result = expected === null ? vm.simulateTransaction(tx) : vm.sendTransaction(tx), accepted = !(result instanceof FailedTransactionMetadata), error = result instanceof FailedTransactionMetadata ? result.err().toString() : null;
+    const logs = (result instanceof FailedTransactionMetadata || result instanceof SimulatedTransactionInfo ? result.meta() : result).logs(), after = spotState(account);
+    records.push({ label, account, path, verification: expected === null ? 'LOCAL_LITESVM_SIMULATION' : 'LOCAL_LITESVM_TRANSACTION', accepted, error, requiredSigners: Object.keys(tx.signatures), transactionId: getSignatureFromTransaction(tx), before, after, logs });
+    if (expected === null) return { accepted, error };
+    if (expected instanceof RegExp) { expect(error ?? 'success', `${label}\n${logs.join('\n')}`).toMatch(expected); expect(after).toEqual(before); return; }
+    expect(accepted, `${label}: ${error}\n${logs.join('\n')}`).toBe(expected);
+    if (!accepted) { expect(error).toMatch(/code: 4097/); expect(logs.some(log => log.includes('AuthPositionAuthoritySwapDisabled'))).toBe(true); expect(after).toEqual(before); }
+    else {
+      const balance = (value: typeof before, index: number) => value.spot.find(item => item.assetIndex === spotAssetIndexes[index])?.balance ?? 0n;
+      expect(after.quoteLots).toBe(before.quoteLots + (outputQuote ? amount : inputQuote ? -amount : 0n));
+      expect(after.nativeSolCollateral).toBe(before.nativeSolCollateral + (outputSol ? solAmount : inputSol ? -solAmount : 0n));
+      for (let index = 0; index < 2; index++) {
+        const debit = !inputQuote && !inputSol && index === source ? amount : 0n;
+        const credit = !outputQuote && !outputSol && index === destination ? amount : 0n;
+        expect(balance(after, index)).toBe(balance(before, index) - debit + credit);
+      }
+    }
+  }
+  let discoveredSpotFeature: number | null = null;
+  for (let bit = 0; bit < 32; bit++) {
+    if (bit === 1) continue;
+    const candidate = 2 ** bit;
+    const raw = vm.getAccount(exchange.globalConfigurationAddress);
+    if (!('data' in raw)) throw new Error('Missing feature fixture');
+    const data = Buffer.from(raw.data); data.writeUInt32LE(GLOBAL_FEATURE_NATIVE_SOL_COLLATERALS + candidate, 508);
+    vm.setAccount({ ...raw, data });
+    const probe = await spotSwap(`spot-feature-single-bit-${bit}`, plan.parentAccount, owner, 'quote-buy', null);
+    if (!probe?.error?.includes('code: 8195')) { discoveredSpotFeature = candidate; break; }
+  }
+  expect(discoveredSpotFeature, 'No single exchange feature bit enabled SPL spot collateral').not.toBeNull();
+  console.log(JSON.stringify({event:'spot_feature_native_probe',feature:discoveredSpotFeature}));
+  for (const [name, account] of [['parent', plan.parentAccount]] as const) {
+    for (const path of ['quote-buy', 'sol-sell', 'sol-buy', 'spot', 'quote-sell'] as const) {
+      const source = path === 'quote-sell' ? 1 : 0;
+      await spotSwap(`${name}-owner-${path}-restricted`, account, owner, path, true, source);
+      await spotSwap(`${name}-delegate-${path}-restricted`, account, delegate, path, false, source);
+      await preference(account, true);
+      await spotSwap(`${name}-delegate-${path}-enabled-positive-control`, account, delegate, path, true, source);
+      await preference(account, false);
+    }
+  }
+
+  const child = plan.childAccount;
+  await spotSwap('child-owner-quote-buy-restricted', child, owner, 'quote-buy', true);
+  await spotSwap('child-delegate-quote-buy-restricted', child, delegate, 'quote-buy', false);
+  await preference(child, true);
+  await spotSwap('child-delegate-quote-buy-enabled-positive-control', child, delegate, 'quote-buy', true);
+  await preference(child, false);
+  let pdaIndex = 2;
+  const newChildSource = async (path: 'sol-sell' | 'sol-buy' | 'spot') => {
+    const setup = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey, pdaIndex: pdaIndex++, childIndex: 1, delegate: delegate.pubkey, collateralQuoteLots: '1000000000' } });
+    if (setup.operation !== 'initialize-thesis') throw new Error('Wrong cross-asset owner plan');
+    await context.sendInstructions(setup.instructions, { feePayerSeed: owner.seed });
+    const account = setup.childAccount;
+    for (const mint of mints) await token(await getPhoenixTraderWalletAddress(account, exchange.phoenixProgramAddress), mint);
+    if (path === 'sol-buy') await swap('child-owner-prepare-native-input', account, owner, true);
+    else await spotSwap('child-owner-prepare-spot-input', account, owner, 'quote-buy', true);
+    return account;
+  };
+  for (const path of ['sol-sell', 'sol-buy', 'spot'] as const) {
+    const ownerControl = await newChildSource(path);
+    await spotSwap(`child-delegate-${path}-restricted`, ownerControl, delegate, path, false);
+    await spotSwap(`child-owner-${path}-positive-control`, ownerControl, owner, path, true);
+    const delegateControl = await newChildSource(path);
+    await preference(delegateControl, true);
+    await spotSwap(`child-delegate-${path}-enabled-positive-control`, delegateControl, delegate, path, true);
+    await preference(delegateControl, false);
+  }
+  const partialChild = await newChildSource('sol-sell');
+  await spotSwap('child-owner-partial-swap-extra-source', partialChild, owner, 'quote-buy', true);
+  await spotSwap('child-delegate-partial-swap-restricted', partialChild, delegate, 'sol-sell', false);
+  await spotSwap('child-owner-partial-swap-capacity-control', partialChild, owner, 'sol-sell', /code: 16406/);
+  await preference(partialChild, true);
+  await spotSwap('child-delegate-partial-swap-enabled-capacity-control', partialChild, delegate, 'sol-sell', /code: 16406/);
+  await preference(partialChild, false);
+  await spotSwap('child-owner-quote-sell-restricted', child, owner, 'quote-sell', true);
+  await spotSwap('child-delegate-quote-sell-restricted', child, delegate, 'quote-sell', false);
+  await preference(child, true);
+  await spotSwap('child-delegate-quote-sell-enabled-positive-control', child, delegate, 'quote-sell', true);
+  await preference(child, false);
+  const outputPath = process.env.EVENTUAL_SWAP_AUTHORITY_RESULT;
+  if (!outputPath) throw new Error('Missing isolated swap result path');
+  writeFileSync(outputPath, JSON.stringify({ completed: true, checkedAt: new Date().toISOString(), verification: 'LOCAL_LITESVM_ONLY', externalTransactionsSubmitted: 0, controlledFixture: 'Native/SPL spot metadata, native SPL mints and pre-funded SPL Token settlement; no AMM or live quote', nativeSolFeature: GLOBAL_FEATURE_NATIVE_SOL_COLLATERALS, observedSplSpotFeature: discoveredSpotFeature, unresolved: ['No live wallet, external AMM or mainnet transaction was used'], records }, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
+}, 120_000);

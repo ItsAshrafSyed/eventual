@@ -22,7 +22,7 @@ import { ruleEvaluations } from './execution-rules.ts';
 
 export const integrationChecks = [
   { id: 'metadata', label: 'Phoenix metadata and supported markets', status: 'ready', detail: 'Read-only metadata probe passed with @ellipsis-labs/rise 0.12.1. This does not verify trading.' },
-  { id: 'delegation', label: 'Native delegation · local LiteSVM', status: 'ready', detail: 'Delegate entry and child-margin separation passed locally. Delegates can move child collateral to the parent. The paired layout resists public sync in local tests; both accounts require delegation. Live setup and swaps are unverified.' },
+  { id: 'delegation', label: 'Native delegation · local LiteSVM', status: 'ready', detail: 'Paired setup, cross-owner transfer restrictions and all four swap-disable instruction families passed native VM probes. Delegates retain parent trading and same-owner collateral transfers. Live account setup remains unverified.' },
   { id: 'exits', label: 'Reduce-only exits and revocation · local LiteSVM', status: 'ready', detail: 'Delegated reduction, close, flat-position protection and post-revocation rejection passed locally. No live Eventual transaction was submitted.' },
   { id: 'fills', label: 'Actual fills and reconciliation', status: 'blocked', detail: 'Actual local fills and public live fills were decoded. Live Eventual account identity, fills, finality and execution reconciliation remain unverified.' },
 ] satisfies { id: string; label: string; status: 'blocked' | 'ready'; detail: string }[];
@@ -159,7 +159,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (!store.listTheses(c.get('owner')).some(thesis => thesis.id === c.req.param('id'))) return c.json({ error: 'Thesis not found' }, 404);
     if (localNative) { try { await localNative.worker.arm(c.req.param('id')); return c.json({armed:true,mode:'simulation'}); } catch(error) {return c.json({error:error instanceof Error?error.message:'Native arming failed'},409);} }
     store.audit({ owner: c.get('owner'), thesisId: c.req.param('id'), kind: 'ARM_BLOCKED', detail: { checks: integrationChecks.map(check => check.id) }, now: now() });
-    return c.json({ error: 'Live arming is disabled until Phoenix delegation, isolation, reduce-only exits, revocation and fill reconciliation are demonstrated.', checks: integrationChecks }, 503);
+    return c.json({ error: 'Mainnet execution is disabled. Native simulation is verified; a real-money test requires explicit wallet, amount and scope approval.', checks: integrationChecks }, 503);
   });
   for (const [action, to] of [['pause', 'PAUSED'], ['cancel', 'CANCELLED']] satisfies (readonly [string, 'PAUSED' | 'CANCELLED'])[]) {
     app.post(`/api/theses/:id/${action}`, c => {

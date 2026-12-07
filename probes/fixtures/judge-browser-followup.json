@@ -1,0 +1,204 @@
+{
+  "checkedAt": "2026-12-07T10:11:19.738Z",
+  "verification": "LOCAL_BROWSER_NATIVE_FOLLOWUP",
+  "origin": "http://localhost:3000",
+  "mode": "simulation",
+  "externalTransactionsSubmitted": 0,
+  "browserObserved": {
+    "authenticated": true,
+    "policyAuthorized": true,
+    "ownerSignerDisconnectedBeforeEntry": true,
+    "staleSignalsStayedFlat": true,
+    "duplicateEntryDidNotRearm": true,
+    "desktopSidebarFooterRemoved": true,
+    "mobileWidth": 390,
+    "mobileConditionSpacingVerified": true
+  },
+  "thesis": {
+    "id": "b1cb2a87-5089-415b-a96e-39f3497d1fc7",
+    "owner": "5KoKAGztwS9mXfLKt8bXqw2dFgpDfE1hkyDz99Y5eQLu",
+    "state": "COMPLETED",
+    "positionLots": "0"
+  },
+  "index": {
+    "name": "Bitcoin downside · 2026",
+    "constituents": [
+      {
+        "marketId": "POLY-1339768",
+        "weightBps": 5000,
+        "inverted": false
+      },
+      {
+        "marketId": "POLY-701503",
+        "weightBps": 3000,
+        "inverted": false
+      },
+      {
+        "marketId": "POLY-1339769",
+        "weightBps": 2000,
+        "inverted": false
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "rule_id": "entry",
+      "status": "CONFIRMED",
+      "transaction_id": "5U5ZCQisR6q5GQUogw5PWTiRTxAquyahxND6pfEEFHEZk8juSHW1Bh8f5aN9SVqHxyCTaZYLtq2mVJkpsQQZ5fqQ",
+      "trigger_evaluation": {
+        "group": {
+          "operator": "AND",
+          "conditions": [
+            {
+              "kind": "index",
+              "key": "610aaad2-4919-4137-8395-8980905a3d32:1",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "3000"
+            },
+            {
+              "kind": "probability",
+              "key": "POLY-1339768",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "4500"
+            },
+            {
+              "kind": "mark",
+              "key": "BTC",
+              "measure": "level",
+              "operator": "lte",
+              "threshold": "101000000000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "6000"
+            },
+            {
+              "truth": "true",
+              "value": "6000"
+            },
+            {
+              "truth": "true",
+              "value": "100000000000"
+            }
+          ]
+        },
+        "evaluatedAt": 1796637979084,
+        "latched": false
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "E5XEgibYA3XrePEVPYE2i1mGLra7TBP9stWo6Ydh91ij",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "76b6d26713305874a7bcecffe0bd451c82bdcaef37f960a960b1fa3baa387144"
+      }
+    },
+    {
+      "rule_id": "exit",
+      "status": "CONFIRMED",
+      "transaction_id": "3wTce6mdX9JkA2EmGncvsWybd4tNsRzjkKiAhgxNDnvs7WukpaL2now1XgjkW81tGM6tkpQedkxMERmRnvmhQCKG",
+      "trigger_evaluation": {
+        "group": {
+          "operator": "OR",
+          "conditions": [
+            {
+              "kind": "index",
+              "key": "610aaad2-4919-4137-8395-8980905a3d32:1",
+              "measure": "level",
+              "operator": "lte",
+              "threshold": "2000"
+            },
+            {
+              "kind": "mark",
+              "key": "BTC",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "110000000000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "1000"
+            },
+            {
+              "truth": "false",
+              "value": "100000000000"
+            }
+          ]
+        },
+        "evaluatedAt": 1796637999080,
+        "latched": false
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "E5XEgibYA3XrePEVPYE2i1mGLra7TBP9stWo6Ydh91ij",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "00af40ac6d217a4c258eb7cfd82f5aaa0f519f6abbbdb44f267b8ff9eb87e96e"
+      }
+    }
+  ],
+  "fills": [
+    {
+      "transaction_id": "5U5ZCQisR6q5GQUogw5PWTiRTxAquyahxND6pfEEFHEZk8juSHW1Bh8f5aN9SVqHxyCTaZYLtq2mVJkpsQQZ5fqQ",
+      "event_index": 4,
+      "base_lots": "-30",
+      "price_ticks": "99500",
+      "confirmed_at": 1796637981059
+    },
+    {
+      "transaction_id": "3wTce6mdX9JkA2EmGncvsWybd4tNsRzjkKiAhgxNDnvs7WukpaL2now1XgjkW81tGM6tkpQedkxMERmRnvmhQCKG",
+      "event_index": 4,
+      "base_lots": "30",
+      "price_ticks": "100500",
+      "confirmed_at": 1796638001086
+    }
+  ],
+  "ownerOperations": [
+    {
+      "operation": "initialize-funding",
+      "status": "CONFIRMED",
+      "transaction_id": "AjuLEPS6HM6b4FPYhqHyRSnCixXR6HiYxe1YeH9aB8w1zCzAHgTQAsFBUp1WUfrLWVoevyNGasoPyHbBjNmDLvK"
+    },
+    {
+      "operation": "deposit-usdc",
+      "status": "CONFIRMED",
+      "transaction_id": "5NCEiSEBkFnzDsaLPdC4VQcGcBFYacQMyhUQUfUnJ4i5DHj4XPqhHmBP1gZJqDxt5A25zwHfXVLftJp9YTH3bu27"
+    },
+    {
+      "operation": "initialize-thesis",
+      "status": "CONFIRMED",
+      "transaction_id": "5BfKDKngg2BYTPBvxfEqDSFCpLS96qwofhGeTo2o4sEHTWoZpcES8aZY4L7sWByiBDLhgnDsmragnw3XK5pLkwYc"
+    },
+    {
+      "operation": "revoke",
+      "status": "CONFIRMED",
+      "transaction_id": "iAg4skLGELUif3Wt7Dms6MGHwJdktQpAzbVvM524cP4ZydKgGQDT1D2U2vy2nNTeAFbhd1PBNeEqh3PLV3eCEGE"
+    }
+  ]
+}

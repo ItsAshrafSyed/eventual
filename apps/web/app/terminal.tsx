@@ -1038,10 +1038,6 @@ export default function Terminal() {
             System status
             <span className="amber-dot" />
           </button>
-          <div className="network">
-            <span>Solana / Phoenix</span>
-
-          </div>
         </div>
       </aside>
       <div className="main-shell">

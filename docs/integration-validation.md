@@ -331,3 +331,30 @@ The isolated hosted-demo adapter reuses the verified native runtime with separat
 
 
 `node probes/hosted-policy.mts` passed against the actual Vercel production proxy with a disposable test owner. It verified Secure/HttpOnly/Strict cookies, challenge replay rejection, RPC-backed paired account reservation, independently recomputed canonical policy hashing, off-chain authorization, authorization replay rejection and disabled mainnet arming. The draft was cancelled and its session logged out. No blockchain transaction was signed or submitted. This is hosted API evidence, not a browser-wallet test; see `probes/fixtures/hosted-policy.json`.
+
+
+## December 7 native authority validation completed locally
+
+This section supersedes the earlier unresolved collateral-swap statement. It does not authorize mainnet transactions. No deployment was performed.
+
+Run these commands with the existing pinned artifacts:
+
+```sh
+RISE_SDK_LOCALNET_ETERNAL_SO=/tmp/eventual-phoenix-programs/phoenix_eternal.so RISE_SDK_LOCALNET_EMBER_SO=/tmp/eventual-phoenix-programs/phoenix_ember_program.so node probes/run-phoenix-vm.mjs --swap-authority
+RISE_SDK_LOCALNET_ETERNAL_SO=/tmp/eventual-phoenix-programs/phoenix_eternal.so RISE_SDK_LOCALNET_EMBER_SO=/tmp/eventual-phoenix-programs/phoenix_ember_program.so node probes/run-phoenix-vm.mjs --paired-authority
+```
+
+Versions and source commit remain unchanged. The swap runner verifies the pinned source archive, installed fixture equality and exact Eternal/Ember binary hashes before testing. Results are written only after the asserted test completes; an unsuccessful run does not replace the previous completed swap fixture. `phoenix-swap-authority.json` retains 58 observations, including three explicitly labeled feature-discovery simulations. The remaining records are actual local VM transactions. They include 17 specific `AuthPositionAuthoritySwapDisabled` / `0x1001` rejections and two separately asserted `TraderAccountMapFull` / `0x4016` capacity failures.
+
+Instruction paths use the actual SDK `core/ixBuilders/NativeSol/ix.ts::buildSwapNativeIx`, `Spot/ix.ts::{buildSwapSpotWithUsdcIx,buildSwapSpotWithSolIx,buildSwapSpotWithSpotIx}` and `UpdateTraderPreferenceBits`. All four swap families have owner and enabled-delegate positive controls on parent and isolated-child accounts. Native/quote, SPL/quote and SPL/SOL swaps cover both directions. Successful calls assert exact input/output collateral deltas. Restricted delegate calls require the specific native authorization log and unchanged account state. Required signers are exactly the intended owner or delegate. Owner-only setup remains separate.
+
+Fixture setup explicitly enables native/SPL collateral in the disposable VM and registers two test spot mints. Native metadata uses the published 320-byte SpotCollateralMetadata layout and global offset 776. The SPL feature bit `8` is an observed pinned-program fixture result from bounded one-bit simulations, not a new SDK export or production configuration setting. Asset IDs match native collection/entry indexes. Settlement executes actual SPL Token transfers, delegated pool allowances, wrapped-SOL closure and System Program transfers with test capital. It does not use an AMM, live swap quote or external transaction. Metadata, prices and prefunded settlement capital are synthetic; permission checks, balance changes and failures are native program results.
+
+The isolated child has one map-entry capacity. Full source conversion succeeds. A partial SPL-to-SOL conversion that needs a second balance entry fails with `0x4016` for both owner and enabled delegate. This capacity result is not counted as evidence of an authorization restriction.
+
+The refreshed paired-authority fixture contains 38 observations. Delegates can move collateral within the same owner, including into the owner-only funding account; the funding account cannot be pulled from by that delegate. Transfers to the delegate's own trader account or an unrelated owner's account reject. Delegates cannot change either paired account's swap preference. Both legacy `WithdrawFunds` and the published native `WithdrawFundsWithFee` variant reject delegate withdrawal to owner and delegate destinations, while matching owner withdrawals succeed. The fee-variant discriminant `[202,94,94,42,155,227,88,97]` is already used by Eventual's owner planner and is retained in published native metadata. These tests retain a zero-fee fixture; the existing USDC probe separately verifies a nonzero fee. Sweep preference controls retain their earlier positive and negative checks.
+
+Native authority is therefore broader than an order-only grant. Eventual's signed policy and instruction allowlist are backend controls. The new evidence resolves the untested swap-permission behavior for the pinned programs; it does not establish cryptographic enforcement of thesis budgets or prevent owner-directed account changes. Current program identity/account preferences must be checked again before a scoped live test. No wallet, amount or real-money test approval has been supplied, and all mainnet hard blocks remain intact.
+
+
+Application validation after these changes passed 301 tests in 24 files, strict TypeScript, ESLint and the production frontend build. Both native authority runners passed separately. An additional standalone static check of the extracted SDK test suite reports a pre-existing `AccountRole`/signer typing error in its `tests/test-harness/localnet.ts:968`; that upstream harness was not changed or suppressed. After resolving source/installed nominal-brand identity in the temporary check configuration, the new swap probe itself has no reported type errors. The application's normal typecheck does not compile the external SDK test harness.

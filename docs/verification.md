@@ -57,3 +57,15 @@ The current application checks passed 301 tests in 24 files, strict TypeScript, 
 
 
 `node probes/hosted-policy.mts` passed against the actual Vercel production proxy with a disposable test owner. It verified Secure/HttpOnly/Strict cookies, challenge replay rejection, RPC-backed paired account reservation, independently recomputed canonical policy hashing, off-chain authorization, authorization replay rejection and disabled mainnet arming. The draft was cancelled and its session logged out. No blockchain transaction was signed or submitted. This is hosted API evidence, not a browser-wallet test; see `probes/fixtures/hosted-policy.json`.
+
+
+## Local browser follow-up
+
+The current UI completed a fresh localhost browser journey with a new disposable wallet, the weighted three-market example, signed policy, 2,000 test-USDC deposit and native paired delegation. Stale observations left the armed thesis flat. After the signer disconnected, entry filled -0.003 BTC at $99,500 and the reduce-only exit filled +0.003 BTC at $100,500. The database contained exactly two confirmed attempts and fills, state COMPLETED and zero lots after a repeated entry signal. Owner-signed dual revocation then confirmed. Desktop and 390px mobile views were inspected; the sidebar network footer was removed and mobile condition values now use separate columns. See `probes/fixtures/judge-browser-followup.json`.
+
+The separate native demo image also passed both actual Linux smoke gates during a temporary Railway deployment. The two-context isolation test sampled RSS at 183,558,144 / 244,961,280 / 300,273,664 bytes; this is not a peak-memory guarantee. That extra backend was subsequently stopped with automatic deployment disabled, and the user removed its Vercel project. Only the main deployment is retained. Further testing is local. No hosted simulation browser journey or mainnet trading is claimed.
+
+
+## Native authority follow-up
+
+The new `--swap-authority` probe passes native positive controls and exact balance assertions across all four swap instruction families. Disabled delegate calls reject with the specific Phoenix authorization error. The refreshed `--paired-authority` probe also rejects cross-owner transfers, owner-only funding pulls, delegate preference changes and both direct withdrawal variants. Same-owner collateral transfers remain possible and are disclosed in policy review. See the final section of [integration validation](integration-validation.md) for controlled fixture details, capacity limits and exact commands. Live Eventual transactions remain unverified and disabled.

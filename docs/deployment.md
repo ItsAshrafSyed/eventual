@@ -1,6 +1,6 @@
 # Deploy to Railway and Vercel
 
-Deploy the real-data application from `https://github.com/ItsAshrafSyed/eventual`. Mainnet signing, funding submission and trading remain disabled. The LiteSVM trading demo uses separate simulation services; see [isolated demo deployment](hosted-demo.md).
+Deploy the real-data application from `https://github.com/ItsAshrafSyed/eventual`. Mainnet signing, funding submission and trading remain disabled. The LiteSVM trading demo is tested locally. The separate hosted-demo deployment is stopped.
 
 ## Publish the code
 

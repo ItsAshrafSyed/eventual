@@ -11,7 +11,7 @@ pnpm demo:prepare
 pnpm demo
 ```
 
-Open http://localhost:3000. Stop any other Eventual process using ports 3000 or 8787 first. The page must show **LOCAL NATIVE SIMULATION**. No user funds or mainnet signer are needed. Do not reload the tab during the walkthrough; its disposable owner key stays in browser memory.
+Open http://localhost:3000. Stop any other Eventual process using ports 3000 or 8787 first. The page must show **LOCAL SIMULATION**. No user funds or mainnet signer are needed. Do not reload the tab during the walkthrough; its disposable owner key stays in browser memory.
 
 ## Show one thesis
 
@@ -39,6 +39,7 @@ Stop the demo and run `pnpm dev` with the server environment configured. The sam
 ## Evidence
 
 - [Browser native journey fixture](../probes/fixtures/judge-browser-demo.json)
+- [Local browser follow-up, including revocation](../probes/fixtures/judge-browser-followup.json)
 - [Four-action native proof](../probes/fixtures/phoenix-autonomous-vm.json)
 - [Proof provenance](../probes/fixtures/phoenix-autonomous-vm-provenance.json)
 - [USDC operations and fee proof](../probes/fixtures/phoenix-owner-usdc-vm.json)
