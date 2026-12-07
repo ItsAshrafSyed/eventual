@@ -278,7 +278,7 @@ export class JupiterCollector {
     const quote: Market = { marketId: market.marketId, title: market.title, eventTitle: context.eventTitle ?? this.markets.get(market.marketId)?.eventTitle ?? null, eventId: context.eventId ?? this.markets.get(market.marketId)?.eventId ?? null, category: context.category ?? this.markets.get(market.marketId)?.category ?? null, eventImageUrl: context.eventImageUrl ?? previous?.eventImageUrl ?? null, resolutionDetails: market.rulesPrimary ?? previous?.resolutionDetails ?? null, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
     this.markets.set(market.marketId, quote);
     this.store.db.prepare('INSERT INTO markets(market_id,metadata,received_at) VALUES (?,?,?) ON CONFLICT(market_id) DO UPDATE SET metadata=excluded.metadata,received_at=excluded.received_at').run(market.marketId, JSON.stringify(quote), receivedAt);
-    if (!quote.valid || !previous || (this.subscriptions.get(market.marketId)?.priority ?? 0) > 0 || receivedAt - (this.recordedAt.get(market.marketId) ?? 0) >= 60_000) this.record(quote);
+    if (!quote.valid && (previous?.valid !== false || previous.reason !== quote.reason) || !previous || (this.subscriptions.get(market.marketId)?.priority ?? 0) > 0 || receivedAt - (this.recordedAt.get(market.marketId) ?? 0) >= 60_000) this.record(quote);
     return market.marketId;
   }
   private invalidateMarket(marketId: string, receivedAt: number, reason: string) {

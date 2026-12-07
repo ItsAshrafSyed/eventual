@@ -666,6 +666,22 @@ describe('shared Jupiter request budget', () => {
     expect(evaluateGroup({ group, history: new Map([['FED-A', reopened.observations('FED-A')]]), now: Date.now() }).truth).toBe('unknown');
   });
 
+  it('samples repeated unchanged invalid discovery once per minute while retaining current receipt metadata', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const db = store();
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ data: [{ markets: [market('CLOSED-A', { status: 'closed' })] }] }));
+    const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    const initial = collector.discover(); await vi.advanceTimersByTimeAsync(0); await initial;
+    for (let elapsed = 10000; elapsed <= 50000; elapsed += 10000) {
+      await vi.advanceTimersByTimeAsync(10000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
+      expect(db.observations('CLOSED-A')).toHaveLength(1);
+      expect(collector.snapshot()[0]).toMatchObject({ valid: false, receivedAt: now + elapsed });
+    }
+    await vi.advanceTimersByTimeAsync(10000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
+    expect(db.observations('CLOSED-A')).toHaveLength(2);
+    expect(db.observations('CLOSED-A').at(-1)).toMatchObject({ valid: false, receivedAt: now + 60000 });
+  });
+
   it('records the latest valid cached quote before a new subscription evaluates its conditions', async () => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const db = store();
