@@ -129,6 +129,19 @@ export class JupiterCollector {
     }
   }
   snapshot(): Market[] { this.expireClosed(this.now()); return [...this.markets.values()]; }
+  async refreshQuotes(marketIds: string[]) {
+    const ids = z.array(z.string().regex(/^[A-Za-z0-9_-]{1,150}$/)).min(1).max(4).refine(items => new Set(items).size === items.length).parse(marketIds);
+    if (ids.some(id => !this.markets.has(id))) throw new Error('Discover each prediction market before refreshing it');
+    const results = await Promise.all(ids.map(async id => {
+      const result = await this.scheduler.request({ path: `/markets/${encodeURIComponent(id)}`, ttl: 5000, priority: 1 });
+      if (!this.stopped) {
+        if (result.ok) this.acceptMarket(result.body, result.receivedAt, { expectedMarketId: id });
+        else this.invalidateMarket(id, this.now(), result.error);
+      }
+      return result;
+    }));
+    return { markets: this.snapshot().filter(market => ids.includes(market.marketId)), error: results.find(result => !result.ok)?.error ?? null };
+  }
   expireClosed(now: number) {
     for (const market of this.markets.values()) if (market.closeTime !== null && market.closeTime * 1000 <= now && market.valid) this.invalidateMarket(market.marketId, now, 'Market close time has passed');
   }

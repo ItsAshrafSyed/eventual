@@ -38,7 +38,7 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
 
 export type LocalNativeControls = {scope?:'hosted-browser-session';worker:ExecutionWorker;fundWallet(owner:string):Promise<void>;fundDelegate(delegate:string):Promise<void>;sendOwnerSigned(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string}):Promise<string>;fire(phase:'entry'|'exit'|'stale'):Promise<void>;advanceWithdrawalCooldown():Promise<void>};
 
-export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
   if (localNative && (store.mode !== 'simulation' || (!['localhost','127.0.0.1'].includes(new URL(origin).hostname) && !(localNative.scope === 'hosted-browser-session' && new URL(origin).protocol === 'https:' && new URL(origin).origin === origin)))) throw new Error('Native demo requires simulation storage and a loopback or isolated hosted origin');
   const localSimulation = Boolean(localNative && store.mode === 'simulation');
   if (execution && store.mode !== 'live') throw new Error('Production execution requires live storage');
@@ -105,6 +105,11 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     return { ...market, valid: observation ? isFresh(observation, now()) : false, reason: observation && !isFresh(observation, now()) ? 'Observation is stale or invalid' : market.reason };
   }), error: collector.scheduler.state.error });
   app.get('/api/markets', c => c.json(markets()));
+  app.post('/api/predictions/refresh', async c => {
+    const { marketIds } = z.strictObject({ marketIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,150}$/)).min(1).max(4).refine(ids => new Set(ids).size === ids.length) }).parse(await c.req.json());
+    try { return c.json(await collector.refreshQuotes(marketIds)); }
+    catch { return c.json({ error: 'Could not refresh these markets. Discover each market first and retry.' }, 409); }
+  });
   app.post('/api/search', async c => {
     const { query } = z.object({ query: z.string().trim().min(2).max(100) }).strict().parse(await c.req.json());
     const result = await collector.discover(query);

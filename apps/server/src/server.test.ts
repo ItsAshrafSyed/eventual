@@ -22,6 +22,48 @@ const schedulers: JupiterScheduler[] = [];
 const directories: string[] = [];
 const origin = 'http://localhost:3000';
 const now = 1_800_000_000_000;
+
+it('refreshes selected prediction quotes outside the watchlist through one shared, deduplicated rate budget', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(now);
+  const received = new Map<string, number>();
+  const ids = ['POLY-FOUR', 'POLY-FIVE', 'POLY-SIX', 'POLY-SEVEN'];
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
+    const path = new URL(String(input)).pathname;
+    if (path.endsWith('/events')) return Response.json({ data: [{ metadata: { title: 'Prediction quotes' }, markets: ['WATCH1', 'WATCH2', 'WATCH3', ...ids].map(id => market(id)) }] });
+    const id = path.split('/').at(-1) ?? '';
+    received.set(id, Date.now());
+    return Response.json(market(id));
+  });
+  const db = store();
+  const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+  const discovery = collector.discover();
+  await vi.advanceTimersByTimeAsync(0); await discovery;
+  await vi.advanceTimersByTimeAsync(60000);
+  fetcher.mockClear();
+  const first = collector.refreshQuotes(ids), duplicate = collector.refreshQuotes(ids);
+  await vi.advanceTimersByTimeAsync(7000);
+  const result = await first;
+  expect(result.error).toBeNull();
+  expect(result.markets.map(quote => quote.marketId).sort()).toEqual([...ids].sort());
+  expect(fetcher).toHaveBeenCalledTimes(4);
+  expect((await duplicate).markets).toEqual(result.markets);
+  for (const quote of result.markets) {
+    expect(quote.valid).toBe(true);
+    expect(quote.receivedAt).toBe(received.get(quote.marketId));
+    expect(quote.providerAt).toBeNull();
+  }
+  const times = [...received.values()];
+  expect(times.every((at, i) => i === 0 || at - (times[i - 1] ?? at) >= 2200)).toBe(true);
+});
+
+it('requires authentication and bounded known market identities for quote refresh', async () => {
+  const { app, headers } = fixture();
+  const post = (marketIds: string[], authenticated = true) => app.request('/api/predictions/refresh', { method: 'POST', headers: authenticated ? headers : { origin }, body: JSON.stringify({ marketIds }) });
+  expect((await post(['POLY-UNKNOWN'], false)).status).toBe(401);
+  expect((await post(['POLY-A', 'POLY-A'])).status).toBe(400);
+  expect((await post(['a', 'b', 'c', 'd', 'e'])).status).toBe(400);
+  expect((await post(['POLY-UNKNOWN'])).status).toBe(409);
+});
 function wallet() {
   const keys = generateKeyPairSync('ed25519');
   const owner = base58.encode(keys.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32));
