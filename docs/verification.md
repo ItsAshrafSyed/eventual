@@ -13,7 +13,7 @@ pnpm test
 pnpm build
 ```
 
-The application suite has 146 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
+The application suite has 152 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
 
 The disconnected execution components additionally test actual SDK price/quantity fields, historical local-VM Ed25519 signatures, transaction tampering, atomic insert failure, uncertain restart recovery, superseded policies, receipt identity and slot checks, duplicate fills, partial entries, partial exits, complete closes, and external position changes. These receipts are synthetic simulation inputs. They do not establish live RPC provenance. See [execution components](execution.md).
 
@@ -25,7 +25,7 @@ The production build compiles and renders the homepage. Local HTTP checks confir
 
 The root agent independently reran `pnpm probe:phoenix:capabilities` with the explicitly configured dumped public binaries. The pinned-source LiteSVM test passed. The official Rust event decoder completed with upstream deprecation warnings and no decoder failures. The resulting fixtures contain 27 local experiment records and 87 decoded protocol events. Both short and long quote-capped entries partially filled below the gross quote cap and were then closed reduce-only. These local results are not imported by application collectors.
 
-The owner planner adds five SDK-decoder tests for derivation, signer roles, ordered restrictions/funding/delegation, exact u64 quantities, revocation, and rejected inputs. Its separate native VM test executes the actual planner, checks failed-setup rollback and exact native error causes, compares collateral across revocation, proves a subsequent delegate rejection, and demonstrates non-owner sync changing the child delegate/preferences. These are local results.
+The owner planner and shared address helper have seven SDK-decoder/address tests for derivation, signer roles, ordered restrictions/funding/delegation, exact u64 quantities, revocation, and rejected inputs. Its separate native VM test executes the actual planner, checks failed-setup rollback and exact native error causes, compares collateral across revocation, proves a subsequent delegate rejection, and demonstrates non-owner sync changing the child delegate/preferences. These are local results.
 
 The [integration report](integration-validation.md) records exact SDK versions, program hashes, commands, signer checks, public live reads, and limits. No external transaction was submitted. Public fill signatures belong to other traders.
 
@@ -50,3 +50,9 @@ The added account tests use serialized account bytes from the actual local VM, i
 ## Unavailable dependent functionality
 
 Live account setup, finalized account-position/margin evidence, collateral swap capability verification, sustained stream recovery, continuous account-position/trader streams and gap recovery, native delegation and revocation UI, signed-transaction persistence within an executor, submission authorization, real order submission, confirmation/fill reconciliation, bounded partial-exit continuation, and live execution history remain blocked or unimplemented. No environment switch enables them. See [trust-model.md](trust-model.md) before extending the system.
+
+## Sync safeguard continuation
+
+The revised production planner passes the native fixed-layout suite with 17 local transactions and six state/summary records. The original capability suite still has 27 records and 87 officially decoded events. Root application tests cover paired finalized RPC reads, parent identity and delegate mismatches, missing evidence, non-regressing slots, and rejection of the legacy shared-parent layout. Native limits and occupied-namespace failures are retained in the probe, rather than inferred from TypeScript types.
+
+The prior temporary test failure came from running fixture-consuming tests before the producer had replaced an incomplete failed-run fixture. The native run and application suite were rerun sequentially. Account fixture loaders now require `completed: true`. Authenticated account-result browser QA remains outstanding; new authority and snapshot-coverage text is compiled but not claimed as browser-verified.

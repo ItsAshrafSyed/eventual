@@ -1624,3 +1624,9 @@ legend {
 .account-inspection .error-banner { margin-top: 18px; }
 .trader-snapshot { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
 @media (max-width: 760px) { .inspection-checks { grid-template-columns: 1fr; } .inspection-actions { align-items: flex-start; flex-direction: column; } }
+
+.delegation-scope { margin-top: 18px; font-size: 12px; }
+.delegation-scope summary { cursor: pointer; color: var(--muted); }
+.delegation-scope dl { margin-top: 14px; }
+.delegation-scope dt { color: var(--muted); margin-top: 12px; }
+.delegation-scope dd { margin: 4px 0 0; font-family: monospace; overflow-wrap: anywhere; }

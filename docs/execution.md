@@ -4,13 +4,17 @@ Live execution remains disabled. The protected-order and attempt modules have no
 
 ## Owner setup and revocation plans
 
-`apps/server/src/phoenix-owner-plan.ts` builds unsigned Phoenix instructions for parent initialization, thesis-child setup, and owner revocation. These plans are internal and have no API route, wallet signer, or submitter.
+`apps/server/src/phoenix-owner-plan.ts` builds unsigned setup and revocation instructions. These plans remain internal, with no setup API route, wallet signer, or submitter.
 
-Parent registration requests capacity 32, the minimum observed in the pinned native program. A thesis child requests capacity one. Child setup orders registration, parent sync, restriction flags, parent-to-child quote transfer, and delegation in one owner-signed transaction. The planner derives accounts from owner/PDA/subaccount indices and rejects alternate programs, child index zero, a delegate equal to the owner, and invalid or overflowing quote amounts. It uses the SDK's resolved account types and instruction encoders. The parent must already hold sufficient quote collateral. External wallet deposits are not included.
+Each thesis uses a fresh PDA namespace from 1 through 100. Its parent is subaccount 0 with 32-position capacity. Its trading child is subaccount 1 with one-position capacity. Setup registers the restricted parent, delegates it, registers the restricted child, synchronizes the child from that parent, and transfers exact quote lots from the owner's base funding account at PDA0/subaccount0. The parent and child have the same thesis delegate and both restriction flags set. No existing shared parent is modified.
 
-The exact planner is imported into the pinned-source LiteSVM probe. The tested five-instruction setup serializes to 572 bytes, with the owner as its sole transaction signer. An insufficient-collateral transfer at instruction 3 rolls back child creation and preserves parent quote collateral. Revocation changes position authority back to the owner while preserving the child's open position and child/parent quote balances. A subsequent delegate order fails with `IncorrectAuthority`. An owner-signed reduce-only order then closes the local test position.
+The exact production plan passes the native LiteSVM experiment. Public canonical sync preserves child authority and flags. Sync from the base funding parent or another thesis namespace fails with `TraderPdaIndexMismatch`. A same-namespace sibling used as parent fails with `TraderParentNotCrossMargin`. Repeating setup fails at registration with `AccountAlreadyInitialized` before funding. Insufficient funding rolls back creation of both accounts.
 
-The standalone parent-sync instruction is permissionless in this tested program, although the complete setup transaction requires the owner. A sync signed by an unrelated wallet after setup reset the child delegate to the parent owner and enabled sweeping from the parent's preference. Restriction flags and authority are observations, not permanent guarantees. A future executor must stop on authority/configuration drift and require fresh owner action rather than silently restoring delegation. Collateral swaps and broader isolation remain unverified.
+Revocation atomically returns both parent and child authority to the owner. Public sync afterward cannot restore the old delegate. The test preserves open position size and quote collateral across revocation, rejects a later old-delegate order, and closes with an explicitly owner-signed reduce-only order.
+
+The delegate also controls the 32-position parent. Owner review and signed policy binding must cover both accounts before live use, and reconciliation must include parent/namespace exposure. Current snapshot UI explicitly covers only the requested account. No policy is cryptographically bounded by these native grants.
+
+Only 100 fresh namespaces are available per owner in the tested program. SDK u8 encoding does not establish a usable limit of 255. Reusing an occupied namespace requires a separately verified cleanup flow and is not implemented. Parent and child require rent. Current account inspection verifies both headers in one finalized RPC response, but does not establish exclusive application allocation, live exposure, margin or complete isolation.
 
 ## Protected orders
 

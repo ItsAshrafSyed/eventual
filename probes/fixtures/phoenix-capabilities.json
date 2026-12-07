@@ -1,6 +1,6 @@
 {
   "probe": "phoenix-native-capability-suite",
-  "checkedAt": "2026-12-07T01:04:07.656Z",
+  "checkedAt": "2026-12-07T01:41:13.625Z",
   "completed": true,
   "verification": "LOCAL_LITESVM_ONLY",
   "externalTransactionsSubmitted": 0,

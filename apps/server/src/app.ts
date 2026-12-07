@@ -14,7 +14,7 @@ import type { Store, StoredThesis } from './store.ts';
 
 export const integrationChecks = [
   { id: 'metadata', label: 'Phoenix metadata and supported markets', status: 'ready', detail: 'Read-only metadata probe passed with @ellipsis-labs/rise 0.12.1. This does not verify trading.' },
-  { id: 'delegation', label: 'Native delegation · local LiteSVM', status: 'ready', detail: 'Delegate entry and child-margin separation passed locally. Delegates can move child collateral to the parent. Public sync can reset child authority and sweep flags. Live setup and swaps are unverified.' },
+  { id: 'delegation', label: 'Native delegation · local LiteSVM', status: 'ready', detail: 'Delegate entry and child-margin separation passed locally. Delegates can move child collateral to the parent. The paired layout resists public sync in local tests; both accounts require delegation. Live setup and swaps are unverified.' },
   { id: 'exits', label: 'Reduce-only exits and revocation · local LiteSVM', status: 'ready', detail: 'Delegated reduction, close, flat-position protection and post-revocation rejection passed locally. No live Eventual transaction was submitted.' },
   { id: 'fills', label: 'Actual fills and reconciliation', status: 'blocked', detail: 'Actual local fills and public live fills were decoded. Live Eventual account identity, fills, finality and execution reconciliation remain unverified.' },
 ] satisfies { id: string; label: string; status: 'blocked' | 'ready'; detail: string }[];

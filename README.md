@@ -53,7 +53,7 @@ Bind the API to `127.0.0.1` behind Next.js by default. `API_HOST=0.0.0.0` is ava
 
 ## Execution gate
 
-Local LiteSVM tests demonstrate native delegate entry, reduce-only reduction and close, child-margin separation, and revocation using public deployed program binaries. Unsigned owner setup/revocation plans are also verified in that VM and remain internal. Permissionless parent sync can later change child authority and sweep preferences. These are local VM results. Public fills belong to other traders, not Eventual accounts.
+Local LiteSVM tests demonstrate native delegate entry, reduce-only reduction and close, child-margin separation, and revocation using public deployed program binaries. Unsigned owner setup/revocation plans are also verified in that VM and remain internal. The current setup uses a dedicated parent/child namespace so public sync preserves delegation and restriction flags. Revocation clears both authorities; the parent grant must also be reviewed. These are local VM results. Public fills belong to other traders, not Eventual accounts.
 
 Collateral swap capabilities and live Eventual account identity, trader state, account-specific fill reconciliation, finality, transaction submission uncertainty, and sustained reconnect recovery remain unverified. The application has no live submission implementation. Completing those integrations requires a verified adapter and explicit owner authorization for the wallet, amounts, and test scope before any real-money transaction.
 

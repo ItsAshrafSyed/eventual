@@ -177,8 +177,24 @@ Actual owner-plan results:
 - An oversized funding attempt fails at instruction 3 with program error 20484, decoded by the SDK as `MarginInsufficientCollateral`. The failed child account is absent and the parent's effective quote collateral is unchanged. Native transaction atomicity, rather than a simulated success response, establishes this rollback.
 - Revocation preserves child and parent quote collateral and the open 100-lot position. The next delegate-only order fails at instruction 0 with `IncorrectAuthority`. An explicit owner-signed reduce-only close succeeds afterward.
 
-### Open gate PHX-SYNC: authority and preferences can drift
+### Historical gate PHX-SYNC: shared-parent authority and preference drift
 
 A transaction signed only by a wallet unrelated to both the owner and child delegate successfully ran the setup plan's standalone sync instruction. It copied the parent's enabled sweep preference into the child and restored the parent's owner as the child's position authority. The child remained capacity one and retained the position-authority-swap restriction. Explicit owner instructions restored the flag and delegate before the experiment continued.
 
 This proves that the immediate post-setup flags and delegation are not durable isolation guarantees. The tested parent position authority was the owner; behavior with another parent delegate is unverified. The application must reconcile authority and preferences before execution, stop on changes, and obtain fresh owner action rather than regrant authority automatically. No live account mapping, wallet setup flow, external deposit, automatic repair, or transaction submission was added. The separate collateral-swap and finalized fill-reconciliation gates remain open.
+
+## Sync-preserving layout fix
+
+The current owner planner uses a fresh parent/child namespace per thesis, with matching delegate and restriction flags. Its exact code is imported into the retained VM test. `probes/fixtures/phoenix-sync-safe-plans.json` at `2026-12-07T01:41:13.605Z` contains 17 local transactions and six state/summary records. The older `phoenix-owner-plans.json` remains the historical shared-parent defect proof. No real-money transaction was submitted.
+
+The retained fixed-layout experiment demonstrates:
+
+- A public sync signed only by an unrelated wallet leaves the child delegate and both restriction flags intact.
+- A funding-parent or other-thesis parent cannot be substituted. Both fail with 16411 `TraderPdaIndexMismatch`. A sibling child used as parent fails with 16412 `TraderParentNotCrossMargin`.
+- Repeated initialization fails at instruction 0 with `AccountAlreadyInitialized`, without a second transfer. Oversized funding fails at instruction 4 with 20484 `MarginInsufficientCollateral`, leaving both new accounts absent and the funding balance unchanged.
+- An unrelated thesis delegate cannot order on this child. Owner revocation clears both authorities atomically. Another public sync does not regrant the old delegate; its order fails with `IncorrectAuthority`. Owner reduce-only closure still succeeds.
+- Setup succeeds at namespace 100. Direct native registration at 101 fails with 16395 `TraderPdaIndexOutOfRange`. Exploratory local reads also observed 99 accepted and 254/255 rejected. The helper and planner therefore enforce 1–100, rather than the SDK's wider encoding range.
+
+PHX-SYNC is addressed for this tested topology. It does not disable public sync in Phoenix. Owner or delegate actions outside Eventual's policy, protocol upgrades, collateral swaps, and broader isolation remain separate risks or verification gaps. The parent itself is delegated and has cross-account capacity 32. Both grants must be explicit in the owner's native review and immutable policy scope. No fresh namespace allocation, cleanup/reuse, setup UI, live submission, or automatic regrant was added by this fix.
+
+The account inspector rejects the old shared-parent layout for configuration verification. For a supported child, it derives the parent and retrieves parent and child together with finalized commitment, a non-regressing `minContextSlot`, and one ten-second RPC deadline. It checks both embedded identities, owner, PDA indices, flags, and expected delegate. Missing or inconsistent parent evidence cannot pass. These header checks do not prove positions, available margin, or exclusive application reservation.

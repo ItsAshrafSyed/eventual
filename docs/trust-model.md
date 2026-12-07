@@ -38,8 +38,12 @@ A separate Phoenix HTTP snapshot can report positions and margin. Its slot is pr
 
 The tracked account probes accept only the fixed public SDK fixture identity. They cannot accidentally publish another owner's financial snapshot into fixtures.
 
-## Parent sync can change a child account
+## Shared-parent sync and the paired safeguard
 
 The owner-plan VM experiment demonstrates permissionless parent-to-child sync after setup. With the tested parent, an unrelated-wallet transaction reset the child delegate to the owner and enabled the child's sweep preference. The child still had one-position capacity. A later owner instruction was required to restore its intended delegate and restriction flag.
 
 An immediate setup check cannot prove permanent delegation or preference isolation. Execution must stop and reconcile when these fields change. Eventual cannot silently regrant authority. Revocation leaves positions open until an authorized signer reduces them. These observations are local to the pinned program binaries, not a live Eventual setup result.
+
+The current setup uses a fresh parent/child namespace with matching delegate and restriction flags. Its retained VM test shows unrelated canonical sync preserves the configuration, foreign parents and sibling substitution are rejected, and clearing both authorities prevents regrant after revocation. Legacy shared-parent accounts are not considered verified by the current inspector.
+
+Delegating the dedicated parent grants additional native authority, including trading its 32-position cross account. Owner consent and immutable policy scope must identify both parent and child. Phoenix enforces native delegate authority on both accounts. Eventual enforces the narrower thesis policy in its backend. Header inspection verifies configuration in one finalized view, not exclusive namespace reservation or all namespace exposure. The UI labels its market/margin snapshot as requested-account coverage only.

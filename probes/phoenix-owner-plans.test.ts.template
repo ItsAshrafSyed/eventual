@@ -3,7 +3,7 @@ import { createKeyPairSignerFromPrivateKeyBytes, getCompiledTransactionMessageDe
 import { FailedTransactionMetadata } from 'litesvm';
 import { expect, test } from 'vitest';
 import { writeFileSync } from 'node:fs';
-import { buildMarketOrderPacketFromMarketParams, buildPlaceMarketOrderIxResolved, decodeProgramError, PHOENIX_PROGRAM_ADDRESS, OrderFlags, Side, type Authority } from '../src';
+import { buildMarketOrderPacketFromMarketParams, buildPlaceMarketOrderIxResolved, buildSyncParentToChildIxResolved, buildRegisterTraderIxResolved, getPhoenixTraderSubaccountAddress, decodeProgramError, PHOENIX_PROGRAM_ADDRESS, OrderFlags, Side, type Authority } from '../src';
 import { buildPhoenixOwnerPlan } from '__EVENTUAL_OWNER_PLANNER__';
 import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetMarketParams,
   buildSdkLocalnetTransaction, sdkLocalnetSeedBytes, readSdkLocalnetEffectiveTraderState,
@@ -62,67 +62,111 @@ test('Eventual production owner plans execute atomically in local VM only', asyn
     expect(newParent.maxPositions).toBe(32);
     expect(newParent.traderSubaccountIndex).toBe(0);
     const plan = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey,
-      pdaIndex: 0, childIndex: 1, delegate: delegate.address, collateralQuoteLots: '2000000000' } });
+      pdaIndex: 1, childIndex: 1, delegate: delegate.address, collateralQuoteLots: '2000000000' } });
     if (plan.operation !== 'initialize-thesis') throw new Error('Wrong plan variant');
-    const parentBefore = readSdkLocalnetEffectiveTraderState(context, plan.parentAccount).state.quoteLotCollateral;
-    expect(await execute('owner-initialize-thesis-plan', plan.instructions, owner.seed, owner.pubkey)).toBe(true);
+    function capturePair(label: string, selected = plan) {
+      const read = (accountAddress: typeof plan.childAccount) => {
+        const account = context.vm.getAccount(accountAddress);
+        if (!('data' in account)) throw new Error('Missing native account bytes');
+        return { dataBase64: Buffer.from(account.data).toString('base64'), programOwner: account.programAddress, executable: account.executable,
+          header: readSdkLocalnetTrader(context, accountAddress) };
+      };
+      records.push({ label, owner: owner.pubkey, delegate: selected.positionAuthority, pdaIndex: selected.pdaIndex,
+        child: read(selected.childAccount), parent: read(selected.parentAccount) });
+    }
+    const fundingBefore = readSdkLocalnetEffectiveTraderState(context, plan.fundingAccount).state.quoteLotCollateral;
+    expect(await execute('owner-initialize-sync-safe-thesis', plan.instructions, owner.seed, owner.pubkey)).toBe(true);
+    const fundingAfterSetup = readSdkLocalnetEffectiveTraderState(context, plan.fundingAccount).state.quoteLotCollateral;
+    expect(await execute('duplicate-setup-rejected', plan.instructions, owner.seed, owner.pubkey, /index: 0.*AccountAlreadyInitialized/)).toBe(false);
+    expect(readSdkLocalnetEffectiveTraderState(context, plan.fundingAccount).state.quoteLotCollateral).toBe(fundingAfterSetup);
     const header = readSdkLocalnetTrader(context, plan.childAccount);
     const collateral = readSdkLocalnetEffectiveTraderState(context, plan.childAccount).state.quoteLotCollateral;
     expect(collateral).toBe(2_000_000_000n);
-    expect(readSdkLocalnetEffectiveTraderState(context, plan.parentAccount).state.quoteLotCollateral).toBe(parentBefore - collateral);
-    expect(header.positionAuthority).toBe(delegate.address);
+    expect(readSdkLocalnetEffectiveTraderState(context, plan.fundingAccount).state.quoteLotCollateral).toBe(fundingBefore - collateral);
+    expect(readSdkLocalnetEffectiveTraderState(context, plan.parentAccount).state.quoteLotCollateral).toBe(0n);
+    for (const account of [plan.parentAccount, plan.childAccount]) {
+      const current = readSdkLocalnetTrader(context, account);
+      expect(current.positionAuthority).toBe(delegate.address);
+      expect(current.disableCollateralSweep).toBe(true);
+      expect(current.disablePositionAuthoritySwap).toBe(true);
+    }
     expect(header.maxPositions).toBe(1);
-    expect(header.disableCollateralSweep).toBe(true);
-    expect(header.disablePositionAuthoritySwap).toBe(true);
-    const sync = plan.instructions[1];
-    const restorePreferences = plan.instructions[2];
-    if (!sync || !restorePreferences) throw new Error('Missing setup instructions');
-    expect(await execute('non-owner-sync-after-setup', [sync], freshOwnerSeed, freshOwner.address)).toBe(true);
-    const afterNonOwnerSync = readSdkLocalnetTrader(context, plan.childAccount);
-    records.push({ label: 'non-owner-sync-observed-state', header: afterNonOwnerSync });
-    expect(afterNonOwnerSync.disableCollateralSweep).toBe(false);
-    expect(afterNonOwnerSync.positionAuthority).toBe(owner.pubkey);
-    expect(await execute('owner-restore-flags-after-external-sync', [restorePreferences], owner.seed, owner.pubkey)).toBe(true);
+    capturePair('pair-after-setup');
+    const sync = plan.instructions[3];
+    if (!sync) throw new Error('Missing sync instruction');
+    expect(await execute('unrelated-canonical-sync-preserves-configuration', [sync], freshOwnerSeed, freshOwner.address)).toBe(true);
+    expect(readSdkLocalnetTrader(context, plan.childAccount).positionAuthority).toBe(delegate.address);
     expect(readSdkLocalnetTrader(context, plan.childAccount).disableCollateralSweep).toBe(true);
-    const restoreDelegation = plan.instructions[4];
-    if (!restoreDelegation) throw new Error('Missing delegation instruction');
-    expect(await execute('owner-restore-delegate-after-external-sync', [restoreDelegation], owner.seed, owner.pubkey)).toBe(true);
+    expect(readSdkLocalnetTrader(context, plan.childAccount).disablePositionAuthoritySwap).toBe(true);
+    capturePair('pair-after-public-sync');
+    expect(decodeProgramError(PHOENIX_PROGRAM_ADDRESS, 16411)?.name).toBe('TraderPdaIndexMismatch');
+    const foreignSync = (parentTraderAccount: typeof plan.parentAccount) => buildSyncParentToChildIxResolved({ exchange,
+      trader: { authority: original.trader.authority, parentTraderAccount, childTraderAccount: plan.childAccount } });
+    expect(await execute('unrelated-shared-parent-sync-rejected', [foreignSync(plan.fundingAccount)], freshOwnerSeed, freshOwner.address, /index: 0.*code: 16411/)).toBe(false);
+    const sibling = await getPhoenixTraderSubaccountAddress({ authority: original.trader.authority, traderPdaIndex: 1, subaccountIndex: 2, phoenixProgramAddress: exchange.phoenixProgramAddress });
+    expect(await execute('owner-registers-nonparent-sibling-for-attack-test', [buildRegisterTraderIxResolved({ exchange,
+      trader: { authority: original.trader.authority, payer: original.trader.authority, traderAccount: sibling },
+      maxPositions: 1n, traderPdaIndex: 1, traderSubaccountIndex: 2, disableCollateralSweep: false })], owner.seed, owner.pubkey)).toBe(true);
+    expect(await execute('unrelated-sibling-used-as-parent-rejected', [foreignSync(sibling)], freshOwnerSeed, freshOwner.address, /index: 0.*code: 16412/)).toBe(false);
+    expect(readSdkLocalnetTrader(context, plan.childAccount).positionAuthority).toBe(delegate.address);
+    expect(readSdkLocalnetTrader(context, plan.childAccount).disableCollateralSweep).toBe(true);
+    expect(decodeProgramError(PHOENIX_PROGRAM_ADDRESS, 16412)?.name).toBe('TraderParentNotCrossMargin');
+    expect(decodeProgramError(PHOENIX_PROGRAM_ADDRESS, 16395)?.name).toBe('TraderPdaIndexOutOfRange');
+    const outOfRange = await getPhoenixTraderSubaccountAddress({ authority: original.trader.authority, traderPdaIndex: 101, subaccountIndex: 0, phoenixProgramAddress: exchange.phoenixProgramAddress });
+    expect(await execute('native-namespace-101-rejected', [buildRegisterTraderIxResolved({ exchange,
+      trader: { authority: original.trader.authority, payer: original.trader.authority, traderAccount: outOfRange },
+      maxPositions: 32n, traderPdaIndex: 101, traderSubaccountIndex: 0, disableCollateralSweep: true })], owner.seed, owner.pubkey, /index: 0.*code: 16395/)).toBe(false);
+    const otherDelegate = context.getActor('taker1');
+    const otherPlan = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey,
+      pdaIndex: 100, childIndex: 1, delegate: otherDelegate.pubkey, collateralQuoteLots: '1000000' } });
+    if (otherPlan.operation !== 'initialize-thesis') throw new Error('Wrong plan variant');
+    expect(await execute('owner-initialize-separate-thesis', otherPlan.instructions, owner.seed, owner.pubkey)).toBe(true);
+    capturePair('separate-pair-after-setup', otherPlan);
+    expect(await execute('unrelated-other-thesis-parent-sync-rejected', [foreignSync(otherPlan.parentAccount)], freshOwnerSeed, freshOwner.address, /index: 0.*code: 16411/)).toBe(false);
     const failed = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey,
-      pdaIndex: 0, childIndex: 2, delegate: delegate.address, collateralQuoteLots: '18446744073709551615' } });
+      pdaIndex: 3, childIndex: 1, delegate: delegate.address, collateralQuoteLots: '18446744073709551615' } });
     if (failed.operation !== 'initialize-thesis') throw new Error('Wrong plan variant');
-    const beforeFailed = readSdkLocalnetEffectiveTraderState(context, plan.parentAccount).state.quoteLotCollateral;
+    const fundingBeforeFailed = readSdkLocalnetEffectiveTraderState(context, plan.fundingAccount).state.quoteLotCollateral;
     expect(decodeProgramError(PHOENIX_PROGRAM_ADDRESS, 20484)?.name).toBe('MarginInsufficientCollateral');
+    expect(await execute('owner-insufficient-funding-rolls-back-pair', failed.instructions, owner.seed, owner.pubkey, /index: 4.*code: 20484/)).toBe(false);
     expect(context.vm.getAccount(failed.childAccount)).toMatchObject({ exists: false });
-    expect(await execute('owner-insufficient-parent-atomic-failure', failed.instructions, owner.seed, owner.pubkey, /index: 3.*code: 20484/)).toBe(false);
-    expect(context.vm.getAccount(failed.childAccount)).toMatchObject({ exists: false });
-    expect(readSdkLocalnetEffectiveTraderState(context, plan.parentAccount).state.quoteLotCollateral).toBe(beforeFailed);
+    expect(context.vm.getAccount(failed.parentAccount)).toMatchObject({ exists: false });
+    expect(readSdkLocalnetEffectiveTraderState(context, plan.fundingAccount).state.quoteLotCollateral).toBe(fundingBeforeFailed);
     function order(positionAuthority: Authority, side: Side, reduceOnly: boolean) {
       return buildPlaceMarketOrderIxResolved({ ...original,
         trader: { authority: original.trader.authority, traderAccount: plan.childAccount, positionAuthority },
         orderPacket: buildMarketOrderPacketFromMarketParams({ side, baseUnits: '0.01', minBaseUnitsToFill: '0',
           priceLimitUsd: side === Side.Bid ? '101000' : '99000', orderFlags: reduceOnly ? OrderFlags.ReduceOnly : OrderFlags.None }, buildSdkLocalnetMarketParams(context, 'BTC')) });
     }
-    expect(await execute('delegate-entry-after-owner-plan', [order(delegate.address as Authority, Side.Bid, false)], delegateSeed, delegate.address)).toBe(true);
+    expect(await execute('other-thesis-delegate-order-rejected', [order(otherDelegate.pubkey as Authority, Side.Bid, false)], otherDelegate.seed, otherDelegate.pubkey, /index: 0.*IncorrectAuthority/)).toBe(false);
+    expect(await execute('delegate-entry-after-sync-safe-setup', [order(delegate.address as Authority, Side.Bid, false)], delegateSeed, delegate.address)).toBe(true);
     expect(readSdkLocalnetEffectiveTraderPosition(context, plan.childAccount, 0)?.position.baseLotPosition).toBe(100n);
     const childBeforeRevoke = readSdkLocalnetEffectiveTraderState(context, plan.childAccount).state.quoteLotCollateral;
     const parentBeforeRevoke = readSdkLocalnetEffectiveTraderState(context, plan.parentAccount).state.quoteLotCollateral;
-    const revoke = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'revoke', owner: owner.pubkey, pdaIndex: 0, childIndex: 1 } });
-    expect(await execute('owner-revoke-plan', revoke.instructions, owner.seed, owner.pubkey)).toBe(true);
-    expect(readSdkLocalnetTrader(context, plan.childAccount).positionAuthority).toBe(owner.pubkey);
+    const revoke = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'revoke', owner: owner.pubkey, pdaIndex: 1, childIndex: 1 } });
+    expect(await execute('owner-revoke-parent-and-child', revoke.instructions, owner.seed, owner.pubkey)).toBe(true);
+    for (const account of [plan.parentAccount, plan.childAccount]) expect(readSdkLocalnetTrader(context, account).positionAuthority).toBe(owner.pubkey);
     expect(readSdkLocalnetEffectiveTraderState(context, plan.childAccount).state.quoteLotCollateral).toBe(childBeforeRevoke);
     expect(readSdkLocalnetEffectiveTraderState(context, plan.parentAccount).state.quoteLotCollateral).toBe(parentBeforeRevoke);
     expect(readSdkLocalnetEffectiveTraderPosition(context, plan.childAccount, 0)?.position.baseLotPosition).toBe(100n);
-    expect(await execute('revoked-delegate-after-owner-plan', [order(delegate.address as Authority, Side.Bid, false)], delegateSeed, delegate.address, /index: 0.*IncorrectAuthority/)).toBe(false);
-    expect(await execute('owner-reduce-only-after-revoke', [order(original.trader.authority, Side.Ask, true)], owner.seed, owner.pubkey)).toBe(true);
-    expect(readSdkLocalnetEffectiveTraderPosition(context, plan.childAccount, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
+    capturePair('pair-after-revoke');
+    expect(await execute('unrelated-sync-after-revoke-does-not-regrant', [sync], freshOwnerSeed, freshOwner.address)).toBe(true);
+    capturePair('pair-after-post-revoke-sync');
+    expect(readSdkLocalnetTrader(context, plan.childAccount).positionAuthority).toBe(owner.pubkey);
     expect(readSdkLocalnetTrader(context, plan.childAccount).disableCollateralSweep).toBe(true);
-    expect(readSdkLocalnetTrader(context, plan.childAccount).disablePositionAuthoritySwap).toBe(true);
-    records.push({ label: 'owner-plan-postconditions', headerAfterSetup: header, newParentHeader: newParent, headerAfterNonOwnerSync: afterNonOwnerSync, collateralQuoteLots: collateral.toString(),
-      parentQuoteLotsBefore: parentBefore.toString(), childQuoteLotsBeforeAndAfterRevocation: childBeforeRevoke.toString(), parentQuoteLotsBeforeAndAfterRevocation: parentBeforeRevoke.toString(), failedSetupChildAbsent: true, revokedOpenPositionLots: '100', closedPositionLots: '0' });
+    expect(readSdkLocalnetEffectiveTraderState(context, plan.childAccount).state.quoteLotCollateral).toBe(childBeforeRevoke);
+    expect(await execute('revoked-delegate-after-public-sync-rejected', [order(delegate.address as Authority, Side.Bid, false)], delegateSeed, delegate.address, /index: 0.*IncorrectAuthority/)).toBe(false);
+    expect(await execute('owner-reduce-only-after-paired-revoke', [order(original.trader.authority, Side.Ask, true)], owner.seed, owner.pubkey)).toBe(true);
+    expect(readSdkLocalnetEffectiveTraderPosition(context, plan.childAccount, 0)?.position.baseLotPosition ?? 0n).toBe(0n);
+    expect(readSdkLocalnetTrader(context, otherPlan.parentAccount).positionAuthority).toBe(otherDelegate.pubkey);
+    expect(readSdkLocalnetTrader(context, otherPlan.childAccount).positionAuthority).toBe(otherDelegate.pubkey);
+    records.push({ label: 'sync-safe-postconditions', fundingQuoteLotsBefore: fundingBefore.toString(), childCollateralQuoteLots: collateral.toString(),
+      childQuoteLotsAcrossRevocation: childBeforeRevoke.toString(), parentQuoteLotsAcrossRevocation: parentBeforeRevoke.toString(),
+      failedSetupPairAbsent: true, revokedOpenPositionLots: '100', closedPositionLots: '0', otherThesisDelegateUnchanged: true });
     completed = true;
   } finally {
     const output = process.env.EVENTUAL_OWNER_PLAN_RESULT;
-    if (output) writeFileSync(output, JSON.stringify({ probe: 'phoenix-owner-plans', checkedAt: new Date().toISOString(), completed,
+    if (output) writeFileSync(output, JSON.stringify({ probe: 'phoenix-sync-safe-owner-plans', checkedAt: new Date().toISOString(), completed,
       verification: 'LOCAL_LITESVM_ONLY', externalTransactionsSubmitted: 0,
       limits: ['Public deterministic local fixture signers only.', 'Parent external deposits and live setup were not exercised.', 'No live account mapping, API authorization, wallet signing or submission.', 'Multi-instruction CPI bytes are retained; no decoded-event claim is made for this fixture.'],
       records }, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');

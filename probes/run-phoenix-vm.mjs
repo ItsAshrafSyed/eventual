@@ -67,7 +67,7 @@ await writeFile(join(root, 'probes/fixtures/phoenix-vm-provenance.json'), JSON.s
   binaries, runtime: process.version, sourcePath: source }, null, 2) + '\n');
 await run(process.execPath, [join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs'), 'run', '--root', join(source, 'ts'), '--config', join(source, 'ts/vitest.config.ts'),
   'tests/eventual-capabilities.test.ts', 'tests/eventual-owner-plans.test.ts', '--reporter=verbose'], {
-  cwd: root, env: { ...process.env, RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1', EVENTUAL_PROBE_RESULT: resolve(root, 'probes/fixtures/phoenix-capabilities.json'), EVENTUAL_OWNER_PLAN_RESULT: resolve(root, 'probes/fixtures/phoenix-owner-plans.json') },
+  cwd: root, env: { ...process.env, RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1', EVENTUAL_PROBE_RESULT: resolve(root, 'probes/fixtures/phoenix-capabilities.json'), EVENTUAL_OWNER_PLAN_RESULT: resolve(root, 'probes/fixtures/phoenix-sync-safe-plans.json') },
 });
 // Official Rust event decoder is a probe tool only. The application remains Node.js.
 const decoder = '/tmp/eventual-phoenix-event-decoder';
