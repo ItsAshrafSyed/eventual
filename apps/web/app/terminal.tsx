@@ -1162,7 +1162,6 @@ export default function Terminal() {
       <div className="main-shell">
         <header className="topbar">
           <div className="topbar-actions">
-            <button className="icon-button" aria-label="Connection status" title="Connection status" onClick={() => setView("Integration")}><Icon name="Integration" /></button>
 
             <button
               className="wallet-button"
