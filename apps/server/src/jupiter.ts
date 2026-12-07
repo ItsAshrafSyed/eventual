@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { normalizePrediction } from '../../../packages/core/src/index.ts';
+import { isFresh, normalizePrediction } from '../../../packages/core/src/index.ts';
 import type { Store } from './store.ts';
 
 function publicImageUrl(value: unknown): string | null {
@@ -32,7 +32,7 @@ export class JupiterScheduler {
     if (this.stopped) return Promise.resolve({ ok: false, error: 'Collector stopped', status: null });
     if (!/^\/(?:events(?:\/search)?\?[^#]*|events\/[A-Za-z0-9_-]+|markets\/[A-Za-z0-9_-]+|orderbook\/[A-Za-z0-9_-]+|trading-status)$/.test(path)) throw new Error('Unsupported read-only Jupiter path');
     const cached = this.cache.get(path);
-    if (cached && cached.expiresAt > this.now()) return Promise.resolve(cached.result);
+    if (cached && cached.expiresAt > this.now() && (!cached.result.ok || this.now() - cached.result.receivedAt < ttl)) return Promise.resolve(cached.result);
     const queued = this.queue.get(path);
     if (queued) { queued.priority = Math.max(queued.priority, priority); return queued.promise; }
     if (this.queue.size >= 200) return Promise.resolve({ ok: false, error: 'Market data request budget exhausted', status: null });
@@ -120,6 +120,8 @@ export class JupiterCollector {
   private readonly markets = new Map<string, Market>();
   private readonly subscriptions = new Map<string, { priority: number; lastRequestedAt: number }>();
   private previousSubscriptions = new Map<string, { priority: number; lastRequestedAt: number }>();
+  private readonly leases = new Map<string, number>();
+  private readonly recordedAt = new Map<string, number>();
   private discovering = false;
   private lastDiscoveryAt = 0;
   private active = false;
@@ -133,12 +135,30 @@ export class JupiterCollector {
       const row = z.object({ metadata: z.string() }).parse(raw);
       const market = persisted.parse(JSON.parse(row.metadata));
       this.markets.set(market.marketId, market);
+      const observation = store.observations(market.marketId, 1).at(-1);
+      if (observation) this.recordedAt.set(market.marketId, observation.receivedAt);
     }
   }
-  snapshot(): Market[] { this.expireClosed(this.now()); return [...this.markets.values()]; }
+  snapshot(): Market[] {
+    this.expireClosed(this.now());
+    return [...this.markets.values()].map(market => ({ ...market, valid: isFresh({ source: 'jupiter', key: market.marketId, value: market.probabilityBps ?? '0', providerAt: market.providerAt, receivedAt: market.receivedAt, valid: market.valid }, this.now()) }));
+  }
+  watch(marketId: string, now = this.now()) {
+    const market = this.markets.get(marketId);
+    if (!market) return;
+    this.leases.set(marketId, now + 60_000);
+    this.subscribe(marketId, 1);
+    this.record(market);
+  }
+  private record(market: Market) {
+    if ((this.recordedAt.get(market.marketId) ?? -1) >= market.receivedAt) return;
+    this.store.addObservation({ source: 'jupiter', key: market.marketId, value: market.probabilityBps ?? '0', providerAt: market.providerAt, receivedAt: market.receivedAt, valid: market.valid, ...(market.reason ? { reason: market.reason } : {}) });
+    this.recordedAt.set(market.marketId, market.receivedAt);
+  }
   async refreshQuotes(marketIds: string[]) {
     const ids = z.array(z.string().regex(/^[A-Za-z0-9_-]{1,150}$/)).min(1).max(4).refine(items => new Set(items).size === items.length).parse(marketIds);
     if (ids.some(id => !this.markets.has(id))) throw new Error('Discover each prediction market before refreshing it');
+    for (const id of ids) this.watch(id);
     const results = await Promise.all(ids.map(async id => {
       const result = await this.scheduler.request({ path: `/markets/${encodeURIComponent(id)}`, ttl: 5000, priority: 1 });
       if (!this.stopped) {
@@ -155,7 +175,10 @@ export class JupiterCollector {
   resetSubscriptions() {
     this.previousSubscriptions = new Map(this.subscriptions);
     this.subscriptions.clear();
-    for (const market of [...this.markets.values()].filter(item => item.valid && item.status === 'open').slice(0, 3)) this.subscriptions.set(market.marketId, { priority: 0, lastRequestedAt: this.previousSubscriptions.get(market.marketId)?.lastRequestedAt ?? 0 });
+    for (const [marketId, expiresAt] of this.leases) {
+      if (expiresAt > this.now()) this.subscribe(marketId, 1);
+      else this.leases.delete(marketId);
+    }
   }
   subscribe(marketId: string, priority: number) {
     if (!/^[A-Za-z0-9_-]{1,150}$/.test(marketId)) return;
@@ -168,9 +191,9 @@ export class JupiterCollector {
     this.subscriptions.set(marketId, { priority: Math.max(priority, existing?.priority ?? 0), lastRequestedAt: existing?.lastRequestedAt ?? this.previousSubscriptions.get(marketId)?.lastRequestedAt ?? 0 });
   }
   async discover(query?: string) {
-    const priority = query ? 2 : -1;
+    const priority = query ? 2 : 0;
     const path = query ? `/events/search?query=${encodeURIComponent(query)}&limit=12` : '/events?filter=trending&includeMarkets=true&start=0&end=12';
-    const result = await this.scheduler.request({ path, ttl: 60_000, priority });
+    const result = await this.scheduler.request({ path, ttl: query ? 60_000 : 10_000, priority });
     if (this.stopped) return { markets: [], error: 'Collector stopped' };
     const accepted = result.ok ? this.acceptEvents(result.body, result.receivedAt, query) : null;
     const discoveredIds = new Set(accepted ?? []);
@@ -193,9 +216,9 @@ export class JupiterCollector {
   }
   async discoverEvent(eventId: string) {
     if (!/^[A-Za-z0-9_-]{1,150}$/.test(eventId)) throw new Error('Invalid event identity');
-    const result = await this.scheduler.request({path:`/events/${eventId}`,ttl:60_000,priority:2});
-    if (result.ok && !this.stopped) this.acceptEvents({data:[result.body]},result.receivedAt);
-    return {markets:this.snapshot(),error:result.ok?null:result.error};
+    const result = await this.scheduler.request({path:`/events/${eventId}`,ttl:5000,priority:2});
+    const accepted = result.ok && !this.stopped ? this.acceptEvent(result.body, result.receivedAt, eventId) : null;
+    return { markets: this.snapshot(), error: result.ok ? accepted === null ? 'Jupiter returned an invalid event response' : null : result.error };
   }
   private acceptEvents(body: unknown, receivedAt: number, query?: string) {
     const payload = z.union([z.object({ data: z.array(z.unknown()) }), z.array(z.unknown())]).safeParse(body);
@@ -220,9 +243,11 @@ export class JupiterCollector {
         if (id) acceptedIds.push(id);
       }
     }
-    // Keep a small visible watchlist within the keyless request budget.
-    for (const market of [...this.markets.values()].filter(item => item.valid && item.status === 'open').slice(0, 3)) this.subscribe(market.marketId, 0);
     return acceptedIds;
+  }
+  private acceptEvent(body: unknown, receivedAt: number, eventId: string) {
+    const event = z.object({ eventId: z.literal(eventId), markets: z.array(z.unknown()) }).safeParse(body);
+    return event.success ? this.acceptEvents({ data: [body] }, receivedAt) : null;
   }
   private acceptMarket(raw: unknown, receivedAt: number, context: { expectedMarketId?: string; eventTitle?: string; eventId?: string; category?: string; eventImageUrl?: string | null } = {}) {
     if (this.stopped) return null;
@@ -251,31 +276,46 @@ export class JupiterCollector {
     const quote: Market = { marketId: market.marketId, title: market.title, eventTitle: context.eventTitle ?? this.markets.get(market.marketId)?.eventTitle ?? null, eventId: context.eventId ?? this.markets.get(market.marketId)?.eventId ?? null, category: context.category ?? this.markets.get(market.marketId)?.category ?? null, eventImageUrl: context.eventImageUrl ?? previous?.eventImageUrl ?? null, resolutionDetails: market.rulesPrimary ?? previous?.resolutionDetails ?? null, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
     this.markets.set(market.marketId, quote);
     this.store.db.prepare('INSERT INTO markets(market_id,metadata,received_at) VALUES (?,?,?) ON CONFLICT(market_id) DO UPDATE SET metadata=excluded.metadata,received_at=excluded.received_at').run(market.marketId, JSON.stringify(quote), receivedAt);
-    this.store.addObservation({ source: 'jupiter', key: market.marketId, value: result.valid ? result.value : '0', providerAt: null, receivedAt, valid: result.valid, ...(!result.valid ? { reason: result.reason } : {}) });
+    if (!previous || (this.subscriptions.get(market.marketId)?.priority ?? 0) > 0 || receivedAt - (this.recordedAt.get(market.marketId) ?? 0) >= 60_000) this.record(quote);
     return market.marketId;
   }
   private invalidateMarket(marketId: string, receivedAt: number, reason: string) {
     if (this.stopped) return;
     const previous = this.markets.get(marketId);
     if (previous && receivedAt < previous.receivedAt) return;
-    if (previous) this.markets.set(marketId, { ...previous, receivedAt, probabilityBps: null, valid: false, reason });
-    this.store.addObservation({ source: 'jupiter', key: marketId, value: '0', providerAt: null, receivedAt, valid: false, reason });
+    if (previous) {
+      const invalid = { ...previous, receivedAt, probabilityBps: null, valid: false, reason };
+      this.markets.set(marketId, invalid);
+      this.record(invalid);
+    }
   }
   async tick(now = Date.now()) {
     if (this.active || this.stopped) return;
     this.expireClosed(now);
     this.active = true;
     try {
-      if (!this.discovering && now - this.lastDiscoveryAt >= 60_000) {
+      if (!this.discovering && now - this.lastDiscoveryAt >= 10_000) {
         this.discovering = true; this.lastDiscoveryAt = now;
         void this.discover().catch(() => { this.scheduler.state.error = 'Jupiter discovery could not be stored'; }).finally(() => { this.discovering = false; });
       }
-      const due = [...this.subscriptions.entries()].filter(([, item]) => now - item.lastRequestedAt >= 5000).sort((a, b) => b[1].priority - a[1].priority || a[1].lastRequestedAt - b[1].lastRequestedAt).slice(0, 5);
-      for (const [marketId, subscription] of due) {
-        subscription.lastRequestedAt = now;
-        void this.scheduler.request({ path: `/markets/${encodeURIComponent(marketId)}`, ttl: 5000, priority: subscription.priority }).then(result => {
-          if (result.ok) this.acceptMarket(result.body, result.receivedAt, { expectedMarketId: marketId });
-          else this.invalidateMarket(marketId, this.now(), result.error);
+      const groups = new Map<string, { eventId: string | null; ids: string[]; priority: number; lastRequestedAt: number }>();
+      for (const [marketId, subscription] of this.subscriptions) {
+        const market = this.markets.get(marketId);
+        if (market && (market.status !== 'open' || market.closeTime !== null && market.closeTime * 1000 <= now)) continue;
+        if (now - subscription.lastRequestedAt < 5000) continue;
+        const eventId = market?.eventId ?? null;
+        const path = eventId ? `/events/${eventId}` : `/markets/${marketId}`;
+        const group = groups.get(path);
+        if (group) { group.ids.push(marketId); group.priority = Math.max(group.priority, subscription.priority); group.lastRequestedAt = Math.min(group.lastRequestedAt, subscription.lastRequestedAt); }
+        else groups.set(path, { eventId, ids: [marketId], ...subscription });
+      }
+      for (const [path, group] of [...groups].sort((a, b) => b[1].priority - a[1].priority || a[1].lastRequestedAt - b[1].lastRequestedAt).slice(0, 5)) {
+        for (const id of group.ids) { const subscription = this.subscriptions.get(id); if (subscription) subscription.lastRequestedAt = now; }
+        void this.scheduler.request({ path, ttl: 5000, priority: group.priority }).then(result => {
+          if (!result.ok) { for (const id of group.ids) this.invalidateMarket(id, this.now(), result.error); return; }
+          if (!group.eventId) { const id = group.ids[0]; if (id) this.acceptMarket(result.body, result.receivedAt, { expectedMarketId: id }); return; }
+          const accepted = new Set(this.acceptEvent(result.body, result.receivedAt, group.eventId) ?? []);
+          for (const id of group.ids) if (!accepted.has(id)) this.invalidateMarket(id, result.receivedAt, 'Jupiter returned an invalid or incomplete event response');
         }).catch(() => { this.scheduler.state.error = 'Jupiter observation could not be stored'; });
       }
     } finally { this.active = false; }

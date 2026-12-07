@@ -107,12 +107,12 @@ it('cached event discovery cannot replace a newer refreshed quote with an older 
   });
   const collector = new JupiterCollector({ store: store(), scheduler: scheduler({ fetcher }) });
   const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); await discovery;
-  await vi.advanceTimersByTimeAsync(25000);
+  await vi.advanceTimersByTimeAsync(2200);
   const refresh = collector.refreshQuotes(['POLY-A']); await vi.advanceTimersByTimeAsync(0); await refresh;
-  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 25000 });
+  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 2200 });
   await collector.discover();
   expect(fetcher).toHaveBeenCalledTimes(2);
-  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 25000, eventId: 'EVENT-A', category: 'crypto' });
+  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 2200, eventId: 'EVENT-A', category: 'crypto' });
 });
 
 it('an older cached malformed response cannot invalidate a newer event quote', async () => {
@@ -614,6 +614,83 @@ describe('HTTP boundaries', () => {
 });
 
 describe('shared Jupiter request budget', () => {
+  it('refreshes broad event pricing without a permanent first-three watchlist or excess request rate', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const events = [
+      { eventId: 'EVENT-BTC', category: 'crypto', metadata: { title: 'Bitcoin outlook' }, markets: [market('BTC-A'), market('BTC-B'), market('BTC-C')] },
+      { eventId: 'EVENT-FED', category: 'economics', metadata: { title: 'Fed decision' }, markets: [market('FED-A'), market('FED-B')] },
+    ];
+    const requests: number[] = [];
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => { requests.push(Date.now()); return Response.json({ data: events }); });
+    const db = store(), collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    for (let elapsed = 0; elapsed <= 30000; elapsed += 2000) {
+      collector.resetSubscriptions(); await collector.tick(Date.now());
+      await vi.advanceTimersByTimeAsync(2000);
+    }
+    expect(fetcher.mock.calls.every(([input]) => new URL(String(input)).pathname.endsWith('/events'))).toBe(true);
+    expect(requests).toHaveLength(4);
+    expect(requests.every((at, i) => i === 0 || at - (requests[i - 1] ?? at) >= 2200)).toBe(true);
+    expect(collector.snapshot()).toHaveLength(5);
+    expect(collector.snapshot().every(market => market.valid && Date.now() - market.receivedAt <= 20000)).toBe(true);
+    expect(collector.snapshot().find(market => market.marketId === 'FED-A')?.receivedAt).toBe(now + 30000);
+    // Discovery retains actual sparse history; cached snapshots do not fabricate momentum coverage.
+    expect(db.observations('FED-A')).toHaveLength(1);
+    const app = createApp({ store: db, collector, origin, now: Date.now });
+    const listed = await app.request('/api/markets');
+    expect(await listed.json()).toMatchObject({ markets: expect.arrayContaining([expect.objectContaining({ marketId: 'FED-A', valid: true, receivedAt: now + 30000 })]) });
+    const observed = await app.request('/api/observations?key=FED-A&windowMs=60000');
+    expect(await observed.json()).toMatchObject({ observations: expect.arrayContaining([expect.objectContaining({ receivedAt: now + 30000 })]) });
+    expect(db.observations('FED-A')).toHaveLength(2);
+    await app.request('/api/observations?key=FED-A');
+    expect(db.observations('FED-A')).toHaveLength(2);
+    collector.resetSubscriptions();
+    await vi.advanceTimersByTimeAsync(21000);
+    expect(collector.snapshot().every(market => !market.valid)).toBe(true);
+  });
+
+  it('coalesces watched event outcomes at the highest priority and keeps leased drafts recording actual quotes', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const event = { eventId: 'EVENT-BTC', metadata: { title: 'Bitcoin outlook' }, markets: [market('BTC-A'), market('BTC-B'), market('BTC-C')] };
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => Response.json(new URL(String(input)).pathname.endsWith('/events') ? { data: [event] } : event));
+    const db = store(), collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); await discovery;
+    collector.watch('BTC-C'); collector.resetSubscriptions();
+    collector.subscribe('BTC-A', 5); collector.subscribe('BTC-B', 10);
+    await vi.advanceTimersByTimeAsync(6000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
+    expect(fetcher.mock.calls.map(([input]) => new URL(String(input)).pathname)).toEqual(['/prediction/v1/events', '/prediction/v1/events/EVENT-BTC']);
+    expect(collector.snapshot().every(market => market.receivedAt === now + 6000)).toBe(true);
+    expect(db.observations('BTC-C')).toHaveLength(2);
+    collector.resetSubscriptions();
+    await vi.advanceTimersByTimeAsync(2000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['mismatched event', 'omitted outcome'])('blocks a watched outcome after an %s response', async failure => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const event = { eventId: 'EVENT-FED', metadata: { title: 'Fed decision' }, markets: [market('FED-A'), market('FED-B')] };
+    const broken = failure === 'mismatched event' ? { ...event, eventId: 'OTHER-EVENT' } : { ...event, markets: [market('FED-B')] };
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => Response.json(new URL(String(input)).pathname.endsWith('/events') ? { data: [event] } : broken));
+    const db = store(), collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); await discovery;
+    collector.subscribe('FED-A', 10);
+    await vi.advanceTimersByTimeAsync(6000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
+    expect(collector.snapshot().find(market => market.marketId === 'FED-A')).toMatchObject({ valid: false, probabilityBps: null });
+    expect(db.observations('FED-A').at(-1)).toMatchObject({ valid: false, reason: 'Jupiter returned an invalid or incomplete event response' });
+    expect(db.observations('FED-B')).toHaveLength(1);
+  });
+
+  it('a short quote TTL caps an older discovery cache without changing its receipt timestamp', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ eventId: 'EVENT-FED', markets: [] }));
+    const budget = scheduler({ fetcher });
+    const detail = budget.request({ path: '/events/EVENT-FED', ttl: 60000 }); await vi.advanceTimersByTimeAsync(0);
+    expect(await detail).toMatchObject({ receivedAt: now });
+    await vi.advanceTimersByTimeAsync(6000);
+    const quote = budget.request({ path: '/events/EVENT-FED', ttl: 5000 }); await vi.advanceTimersByTimeAsync(0);
+    expect(await quote).toMatchObject({ receivedAt: now + 6000 });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it.each([['BTC', 'Bitcoin'], ['ETH', 'Ethereum'], ['SOL', 'Solana']])('finds %s when the provider uses the full asset name', async (query, asset) => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [{ metadata: { title: `What price will ${asset} hit in 2026?` }, markets: [market('POLY-MATCH')] }] }));
@@ -700,6 +777,7 @@ describe('shared Jupiter request budget', () => {
     const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
     const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); await discovery;
     expect(collector.snapshot()[0]?.eventTitle).toBe('Event with an explicit deadline');
+    collector.subscribe('POLY-A', 1);
     await collector.tick(now + 5001); await vi.advanceTimersByTimeAsync(7000);
     expect(fetcher.mock.calls.some(([input]) => String(input).includes('/markets/POLY-A'))).toBe(true);
     expect(collector.snapshot()[0]).toMatchObject({ eventTitle: 'Event with an explicit deadline', title: 'Same outcome' });
@@ -780,6 +858,7 @@ describe('shared Jupiter request budget', () => {
     expect(db.observations('POLY-CROSSED')[0]?.valid).toBe(false);
     expect(db.observations('POLY-RESOLVED')[0]?.valid).toBe(false);
     expect(db.observations('POLY-CLOSED')[0]?.valid).toBe(false);
+    collector.subscribe('POLY-A', 1);
     await collector.tick(now + 5000); await vi.advanceTimersByTimeAsync(2200);
     expect(db.observations('POLY-A').at(-1)).toMatchObject({ valid: false, reason: 'Jupiter returned an invalid market response' });
   });

@@ -39,7 +39,7 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
 
 export type LocalNativeControls = {scope?:'hosted-browser-session';worker:ExecutionWorker;fundWallet(owner:string):Promise<void>;fundDelegate(delegate:string):Promise<void>;sendOwnerSigned(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string}):Promise<string>;fire(phase:'entry'|'exit'|'stale'):Promise<void>;advanceWithdrawalCooldown():Promise<void>};
 
-export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'> & Partial<Pick<PhoenixCollector,'watch'>>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & Partial<Pick<JupiterCollector,'watch'>> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'> & Partial<Pick<PhoenixCollector,'watch'>>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
   if (localNative && (store.mode !== 'simulation' || (!['localhost','127.0.0.1'].includes(new URL(origin).hostname) && !(localNative.scope === 'hosted-browser-session' && new URL(origin).protocol === 'https:' && new URL(origin).origin === origin)))) throw new Error('Native demo requires simulation storage and a loopback or isolated hosted origin');
   const localSimulation = Boolean(localNative && store.mode === 'simulation');
   if (execution && store.mode !== 'live') throw new Error('Production execution requires live storage');
@@ -101,10 +101,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     deleteCookie(c, 'eventual_session', { path: '/', secure, sameSite: 'Strict' });
     return c.json({ owner: null });
   });
-  const markets = () => ({ markets: collector.snapshot().map(market => {
-    const observation = store.observations(market.marketId, 1).at(-1);
-    return { ...market, valid: observation ? isFresh(observation, now()) : false, reason: observation && !isFresh(observation, now()) ? 'Observation is stale or invalid' : market.reason };
-  }), error: collector.scheduler.state.error });
+  const markets = () => ({ markets: collector.snapshot(), error: collector.scheduler.state.error });
   app.get('/api/markets', c => c.json(markets()));
   app.post('/api/predictions/refresh', async c => {
     const { marketIds } = z.strictObject({ marketIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,150}$/)).min(1).max(4).refine(ids => new Set(ids).size === ids.length) }).parse(await c.req.json());
@@ -124,6 +121,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (indexOwner && indexOwner.owner !== sessionOwner({ store, token: getCookie(c, 'eventual_session'), now: now() })) return c.json({ error: 'Index observations are private' }, 403);
     if (!indexOwner && store.observations(key, 1).some(observation => observation.source === 'index')) return c.json({ error: 'Index observations are private' }, 403);
     phoenix?.watch?.(key, now());
+    collector.watch?.(key, now());
     const windowsMs = z.array(z.coerce.number().int().min(1).max(3600000)).min(1).max(6).optional().parse(c.req.queries('windowMs'));
     if (windowsMs) return c.json(store.windowHistory({ key, windowsMs, now: now() }));
     return c.json({ observations: store.observations(key) });
