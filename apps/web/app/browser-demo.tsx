@@ -21,6 +21,8 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
   const completed = state.stage === 'completed';
   const running = playing && !completed && !state.stale;
   const exitActive = current.quantityMicroBtc > 0 || completed;
+  const added = state.history.some(event => event.title === 'Simulated add filled');
+  const trimmed = state.history.some(event => event.title === 'Simulated trim filled');
   const exposureMicros = (BigInt(current.priceMicros) * BigInt(current.quantityMicroBtc) / 1_000_000n).toString();
 
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
@@ -37,8 +39,8 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
     if (completed) dispatch({ type: 'reset' });
     setPlaying(!running || completed);
   }
-  function rule(label: string, truth: Truth | 'inactive', inactiveLabel = 'After entry') {
-    return <div className={`bd-rule ${truth === 'true' ? 'bd-rule-met' : ''}`} key={label}><span>{label}</span><span className={`bd-truth bd-truth-${truth}`}>{truth === 'inactive' ? inactiveLabel : truthLabel(truth)}</span></div>;
+  function rule(label: string, truth: Truth | 'inactive' | 'done', inactiveLabel = 'After entry') {
+    return <div className={`bd-rule ${truth === 'true' ? 'bd-rule-met' : ''}`} key={label}><span>{label}</span><span className={`bd-truth bd-truth-${truth}`}>{truth === 'done' ? 'Done' : truth === 'inactive' ? inactiveLabel : truthLabel(truth)}</span></div>;
   }
 
   return <section className="browser-demo" aria-label="Interactive thesis simulation">
@@ -60,8 +62,8 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
         <div><h2>Enter short <span>ALL CONDITIONS</span></h2>{[
           'Downside index ≥ 30', 'BTC below $40k odds ≥ 45%', 'BTC price ≤ $46,800',
         ].map((label, i) => rule(label, current.entry.conditions[i]?.truth ?? 'unknown'))}</div>
-        <div><h2>Exit <span>REDUCE ONLY</span></h2>{rule('Downside index ≤ 20', exitActive ? current.exit.truth : 'inactive')}
-          <h2 className="bd-resize-title">Optional resizing <span>AFTER ENTRY</span></h2>{rule('Add 0.002 BTC when index ≥ 45', state.resizing && exitActive ? current.add.truth : 'inactive', state.resizing ? 'After entry' : 'Off')}{rule('Trim 0.002 BTC when index ≤ 36', state.resizing && exitActive ? current.trim.truth : 'inactive', state.resizing ? 'After entry' : 'Off')}</div>
+        <div><h2>Exit <span>REDUCE ONLY</span></h2>{rule('Downside index ≤ 20', completed ? 'done' : exitActive ? current.exit.truth : 'inactive')}
+          <h2 className="bd-resize-title">Optional resizing <span>AFTER ENTRY</span></h2>{rule('Add 0.002 BTC when index ≥ 45', added ? 'done' : state.resizing && exitActive ? current.add.truth : 'inactive', state.resizing ? 'After entry' : 'Off')}{rule('Trim 0.002 BTC when index ≤ 36', trimmed ? 'done' : state.resizing && exitActive ? current.trim.truth : 'inactive', state.resizing ? 'After entry' : 'Off')}</div>
       </div>
       <div className="bd-options"><label><input name="demo-resizing" type="checkbox" checked={state.resizing} disabled={state.stage !== 'monitoring'} onChange={() => dispatch({ type: 'toggle-resizing' })} /> Include add & trim</label><button className="text-button" disabled={completed} onClick={() => dispatch({ type: state.stale ? 'refresh' : 'stale' })}>{state.stale ? 'Restore signals' : 'Test stale signals'}</button></div>
       {state.stale && <p className="bd-warning" role="alert">Signals are stale. Execution is paused until fresh observations return.</p>}

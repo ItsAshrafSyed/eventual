@@ -40,7 +40,7 @@
 .bd-rule { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; padding: 9px 0; transition: color .25s ease; }
 .bd-rule-met { color: #d2e7a0; }
 .bd-truth { font-size: 10px; white-space: nowrap; color: var(--muted); }
-.bd-truth-true { color: var(--lime); }
+.bd-truth-true, .bd-truth-done { color: var(--lime); }
 .bd-truth-unknown { color: var(--amber); }
 .bd-options { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; justify-content: space-between; margin-top: 22px; font-size: 11px; color: var(--muted); }
 .bd-options label { display: flex; flex-direction: row; align-items: center; gap: 8px; }
@@ -97,3 +97,19 @@
   .bd-history ol { max-height: 340px; }
 }
 @media (prefers-reduced-motion: reduce) { .bd-score-track span, .bd-rule { transition: none; } .bd-position { animation: none; } }
+
+@media (min-width: 751px) and (max-height: 950px) {
+  main:has(.demo-view) { padding-top: 24px; }
+  .demo-view-heading { margin-bottom: 14px; }
+  .bd-disclosure { margin-bottom: 10px; }
+  .bd-title { margin-bottom: 16px; }
+  .bd-title h1 { font-size: 32px; }
+  .bd-playback { padding-bottom: 16px; }
+  .bd-layout { padding-block: 20px; }
+  .bd-signals { padding-block: 17px; }
+  .bd-rules { padding-top: 18px; }
+  .bd-options { margin-top: 14px; }
+  .bd-history { padding-top: 18px; margin-top: 18px; }
+  .bd-history ol { max-height: 260px; }
+  .bd-footer { padding-top: 14px; }
+}
