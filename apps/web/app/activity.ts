@@ -4,7 +4,7 @@ const titles: Record<string, string> = {
   INDEX_VERSION_CREATED: 'Index version saved',
   POLICY_AUTHORIZED: 'Execution policy authorized',
   ACCOUNT_RESERVED: 'Thesis accounts reserved',
-  ARM_BLOCKED: 'Arming blocked',
+  ARM_BLOCKED: 'Activation blocked',
   EXECUTION_BLOCKED: 'Execution blocked',
   NATIVE_POSITION_ATTENTION: 'Position needs attention',
   NATIVE_AUTHORITY_ATTENTION: 'Delegation needs attention',
@@ -13,7 +13,7 @@ const titles: Record<string, string> = {
   OWNER_OPERATION_SIGNED_REVIEW_ONLY: 'Owner operation signed for review',
   ORDER_PREPARED: 'Order prepared',
   ORDER_RECONCILED: 'Order reconciled',
-  THESIS_ARMED_LOCAL_NATIVE: 'Local simulation armed',
+  THESIS_ARMED_LOCAL_NATIVE: 'Local simulation activated',
 };
 
 export function activitySummary(kind: string, detail: unknown): { title: string; detail: string | null } {

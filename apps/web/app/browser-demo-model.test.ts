@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { browserDemoReducer, createBrowserDemo, evaluateBrowserDemo } from './browser-demo-model.ts';
+import { browserDemoReducer, createBrowserDemo, demoLimits, evaluateBrowserDemo } from './browser-demo-model.ts';
 
 const next = (state: ReturnType<typeof createBrowserDemo>) => browserDemoReducer(state, { type: 'next' });
 
@@ -17,7 +17,7 @@ describe('wallet-free illustrative demo', () => {
     expect(evaluateBrowserDemo(state).quantityMicroBtc).toBe(0);
     state = next(state);
     expect(state.stage).toBe('position_open');
-    expect(evaluateBrowserDemo(state).quantityMicroBtc).toBe(3000);
+    expect(evaluateBrowserDemo(state).quantityMicroBtc).toBe(6000);
   });
 
   it('completes entry and reduce-only exit with one entry and no automatic rearming', () => {
@@ -34,11 +34,11 @@ describe('wallet-free illustrative demo', () => {
     let state = browserDemoReducer(createBrowserDemo(), { type: 'toggle-resizing' });
     for (let i = 0; i < 3; i++) state = next(state);
     expect(state.stage).toBe('added');
-    expect(evaluateBrowserDemo(state).quantityMicroBtc).toBe(4000);
+    expect(evaluateBrowserDemo(state).quantityMicroBtc).toBe(8000);
     expect(browserDemoReducer(state, { type: 'toggle-resizing' })).toBe(state);
     state = next(state);
     expect(state.stage).toBe('trimmed');
-    expect(evaluateBrowserDemo(state).quantityMicroBtc).toBe(3000);
+    expect(evaluateBrowserDemo(state).quantityMicroBtc).toBe(6000);
     state = next(state);
     expect(state.stage).toBe('exit_pending');
     expect(evaluateBrowserDemo(state).exit.truth).toBe('true');
@@ -48,8 +48,8 @@ describe('wallet-free illustrative demo', () => {
     expect(state.history.filter(event => event.kind === 'fill')).toHaveLength(3);
   });
 
-  it.each([0, 1, 2, 3])('blocks stale observations at lifecycle step %i and resumes without losing the position', step => {
-    let state = createBrowserDemo();
+  it.each([0, 1, 2, 3, 4, 5])('blocks stale observations at lifecycle step %i and resumes without losing the position', step => {
+    let state = browserDemoReducer(createBrowserDemo(), { type: 'toggle-resizing' });
     for (let i = 0; i < step; i++) state = next(state);
     const position = evaluateBrowserDemo(state).quantityMicroBtc;
     state = browserDemoReducer(state, { type: 'stale' });
@@ -61,6 +61,28 @@ describe('wallet-free illustrative demo', () => {
     expect(next(state)).toBe(state);
     const resumed = browserDemoReducer(state, { type: 'refresh' });
     expect(next(resumed).stage).not.toBe(state.stage);
+  });
+
+  it('keeps contemporary synthetic prices and every position within the displayed USDC exposure authorization', () => {
+    let state = browserDemoReducer(createBrowserDemo(), { type: 'toggle-resizing' });
+    expect(BigInt(demoLimits.collateralUsdMicros) * BigInt(demoLimits.maxLeverageBps) / 10000n).toBe(BigInt(demoLimits.maxExposureUsdMicros));
+    let previousQuantity = 0;
+    for (let i = 0; i <= 6; i++) {
+      const current = evaluateBrowserDemo(state);
+      expect(BigInt(current.priceMicros)).toBeGreaterThanOrEqual(46000000000n);
+      expect(BigInt(current.priceMicros)).toBeLessThanOrEqual(47000000000n);
+      const exposure = BigInt(current.quantityMicroBtc) * BigInt(current.priceMicros) / 1_000_000n;
+      expect(exposure).toBeLessThanOrEqual(BigInt(demoLimits.maxExposureUsdMicros));
+      if (current.quantityMicroBtc > previousQuantity) {
+        const orderExposure = BigInt(current.quantityMicroBtc - previousQuantity) * BigInt(current.priceMicros) / 1_000_000n;
+        expect(orderExposure).toBeLessThanOrEqual(BigInt(demoLimits.perOrderUsdMicros));
+      }
+      previousQuantity = current.quantityMicroBtc;
+      if (state.stage === 'added') expect(current.add.truth).toBe('true');
+      if (state.stage === 'trimmed') expect(current.trim.truth).toBe('true');
+      state = next(state);
+    }
+    expect(state.stage).toBe('completed');
   });
 
   it('keeps illustrative execution isolated from APIs, credentials and live persistence', () => {

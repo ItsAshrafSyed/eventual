@@ -73,7 +73,7 @@ export function PredictionBrowser({ markets, onSelect, loading = false }: { mark
 }
 
 function EventImage({ src, title }: { src?: string | null; title: string }) {
-  const [failed, setFailed] = useState(false);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const url = src?.startsWith("https://") ? src : null;
-  return url && !failed ? <img className="event-image" src={url} alt="" width={48} height={48} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} /> : <span className="event-image event-image-fallback" aria-hidden="true">{title.slice(0, 1)}</span>;
+  return url && failedUrl !== url ? <img className="event-image" src={url} alt="" width={48} height={48} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} /> : <span className="event-image event-image-fallback" aria-hidden="true">{title.slice(0, 1)}</span>;
 }

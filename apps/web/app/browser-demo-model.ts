@@ -13,11 +13,19 @@ const definition: IndexDefinition = {
 export const demoEntry: ConditionGroup = { operator: 'AND', conditions: [
   { kind: 'index', key: 'illustrative-downside', measure: 'level', operator: 'gte', threshold: '3000' },
   { kind: 'probability', key: 'illustrative-btc-40k', measure: 'level', operator: 'gte', threshold: '4500' },
-  { kind: 'mark', key: 'illustrative-BTC', measure: 'level', operator: 'lte', threshold: '100000000000' },
+  { kind: 'mark', key: 'illustrative-BTC', measure: 'level', operator: 'lte', threshold: '46800000000' },
 ] };
 export const demoExit: ConditionGroup = { operator: 'AND', conditions: [
   { kind: 'index', key: 'illustrative-downside', measure: 'level', operator: 'lte', threshold: '2000' },
 ] };
+
+export const demoAdd: ConditionGroup = { operator: 'AND', conditions: [
+  { kind: 'index', key: 'illustrative-downside', measure: 'level', operator: 'gte', threshold: '4500' },
+] };
+export const demoTrim: ConditionGroup = { operator: 'AND', conditions: [
+  { kind: 'index', key: 'illustrative-downside', measure: 'level', operator: 'lte', threshold: '3600' },
+] };
+export const demoLimits = { collateralUsdMicros: '200000000', maxExposureUsdMicros: '400000000', perOrderUsdMicros: '300000000', maxLeverageBps: 20000 };
 
 type Stage = 'monitoring' | 'entry_pending' | 'position_open' | 'added' | 'trimmed' | 'exit_pending' | 'completed';
 export type DemoEvent = { title: string; detail: string; kind: 'signal' | 'pending' | 'fill' | 'completed' };
@@ -35,13 +43,13 @@ export function createBrowserDemo(): BrowserDemoState {
 }
 
 const frames: Record<Stage, { probabilities: number[]; priceMicros: string; quantityMicroBtc: number; label: string }> = {
-  monitoring: { probabilities: [4000, 2000, 1000], priceMicros: '100500000000', quantityMicroBtc: 0, label: 'Monitoring' },
-  entry_pending: { probabilities: [5000, 3000, 2000], priceMicros: '99500000000', quantityMicroBtc: 0, label: 'Entry executing' },
-  position_open: { probabilities: [5000, 3000, 2000], priceMicros: '99500000000', quantityMicroBtc: 3000, label: 'Position open' },
-  added: { probabilities: [6000, 4000, 3000], priceMicros: '99000000000', quantityMicroBtc: 4000, label: 'Position increased' },
-  trimmed: { probabilities: [4700, 2700, 1700], priceMicros: '100000000000', quantityMicroBtc: 3000, label: 'Position reduced' },
-  exit_pending: { probabilities: [2000, 1000, 500], priceMicros: '100500000000', quantityMicroBtc: 3000, label: 'Exit executing' },
-  completed: { probabilities: [2000, 1000, 500], priceMicros: '100500000000', quantityMicroBtc: 0, label: 'Completed' },
+  monitoring: { probabilities: [4000, 2000, 1000], priceMicros: '47000000000', quantityMicroBtc: 0, label: 'Monitoring' },
+  entry_pending: { probabilities: [5000, 3000, 2000], priceMicros: '46600000000', quantityMicroBtc: 0, label: 'Entry executing' },
+  position_open: { probabilities: [5000, 3000, 2000], priceMicros: '46600000000', quantityMicroBtc: 6000, label: 'Position open' },
+  added: { probabilities: [6000, 4000, 3000], priceMicros: '46300000000', quantityMicroBtc: 8000, label: 'Position increased' },
+  trimmed: { probabilities: [4700, 2700, 1700], priceMicros: '46800000000', quantityMicroBtc: 6000, label: 'Position reduced' },
+  exit_pending: { probabilities: [2000, 1000, 500], priceMicros: '47000000000', quantityMicroBtc: 6000, label: 'Exit executing' },
+  completed: { probabilities: [2000, 1000, 500], priceMicros: '47000000000', quantityMicroBtc: 0, label: 'Completed' },
 };
 
 export function evaluateBrowserDemo(state: BrowserDemoState) {
@@ -57,16 +65,16 @@ export function evaluateBrowserDemo(state: BrowserDemoState) {
   if (index.valid) observations.set('illustrative-downside', { source: 'index', key: 'illustrative-downside', ...index });
   observations.set('illustrative-BTC', { source: 'phoenix', key: 'illustrative-BTC', value: frame.priceMicros, providerAt: null, receivedAt, valid: true });
   const history = new Map([...observations].map(([key, observation]) => [key, [observation]]));
-  return { ...frame, index, entry: evaluateGroup({ group: demoEntry, history, now }), exit: evaluateGroup({ group: demoExit, history, now }) };
+  return { ...frame, index, entry: evaluateGroup({ group: demoEntry, history, now }), exit: evaluateGroup({ group: demoExit, history, now }), add: evaluateGroup({ group: demoAdd, history, now }), trim: evaluateGroup({ group: demoTrim, history, now }) };
 }
 
 const transitions: Record<Exclude<Stage, 'completed'>, { stage: Stage; event: DemoEvent }> = {
-  monitoring: { stage: 'entry_pending', event: { title: 'Entry conditions met', detail: 'Index 38 ≥ 30, $40k odds 50% ≥ 45%, BTC $99,500 ≤ $100,000. Entry submitted in this illustration.', kind: 'pending' } },
-  entry_pending: { stage: 'position_open', event: { title: 'Simulated entry filled', detail: 'Short 0.003 BTC at $99,500. Exit monitoring begins after the illustrative fill.', kind: 'fill' } },
-  position_open: { stage: 'added', event: { title: 'Simulated add filled', detail: 'Index strengthens to 48 ≥ 45. Add 0.001 BTC at $99,000, within the illustrative $400 exposure limit.', kind: 'fill' } },
-  added: { stage: 'trimmed', event: { title: 'Simulated trim filled', detail: 'Index softens to 35 ≤ 36. Reduce 0.001 BTC at $100,000. Remaining short 0.003 BTC.', kind: 'fill' } },
+  monitoring: { stage: 'entry_pending', event: { title: 'Entry conditions met', detail: 'Index 38 ≥ 30, $40k odds 50% ≥ 45%, BTC $46,600 ≤ $46,800. Entry submitted in this illustration.', kind: 'pending' } },
+  entry_pending: { stage: 'position_open', event: { title: 'Simulated entry filled', detail: 'Short 0.006 BTC at $46,600. Exit monitoring begins after the illustrative fill.', kind: 'fill' } },
+  position_open: { stage: 'added', event: { title: 'Simulated add filled', detail: 'Index strengthens to 48 ≥ 45. Add 0.002 BTC at $46,300, within the illustrative $400 exposure limit.', kind: 'fill' } },
+  added: { stage: 'trimmed', event: { title: 'Simulated trim filled', detail: 'Index softens to 35 ≤ 36. Reduce 0.002 BTC at $46,800. Remaining short 0.006 BTC.', kind: 'fill' } },
   trimmed: { stage: 'exit_pending', event: { title: 'Exit condition met', detail: 'Index falls to 14 ≤ 20. Reduce-only exit takes priority over any increase.', kind: 'pending' } },
-  exit_pending: { stage: 'completed', event: { title: 'Simulated exit filled', detail: 'Close the remaining 0.003 BTC at $100,500, reduce-only. Position flat. This thesis will not rearm.', kind: 'completed' } },
+  exit_pending: { stage: 'completed', event: { title: 'Simulated exit filled', detail: 'Close the remaining 0.006 BTC at $47,000, reduce-only. Position flat. This thesis will not rearm.', kind: 'completed' } },
 };
 
 export function browserDemoReducer(state: BrowserDemoState, action: BrowserDemoAction): BrowserDemoState {
@@ -79,6 +87,8 @@ export function browserDemoReducer(state: BrowserDemoState, action: BrowserDemoA
   const projected = { ...state, stage: next.stage };
   const evaluation = evaluateBrowserDemo(projected);
   if (next.stage === 'entry_pending' && evaluation.entry.truth !== 'true') return state;
+  if (next.stage === 'added' && evaluation.add.truth !== 'true') return state;
+  if (next.stage === 'trimmed' && evaluation.trim.truth !== 'true') return state;
   if (next.stage === 'exit_pending' && evaluation.exit.truth !== 'true') return state;
   return { ...projected, history: [...state.history, next.event] };
 }

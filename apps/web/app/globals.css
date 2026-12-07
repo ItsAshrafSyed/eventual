@@ -1945,7 +1945,6 @@ legend {
   .example-index strong { font-size: 30px; }
 }
 @media (prefers-reduced-motion: reduce) { .category-tabs button { transition: none; } }
-.builder-dialog.demo-dialog { width: min(820px, calc(100vw - 32px)); }
 .native-demo-option { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 12px; }
 .heading-actions .primary-button { order: -1; }
 .resolution-details { grid-column: 1 / -1; font-size: 10px; color: #aaa0b6; }
