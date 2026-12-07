@@ -12,7 +12,7 @@ export function ThresholdField({ condition, onChange }: { condition: Condition; 
   return (
     <label>
       Threshold · {unit}
-      <input
+      <input name="condition-threshold"
         inputMode="decimal"
         value={value}
         maxLength={38}

@@ -34,4 +34,16 @@ The current working tree passed strict type checking, ESLint, 272 tests in 20 fi
 
 The combined local demo started successfully and shut down cleanly. Ports 3000, 8787 and 8788 had no listeners after verification. Start it again with `pnpm demo`.
 
-Changes remain in the working tree. Apple Git currently rejects commands until the user accepts the Xcode license. No new Git checkpoint was created and no license was accepted on the user's behalf.
+The MVP and deployment configuration were published at `d9ba052`. The earlier Git license blocker is resolved.
+
+## Hosted browser checks · December 7, 2026
+
+Railway API connectivity and the Vercel same-origin proxy passed. Chrome displayed live Phoenix marks, Jupiter quotes and recorded observation charts. Phantom authenticated with a domain-bound expiring challenge. The example saved a three-market 50/30/20 index and a thesis draft. Sessions and records survived a browser reload. Invalid 9,999-bps index weights rejected without modifying version 1. Sign-out removed authenticated access. The 390px overview and thesis dialog were visually inspected.
+
+Policy review stopped at missing account-reservation configuration. Account inspection reported missing RPC configuration. USDC setup did not offer mainnet submission. No policy authorization, funding or trading was performed in this hosted check. Browser reload is not evidence of persistence across a backend restart.
+
+The audit also reproduced unrelated discovery results for a nonsense query, raw audit JSON, missing form names and a favicon 404. A direct official Jupiter search returned unrelated events for the same nonsense query. The fix validates keywords against event and outcome titles before ingestion, retains the shared scheduler, and gives an empty search a clear message. Activity renders named events and useful details without raw payloads. Form controls now have names; branded favicon assets are included.
+
+Railway's existing Helius and Jupiter shared variables were attached to the API service with owner approval. The deployed status then reported RPC and owner operations configured, both collectors connected, account reservation unconfigured, and mainnet execution disabled. The observed Railway canvas has no persistent volume; persistence across a container replacement remains unverified. Do not treat successful browser reloads as durable storage evidence.
+
+The fixes passed 287 tests in 22 files, strict type checking, ESLint, the production build and an independent focused review. BTC, ETH and SOL queries also match full asset names. No mainnet permission or submission path was enabled.

@@ -10,6 +10,7 @@ import { OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
 import { ThresholdField } from "./threshold-field";
 import { AccountInspection } from "./account-inspection";
+import { activitySummary } from "./activity";
 import { getWallets } from "@wallet-standard/app";
 import type { SolanaSignMessageFeature } from "@solana/wallet-standard-features";
 import {
@@ -270,7 +271,7 @@ function ConditionEditor({
       <legend>{label}</legend>
       <div className="condition-heading">
         <span>When these conditions are met</span>
-        <select
+        <select name="condition-logic"
           aria-label={`${label} logic`}
           value={group.operator}
           onChange={(e) =>
@@ -288,7 +289,7 @@ function ConditionEditor({
             <div className="form-grid">
               <label>
                 Signal
-                <select
+                <select name="condition-signal"
                   value={condition.kind}
                   onChange={(e) =>
                     update(i, {
@@ -309,7 +310,7 @@ function ConditionEditor({
                 {condition.kind === "mark"
                   ? "Verified Phoenix market"
                   : "Source"}
-                <select
+                <select name="condition-source"
                   value={condition.key}
                   onChange={(e) => update(i, { key: e.target.value })}
                 >
@@ -338,7 +339,7 @@ function ConditionEditor({
             <div className="condition-values">
               <label>
                 Measure
-                <select
+                <select name="condition-measure"
                   value={condition.measure}
                   onChange={(e) => {
                     const measure = e.target.value as Condition["measure"];
@@ -374,7 +375,7 @@ function ConditionEditor({
               </label>
               <label>
                 Comparison
-                <select
+                <select name="condition-comparison"
                   value={condition.operator}
                   onChange={(e) =>
                     update(i, { operator: e.target.value as "gte" | "lte" })
@@ -389,7 +390,7 @@ function ConditionEditor({
             {condition.measure !== "level" && (
               <label>
                 Window
-                <select
+                <select name="condition-window"
                   value={condition.windowMs}
                   onChange={(e) =>
                     update(i, { windowMs: Number(e.target.value) })
@@ -1558,7 +1559,7 @@ export default function Terminal() {
                     disabled={busy}
                     onChange={(e) => { setQuery(e.target.value); if (!e.target.value.trim()) setSearchIds(null); }}
                     placeholder="Search events, outcomes, or a topic"
-                    maxLength={120}
+                    maxLength={100}
                   />
                   <button
                     className="secondary-button"
@@ -1574,6 +1575,7 @@ export default function Terminal() {
                 paginate
                 loading={loading}
                 error={feedError}
+                searched={searchIds !== null}
                 onSelect={(m) => {
                   setObservations([]);
                   setSelectedMarket(m);
@@ -1591,21 +1593,16 @@ export default function Terminal() {
               <ExecutionHistory executions={executions} labels={new Map([...markets.map(item=>[item.marketId,marketLabel(item)] satisfies [string,string]),...indexes.map(item=>[item.versionId,item.definition.name] satisfies [string,string])])} />
               {history.length ? (
                 <details><summary>Account and policy activity</summary><div className="audit-list">
-                  {history.map((item, i) => (
+                  {history.map((item, i) => {
+                    const summary = activitySummary(item.kind ?? item.event ?? item.type ?? 'Activity recorded', item.detail);
+                    return (
                     <div key={item.id ?? i}>
                       <Icon name="Activity" />
                       <div>
                         <strong>
-                          {item.kind ??
-                            item.event ??
-                            item.type ??
-                            "Audit event"}
+                          {summary.title}
                         </strong>
-                        <p>
-                          {typeof item.detail === "string"
-                            ? item.detail
-                            : JSON.stringify(item.detail ?? {})}
-                        </p>
+                        {summary.detail && <p>{summary.detail}</p>}
                       </div>
                       <time>
                         {item.createdAt || item.created_at || item.at
@@ -1615,7 +1612,7 @@ export default function Terminal() {
                           : "Time unavailable"}
                       </time>
                     </div>
-                  ))}
+                  );})}
                 </div></details>
               ) : (
                 <Empty
@@ -1744,7 +1741,7 @@ export default function Terminal() {
                 >
                   <label>
                     Synthetic probability (bps)
-                    <input
+                    <input name="simulation-probability"
                       value={simulationValue}
                       onChange={(e) => setSimulationValue(e.target.value)}
                       inputMode="numeric"
@@ -1870,7 +1867,7 @@ export default function Terminal() {
             <div className="builder-body">
               <label>
                 Thesis name
-                <input
+                <input name="thesis-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="What would make you take a position?"
@@ -1882,7 +1879,7 @@ export default function Terminal() {
               <div className="form-grid">
                 <label>
                   Phoenix market
-                  <select
+                  <select name="thesis-market"
                     value={market}
                     onChange={(e) => setMarket(e.target.value)}
                     required
@@ -1897,7 +1894,7 @@ export default function Terminal() {
                 </label>
                 <label>
                   Direction
-                  <select
+                  <select name="thesis-direction"
                     value={direction}
                     onChange={(e) =>
                       setDirection(e.target.value as "long" | "short")
@@ -1931,13 +1928,13 @@ export default function Terminal() {
                 history={conditionHistory}
                 now={now}
               />
-              <details className="adjustment-builder"><summary>Add & trim rules · optional</summary><label><input type="checkbox" checked={addEnabled} onChange={e=>setAddEnabled(e.target.checked)}/> Add exposure once</label>{addEnabled && <><label>Add notional · USD<input inputMode="decimal" value={addAmount} onChange={e=>setAddAmount(e.target.value)}/></label><ConditionEditor label="Add condition" group={add} onChange={setAdd} markets={markets} indexes={indexes} phoenixMarkets={phoenixMarkets} history={conditionHistory} now={now}/></>}<label><input type="checkbox" checked={trimEnabled} onChange={e=>setTrimEnabled(e.target.checked)}/> Trim position once · reduce-only</label>{trimEnabled && <><label>Position to trim · %<input inputMode="decimal" value={trimPercent} onChange={e=>setTrimPercent(e.target.value)}/></label><ConditionEditor label="Trim condition" group={trim} onChange={setTrim} markets={markets} indexes={indexes} phoenixMarkets={phoenixMarkets} history={conditionHistory} now={now}/></>}</details>
+              <details className="adjustment-builder"><summary>Add & trim rules · optional</summary><label><input name="add-enabled" type="checkbox" checked={addEnabled} onChange={e=>setAddEnabled(e.target.checked)}/> Add exposure once</label>{addEnabled && <><label>Add notional · USD<input name="add-notional" inputMode="decimal" value={addAmount} onChange={e=>setAddAmount(e.target.value)}/></label><ConditionEditor label="Add condition" group={add} onChange={setAdd} markets={markets} indexes={indexes} phoenixMarkets={phoenixMarkets} history={conditionHistory} now={now}/></>}<label><input name="trim-enabled" type="checkbox" checked={trimEnabled} onChange={e=>setTrimEnabled(e.target.checked)}/> Trim position once · reduce-only</label>{trimEnabled && <><label>Position to trim · %<input name="trim-percent" inputMode="decimal" value={trimPercent} onChange={e=>setTrimPercent(e.target.value)}/></label><ConditionEditor label="Trim condition" group={trim} onChange={setTrim} markets={markets} indexes={indexes} phoenixMarkets={phoenixMarkets} history={conditionHistory} now={now}/></>}</details>
               <fieldset className="sizing">
                 <legend>Position sizing</legend>
                 <div className="form-grid">
                   <label>
                     Collateral · USD
-                    <input
+                    <input name="collateral"
                       value={collateral}
                       onChange={(e) => setCollateral(e.target.value)}
                       inputMode="decimal"
@@ -1947,7 +1944,7 @@ export default function Terminal() {
                   </label>
                   <label>
                     Leverage · ×
-                    <input
+                    <input name="leverage"
                       value={leverage}
                       onChange={(e) => setLeverage(e.target.value)}
                       inputMode="decimal"
@@ -1955,7 +1952,7 @@ export default function Terminal() {
                     />
                   </label>
                 </div>
-                <label>Entry notional · USD<input inputMode="decimal" value={entryNotional} placeholder="Defaults to collateral × leverage" onChange={event=>setEntryNotional(event.target.value)} /></label>
+                <label>Entry notional · USD<input name="entry-notional" inputMode="decimal" value={entryNotional} placeholder="Defaults to collateral × leverage" onChange={event=>setEntryNotional(event.target.value)} /></label>
                 <div className="notional">
                   <span>Position notional</span>
                   <strong>
@@ -1993,7 +1990,7 @@ export default function Terminal() {
             <div className="builder-body">
               <label>
                 Index name
-                <input
+                <input name="index-name"
                   value={indexName}
                   onChange={(e) => setIndexName(e.target.value)}
                   placeholder="Name the expectation you’re tracking"
@@ -2011,7 +2008,7 @@ export default function Terminal() {
                   <legend>Constituent {i + 1}</legend>
                   <label>
                     Prediction market
-                    <select
+                    <select name="constituent-market"
                       required
                       value={c.marketId}
                       onChange={(e) =>
@@ -2041,7 +2038,7 @@ export default function Terminal() {
                   <div className="form-grid">
                     <label>
                       Weight · bps
-                      <input
+                      <input name="constituent-weight"
                         required
                         type="number"
                         min={1}
@@ -2060,7 +2057,7 @@ export default function Terminal() {
                       />
                     </label>
                     <label className="checkbox-label">
-                      <input
+                      <input name="constituent-inverted"
                         type="checkbox"
                         checked={c.inverted}
                         onChange={(e) =>
@@ -2150,9 +2147,11 @@ function MarketTable({
   error,
   onSelect,
   paginate = false,
+  searched = false,
 }: {
   markets: Market[];
   paginate?: boolean;
+  searched?: boolean;
   loading: boolean;
   error: string | null;
   onSelect: (m: Market) => void;
@@ -2227,11 +2226,11 @@ function MarketTable({
           title={
             loading
               ? "Connecting to the signal desk…"
-              : "Waiting for verified market data"
+              : searched ? "No matching markets" : "Waiting for verified market data"
           }
           icon="Markets"
         >
-          <p>{loading ? "Connecting to Jupiter." : "Search for an event or wait for market data."}</p>
+          <p>{loading ? "Connecting to Jupiter." : searched ? "Try a shorter keyword or clear the search." : "Search for an event or wait for market data."}</p>
         </Empty>
       )}
     </>

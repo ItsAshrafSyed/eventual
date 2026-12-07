@@ -504,10 +504,25 @@ describe('HTTP boundaries', () => {
 });
 
 describe('shared Jupiter request budget', () => {
+  it.each([['BTC', 'Bitcoin'], ['ETH', 'Ethereum'], ['SOL', 'Solana']])('finds %s when the provider uses the full asset name', async (query, asset) => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [{ metadata: { title: `What price will ${asset} hit in 2026?` }, markets: [market('POLY-MATCH')] }] }));
+    const collector = new JupiterCollector({ store: store(), scheduler: scheduler({ fetcher }) });
+    const search = collector.discover(query); await vi.advanceTimersByTimeAsync(0);
+    expect((await search).markets.map(item => item.marketId)).toEqual(['POLY-MATCH']);
+  });
+  it('rejects unrelated provider fallback results without polluting market discovery', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ data: [{ metadata: { title: 'A football final' }, markets: [market('POLY-UNRELATED')] }] }));
+    const collector = new JupiterCollector({ store: store(), scheduler: scheduler({ fetcher }) });
+    const search = collector.discover('no-such-bitcoin-event'); await vi.advanceTimersByTimeAsync(0);
+    expect(await search).toEqual({ markets: [], error: null });
+    expect(collector.snapshot()).toEqual([]);
+  });
   it.each([503, 200])('reports partial search failures without hiding valid matched markets (detail HTTP %s)', async status => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => String(input).includes('/events/search')
-      ? Response.json({ data: [{ eventId: 'EVENT-GOOD', markets: [market('POLY-GOOD')] }, { eventId: 'EVENT-UNAVAILABLE', markets: [] }] })
+      ? Response.json({ data: [{ eventId: 'EVENT-GOOD', metadata: { title: 'Bitcoin outlook' }, markets: [market('POLY-GOOD')] }, { eventId: 'EVENT-UNAVAILABLE', markets: [] }] })
       : Response.json({}, { status }));
     const collector = new JupiterCollector({ store: store(), scheduler: scheduler({ fetcher }) });
     const search = collector.discover('bitcoin'); await vi.advanceTimersByTimeAsync(2200);
@@ -518,7 +533,7 @@ describe('shared Jupiter request budget', () => {
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
       const url = String(input);
       if (url.includes('/events/search')) return Response.json({ data: [{ eventId: 'EVENT-SEARCH', markets: [] }] });
-      if (url.endsWith('/events/EVENT-SEARCH')) return Response.json({ markets: [market('POLY-SEARCH')] });
+      if (url.endsWith('/events/EVENT-SEARCH')) return Response.json({ metadata: { title: 'Bitcoin outlook' }, markets: [market('POLY-SEARCH')] });
       return Response.json(market());
     });
     const budget = scheduler({ fetcher });
@@ -545,7 +560,7 @@ describe('shared Jupiter request budget', () => {
     expect(result.markets).toHaveLength(4);
     expect(result.markets.every(market => market.valid && market.eventTitle === null)).toBe(true);
   });
-  it('returns actual search matches without unrelated cached markets or a literal client-query requirement', async () => {
+  it('returns matching provider markets without unrelated cached markets', async () => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
       const url = String(input);
@@ -556,11 +571,11 @@ describe('shared Jupiter request budget', () => {
     const db = store();
     const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
     const initial = collector.discover(); await vi.advanceTimersByTimeAsync(0); await initial;
-    const search = collector.discover('macro outlook'); await vi.advanceTimersByTimeAsync(7000);
+    const search = collector.discover('monetary'); await vi.advanceTimersByTimeAsync(7000);
     expect((await search).markets.map(market => market.marketId)).toEqual(['POLY-B']);
     expect(collector.snapshot().map(market => market.marketId)).toEqual(['POLY-A', 'POLY-B']);
     const app = createApp({ store: db, collector, origin, now: () => Date.now() });
-    const response = await app.request('/api/search', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ query: 'macro outlook' }) });
+    const response = await app.request('/api/search', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ query: 'monetary' }) });
     expect(response.status).toBe(200);
     const payload = z.object({ markets: z.array(z.object({ marketId: z.string() })) }).parse(await response.json());
     expect(payload.markets.map(market => market.marketId)).toEqual(['POLY-B']);

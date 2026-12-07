@@ -77,11 +77,11 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
       </dl>
       <p className="fine-print">USDC only. Phoenix records quote collateral via its internal receipt mint. Native delegation includes both accounts, parent capacity of 32 positions, and broader collateral transfer powers. Eventual only permits delegated order signing. Dual revocation pauses backend execution immediately; native authorities are not cleared until confirmed.</p></details>
       <form onSubmit={event => { event.preventDefault(); void run(async () => request(path, requiresAmount ? { operation: kind, amountUsdcAtoms: usdMicros(amount), ...(kind === "withdraw-usdc" ? { source } : {}) } : { operation: kind })); }}>
-        <label>Owner action<select value={kind} disabled={busy} onChange={event => { const value = event.target.value; if (Object.keys(labels).includes(value)) setKind(value as Kind); }}>
+        <label>Owner action<select name="owner-action" value={kind} disabled={busy} onChange={event => { const value = event.target.value; if (Object.keys(labels).includes(value)) setKind(value as Kind); }}>
           {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
-        {kind === "withdraw-usdc" && <label>Withdraw from<select value={source} onChange={event => { const value = event.target.value; if (value === "funding" || value === "thesis-parent" || value === "thesis-child") setSource(value); }}><option value="thesis-child">Thesis child</option><option value="thesis-parent">Thesis parent</option><option value="funding">Owner funding account</option></select></label>}
-        {requiresAmount && <label>{kind === "withdraw-usdc" ? "Amount to receive · USDC" : "Amount · USDC"}<input inputMode="decimal" required value={amount} placeholder="0.00" onChange={event => setAmount(event.target.value)} /></label>}
+        {kind === "withdraw-usdc" && <label>Withdraw from<select name="withdraw-source" value={source} onChange={event => { const value = event.target.value; if (value === "funding" || value === "thesis-parent" || value === "thesis-child") setSource(value); }}><option value="thesis-child">Thesis child</option><option value="thesis-parent">Thesis parent</option><option value="funding">Owner funding account</option></select></label>}
+        {requiresAmount && <label>{kind === "withdraw-usdc" ? "Amount to receive · USDC" : "Amount · USDC"}<input name="usdc-amount" inputMode="decimal" required value={amount} placeholder="0.00" onChange={event => setAmount(event.target.value)} /></label>}
         <button className="primary-button" disabled={busy || Boolean(pending && kind !== "revoke")}>{busy ? "Checking finalized state…" : "Prepare & simulate"}</button>
       </form>
       {pending && <p className="fine-print">Pending outcome. Additional actions remain locked.</p>}

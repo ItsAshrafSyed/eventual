@@ -51,8 +51,8 @@ export function AccountInspection({ authenticated, configured, inspect }: {
         finally { setBusy(false); }
       }}>
         <div className="form-grid">
-          <label>Account address<input value={account} disabled={busy} maxLength={44} spellCheck={false} autoComplete="off" onChange={event => { setAccount(event.target.value); setResult(null); }} required /></label>
-          <label>Expected delegate · optional<input value={delegate} disabled={busy} maxLength={44} spellCheck={false} autoComplete="off" onChange={event => { setDelegate(event.target.value); setResult(null); }} /></label>
+          <label>Account address<input name="account-address" value={account} disabled={busy} maxLength={44} spellCheck={false} autoComplete="off" onChange={event => { setAccount(event.target.value); setResult(null); }} required /></label>
+          <label>Expected delegate · optional<input name="expected-delegate" value={delegate} disabled={busy} maxLength={44} spellCheck={false} autoComplete="off" onChange={event => { setDelegate(event.target.value); setResult(null); }} /></label>
         </div>
         <div className="inspection-actions">
           <p className="fine-print">{!authenticated ? "Authenticate your wallet to inspect an account you own." : !configured ? "Account verification is not configured." : "Finalized positions and collateral. Read only."}</p>

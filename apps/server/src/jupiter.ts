@@ -105,6 +105,7 @@ const marketSchema = z.object({
   pricing: z.object({ buyYesPriceUsd: z.number().nullable().optional(), sellYesPriceUsd: z.number().nullable().optional() }).optional(),
 });
 export type Market = { marketId: string; title: string; eventTitle: string | null; status: string; closeTime: number | null; probabilityBps: string | null; receivedAt: number; providerAt: null; valid: boolean; reason: string | null };
+const searchAliases: Readonly<Record<string, string>> = { btc: 'bitcoin', eth: 'ethereum', sol: 'solana' };
 
 export class JupiterCollector {
   readonly scheduler: JupiterScheduler;
@@ -151,7 +152,7 @@ export class JupiterCollector {
     const path = query ? `/events/search?query=${encodeURIComponent(query)}&limit=12` : '/events?filter=trending&includeMarkets=true&start=0&end=12';
     const result = await this.scheduler.request({ path, ttl: 60_000, priority });
     if (this.stopped) return { markets: [], error: 'Collector stopped' };
-    const accepted = result.ok ? this.acceptEvents(result.body, result.receivedAt) : null;
+    const accepted = result.ok ? this.acceptEvents(result.body, result.receivedAt, query) : null;
     const discoveredIds = new Set(accepted ?? []);
     let detailError: string | null = null;
     if (accepted !== null && query && result.ok) {
@@ -164,7 +165,7 @@ export class JupiterCollector {
             detailError = 'Some search results are unavailable. Try again shortly.';
             continue;
           }
-          for (const id of this.acceptEvents({ data: [detail.body] }, detail.receivedAt) ?? []) discoveredIds.add(id);
+          for (const id of this.acceptEvents({ data: [detail.body] }, detail.receivedAt, query) ?? []) discoveredIds.add(id);
         }
       }
     }
@@ -176,16 +177,23 @@ export class JupiterCollector {
     if (result.ok && !this.stopped) this.acceptEvents({data:[result.body]},result.receivedAt);
     return {markets:this.snapshot(),error:result.ok?null:result.error};
   }
-  private acceptEvents(body: unknown, receivedAt: number) {
+  private acceptEvents(body: unknown, receivedAt: number, query?: string) {
     const payload = z.union([z.object({ data: z.array(z.unknown()) }), z.array(z.unknown())]).safeParse(body);
     if (!payload.success) return null;
     const events = Array.isArray(payload.data) ? payload.data : payload.data.data;
+    const terms = query?.normalize('NFKC').toLocaleLowerCase('en-US').match(/[\p{L}\p{N}]+/gu) ?? [];
     const acceptedIds: string[] = [];
     for (const raw of events) {
       const event = z.object({ metadata: z.unknown().optional(), markets: z.array(z.unknown()).optional() }).safeParse(raw);
       if (!event.success) continue;
       const metadata = z.object({ title: z.string().trim().min(1).max(1000) }).safeParse(event.data.metadata);
       for (const market of event.data.markets ?? []) {
+        if (query) {
+          const title = z.object({ title: z.string() }).safeParse(market);
+          const text = `${metadata.success ? metadata.data.title : ''} ${title.success ? title.data.title : ''}`.normalize('NFKC').toLocaleLowerCase('en-US');
+          // Jupiter can return unrelated fallback events for a query with no matches.
+          if (!terms.length || !terms.every(term => text.includes(term) || Boolean(searchAliases[term] && text.includes(searchAliases[term])))) continue;
+        }
         const id = this.acceptMarket(market, receivedAt, metadata.success ? { eventTitle: metadata.data.title } : {});
         if (id) acceptedIds.push(id);
       }
