@@ -1,8 +1,24 @@
 # Integration validation
 
-Validated on December 4, 2026 from `/Users/ashraf/Documents/Code/Eventual` on the user's Mac. Phase Zero demonstrates native delegation, separated child collateral, entry, explicit reduce-only exit, and revocation **in local LiteSVM**. Public Phoenix and Jupiter reads work from this runtime. Live account setup, live execution, collateral swaps, and account-specific execution reconciliation remain unverified. The application must keep live execution disabled.
+Phase Zero began on December 4, 2026. Native delegation, separated child collateral, entry, reduce-only exit and revocation were demonstrated in local LiteSVM. Later native execution, finalized account snapshots and recovery evidence are recorded in `docs/verification.md`. These local results do not establish a funded mainnet Eventual journey. No funded mainnet journey has been verified.
 
 No real-money transaction was submitted. No owner secret was requested. Local signing uses public, deterministic SDK fixture identities and a separate local delegate. All local VM transaction signatures and fills are simulation data. They have no public transaction links and must never enter live application state.
+
+## December 7 quote coverage and submission-status correction
+
+`node probes/phoenix-quote-coverage.mts` used Node 26.9.0 and the pinned `@ellipsis-labs/rise` 0.12.1 from this Mac. It acquired fresh marks for **115 of 115 active Phoenix markets**, without an RPC client, wallet or transaction submission. The exact public metadata and observations are in `probes/fixtures/phoenix-quote-coverage.json`. This proves read-only coverage from the local runtime; the deployed runtime must be checked after deployment.
+
+The missing prices were an Eventual subscription limit, not absent Phoenix data. `PhoenixCollector` subscribed by default only to SOL, BTC and ETH and capped additional per-symbol streams. It now uses one supported `client.streams.marketStatsV2(undefined, signal)` all-market subscription. The installed SDK's `src/ws/adapters/market-stats-v2/ports.d.ts`, `wire.d.ts`, `adapter.ts` and `src/ws/adapters/market-stats/normalize.ts` are shipped in `dist/index.d.ts` and `dist/index.js`. The normalizer converts provider seconds to milliseconds; the application preserves that provider timestamp separately from local receipt.
+
+Freshness remains ten seconds. A first snapshot establishes a mark-slot baseline and cannot immediately authorize execution. A later advancing `markPriceSlot` is required. Duplicate/reordered batches and repeated mark slots cannot renew freshness, even when heartbeat timestamps advance. A reconnect starts a new baseline. No slot-to-wall-clock timestamp is fabricated. Missing slot evidence leaves a mark unavailable.
+
+Discovery quotes stay in memory. Default charts, all thesis-requested markets and markets read through `/api/observations` are persisted as actual observations. Draft previews receive a sixty-second recording lease, refreshed by their existing history polling. This avoids writing all 115 discovery feeds continuously. Momentum still requires actual sufficient historical coverage; a new selection has no invented history.
+
+`node scripts/cache-market-assets.mts` cached 115 official logos from the actual metadata `logoUri` fields. It accepts only `https://phoenixcdn.trade/logos/`, rejects redirects, bounds each asset to 256KB and uses four concurrent downloads. The static manifest is `apps/web/app/asset-images.json`; logos are under `apps/web/public/assets/markets/`. Metadata `assetClass` is retained as `category`. Jupiter's actual event `metadata.imageUrl` and market `rulesPrimary` are retained as `eventImageUrl` and `resolutionDetails`, including across quote refresh and restart. Event image URLs require HTTPS without embedded credentials.
+
+The status check that labelled all fills/reconciliation blocked was historical hardcoded copy. It now reports the verified local native fills/recovery capability separately from an **unverified funded mainnet journey**. No execution enablement or risk gate changed. The outstanding external verification is an explicitly authorized wallet/amount/scope mainnet test, not a missing fill decoder. Native simulation remains distinct from mainnet verification.
+
+Official references inspected for this pass are [Phoenix SDK](https://github.com/Ellipsis-Labs/rise-public/tree/master/ts) and [Jupiter Events & Markets](https://developers.jup.ag/docs/prediction/events-and-markets). Source inspection, the read-only probe above and earlier native VM demonstrations are different evidence levels.
 
 ## Reproduce
 

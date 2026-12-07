@@ -70,8 +70,8 @@ it('preserves provider event identities and categories through quote refresh and
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
     const path = new URL(String(input)).pathname;
     if (path.endsWith('/events')) return Response.json({ data: [
-      { eventId: 'EVENT-A', category: 'crypto', metadata: { title: 'Same event title' }, markets: [market('POLY-A')] },
-      { eventId: 'EVENT-B', category: 'economics', metadata: { title: 'Same event title' }, markets: [market('POLY-B')] },
+      { eventId: 'EVENT-A', category: 'crypto', metadata: { title: 'Same event title', imageUrl: 'https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png' }, markets: [{ ...market('POLY-A'), rulesPrimary: 'Resolves YES at the closing price.' }] },
+      { eventId: 'EVENT-B', category: 'economics', metadata: { title: 'Same event title', imageUrl: 'https://secret@images.example/logo.png' }, markets: [market('POLY-B')] },
       { eventId: {}, category: [], markets: [market('POLY-C')] },
     ] });
     return Response.json(market(path.split('/').at(-1) ?? ''));
@@ -83,8 +83,8 @@ it('preserves provider event identities and categories through quote refresh and
   await vi.advanceTimersByTimeAsync(5000); await refreshed;
   const restored = new JupiterCollector({ store: db, scheduler: budget });
   expect(restored.snapshot()).toEqual(expect.arrayContaining([
-    expect.objectContaining({ marketId: 'POLY-A', eventId: 'EVENT-A', category: 'crypto', eventTitle: 'Same event title' }),
-    expect.objectContaining({ marketId: 'POLY-B', eventId: 'EVENT-B', category: 'economics', eventTitle: 'Same event title' }),
+    expect.objectContaining({ marketId: 'POLY-A', eventId: 'EVENT-A', category: 'crypto', eventTitle: 'Same event title', eventImageUrl: 'https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png', resolutionDetails: 'Resolves YES at the closing price.' }),
+    expect.objectContaining({ marketId: 'POLY-B', eventId: 'EVENT-B', category: 'economics', eventTitle: 'Same event title', eventImageUrl: null }),
     expect.objectContaining({ marketId: 'POLY-C', eventId: null, category: null }),
   ]));
 });

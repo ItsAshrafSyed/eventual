@@ -2,6 +2,13 @@ import { z } from 'zod';
 import { normalizePrediction } from '../../../packages/core/src/index.ts';
 import type { Store } from './store.ts';
 
+function publicImageUrl(value: unknown): string | null {
+  const parsed = z.url().max(2000).safeParse(value);
+  if (!parsed.success) return null;
+  const url = new URL(parsed.data);
+  return url.protocol === 'https:' && !url.username && !url.password ? url.href : null;
+}
+
 type FetchResult = { ok: true; body: unknown; receivedAt: number } | { ok: false; error: string; status: number | null };
 type Job = { path: string; ttl: number; priority: number; createdAt: number; resolve: (value: FetchResult) => void; promise: Promise<FetchResult> };
 export class JupiterScheduler {
@@ -101,10 +108,10 @@ export class JupiterScheduler {
 
 const marketSchema = z.object({
   marketId: z.string().min(1).max(150), title: z.string().min(1).max(1000), status: z.string(),
-  result: z.unknown().optional(), resolveAt: z.unknown().optional(), closeTime: z.number().nullable().optional(),
+  result: z.unknown().optional(), resolveAt: z.unknown().optional(), rulesPrimary: z.string().max(100000).nullable().optional(), closeTime: z.number().nullable().optional(),
   pricing: z.object({ buyYesPriceUsd: z.number().nullable().optional(), sellYesPriceUsd: z.number().nullable().optional() }).optional(),
 });
-export type Market = { marketId: string; title: string; eventTitle: string | null; eventId?: string | null; category?: string | null; status: string; closeTime: number | null; probabilityBps: string | null; receivedAt: number; providerAt: null; valid: boolean; reason: string | null };
+export type Market = { marketId: string; title: string; eventTitle: string | null; eventId?: string | null; category?: string | null; eventImageUrl?: string | null; resolutionDetails?: string | null; status: string; closeTime: number | null; probabilityBps: string | null; receivedAt: number; providerAt: null; valid: boolean; reason: string | null };
 const searchAliases: Readonly<Record<string, string>> = { btc: 'bitcoin', eth: 'ethereum', sol: 'solana' };
 
 export class JupiterCollector {
@@ -121,7 +128,7 @@ export class JupiterCollector {
   constructor({ store, scheduler, now = Date.now }: { store: Store; scheduler: JupiterScheduler; now?: () => number }) {
     if (store.mode !== 'live') throw new Error('Live collectors require a live database');
     this.store = store; this.scheduler = scheduler; this.now = now;
-    const persisted = z.object({ marketId: z.string(), title: z.string(), eventTitle: z.string().nullable().default(null), eventId: z.string().nullable().default(null), category: z.string().nullable().default(null), status: z.string(), closeTime: z.number().nullable().default(null), probabilityBps: z.string().nullable(), receivedAt: z.number(), providerAt: z.null(), valid: z.boolean(), reason: z.string().nullable() });
+    const persisted = z.object({ marketId: z.string(), title: z.string(), eventTitle: z.string().nullable().default(null), eventId: z.string().nullable().default(null), category: z.string().nullable().default(null), eventImageUrl: z.string().nullable().default(null), resolutionDetails: z.string().nullable().default(null), status: z.string(), closeTime: z.number().nullable().default(null), probabilityBps: z.string().nullable(), receivedAt: z.number(), providerAt: z.null(), valid: z.boolean(), reason: z.string().nullable() });
     for (const raw of store.db.prepare('SELECT metadata FROM markets').all()) {
       const row = z.object({ metadata: z.string() }).parse(raw);
       const market = persisted.parse(JSON.parse(row.metadata));
@@ -199,7 +206,7 @@ export class JupiterCollector {
     for (const raw of events) {
       const event = z.object({ eventId: z.unknown().optional(), category: z.unknown().optional(), metadata: z.unknown().optional(), markets: z.array(z.unknown()).optional() }).safeParse(raw);
       if (!event.success) continue;
-      const metadata = z.object({ title: z.string().trim().min(1).max(1000) }).safeParse(event.data.metadata);
+      const metadata = z.object({ title: z.string().trim().min(1).max(1000), imageUrl: z.unknown().optional() }).safeParse(event.data.metadata);
       const eventId = z.string().regex(/^[A-Za-z0-9_-]{1,150}$/).safeParse(event.data.eventId);
       const category = z.string().trim().min(1).max(80).safeParse(event.data.category);
       for (const market of event.data.markets ?? []) {
@@ -209,7 +216,7 @@ export class JupiterCollector {
           // Jupiter can return unrelated fallback events for a query with no matches.
           if (!terms.length || !terms.every(term => text.includes(term) || Boolean(searchAliases[term] && text.includes(searchAliases[term])))) continue;
         }
-        const id = this.acceptMarket(market, receivedAt, { ...(metadata.success ? { eventTitle: metadata.data.title } : {}), ...(eventId.success ? { eventId: eventId.data } : {}), ...(category.success ? { category: category.data } : {}) });
+        const id = this.acceptMarket(market, receivedAt, { ...(metadata.success ? { eventTitle: metadata.data.title } : {}), ...(eventId.success ? { eventId: eventId.data } : {}), ...(category.success ? { category: category.data } : {}), ...(metadata.success && publicImageUrl(metadata.data.imageUrl) ? { eventImageUrl: publicImageUrl(metadata.data.imageUrl) } : {}) });
         if (id) acceptedIds.push(id);
       }
     }
@@ -217,7 +224,7 @@ export class JupiterCollector {
     for (const market of [...this.markets.values()].filter(item => item.valid && item.status === 'open').slice(0, 3)) this.subscribe(market.marketId, 0);
     return acceptedIds;
   }
-  private acceptMarket(raw: unknown, receivedAt: number, context: { expectedMarketId?: string; eventTitle?: string; eventId?: string; category?: string } = {}) {
+  private acceptMarket(raw: unknown, receivedAt: number, context: { expectedMarketId?: string; eventTitle?: string; eventId?: string; category?: string; eventImageUrl?: string | null } = {}) {
     if (this.stopped) return null;
     const parsed = marketSchema.safeParse(raw);
     if (!parsed.success || context.expectedMarketId && parsed.data.marketId !== context.expectedMarketId) {
@@ -227,8 +234,8 @@ export class JupiterCollector {
     const market = parsed.data;
     const previous = this.markets.get(market.marketId);
     if (previous && receivedAt < previous.receivedAt) {
-      if ((!previous.eventTitle && context.eventTitle) || (!previous.eventId && context.eventId) || (!previous.category && context.category)) {
-        const enriched = { ...previous, eventTitle: previous.eventTitle ?? context.eventTitle ?? null, eventId: previous.eventId ?? context.eventId ?? null, category: previous.category ?? context.category ?? null };
+      if ((!previous.eventTitle && context.eventTitle) || (!previous.eventId && context.eventId) || (!previous.category && context.category) || (!previous.eventImageUrl && context.eventImageUrl)) {
+        const enriched = { ...previous, eventTitle: previous.eventTitle ?? context.eventTitle ?? null, eventId: previous.eventId ?? context.eventId ?? null, category: previous.category ?? context.category ?? null, eventImageUrl: previous.eventImageUrl ?? context.eventImageUrl ?? null };
         this.markets.set(market.marketId, enriched);
         this.store.db.prepare('UPDATE markets SET metadata=? WHERE market_id=?').run(JSON.stringify(enriched), market.marketId);
       }
@@ -241,7 +248,7 @@ export class JupiterCollector {
       resolved: market.result !== null && market.result !== undefined || market.resolveAt !== null && market.resolveAt !== undefined,
       providerAt: null, receivedAt, now: this.now(),
     });
-    const quote: Market = { marketId: market.marketId, title: market.title, eventTitle: context.eventTitle ?? this.markets.get(market.marketId)?.eventTitle ?? null, eventId: context.eventId ?? this.markets.get(market.marketId)?.eventId ?? null, category: context.category ?? this.markets.get(market.marketId)?.category ?? null, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
+    const quote: Market = { marketId: market.marketId, title: market.title, eventTitle: context.eventTitle ?? this.markets.get(market.marketId)?.eventTitle ?? null, eventId: context.eventId ?? this.markets.get(market.marketId)?.eventId ?? null, category: context.category ?? this.markets.get(market.marketId)?.category ?? null, eventImageUrl: context.eventImageUrl ?? previous?.eventImageUrl ?? null, resolutionDetails: market.rulesPrimary ?? previous?.resolutionDetails ?? null, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
     this.markets.set(market.marketId, quote);
     this.store.db.prepare('INSERT INTO markets(market_id,metadata,received_at) VALUES (?,?,?) ON CONFLICT(market_id) DO UPDATE SET metadata=excluded.metadata,received_at=excluded.received_at').run(market.marketId, JSON.stringify(quote), receivedAt);
     this.store.addObservation({ source: 'jupiter', key: market.marketId, value: result.valid ? result.value : '0', providerAt: null, receivedAt, valid: result.valid, ...(!result.valid ? { reason: result.reason } : {}) });

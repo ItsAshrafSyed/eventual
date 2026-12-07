@@ -24,8 +24,9 @@ export const integrationChecks = [
   { id: 'metadata', label: 'Phoenix metadata and supported markets', status: 'ready', detail: 'Read-only metadata probe passed with @ellipsis-labs/rise 0.12.1. This does not verify trading.' },
   { id: 'delegation', label: 'Native delegation · local LiteSVM', status: 'ready', detail: 'Paired setup, cross-owner transfer restrictions and all four swap-disable instruction families passed native VM probes. Delegates retain parent trading and same-owner collateral transfers. Live account setup remains unverified.' },
   { id: 'exits', label: 'Reduce-only exits and revocation · local LiteSVM', status: 'ready', detail: 'Delegated reduction, close, flat-position protection and post-revocation rejection passed locally. No live Eventual transaction was submitted.' },
-  { id: 'fills', label: 'Actual fills and reconciliation', status: 'blocked', detail: 'Actual local fills and public live fills were decoded. Live Eventual account identity, fills, finality and execution reconciliation remain unverified.' },
-] satisfies { id: string; label: string; status: 'blocked' | 'ready'; detail: string }[];
+  { id: 'fills', label: 'Fills and recovery · local native simulation', status: 'ready', detail: 'Native delegate entry, add, trim and reduce-only exit produced decoded fills. Account-specific finalized snapshots, restart recovery, duplicate prevention and lost-acknowledgement reconciliation passed local probes. Public live fills were decoded read-only.' },
+  { id: 'live-verification', label: 'Funded mainnet journey', status: 'unverified', detail: 'No funded Eventual mainnet journey has been verified. Local native results do not establish live execution or sustained production recovery. A wallet, amounts and test scope require explicit owner approval.' },
+] satisfies { id: string; label: string; status: 'blocked' | 'ready' | 'unverified'; detail: string }[];
 
 export { conditionHistory } from './execution-rules.ts';
 
@@ -38,7 +39,7 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
 
 export type LocalNativeControls = {scope?:'hosted-browser-session';worker:ExecutionWorker;fundWallet(owner:string):Promise<void>;fundDelegate(delegate:string):Promise<void>;sendOwnerSigned(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string}):Promise<string>;fire(phase:'entry'|'exit'|'stale'):Promise<void>;advanceWithdrawalCooldown():Promise<void>};
 
-export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'> & Partial<Pick<PhoenixCollector,'watch'>>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
   if (localNative && (store.mode !== 'simulation' || (!['localhost','127.0.0.1'].includes(new URL(origin).hostname) && !(localNative.scope === 'hosted-browser-session' && new URL(origin).protocol === 'https:' && new URL(origin).origin === origin)))) throw new Error('Native demo requires simulation storage and a loopback or isolated hosted origin');
   const localSimulation = Boolean(localNative && store.mode === 'simulation');
   if (execution && store.mode !== 'live') throw new Error('Production execution requires live storage');
@@ -122,6 +123,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     const indexOwner = z.object({ owner: z.string() }).optional().parse(store.db.prepare("SELECT owner FROM indexes WHERE id || ':' || version = ?").get(key));
     if (indexOwner && indexOwner.owner !== sessionOwner({ store, token: getCookie(c, 'eventual_session'), now: now() })) return c.json({ error: 'Index observations are private' }, 403);
     if (!indexOwner && store.observations(key, 1).some(observation => observation.source === 'index')) return c.json({ error: 'Index observations are private' }, 403);
+    phoenix?.watch?.(key, now());
     const windowsMs = z.array(z.coerce.number().int().min(1).max(3600000)).min(1).max(6).optional().parse(c.req.queries('windowMs'));
     if (windowsMs) return c.json(store.windowHistory({ key, windowsMs, now: now() }));
     return c.json({ observations: store.observations(key) });
