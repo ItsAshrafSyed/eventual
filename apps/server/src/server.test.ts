@@ -88,6 +88,40 @@ it('preserves provider event identities and categories through quote refresh and
     expect.objectContaining({ marketId: 'POLY-C', eventId: null, category: null }),
   ]));
 });
+
+it('cached event discovery cannot replace a newer refreshed quote with an older observation', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(now);
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
+    if (new URL(String(input)).pathname.endsWith('/events')) return Response.json({ data: [{ eventId: 'EVENT-A', category: 'crypto', metadata: { title: 'Example event' }, markets: [market('POLY-A')] }] });
+    return Response.json(market('POLY-A', { pricing: { buyYesPriceUsd: 750000, sellYesPriceUsd: 740000 } }));
+  });
+  const collector = new JupiterCollector({ store: store(), scheduler: scheduler({ fetcher }) });
+  const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); await discovery;
+  await vi.advanceTimersByTimeAsync(25000);
+  const refresh = collector.refreshQuotes(['POLY-A']); await vi.advanceTimersByTimeAsync(0); await refresh;
+  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 25000 });
+  await collector.discover();
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 25000, eventId: 'EVENT-A', category: 'crypto' });
+});
+
+it('an older cached malformed response cannot invalidate a newer event quote', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(now);
+  const event = (fresh = false) => ({ eventId: 'EVENT-A', metadata: { title: 'Example event' }, markets: [market('POLY-A', fresh ? { pricing: { buyYesPriceUsd: 750000, sellYesPriceUsd: 740000 } } : {})] });
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async input => {
+    const path = new URL(String(input)).pathname;
+    return Response.json(path.endsWith('/events') ? { data: [event()] } : path.endsWith('/events/EVENT-A') ? event(true) : { malformed: true });
+  });
+  const collector = new JupiterCollector({ store: store(), scheduler: scheduler({ fetcher }) });
+  const discovery = collector.discover(); await vi.advanceTimersByTimeAsync(0); await discovery;
+  const malformed = collector.refreshQuotes(['POLY-A']); await vi.advanceTimersByTimeAsync(2200); await malformed;
+  expect(collector.snapshot()[0]?.valid).toBe(false);
+  const fresh = collector.discoverEvent('EVENT-A'); await vi.advanceTimersByTimeAsync(2200); await fresh;
+  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 4400 });
+  await collector.refreshQuotes(['POLY-A']);
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(collector.snapshot()[0]).toMatchObject({ probabilityBps: '7450', valid: true, receivedAt: now + 4400 });
+});
 function wallet() {
   const keys = generateKeyPairSync('ed25519');
   const owner = base58.encode(keys.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32));

@@ -225,6 +225,15 @@ export class JupiterCollector {
       return null;
     }
     const market = parsed.data;
+    const previous = this.markets.get(market.marketId);
+    if (previous && receivedAt < previous.receivedAt) {
+      if ((!previous.eventTitle && context.eventTitle) || (!previous.eventId && context.eventId) || (!previous.category && context.category)) {
+        const enriched = { ...previous, eventTitle: previous.eventTitle ?? context.eventTitle ?? null, eventId: previous.eventId ?? context.eventId ?? null, category: previous.category ?? context.category ?? null };
+        this.markets.set(market.marketId, enriched);
+        this.store.db.prepare('UPDATE markets SET metadata=? WHERE market_id=?').run(JSON.stringify(enriched), market.marketId);
+      }
+      return market.marketId;
+    }
     const closedByTime = market.closeTime !== undefined && market.closeTime !== null && market.closeTime * 1000 <= receivedAt;
     const result = normalizePrediction({
       bidMicroUsd: market.pricing?.sellYesPriceUsd ?? -1, askMicroUsd: market.pricing?.buyYesPriceUsd ?? -1,
@@ -241,6 +250,7 @@ export class JupiterCollector {
   private invalidateMarket(marketId: string, receivedAt: number, reason: string) {
     if (this.stopped) return;
     const previous = this.markets.get(marketId);
+    if (previous && receivedAt < previous.receivedAt) return;
     if (previous) this.markets.set(marketId, { ...previous, receivedAt, probabilityBps: null, valid: false, reason });
     this.store.addObservation({ source: 'jupiter', key: marketId, value: '0', providerAt: null, receivedAt, valid: false, reason });
   }
