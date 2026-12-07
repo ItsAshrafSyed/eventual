@@ -37,3 +37,9 @@ Authenticated account checks bind a finalized RPC trader header to the session o
 A separate Phoenix HTTP snapshot can report positions and margin. Its slot is provider-reported, its finality is unverified, and missing fields remain unavailable. It never updates thesis positions, account mappings, or reconciliation receipts. These reads cannot unlock live execution.
 
 The tracked account probes accept only the fixed public SDK fixture identity. They cannot accidentally publish another owner's financial snapshot into fixtures.
+
+## Parent sync can change a child account
+
+The owner-plan VM experiment demonstrates permissionless parent-to-child sync after setup. With the tested parent, an unrelated-wallet transaction reset the child delegate to the owner and enabled the child's sweep preference. The child still had one-position capacity. A later owner instruction was required to restore its intended delegate and restriction flag.
+
+An immediate setup check cannot prove permanent delegation or preference isolation. Execution must stop and reconcile when these fields change. Eventual cannot silently regrant authority. Revocation leaves positions open until an authorized signer reduces them. These observations are local to the pinned program binaries, not a live Eventual setup result.

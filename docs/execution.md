@@ -2,6 +2,16 @@
 
 Live execution remains disabled. The protected-order and attempt modules have no production callers, signing implementation, submission endpoint, or worker integration. A separate read-only RPC adapter checks finalized account configuration. An optional Phoenix HTTP snapshot reports provider positions/margin with explicit missing-data coverage. Neither adapter supplies finalized execution receipts or enables execution.
 
+## Owner setup and revocation plans
+
+`apps/server/src/phoenix-owner-plan.ts` builds unsigned Phoenix instructions for parent initialization, thesis-child setup, and owner revocation. These plans are internal and have no API route, wallet signer, or submitter.
+
+Parent registration requests capacity 32, the minimum observed in the pinned native program. A thesis child requests capacity one. Child setup orders registration, parent sync, restriction flags, parent-to-child quote transfer, and delegation in one owner-signed transaction. The planner derives accounts from owner/PDA/subaccount indices and rejects alternate programs, child index zero, a delegate equal to the owner, and invalid or overflowing quote amounts. It uses the SDK's resolved account types and instruction encoders. The parent must already hold sufficient quote collateral. External wallet deposits are not included.
+
+The exact planner is imported into the pinned-source LiteSVM probe. The tested five-instruction setup serializes to 572 bytes, with the owner as its sole transaction signer. An insufficient-collateral transfer at instruction 3 rolls back child creation and preserves parent quote collateral. Revocation changes position authority back to the owner while preserving the child's open position and child/parent quote balances. A subsequent delegate order fails with `IncorrectAuthority`. An owner-signed reduce-only order then closes the local test position.
+
+The standalone parent-sync instruction is permissionless in this tested program, although the complete setup transaction requires the owner. A sync signed by an unrelated wallet after setup reset the child delegate to the parent owner and enabled sweeping from the parent's preference. Restriction flags and authority are observations, not permanent guarantees. A future executor must stop on authority/configuration drift and require fresh owner action rather than silently restoring delegation. Collateral swaps and broader isolation remain unverified.
+
 ## Protected orders
 
 `apps/server/src/phoenix-orders.ts` constructs Phoenix IOC instructions using Rise 0.12.1. It accepts a resolved SDK context, immutable policy, fresh Phoenix mark, and actual position. This context is not proof of account ownership or delegation.

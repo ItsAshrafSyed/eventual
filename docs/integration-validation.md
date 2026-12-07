@@ -155,3 +155,30 @@ Only the initial stream baseline was checked. Delta application, sequence-gap re
 The application exposes snapshots only after owner-bound RPC identity verification. Snapshot errors preserve the configuration result. The response is bounded while streaming, and a three-second optional read fits inside the browser's 15-second deadline following the ten-second RPC deadline. No snapshot updates execution state or permits an order. Both tracked account probes restrict inputs to the fixed public fixture identity to avoid publishing private financial data.
 
 Desktop browser QA exposed search starvation behind passive quote polling. Interactive search and its detail lookups now use priority 2, preserving higher armed/position priorities. A fake-clock regression proves the position → armed → search → search detail → watchlist order without raising the provider request budget. Browser search verification is recorded separately in the verification report.
+
+## December 7 owner-plan verification
+
+`apps/server/src/phoenix-owner-plan.ts` is imported directly into `probes/phoenix-owner-plans.test.ts.template`. The runner replaces its import token with the actual workspace module path. The successful combined run at `2026-12-07T01:04:07.613Z` executed the original capability experiment and the owner-plan experiment, then ran the official event decoder. The original fixture still contains 27 records and 87 decoded events. The separate `phoenix-owner-plans.json` contains 10 local transactions and two state records. No decoded-event claim is made for its multi-instruction CPI bytes.
+
+Instruction paths in the pinned SDK are `ts/src/ixs/trader.ts` and `ts/src/core/ixBuilders/{RegisterTrader,SyncParentToChild,UpdateTraderPreferenceBits,TransferCollateral,DelegateTrader}/ix.ts`. Versions and public binary hashes remain those recorded above and in `phoenix-vm-provenance.json`.
+
+Reproduce the complete probe with the previously dumped public binaries:
+
+```sh
+RISE_SDK_LOCALNET_ETERNAL_SO=/tmp/eventual-phoenix-programs/phoenix_eternal.so RISE_SDK_LOCALNET_EMBER_SO=/tmp/eventual-phoenix-programs/phoenix_ember_program.so pnpm probe:phoenix:capabilities
+```
+
+The runner reuses the pinned archive only after checking SHA256 `76606d47327a01302de7157ca15457d5e72649200d98a664eefb2376bfce6426`, extracts it again, and compares the canonical fixture with the installed SDK. A missing archive requires the original official download. Rust dependencies must be cached for an offline first run. The final run used `CARGO_NET_OFFLINE=true` successfully. Upstream Rust ADL deprecation warnings remain.
+
+Actual owner-plan results:
+
+- A newly registered cross parent has capacity 32. An earlier instruction requesting one also produced 32. The pinned Rust CLI enforces 32–128, so the planner now explicitly requests 32. Child capacity remains one.
+- The five-instruction child setup is 572 serialized bytes and has one required signer, the owner. Its child receives exactly 2,000,000,000 quote lots, both disabled preference flags, and the separate delegate. The parent's effective quote collateral decreases by exactly that amount.
+- An oversized funding attempt fails at instruction 3 with program error 20484, decoded by the SDK as `MarginInsufficientCollateral`. The failed child account is absent and the parent's effective quote collateral is unchanged. Native transaction atomicity, rather than a simulated success response, establishes this rollback.
+- Revocation preserves child and parent quote collateral and the open 100-lot position. The next delegate-only order fails at instruction 0 with `IncorrectAuthority`. An explicit owner-signed reduce-only close succeeds afterward.
+
+### Open gate PHX-SYNC: authority and preferences can drift
+
+A transaction signed only by a wallet unrelated to both the owner and child delegate successfully ran the setup plan's standalone sync instruction. It copied the parent's enabled sweep preference into the child and restored the parent's owner as the child's position authority. The child remained capacity one and retained the position-authority-swap restriction. Explicit owner instructions restored the flag and delegate before the experiment continued.
+
+This proves that the immediate post-setup flags and delegation are not durable isolation guarantees. The tested parent position authority was the owner; behavior with another parent delegate is unverified. The application must reconcile authority and preferences before execution, stop on changes, and obtain fresh owner action rather than regrant authority automatically. No live account mapping, wallet setup flow, external deposit, automatic repair, or transaction submission was added. The separate collateral-swap and finalized fill-reconciliation gates remain open.

@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
-// Isolated local VM. Source is pinned; no RPC or transaction submission occurs here.
+// Isolated local VM. Source is pinned; no RPC or external transaction submission occurs here.
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 const commit = '84e95e5946aae60d4911ec509d43c1c27d5d3a62';
@@ -20,11 +20,17 @@ function run(command, args, options = {}) {
     child.on('exit', code => code === 0 ? resolveRun() : reject(new Error(`Local probe command exited ${code}`)));
   });
 }
-const response = await fetch(`https://codeload.github.com/Ellipsis-Labs/rise-public/tar.gz/${commit}`, { signal: AbortSignal.timeout(30_000) });
-assert(response.ok, 'Pinned source download failed');
-const archive = Buffer.from(await response.arrayBuffer());
-assert(archive.length < 20_000_000);
 const archivePath = '/tmp/eventual-rise-probe-source.tar.gz';
+let archive;
+try { archive = await readFile(archivePath); }
+catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+  const response = await fetch(`https://codeload.github.com/Ellipsis-Labs/rise-public/tar.gz/${commit}`, { signal: AbortSignal.timeout(30_000) });
+  assert(response.ok, 'Pinned source download failed');
+  archive = Buffer.from(await response.arrayBuffer());
+}
+assert(archive.length < 20_000_000);
+assert.equal(createHash('sha256').update(archive).digest('hex'), '76606d47327a01302de7157ca15457d5e72649200d98a664eefb2376bfce6426', 'Pinned source archive hash differs');
 await writeFile(archivePath, archive);
 await mkdir(source, { recursive: true });
 await run('tar', ['-xzf', archivePath, '-C', source, '--strip-components=1']);
@@ -48,6 +54,8 @@ for (const from of [join(root, 'node_modules'), dirname(dirname(sdkRoot))]) {
   }
 }
 await copyFile(join(root, 'probes/phoenix-capabilities.test.ts.template'), join(source, 'ts/tests/eventual-capabilities.test.ts'));
+const ownerTemplate = await readFile(join(root, 'probes/phoenix-owner-plans.test.ts.template'), 'utf8');
+await writeFile(join(source, 'ts/tests/eventual-owner-plans.test.ts'), ownerTemplate.replace("'__EVENTUAL_OWNER_PLANNER__'", JSON.stringify(join(root, 'apps/server/src/phoenix-owner-plan.ts'))));
 const binaries = await Promise.all(artifacts.map(async path => {
   const bytes = await readFile(path);
   return { bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
@@ -58,8 +66,8 @@ await writeFile(join(root, 'probes/fixtures/phoenix-vm-provenance.json'), JSON.s
   eventDecoderCrate: 'phoenix-rise-events@0.15.0',
   binaries, runtime: process.version, sourcePath: source }, null, 2) + '\n');
 await run(process.execPath, [join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs'), 'run', '--root', join(source, 'ts'), '--config', join(source, 'ts/vitest.config.ts'),
-  'tests/eventual-capabilities.test.ts', '--reporter=verbose'], {
-  cwd: root, env: { ...process.env, RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1', EVENTUAL_PROBE_RESULT: resolve(root, 'probes/fixtures/phoenix-capabilities.json') },
+  'tests/eventual-capabilities.test.ts', 'tests/eventual-owner-plans.test.ts', '--reporter=verbose'], {
+  cwd: root, env: { ...process.env, RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1', EVENTUAL_PROBE_RESULT: resolve(root, 'probes/fixtures/phoenix-capabilities.json'), EVENTUAL_OWNER_PLAN_RESULT: resolve(root, 'probes/fixtures/phoenix-owner-plans.json') },
 });
 // Official Rust event decoder is a probe tool only. The application remains Node.js.
 const decoder = '/tmp/eventual-phoenix-event-decoder';

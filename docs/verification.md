@@ -4,7 +4,7 @@ This is an implemented Phase Zero and independent application foundation. It is 
 
 ## Automated application checks
 
-On December 6, 2026, Node 26.9.0 and pnpm 12.5.1 passed these commands:
+On December 7, 2026, Node 26.9.0 and pnpm 12.5.1 passed these commands:
 
 ```sh
 pnpm typecheck
@@ -13,7 +13,7 @@ pnpm test
 pnpm build
 ```
 
-The application suite has 141 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
+The application suite has 146 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
 
 The disconnected execution components additionally test actual SDK price/quantity fields, historical local-VM Ed25519 signatures, transaction tampering, atomic insert failure, uncertain restart recovery, superseded policies, receipt identity and slot checks, duplicate fills, partial entries, partial exits, complete closes, and external position changes. These receipts are synthetic simulation inputs. They do not establish live RPC provenance. See [execution components](execution.md).
 
@@ -25,6 +25,8 @@ The production build compiles and renders the homepage. Local HTTP checks confir
 
 The root agent independently reran `pnpm probe:phoenix:capabilities` with the explicitly configured dumped public binaries. The pinned-source LiteSVM test passed. The official Rust event decoder completed with upstream deprecation warnings and no decoder failures. The resulting fixtures contain 27 local experiment records and 87 decoded protocol events. Both short and long quote-capped entries partially filled below the gross quote cap and were then closed reduce-only. These local results are not imported by application collectors.
 
+The owner planner adds five SDK-decoder tests for derivation, signer roles, ordered restrictions/funding/delegation, exact u64 quantities, revocation, and rejected inputs. Its separate native VM test executes the actual planner, checks failed-setup rollback and exact native error causes, compares collateral across revocation, proves a subsequent delegate rejection, and demonstrates non-owner sync changing the child delegate/preferences. These are local results.
+
 The [integration report](integration-validation.md) records exact SDK versions, program hashes, commands, signer checks, public live reads, and limits. No external transaction was submitted. Public fill signatures belong to other traders.
 
 ## Independent code review
@@ -32,6 +34,8 @@ The [integration report](integration-validation.md) records exact SDK versions, 
 A separate reviewer found and verified fixes for malformed subscription crashes, private index-history exposure, known-close freshness, subscription starvation, fractional leverage parsing, stale Phoenix labels, saved exit-rule visibility, process exit-status propagation, and bounded history retrieval. Core fixes include safe malformed-number validation, source identity, invalid historical marks, and no-rearm entry guards. A second-model audit confirmed that the documented live execution gate matches the code.
 
 The account/snapshot continuation received independent code and trail review. Findings fixed include stale configuration badges, private-fixture publication risk, sequential request deadlines, SDK defaults for omitted positions, response-size buffering, watchlist search starvation, and malformed HTTP200 detail handling. The review requested `gpt-6.1-terra`; the reviewer could not attest its runtime model identity, so cross-family diversity is unproven for this continuation. The root agent ran the checks and network/browser probes; the reviewer did not rerun them.
+
+The owner-plan continuation received independent code and trail review. The native failure causes, quote collateral across revocation, parent capacity, and unrelated sync signer were checked explicitly. Code review ran five unit tests and root TypeScript checking; the root agent ran the full suite and VM pipeline. Reviewers requested `gpt-6.2-astra` and `gpt-6.1-terra`, but their runtime identities remain unattested. No verified cross-family claim is made.
 
 The decision trail is [decisions.tsv](decisions.tsv). Its first three timestamps were reconstructed estimates. A later audit row explicitly supersedes them. They are not measurement evidence. The cross-model auditor inspected files and fixtures but did not have the full conversation transcript or independently rerun the network probes.
 
