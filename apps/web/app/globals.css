@@ -1762,7 +1762,7 @@ legend {
 .index-constituent > button:last-child:not(.signal-tool) { grid-column: 2; text-align: right; }
 .index-total { flex-wrap: wrap; gap: 14px; }
 .execution-list { border-left: 1px solid #43394e; padding-left: 24px; margin-left: 6px; }
-.execution-record { border: 0; border-radius: 7px; background: #17181e; position: relative; }
+.execution-record { border: 0; border-radius: 7px; background: #17181e; position: relative; padding: 22px 24px; min-width: 0; overflow-wrap: anywhere; }
 .execution-record::before { content: ""; position: absolute; width: 7px; height: 7px; left: -29px; top: 29px; background: var(--violet); border-radius: 50%; }
 .execution-record footer details { width: 100%; min-width: 0; }
 .execution-record footer summary { cursor: pointer; color: var(--muted); font-size: 11px; }
@@ -1830,6 +1830,7 @@ legend {
   .saved-thesis { padding: 20px; }
   .saved-thesis .button-row { gap: 10px; }
   .execution-list { margin-left: 0; padding-left: 15px; }
+  .execution-record { padding: 18px 16px; }
   .execution-record::before { left: -20px; }
 }
 .demo-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:24px;font-size:12px}.position-quantity{display:flex;justify-content:space-between;gap:12px;font-size:13px}.adjustment-builder{padding:16px 0}.adjustment-builder>label{display:flex;gap:12px;align-items:center;margin:15px 0}
