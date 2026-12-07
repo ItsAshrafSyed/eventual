@@ -1,55 +1,47 @@
 # Trust model
 
-Eventual policies are enforced by the backend. They are not cryptographically enforced by Phoenix, and the system is not trustless. A delegate credential can permit actions beyond the immutable signed policy.
+Eventual enforces signed policies on its backend. Phoenix does not enforce the off-chain policy hash. A compromised backend with access to delegate keys can exercise broader native authority. Eventual is not trustless or cryptographically policy-bounded.
 
-## Native authority
+## Owner and delegate authority
 
-The local capability suite demonstrated that a delegate can transfer quote collateral in either direction between the thesis parent and child even when collateral sweep is disabled. Both funded accounts rejected delegate-only quote withdrawals, including controls with the same destination and amount as successful owner withdrawals. Permissionless sweeps become possible when the owner enables them. Parent synchronization copies the parent's authority and preferences into the child. The paired setup therefore configures matching values on both accounts. Collateral swaps remain unverified.
+Each thesis reserves a dedicated Phoenix parent and child account. Both accounts receive the thesis delegate. The child has one-position capacity; the parent has 32-position capacity. Owner approval binds both addresses, the funding account, delegate and namespace into the immutable policy.
 
-A dedicated child account limits the tested position's collateral source. It is not a blanket proof of custody isolation, liquidation isolation, cross-market isolation, or restricted delegate capabilities. See the [exact evidence](integration-validation.md).
+Controlled native tests prove that a delegate can transfer collateral between these two accounts even when sweep is disabled. Delegate-only direct withdrawals from both accounts rejected. Owner withdrawals succeeded. Native collateral-swap authority remains unverified. Removing swaps from the interface does not eliminate native permissions.
 
-## Owner authorization
+An earlier shared-parent layout allowed permissionless sync to reset child authority and preferences. The retained paired-layout tests demonstrate matching parent/child settings survive canonical sync. Foreign parents and sibling substitution reject. This is evidence for the pinned program binaries, not permanent or universal isolation. Native state is rechecked before trading. Unrecognized exposure, collateral or account configuration blocks execution.
 
-Authentication uses a domain-bound, expiring, single-use Ed25519 message. An authenticated session can save drafts and immutable index versions. Authentication does not grant trading authority.
+USDC is the only user funding asset. Phoenix uses its internal accounting receipt mint through Ember. That path is verified separately from optional collateral swaps, which Eventual does not expose. Immediate withdrawals require native liquidity and cooldown checks. Queued withdrawals are unsupported.
 
-Policy authorization binds a versioned canonical document containing the owner, account, thesis, policy, nonce, and expiry. Version2 also binds the parent, funding account, namespace, and delegate. The signed message shows its SHA-256 hash and full canonical document. Policy edits require a draft or paused thesis and a fresh signature. Historical version1 documents remain readable but cannot authorize a live attempt. Policy approval does not initialize, fund, or delegate an account.
+The native fee-bearing withdrawal instruction signs the net amount and reads the current protocol fee at execution. Review shows net credit, fee and gross debit. The fee is not bounded by an on-chain maximum in that instruction. A fee change after simulation can change the debit. Mainnet signing and submission remain disabled.
 
-The policy explicitly chooses whether already-authorized reduce-only exits may continue after expiry. If false, expiry stops exits too. Entry notional and frequency limits do not block authorized risk reduction. These rules are validated in pure domain tests; no live executor runs them.
+## Authentication and policy
 
-Revocation must stop delegated execution and warn that an open position can remain unmanaged. The local suite proves owner rotation rejects a subsequent delegated order. The application does not offer an on-chain revocation button because live account mappings and delegation have not been verified. Signing out ends the web session and does not revoke Phoenix authority.
+Wallet login uses domain-bound, expiring, single-use signed challenges. Sessions store token hashes. Cookies are HttpOnly and SameSite Strict, with Secure enabled on HTTPS. Owner records and index histories are private.
 
-## Credentials and storage
+Format-3 policy signatures bind the owner, thesis, frozen index versions, parent/child scope, delegate, nonce, version and expiry. They cover market, direction, notional, leverage, margin, slippage, entry bounds and frequency. Optional add and trim rules are immutable. Historical policy bytes and hashes remain readable without gaining new capabilities.
 
-Delegate encryption uses AES-256-GCM with owner, thesis, and account as authenticated associated data. A 32-byte master key stays outside SQLite. Ciphertext integrity and context mismatch are tested. A compromised API process that can read the master key can use delegates, so server hardening and credential protection remain part of the trust model.
+The worker verifies current ownership, delegation, scope, policy signature, fresh observations, actual position and native margin. It conservatively values projected lots against native and collector prices. It simulates exact price-bounded instructions and accepts only the expected delegate signer. All exits and trims are reduce-only. Entry caps and frequency limits do not prevent authorized risk reduction.
 
-Account reservation derives the parent and child from the authenticated owner and an unused namespace. A finalized presence check must find both absent. SQLite records the reservation and encrypted delegate atomically. A repeat request returns the same mapping after verifying the encrypted delegate. An off-chain reservation cannot prevent an owner or another application from initializing those addresses later. Native setup and execution must revalidate them. Existing incomplete mappings fail closed rather than replacing a key.
+The policy explicitly chooses whether existing reduce-only exits can continue after expiry. If unchecked, expiry stops exits too. Revocation stops backend execution immediately. It clears native authority only after an owner-signed transaction confirms. Open positions can remain unmanaged. Old prepared delegation grants cannot re-enable a paused account. Signing out does not revoke native authority.
 
-The API stores session hashes instead of plaintext tokens. Session cookies are HttpOnly and SameSite Strict, with Secure enabled for HTTPS. Public API access is limited to market observations, metadata, and status. Index histories and wallet records are owner-scoped. Avoid exposing API ports or database files to the public internet.
+## Execution and recovery
 
-Simulation has a separate database mode identity and the live collector refuses simulation storage. The browser sandbox has no persistence or transaction route. Probe fixtures are historical evidence, including local VM fills, and are never imported as live data.
+Account locks and unique rule identities prevent duplicate triggers. Exact signed transaction bytes, identity and blockhash validity are persisted before permitted submission. Lost acknowledgements and missing receipts keep the original transaction unresolved. Expiry alone cannot prove a signed transaction never landed.
 
-## Current safety boundary
+Only verified finalized receipts update Eventual fills. Receipts bind signed bytes, transaction identity, account, market, event ancestry and post-transaction native position evidence. Unknown provider errors cannot release a lock. Partial entry is accepted without chasing. Partial exit requires bounded reconciled reduce-only continuation or manual attention.
 
-The live application cannot arm or submit an order. An environment variable cannot unlock it. Before an executor is introduced, validate live identity/delegation/preferences, lot conversions, price bounds, current position and margin, required signers, signed-byte persistence, finality, and account-specific fills. Resolve uncertain transactions before any replacement. Authorization for a wallet, amounts, and test scope must be explicit; an environment flag alone is insufficient.
+Native account monitoring runs even when no condition fires. External quantity changes, reversals and unexplained flattening require attention. They never fabricate Eventual fills or successful completion. The UI records position receipt time and slot separately from trade receipt time.
 
-## Account inspection limits
+## Credentials and persistence
 
-Authenticated account checks bind a finalized RPC trader header to the session owner and derived PDA. Account preferences and delegation are observations at a recorded slot, not permanent approval. The UI marks checks stale after ten seconds.
+Each thesis delegate is encrypted with AES-256-GCM. Owner, thesis and account identify its authenticated encryption context. The 32-byte master key stays outside SQLite. Losing it makes existing delegates unusable. Owner recovery phrases and private keys are never requested.
 
-The native snapshot reads global configuration, every registered global-index and active-buffer arena, the perp map, and the parent and child in one finalized bank. Hot traders use the global index and active buffer; cold traders use their account state. Mismatched membership, malformed data and oversized atomic requests fail closed. Current quote-only margin is calculated only for genuinely flat accounts without other risk state. Nonflat margin remains unverified in the application.
+SQLite uses WAL, foreign keys, migrations and private file permissions. Run one API process per persistent database. Back up the master key separately from storage. A server that can decrypt delegates is part of the custody trust boundary.
 
-The official Hawkeye native margin program passed a nonflat local VM probe and a public flat-account RPC simulation. It is not connected to the production account endpoint or executor. Its simulation slot is separate from the position snapshot. A successful read-only margin view is not an order affordability check or an execution receipt.
+## Simulation and current limits
 
-A separate Phoenix HTTP snapshot can report positions and margin. Its slot is provider-reported, its finality is unverified, and missing fields remain unavailable. It never updates thesis positions, account mappings, or reconciliation receipts. These reads cannot unlock live execution.
+Live and simulation databases have distinct persisted mode identities. Live collectors reject simulation storage. The local native runtime has no RPC submission client and refuses live storage. It receives no server API keys or production master key. Disposable owner keys stay nonextractable in browser memory.
 
-The tracked account probes accept only the fixed public SDK fixture identity. They cannot accidentally publish another owner's financial snapshot into fixtures.
+Demo prediction signals and USDC are synthetic. Demo Phoenix marks, transactions, margin and fills come from the pinned native VM. Local transaction identities receive no public-chain explorer links. Fire Now changes simulation observations and still passes through ordinary policy and execution checks.
 
-## Shared-parent sync and the paired safeguard
-
-The owner-plan VM experiment demonstrates permissionless parent-to-child sync after setup. With the tested parent, an unrelated-wallet transaction reset the child delegate to the owner and enabled the child's sweep preference. The child still had one-position capacity. A later owner instruction was required to restore its intended delegate and restriction flag.
-
-An immediate setup check cannot prove permanent delegation or preference isolation. Execution must stop and reconcile when these fields change. Eventual cannot silently regrant authority. Revocation leaves positions open until an authorized signer reduces them. These observations are local to the pinned program binaries, not a live Eventual setup result.
-
-The current setup uses a fresh parent/child namespace with matching delegate and restriction flags. Its retained VM test shows unrelated canonical sync preserves the configuration, foreign parents and sibling substitution are rejected, and clearing both authorities prevents regrant after revocation. Legacy shared-parent accounts are not considered verified by the current inspector.
-
-Delegating the dedicated parent grants additional native authority, including trading its 32-position cross account. Owner consent and immutable policy scope must identify both accounts. Phoenix enforces native authority; Eventual enforces the narrower policy in its backend. The native snapshot covers both mapped accounts. It does not establish exclusive namespace reservation or monitor other subaccounts created outside Eventual.
+Mainnet arming, owner transaction signing and submission are disabled. Native authority restrictions and explicit wallet, amount and test-scope approval are prerequisites to any real-money test. An environment flag cannot unlock trading. Read-only mainnet results and native VM results are distinguished in the [integration report](integration-validation.md).

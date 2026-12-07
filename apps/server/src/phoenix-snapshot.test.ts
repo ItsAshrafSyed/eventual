@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { ACCOUNT_DISCRIMINANTS, decodeActiveTraderBuffer, decodeGlobalTraderIndex, NATIVE_SOL_ASSET_INDEX, PHOENIX_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
+import { getTransactionDecoder, getCompiledTransactionMessageDecoder } from '@solana/kit';
+import { ACCOUNT_DISCRIMINANTS, HAWKEYE_PROGRAM_ADDRESS, decodeActiveTraderBuffer, decodeGlobalTraderIndex, NATIVE_SOL_ASSET_INDEX, PHOENIX_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { z } from 'zod';
-import { PhoenixAccountReader } from './phoenix-account.ts';
+import { PhoenixAccountReader, requireNativeExposureEvidence } from './phoenix-account.ts';
 import { arenaAddresses } from './phoenix-snapshot.ts';
 
 const pos = z.object({ baseLotPosition: z.string(), virtualQuoteLotPosition: z.string(), cumulativeFundingSnapshot: z.string(), accumulatedFundingForActivePosition: z.string(), positionSequenceNumber: z.number() });
@@ -22,9 +23,18 @@ function account(accounts: Map<string, WireAccount>, key: string) {
   return value;
 }
 const requestSchema = z.object({ id: z.string(), method: z.literal('getMultipleAccounts'), params: z.tuple([z.array(z.string()), z.record(z.string(), z.unknown())]) });
-function mockRpc({ discovery = wireStage(0), final = wireStage(1), transform = (data: object) => data }: { discovery?: Map<string, WireAccount>; final?: Map<string, WireAccount>; transform?: (data: object, index: number) => object | Response } = {}) {
+const marginRequestSchema = z.object({ id: z.string(), method: z.enum(['getLatestBlockhash', 'simulateTransaction']), params: z.array(z.unknown()) });
+function mockRpc({ discovery = wireStage(0), final = wireStage(1), transform = (data: object) => data, marginReply }: { discovery?: Map<string, WireAccount>; final?: Map<string, WireAccount>; transform?: (data: object, index: number) => object | Response; marginReply?: (request: z.infer<typeof marginRequestSchema>) => Response } = {}) {
   const requests: z.infer<typeof requestSchema>[] = [];
+  const marginRequests: { request: z.infer<typeof marginRequestSchema>; signal: AbortSignal | null | undefined }[] = [];
   vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
+    if (marginReply) {
+      const marginRequest = marginRequestSchema.safeParse(JSON.parse(String(init?.body)));
+      if (marginRequest.success) {
+        marginRequests.push({ request: marginRequest.data, signal: init?.signal });
+        return marginReply(marginRequest.data);
+      }
+    }
     const request = requestSchema.parse(JSON.parse(String(init?.body)));
     const index = requests.push(request) - 1;
     const selected = index === 0 ? discovery : final;
@@ -34,7 +44,7 @@ function mockRpc({ discovery = wireStage(0), final = wireStage(1), transform = (
     }) } }, index);
     return result instanceof Response ? result : Response.json(result);
   }));
-  return { reader: new PhoenixAccountReader('https://rpc.example/'), requests };
+  return { reader: new PhoenixAccountReader('https://rpc.example/'), requests, marginRequests };
 }
 afterEach(() => vi.unstubAllGlobals());
 
@@ -56,10 +66,10 @@ describe('native paired finalized snapshots from actual local VM bytes', () => {
       if (expected.position) {
         expect(actual.positions).toHaveLength(1);
         expect(actual.positions[0]).toMatchObject({ symbol: 'BTC', baseLots: expected.position.baseLotPosition, virtualQuoteLots: expected.position.virtualQuoteLotPosition, cumulativeFundingSnapshot: expected.position.cumulativeFundingSnapshot, accumulatedFundingForActivePosition: expected.position.accumulatedFundingForActivePosition, positionSequenceNumber: expected.position.positionSequenceNumber, restingOrders: { totalNonReduceOnlyBidBaseLots: 10 } });
-        expect(actual.margin.kind).toBe('unavailable');
+        expect(actual.nativeMargin.kind).toBe('unavailable');
       } else {
         expect(actual.positions).toEqual([]);
-        expect(actual.margin).toMatchObject({ kind: 'available', totals: { collateralBalanceQuoteLots: expected.collateral, initialMarginQuoteLots: '0', effectiveCollateralQuoteLots: expected.collateral } });
+        expect(actual.nativeMargin).toMatchObject({ kind: 'unavailable' });
       }
     }
     expect(() => JSON.stringify(result)).not.toThrow();
@@ -87,7 +97,7 @@ describe('native paired finalized snapshots from actual local VM bytes', () => {
     const { reader } = mockRpc({ final });
     expect((await reader.snapshot(identity)).snapshot.parent).toMatchObject({
       source: 'cold', spotCollaterals: [{ assetIndex: NATIVE_SOL_ASSET_INDEX, balance: '9876543210123456789', maxPerTraderBalanceOverride: '11' }],
-      lockedDeposit: { lockedQuoteLots: '100', consumedQuoteLots: '25', isIsolated: true }, margin: { kind: 'unavailable' },
+      lockedDeposit: { lockedQuoteLots: '100', consumedQuoteLots: '25', isIsolated: true }, nativeMargin: { kind: 'unavailable' },
     });
   });
   it.each(['id', 'version'] as const)('rejects mismatched %s in the final RPC envelope', async variant => {
@@ -157,7 +167,7 @@ describe('native paired finalized snapshots from actual local VM bytes', () => {
     const { reader } = mockRpc({ transform: (response, index) => index === 0 ? response : new Response(JSON.stringify(response).replace('"slot":101', '"slot":18446744073709551615')) });
     expect((await reader.snapshot(identity)).snapshot.slot).toBe('18446744073709551615');
   });
-  it.each(['101.0', '101e0', '18446744073709549568.5'])('rejects noncanonical numeric slot %s before Kit can round it', async token => {
+  it.each(['-0', '101.0', '101e0', '18446744073709549568.5'])('rejects noncanonical numeric slot %s before Kit can round it', async token => {
     const { reader } = mockRpc({ transform: (response, index) => index === 0 ? response : new Response(JSON.stringify(response).replace('"slot":101', `"slot":${token}`)) });
     await expect(reader.snapshot(identity)).rejects.toThrow('Solana RPC snapshot read failed');
   });
@@ -190,5 +200,113 @@ describe('native paired finalized snapshots from actual local VM bytes', () => {
     } }))));
     await expect(new PhoenixAccountReader('https://rpc.example/').snapshot(identity)).rejects.toThrow('Solana RPC snapshot read failed');
     expect(calls).toBeLessThanOrEqual(4);
+  });
+});
+
+describe('production Hawkeye integration over replayed RPC responses', () => {
+  const raw = z.object({ before: z.object({ returnData: z.string() }), after: z.object({ returnData: z.string() }), asset: z.object({ returnData: z.string() }) }).parse(JSON.parse(readFileSync(new URL('../../../probes/fixtures/phoenix-hawkeye-vm.json', import.meta.url), 'utf8')));
+  type Request = z.infer<typeof marginRequestSchema>;
+  function simulation(request: Request) {
+    const wire = z.string().parse(request.params[0]);
+    const tx = getTransactionDecoder().decode(Buffer.from(wire, 'base64'));
+    expect(Object.values(tx.signatures)).toEqual([null]);
+    const msg = getCompiledTransactionMessageDecoder().decode(tx.messageBytes);
+    if (msg.version !== 0) throw new Error('Expected v0 transaction');
+    const view = msg.instructions[1];
+    if (!view || !view.data) throw new Error('Missing Hawkeye view');
+    expect(msg.instructions).toHaveLength(2);
+    expect(msg.staticAccounts[view.programAddressIndex]).toBe(HAWKEYE_PROGRAM_ADDRESS);
+    const keys = view.accountIndices?.map(index => msg.staticAccounts[index]) ?? [];
+    expect(keys.slice(0, -1)).toEqual([PHOENIX_PROGRAM_ADDRESS, globalConfig, gti, atb, perpAssetMap]);
+    return { account: keys.at(-1), assetView: view.data.length === 16 };
+  }
+  function response(request: Request, value: unknown, slot: number) {
+    return Response.json({ jsonrpc: '2.0', id: request.id, result: { context: { slot }, value } });
+  }
+  const simulationValue = (encoded: string) => ({ err: null, returnData: { programId: HAWKEYE_PROGRAM_ADDRESS, data: [encoded, 'base64'] } });
+  const latest = { blockhash: '11111111111111111111111111111111', lastValidBlockHeight: 1000 };
+  it('queries both portfolio scopes and the target asset using exact finalized floors and one deadline', async () => {
+    const views: { account: string | undefined; assetView: boolean }[] = [];
+    const { reader, marginRequests } = mockRpc({ marginReply: request => {
+      if (request.method === 'getLatestBlockhash') return response(request, latest, 102);
+      const view = simulation(request);
+      views.push(view);
+      return response(request, simulationValue(view.assetView ? raw.asset.returnData : raw.after.returnData), 104);
+    } });
+    const result = await reader.snapshot({ ...identity, assetId: 0 });
+    expect(views).toEqual(expect.arrayContaining([{ account: child, assetView: false }, { account: parent, assetView: false }, { account: child, assetView: true }]));
+    expect(marginRequests).toHaveLength(4);
+    expect(marginRequests[0]?.request.params[0]).toMatchObject({ minContextSlot: 101 });
+    for (const { request, signal } of marginRequests) {
+      expect(signal).toBe(marginRequests[0]?.signal);
+      const config = request.params[request.method === 'getLatestBlockhash' ? 0 : 1];
+      expect(z.object({ commitment: z.string().optional() }).parse(config).commitment ?? 'finalized').toBe('finalized');
+      if (request.method === 'simulateTransaction') expect(config).toMatchObject({ minContextSlot: 102, sigVerify: false, replaceRecentBlockhash: true, encoding: 'base64' });
+    }
+    expect(result.snapshot.slot).toBe('101');
+    expect(result.snapshot.child.nativeMargin).toMatchObject({ kind: 'available', account: child, slot: '104', totals: { initialMarginQuoteLots: '50000000' } });
+    expect(result.snapshot.parent?.nativeMargin).toMatchObject({ kind: 'available', account: parent, slot: '104' });
+    expect(result.snapshot.child.nativeAssetMargins).toMatchObject([{ kind: 'available', account: child, assetId: 0, symbol: 'BTC', slot: '104', totals: { baseLots: '100' } }]);
+    expect(result.snapshot.markets).toEqual(expect.arrayContaining([expect.objectContaining({ symbol: 'BTC', assetId: 0, tickSize: '100', baseLotsDecimals: 4, marketAccount: 'FQKqynzMoUZUzNMhbnaQ9tfAJ212FrRE7C95n9hsrp6D' })]));
+    expect(() => requireNativeExposureEvidence({ observation: result, assetId: 0, symbol: 'BTC', now: Date.now(), verifiedCanonicalTokenMintKey: result.snapshot.canonicalTokenMintKey })).toThrow('observations disagree');
+  });
+  it.each(['blockhash regression', 'simulation regression', 'fractional slot', 'unsafe request slot', 'wrong program'] as const)('keeps native positions but makes margin unavailable on %s', async variant => {
+    const { reader, marginRequests } = mockRpc({ marginReply: request => {
+      if (request.method === 'getLatestBlockhash') {
+        if (variant === 'unsafe request slot') return new Response(JSON.stringify({ jsonrpc: '2.0', id: request.id, result: { context: { slot: 102 }, value: latest } }).replace('"slot":102', '"slot":18446744073709551615'));
+        return response(request, latest, variant === 'blockhash regression' ? 100 : 102);
+      }
+      const value = simulationValue(raw.after.returnData);
+      if (variant === 'wrong program') value.returnData.programId = PHOENIX_PROGRAM_ADDRESS;
+      if (variant === 'fractional slot') return new Response(JSON.stringify({ jsonrpc: '2.0', id: request.id, result: { context: { slot: 104 }, value } }).replace('"slot":104', '"slot":104.0'));
+      return response(request, value, variant === 'simulation regression' ? 101 : 104);
+    } });
+    const result = await reader.snapshot(identity);
+    expect(result.snapshot.child.positions).toMatchObject([{ baseLots: '100' }]);
+    expect(result.snapshot.child.nativeMargin.kind).toBe('unavailable');
+    expect(result.snapshot.parent?.nativeMargin.kind).toBe('unavailable');
+    expect(result.snapshot.child.nativeAssetMargins[0]?.kind).toBe('unavailable');
+    expect(marginRequests.length).toBeLessThanOrEqual(4);
+  });
+  it('gates exposure on paired fresh healthy quote-only evidence with the independently verified mint', async () => {
+    const { reader } = mockRpc({ final: wireStage(0), marginReply: request => {
+      if (request.method === 'getLatestBlockhash') return response(request, latest, 102);
+      const { account: target, assetView } = simulation(request);
+      const expected = fixture.stages[0].expected[target ?? ''];
+      if (!expected) throw new Error('Missing account fixture');
+      // Synthetic evidence isolates gate behavior; actual VM returns are covered by the decoder tests.
+      const bytes = Buffer.from(assetView ? raw.asset.returnData : raw.before.returnData, 'base64');
+      if (assetView) {
+        bytes[14] = 0;
+        bytes.fill(0, 24, 40); // flat position
+      } else for (const offset of [16, 24, 32, 40]) bytes.writeBigInt64LE(BigInt(expected.collateral), offset);
+      return response(request, simulationValue(bytes.toString('base64')), 104);
+    } });
+    const observation = await reader.snapshot({ ...identity, assetId: 0 });
+    const input = { observation, assetId: 0, symbol: 'BTC', now: Date.now(), verifiedCanonicalTokenMintKey: observation.snapshot.canonicalTokenMintKey };
+    expect(requireNativeExposureEvidence(input).market.symbol).toBe('BTC');
+    for (const changed of [
+      { ...input, now: input.now + 60_000 },
+      { ...input, symbol: 'ETH' },
+      { ...input, verifiedCanonicalTokenMintKey: owner },
+      { ...input, observation: { ...observation, configurationVerified: false } },
+    ]) expect(() => requireNativeExposureEvidence(changed)).toThrow();
+    const snapshot = observation.snapshot;
+    if (!snapshot.parent) throw new Error('Expected paired parent');
+    const parentMargin = snapshot.parent.nativeMargin;
+    if (parentMargin.kind !== 'available') throw new Error('Expected margin');
+    for (const baseLots of ['1', '0']) {
+      snapshot.parent.positions.push({ assetId: 0, symbol: 'BTC', baseLots, virtualQuoteLots: '0', cumulativeFundingSnapshot: '0', accumulatedFundingForActivePosition: '0', positionSequenceNumber: 1,
+        restingOrders: baseLots === '0' ? { lowestAsk: 0, askOrdersHead: null, highestBid: 1, bidOrdersHead: 1, totalNonReduceOnlyAskBaseLots: 0, totalReduceOnlyAskBaseLots: 0, totalNonReduceOnlyBidBaseLots: 1, totalReduceOnlyBidBaseLots: 0 } : null });
+      parentMargin.totals.positionCount = 1;
+      expect(() => requireNativeExposureEvidence(input)).toThrow('Parent position or orders');
+      snapshot.parent.positions.length = 0;
+      parentMargin.totals.positionCount = 0;
+    }
+    parentMargin.totals.riskState.label = 'unhealthy';
+    expect(() => requireNativeExposureEvidence(input)).toThrow('risk state');
+    parentMargin.totals.riskState.label = 'healthy';
+    snapshot.child.spotCollaterals.push({ assetIndex: NATIVE_SOL_ASSET_INDEX, balance: '1', maxPerTraderBalanceOverride: null });
+    expect(() => requireNativeExposureEvidence(input)).toThrow('collateral');
   });
 });

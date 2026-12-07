@@ -185,3 +185,36 @@ describe('policy limits and lifecycle', () => {
     expect(accountReservationSchema.safeParse({ ...reservation, delegatePublicKey: owner }).success).toBe(false);
   });
 });
+
+describe('format-3 immutable adjustment rules', () => {
+  const [owner, account, parentAccount, fundingAccount, delegatePublicKey] = [1,2,3,4,5].map(value => base58.encode(new Uint8Array(32).fill(value)));
+  const group = { operator: 'AND' as const, conditions: [condition] };
+  const thesis = { name: 'SOL adjustment thesis', market: 'SOL', direction: 'long' as const, entry: group, exit: group, indexVersions: [], collateralUsdMicros: '100000000', notionalUsdMicros: '100000000', leverageBps: 20000 };
+  const paired = { version: 2, owner, account, thesisId: 'thesis', policyVersion: 1, thesis, policy, expiresAt: policy.expiresAt, nonce: 'abcdefghijklmnop', nativeScope: { kind: 'phoenix-thesis-pair', parentAccount, fundingAccount, delegatePublicKey, pdaIndex: 1, childIndex: 1 } };
+  const adjusted = { ...thesis, add: { group, notionalUsdMicros: '100000000' }, trim: { group, bps: 5000 } };
+  it('parses legacy formats without new optional keys and rejects legacy adjustments', () => {
+    const legacy = authorizationSchema.parse(paired);
+    expect(legacy.thesis).not.toHaveProperty('add');
+    expect(legacy.thesis).not.toHaveProperty('trim');
+    expect(authorizationSchema.safeParse({ ...paired, thesis: adjusted }).success).toBe(false);
+    const historical: Record<string, unknown> = { ...paired }; delete historical.nativeScope;
+    expect(authorizationSchema.safeParse({ ...historical, version: 1, thesis: adjusted }).success).toBe(false);
+    expect(authorizationSchema.safeParse({ ...paired, version: 3, thesis: adjusted }).success).toBe(true);
+    expect(authorizationSchema.safeParse({ ...paired, version: 3, thesis: { ...adjusted, add: { ...adjusted.add, notionalUsdMicros: '100000001' } } }).success).toBe(false);
+    expect(authorizationSchema.safeParse({ ...paired, version: 3, thesis: { ...adjusted, trim: { ...adjusted.trim, bps: 10000 } } }).success).toBe(false);
+  });
+  it('prioritizes exit then trim then add; only unclaimed adjustments fire', () => {
+    const open = { state: 'POSITION_OPEN' as const, actualPositionLots: '100', entryFilled: true, entry: 'true' as const, add: 'true' as const, trim: 'true' as const };
+    expect(chooseRule({ ...open, exit: 'true' })).toBe('exit');
+    expect(chooseRule({ ...open, exit: 'false' })).toBe('trim');
+    expect(chooseRule({ ...open, exit: 'false', trimClaimed: true })).toBe('add');
+    expect(chooseRule({ ...open, exit: 'false', trimClaimed: true, addClaimed: true })).toBeNull();
+    expect(chooseRule({ ...open, exit: 'unknown', trimClaimed: true })).toBeNull();
+  });
+  it('requires an open same-direction position and projected caps for an increase', () => {
+    expect(checkExecution(execution({ action:'add', actualPositionLots:'10', currentNotionalUsdMicros:'100000000' })).allowed).toBe(true);
+    expect(checkExecution(execution({ action:'add', actualPositionLots:'0' })).allowed).toBe(false);
+    expect(checkExecution(execution({ action:'add', actualPositionLots:'10', currentNotionalUsdMicros:'100000001' })).allowed).toBe(false);
+    expect(checkExecution(execution({ action:'trim', actualPositionLots:'10', proposedBaseLots:'-5' })).allowed).toBe(true);
+  });
+});

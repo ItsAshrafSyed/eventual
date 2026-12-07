@@ -1,21 +1,25 @@
-# Eventual architecture
+# Architecture
 
-One Node process owns the Hono API, SQLite connection, collectors, and non-overlapping evaluation loop. Next.js serves the terminal and proxies `/api` to Hono. A single persistent volume holds SQLite in WAL mode. No external queues or worker fleet.
+One Node process owns the Hono API, SQLite connection, collectors and non-overlapping evaluation loop. Next.js serves the terminal and proxies `/api` to Hono. A persistent directory holds SQLite and its WAL files. There is no external queue or worker fleet.
 
-## Data ownership
+## State ownership
 
-`packages/core` owns pure validation, integer arithmetic, condition evaluation, policy limits, and lifecycle transitions. Observations retain provider time separately from receipt time. Missing provider timestamps remain null. Synthetic data is confined to simulation and never inserted into live observations.
+`packages/core` owns validation, integer arithmetic, conditions, indexes, policy limits and lifecycle transitions. Observations preserve provider timestamps separately from local receipt times. Missing provider timestamps remain null.
 
-`apps/server` owns authentication, immutable persisted documents, collector scheduling, and audit history. Account and attempt uniqueness belong in SQLite constraints. Live execution is disabled because the local native capability suite does not establish live account identity, collateral swap restrictions, finality, or account-specific execution reconciliation. See integration-validation.md for the bounded local results.
+`apps/server` owns wallet authentication, immutable persisted documents, account reservations, owner operations, scheduling, execution and receipts. SQLite constraints own account uniqueness, rule claims and unresolved attempt locks. Nested commands use savepoints under an immediate outer transaction.
 
-`apps/web` owns local builder state and displays API data. Wallet signatures authenticate the owner; connection alone does not authenticate. No provider keys or delegates enter browser bundles.
+`JupiterScheduler` owns one shared rate budget, deduplication, discovery cache and backoff. Collectors store real observations. Frozen index versions referenced by armed theses remain subscribed. Positions and armed theses take priority.
 
-## Alternatives considered
+`ExecutionWorker` owns account-level concurrency and reconciliation. A native port supplies verified account observations, exact simulations and finalized transaction metadata. The production port is read-only and rejects submission. The local native port executes actual pinned programs in LiteSVM.
 
-A shared full-stack Next.js server would use fewer entry points, but collector lifecycle would depend on request/server framework behavior. The selected Next.js plus one Hono process directly follows the requested runtime and gives scheduled work one owner. Deployment needs two processes, only one of which owns background work and storage.
+`apps/web` owns builder state and displays API observations, native positions, policy reviews and execution history. Wallet signatures authenticate the owner and approve immutable policies. Mainnet transaction signing is disabled. Disposable simulation owner keys stay in browser memory; backend delegate keys never enter browser bundles.
 
-A separate simulation service is unnecessary. Simulation uses a separate database and explicit mode identity with no transaction submission implementation. Tests prove mode boundaries.
+## Simulation boundary
 
-## Integration gate
+The local demo replaces the production API process, not its individual guards. It uses a separate mode-bound SQLite database and master key, a local-only Wallet Standard wallet and an actual native VM. The runner does not load `.env` or forward provider keys. Synthetic prediction observations enter only the simulation store. Fire Now changes observations and cannot bypass rule checks.
 
-Source inspection is not behavioral verification. No configuration flag enables live execution. Implementing a submitter requires verified program fixtures, delegated entry and reduce-only exit demonstrations, prohibited-action tests, revocation tests, and explicit owner authorization for wallet, amounts, and scope.
+## Native evidence
+
+Finalized position reads include the mapped parent, child, configuration, perp map and registered GTI/ATB arenas in one bank. Native Hawkeye portfolio and asset views have separate slots. Exact order simulation is required in addition to margin evidence. Fill reconciliation binds signed bytes and native events to the account and market.
+
+The [trust model](trust-model.md) describes broader native authority, fee limits and the disabled mainnet boundary. The [integration report](integration-validation.md) distinguishes inspection, native simulation and live read-only verification.

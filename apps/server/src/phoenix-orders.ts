@@ -11,7 +11,7 @@ import {
 } from '@ellipsis-labs/rise';
 import type { ResolvedPlaceOrderContext } from '@ellipsis-labs/rise';
 import { z } from 'zod';
-import { isFresh, observationSchema, policySchema } from '../../../packages/core/src/index.ts';
+import { isFresh, isIncrease, observationSchema, policySchema } from '../../../packages/core/src/index.ts';
 import type { ExecutionPolicy, Observation } from '../../../packages/core/src/index.ts';
 
 const unsigned = z.string().regex(/^(0|[1-9]\d{0,38})$/);
@@ -32,8 +32,9 @@ type OrderRequest = {
   policy: ExecutionPolicy;
   mark: Observation;
   now: number;
-} & ({ action: 'entry'; notionalUsdMicros: string; actualPositionLots: '0' }
-  | { action: 'exit'; actualPositionLots: string });
+} & ({ action: 'entry' | 'add'; notionalUsdMicros: string; actualPositionLots: string }
+  | { action: 'exit'; actualPositionLots: string }
+  | { action: 'trim'; actualPositionLots: string; bps: number });
 
 /** Construction only. Ownership, delegation, margin, policy signature and conditions must be revalidated before signing. */
 export function buildProtectedPhoenixOrder(input: OrderRequest) {
@@ -47,18 +48,18 @@ export function buildProtectedPhoenixOrder(input: OrderRequest) {
   const direction = policy.direction === 'long' ? 1n : -1n;
   if (!input.context.trader.positionAuthority || input.context.trader.positionAuthority === input.context.trader.authority) throw new Error('Separate delegate required');
   if (input.action === 'entry' && position !== 0n) throw new Error('Entry requires a flat account');
-  if (input.action === 'exit' && (position === 0n || position * direction < 0n)) throw new Error('Exit requires an actual position in the authorized direction');
-  if (now >= policy.expiresAt && (input.action === 'entry' || !policy.exitsAfterExpiry)) throw new Error('Policy expired');
-  if (input.action === 'entry' && (price < BigInt(policy.minEntryPriceUsdMicros) || price > BigInt(policy.maxEntryPriceUsdMicros))) throw new Error('Entry mark outside policy bounds');
-  const buy = input.action === 'entry' ? direction > 0n : position < 0n;
+  if (input.action !== 'entry' && (position === 0n || position * direction < 0n)) throw new Error('Exit requires an actual position in the authorized direction');
+  if (now >= policy.expiresAt && (isIncrease(input.action) || !policy.exitsAfterExpiry)) throw new Error('Policy expired');
+  if (isIncrease(input.action) && (price < BigInt(policy.minEntryPriceUsdMicros) || price > BigInt(policy.maxEntryPriceUsdMicros))) throw new Error('Entry mark outside policy bounds');
+  const buy = isIncrease(input.action) ? direction > 0n : position < 0n;
   let limit = buy ? price * BigInt(10000 + policy.slippageBps) / 10000n : ceil(price * BigInt(10000 - policy.slippageBps), 10000n);
-  if (input.action === 'entry') limit = buy
+  if (isIncrease(input.action)) limit = buy
     ? (limit < BigInt(policy.maxEntryPriceUsdMicros) ? limit : BigInt(policy.maxEntryPriceUsdMicros))
     : (limit > BigInt(policy.minEntryPriceUsdMicros) ? limit : BigInt(policy.minEntryPriceUsdMicros));
   if (limit <= 0n) throw new Error('Price protection must be positive');
   let budget: bigint | null = null;
   let lots = abs(position);
-  if (input.action === 'entry') {
+  if (input.action === 'entry' || input.action === 'add') {
     budget = BigInt(positive.parse(input.notionalUsdMicros));
     if (budget > BigInt(policy.perOrderNotionalUsdMicros) || budget > BigInt(policy.totalNotionalUsdMicros)) throw new Error('Requested notional exceeds policy');
     const sizingPrice = limit > price ? limit : price;
@@ -66,13 +67,14 @@ export function buildProtectedPhoenixOrder(input: OrderRequest) {
       ? budget * 10n ** BigInt(market.baseLotsDecimals) / sizingPrice
       : budget / (sizingPrice * 10n ** BigInt(-market.baseLotsDecimals));
   }
+  if (input.action === 'trim') lots = lots * BigInt(z.number().int().min(1).max(9999).parse(input.bps)) / 10000n;
   if (lots <= 0n || lots > u64Max || (budget !== null && budget > u64Max)) throw new Error('Order quantity is outside SDK lot range');
   const packet = buildMarketOrderPacketFromMarketParams({
     side: buy ? Side.Bid : Side.Ask,
     baseUnits: decimal(lots, market.baseLotsDecimals), priceLimitUsd: decimal(limit, 6),
     minBaseUnitsToFill: '0', minQuoteLotsToFill: quoteLots(0n),
     numQuoteLots: budget === null ? null : quoteLots(budget),
-    orderFlags: input.action === 'exit' ? OrderFlags.ReduceOnly : OrderFlags.None,
+    orderFlags: isIncrease(input.action) ? OrderFlags.None : OrderFlags.ReduceOnly,
   }, market);
   if (packet.numBaseLots !== lots || packet.priceInTicks === null || packet.priceInTicks <= 0n || packet.priceInTicks > u64Max) throw new Error('SDK conversion differs from permitted lots or price');
   const instruction = buildPlaceMarketOrderIxResolved({ ...input.context, orderPacket: packet });

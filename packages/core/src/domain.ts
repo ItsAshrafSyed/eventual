@@ -182,7 +182,7 @@ export const policySchema = z.object({
 });
 export type ExecutionPolicy = z.infer<typeof policySchema>;
 
-export const thesisSchema = z.object({
+const thesisFields = z.object({
   name: z.string().trim().min(1).max(100),
   market: id,
   direction: z.enum(['long', 'short']),
@@ -192,14 +192,25 @@ export const thesisSchema = z.object({
   collateralUsdMicros: positive,
   notionalUsdMicros: positive,
   leverageBps: z.number().int().min(10_000).max(1_000_000),
-}).strict().superRefine((thesis, ctx) => {
+}).strict();
+const validateThesis = (thesis: z.infer<typeof thesisFields>, ctx: z.RefinementCtx) => {
   if (ctx.issues.length > 0) return;
   if (new Set(thesis.indexVersions).size !== thesis.indexVersions.length) ctx.addIssue({ code: 'custom', message: 'Index versions must be unique' });
   if (BigInt(thesis.notionalUsdMicros) * 10_000n > BigInt(thesis.collateralUsdMicros) * BigInt(thesis.leverageBps)) {
     ctx.addIssue({ code: 'custom', message: 'Notional exceeds collateral times leverage' });
   }
-});
+};
+export const legacyThesisSchema = thesisFields.superRefine(validateThesis);
+export const thesisSchema = thesisFields.extend({
+  add: z.object({ group: conditionGroupSchema, notionalUsdMicros: positive }).strict().optional(),
+  trim: z.object({ group: conditionGroupSchema, bps: z.number().int().min(1).max(9999) }).strict().optional(),
+}).superRefine(validateThesis);
 export type ThesisDefinition = z.infer<typeof thesisSchema>;
+export type RuleAction = 'entry' | 'add' | 'trim' | 'exit';
+export function allConditions(thesis: ThesisDefinition): Condition[] {
+  return [...thesis.entry.conditions, ...thesis.exit.conditions, ...(thesis.add?.group.conditions ?? []), ...(thesis.trim?.group.conditions ?? [])];
+}
+export function isIncrease(action: RuleAction): boolean { return action === 'entry' || action === 'add'; }
 
 const solanaAddress = z.string().min(32).max(44).refine(value => { try { return base58.decode(value).length === 32; } catch { return false; } }, 'Invalid Solana address');
 const pairedScope = {
@@ -214,16 +225,17 @@ export type AccountReservation = z.infer<typeof accountReservationSchema>;
 
 const authorizationFields = {
   owner: id, account: id, thesisId: id,
-  policyVersion: z.number().int().positive(), thesis: thesisSchema, policy: policySchema,
+  policyVersion: z.number().int().positive(), thesis: legacyThesisSchema, policy: policySchema,
   nonce: z.string().min(16).max(150), expiresAt: timestamp,
 };
 const nativeScopeSchema = z.object({ kind: z.literal('phoenix-thesis-pair'), ...pairedScope }).strict();
 export const authorizationSchema = z.discriminatedUnion('version', [
   z.object({ version: z.literal(1), ...authorizationFields }).strict(),
   z.object({ version: z.literal(2), ...authorizationFields, owner: solanaAddress, account: solanaAddress, nativeScope: nativeScopeSchema }).strict(),
+  z.object({ version: z.literal(3), ...authorizationFields, thesis: thesisSchema, owner: solanaAddress, account: solanaAddress, nativeScope: nativeScopeSchema }).strict(),
 ]).superRefine((authorization, ctx) => {
   if (ctx.issues.length > 0) return;
-  if (authorization.version === 2 && new Set([authorization.owner, authorization.account, authorization.nativeScope.parentAccount, authorization.nativeScope.fundingAccount, authorization.nativeScope.delegatePublicKey]).size !== 5) {
+  if (authorization.version !== 1 && new Set([authorization.owner, authorization.account, authorization.nativeScope.parentAccount, authorization.nativeScope.fundingAccount, authorization.nativeScope.delegatePublicKey]).size !== 5) {
     ctx.addIssue({ code: 'custom', message: 'Account roles must be distinct' });
   }
   if (authorization.thesis.market !== authorization.policy.market || authorization.thesis.direction !== authorization.policy.direction) {
@@ -234,18 +246,23 @@ export const authorizationSchema = z.discriminatedUnion('version', [
     || authorization.thesis.leverageBps > authorization.policy.maxLeverageBps) {
     ctx.addIssue({ code: 'custom', message: 'Thesis exceeds policy limits' });
   }
+  if (authorization.version === 3) {
+    const entry = BigInt(authorization.thesis.notionalUsdMicros), add = BigInt(authorization.thesis.add?.notionalUsdMicros ?? '0');
+    if (entry > BigInt(authorization.policy.perOrderNotionalUsdMicros) || add > BigInt(authorization.policy.perOrderNotionalUsdMicros) || entry + add > BigInt(authorization.policy.totalNotionalUsdMicros)) ctx.addIssue({ code: 'custom', message: 'Rule notionals exceed policy limits' });
+  }
   if (authorization.expiresAt > authorization.policy.expiresAt) ctx.addIssue({ code: 'custom', message: 'Authorization expiry exceeds policy expiry' });
 });
 export type Authorization = z.infer<typeof authorizationSchema>;
 
-export const stateSchema = z.enum(['DRAFT', 'ARMED', 'ENTRY_PENDING', 'POSITION_OPEN', 'EXIT_PENDING', 'COMPLETED', 'PAUSED', 'BLOCKED', 'CANCELLED', 'EXPIRED', 'RECONCILING', 'REQUIRES_ATTENTION']);
+export const stateSchema = z.enum(['DRAFT', 'ARMED', 'ENTRY_PENDING', 'POSITION_OPEN', 'ADJUST_PENDING', 'EXIT_PENDING', 'COMPLETED', 'PAUSED', 'BLOCKED', 'CANCELLED', 'EXPIRED', 'RECONCILING', 'REQUIRES_ATTENTION']);
 export type ThesisState = z.infer<typeof stateSchema>;
 const transitions: Record<ThesisState, readonly ThesisState[]> = {
   DRAFT: ['ARMED', 'BLOCKED', 'CANCELLED', 'EXPIRED'],
-  ARMED: ['ENTRY_PENDING', 'PAUSED', 'BLOCKED', 'CANCELLED', 'EXPIRED', 'RECONCILING'],
+  ARMED: ['REQUIRES_ATTENTION', 'ENTRY_PENDING', 'PAUSED', 'BLOCKED', 'CANCELLED', 'EXPIRED', 'RECONCILING'],
   ENTRY_PENDING: ['POSITION_OPEN', 'BLOCKED', 'RECONCILING', 'REQUIRES_ATTENTION'],
-  POSITION_OPEN: ['EXIT_PENDING', 'PAUSED', 'BLOCKED', 'RECONCILING', 'REQUIRES_ATTENTION'],
-  EXIT_PENDING: ['COMPLETED', 'RECONCILING', 'REQUIRES_ATTENTION'],
+  POSITION_OPEN: ['ADJUST_PENDING', 'EXIT_PENDING', 'PAUSED', 'BLOCKED', 'RECONCILING', 'REQUIRES_ATTENTION'],
+  ADJUST_PENDING: ['POSITION_OPEN', 'RECONCILING', 'REQUIRES_ATTENTION'],
+  EXIT_PENDING: ['POSITION_OPEN', 'COMPLETED', 'RECONCILING', 'REQUIRES_ATTENTION'],
   PAUSED: ['ARMED', 'POSITION_OPEN', 'BLOCKED', 'CANCELLED', 'EXPIRED', 'RECONCILING', 'REQUIRES_ATTENTION'],
   BLOCKED: ['ARMED', 'POSITION_OPEN', 'PAUSED', 'CANCELLED', 'EXPIRED', 'RECONCILING', 'REQUIRES_ATTENTION'],
   RECONCILING: ['POSITION_OPEN', 'COMPLETED', 'BLOCKED', 'REQUIRES_ATTENTION'],
@@ -257,22 +274,26 @@ export function transition({ from, to, actualPositionLots = '0', entryFilled = f
   if (!transitions[from].includes(to)) throw new Error(`Invalid transition ${from} → ${to}`);
   const position = BigInt(integer.parse(actualPositionLots));
   if (to === 'ENTRY_PENDING' && (position !== 0n || entryFilled)) throw new Error('Entry requires a flat account with no prior entry fill');
-  if ((to === 'POSITION_OPEN' || to === 'EXIT_PENDING') && (!entryFilled || position === 0n)) throw new Error('Actual entry fill and open position required');
+  if ((to === 'POSITION_OPEN' || to === 'EXIT_PENDING' || to === 'ADJUST_PENDING') && (!entryFilled || position === 0n)) throw new Error('Actual entry fill and open position required');
   if ((to === 'ARMED' || to === 'CANCELLED' || to === 'EXPIRED') && (position !== 0n || entryFilled)) throw new Error('Open or previously filled thesis cannot rearm, cancel, or expire');
   if (to === 'ARMED' && entryClaimed) throw new Error('Entry already claimed; no rearming');
   if (to === 'COMPLETED' && (!entryFilled || position !== 0n)) throw new Error('Completion requires confirmed flat position after entry');
   return to;
 }
 
-export function chooseRule({ state, entry, exit, actualPositionLots, entryFilled, entryClaimed = false }: { state: ThesisState; entry: Truth; exit: Truth; actualPositionLots: string; entryFilled: boolean; entryClaimed?: boolean }): 'entry' | 'exit' | null {
+export function chooseRule({ state, entry, exit, add = 'unknown', trim = 'unknown', actualPositionLots, entryFilled, entryClaimed = false, addClaimed = false, trimClaimed = false }: { state: ThesisState; entry: Truth; exit: Truth; add?: Truth; trim?: Truth; actualPositionLots: string; entryFilled: boolean; entryClaimed?: boolean; addClaimed?: boolean; trimClaimed?: boolean }): RuleAction | null {
   const position = BigInt(integer.parse(actualPositionLots));
-  if (state === 'POSITION_OPEN' && entryFilled && position !== 0n && exit === 'true') return 'exit';
+  if (state === 'POSITION_OPEN' && entryFilled && position !== 0n) {
+    if (exit === 'true') return 'exit';
+    if (trim === 'true' && !trimClaimed) return 'trim';
+    if (exit === 'false' && add === 'true' && !addClaimed && (trim === 'false' || trimClaimed)) return 'add';
+  }
   if (state === 'ARMED' && !entryFilled && !entryClaimed && position === 0n && entry === 'true') return 'entry';
   return null;
 }
 
 export type ExecutionCheck = {
-  policy: ExecutionPolicy; action: 'entry' | 'exit'; market: string; direction: 'long' | 'short'; now: number;
+  policy: ExecutionPolicy; action: RuleAction; market: string; direction: 'long' | 'short'; now: number;
   ownerMatches: boolean; accountMatches: boolean; delegated: boolean; revoked: boolean;
   fresh: boolean; conditionsSatisfied: boolean; priceUsdMicros: string; proposedNotionalUsdMicros: string;
   actualPositionLots: string; proposedBaseLots: string; currentNotionalUsdMicros: string; availableMarginUsdMicros: string;
@@ -299,7 +320,7 @@ export function checkExecution(input: ExecutionCheck): { allowed: true } | { all
   const proposed = BigInt(quantities.data.proposedBaseLots);
   if (proposed === 0n) return { allowed: false, reason: 'Order quantity is zero' };
   const expired = input.now >= policy.expiresAt;
-  if (input.action === 'exit') {
+  if (!isIncrease(input.action)) {
     if (expired && !policy.exitsAfterExpiry) return { allowed: false, reason: 'Policy expired; authorized exits do not continue' };
     const projected = position + proposed;
     if (position === 0n || (position > 0n && (proposed > 0n || projected < 0n)) || (position < 0n && (proposed < 0n || projected > 0n))) {
@@ -309,7 +330,7 @@ export function checkExecution(input: ExecutionCheck): { allowed: true } | { all
   }
   if (expired) return { allowed: false, reason: 'Policy expired' };
   const side = policy.direction === 'long' ? 1n : -1n;
-  if (proposed * side <= 0n || position * side < 0n) return { allowed: false, reason: 'Entry would oppose the authorized direction' };
+  if (proposed * side <= 0n || position * side < 0n || (input.action === 'entry' && position !== 0n) || (input.action === 'add' && position === 0n)) return { allowed: false, reason: 'Entry would oppose the authorized direction' };
   const values = entryValuesSchema.safeParse(input);
   if (!values.success) return { allowed: false, reason: 'Invalid entry value or timestamp' };
   const notional = BigInt(values.data.proposedNotionalUsdMicros);

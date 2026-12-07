@@ -1,5 +1,5 @@
 import { generateKeyPairSync, randomBytes, sign } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -58,6 +58,12 @@ afterEach(() => {
 });
 
 describe('wallet authentication and authorization', () => {
+  it('never enables mainnet signing through the owner-operation HTTP endpoint', async () => {
+    const { app, headers } = fixture();
+    const url = '/api/theses/not-a-thesis/owner-operations/not-an-operation/sign';
+    expect((await app.request(url, { method: 'POST', headers: { origin }, body: '{}' })).status).toBe(401);
+    expect((await app.request(url, { method: 'POST', headers, body: '{}' })).status).toBe(503);
+  });
   it('reads trader state only after owner-bound RPC inspection and keeps partial failures explicit', async () => {
     const { db, collector, headers, signer } = fixture();
     const phoenix = new PhoenixCollector(db);
@@ -250,7 +256,7 @@ describe('persistent state and recovery', () => {
     legacy.close(); const migrated = store(path);
     expect(migrated.db.prepare('SELECT owner,origin FROM challenges').get()).toMatchObject({ owner: signer.owner, origin: null });
     expect(() => authenticate({ store: migrated, challengeId: 'old-challenge', signature: signer.signature('old message'), origin, now })).toThrow();
-    expect(migrated.db.prepare('SELECT count(*) AS count FROM schema_migrations').get()).toMatchObject({ count: 6 });
+    expect(migrated.db.prepare('SELECT count(*) AS count FROM schema_migrations').get()).toMatchObject({ count: readdirSync(new URL('../migrations/', import.meta.url)).filter(file => /^\d{3}-.+\.sql$/.test(file)).length });
     expect(migrated.db.prepare('SELECT account,delegate_public_key,parent_account,pda_index FROM accounts').get()).toMatchObject({ account: 'old-account', delegate_public_key: 'old-delegate', parent_account: null, pda_index: null });
     expect(migrated.db.prepare('SELECT ciphertext FROM credentials').get()).toMatchObject({ ciphertext: 'legacy-ciphertext' });
     expect(migrated.db.prepare('SELECT document,hash,signature FROM policies').get()).toMatchObject({ document: 'legacy-document', hash: 'legacy-hash', signature: 'legacy-signature' });
@@ -372,7 +378,7 @@ describe('HTTP boundaries', () => {
     const saved = db.saveThesis({ owner: signer.owner, definition: thesis, now });
     const review = await app.request(`/api/theses/${saved.id}/policy-review`, { method: 'POST', headers, body: JSON.stringify(body) });
     expect(review.status).toBe(200);
-    const result = z.object({ reviewId: z.string(), message: z.string(), document: z.object({ version: z.literal(2) }), account: z.object({ parentAccount: z.string(), account: z.string(), delegatePublicKey: z.string(), setupStatus: z.literal('reserved'), executionEnabled: z.literal(false) }) }).parse(await review.json());
+    const result = z.object({ reviewId: z.string(), message: z.string(), document: z.object({ version: z.literal(3) }), account: z.object({ parentAccount: z.string(), account: z.string(), delegatePublicKey: z.string(), setupStatus: z.literal('reserved'), executionEnabled: z.literal(false) }) }).parse(await review.json());
     expect(result.message).toContain('The parent can trade 32 positions');
     expect(result.account.parentAccount).toBe((await derivePhoenixThesisAccounts({ owner: signer.owner, pdaIndex: 1 })).parentAccount);
     const authorization = JSON.stringify({ reviewId: result.reviewId, signature: signer.signature(result.message) });

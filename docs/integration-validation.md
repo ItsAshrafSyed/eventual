@@ -271,3 +271,51 @@ The real binary passes the local nonflat VM test. After an owner-signed fixture 
 The final public flat-account simulation returned valid native margin at finalized simulation slot478432815, after the native position snapshot at slot478432814. `phoenix-hawkeye-margin.json` retains the unsigned transaction digest, exact read-only instruction accounts and raw return bytes. It required no signature and submitted no transaction.
 
 These demonstrate native margin-view capability. They do not establish order affordability, spot-collateral parity, a fill receipt, production margin wiring or autonomous execution. The collateral-swap gate remains open.
+
+## December 7 continuation · USDC-only autonomous MVP
+
+This section supersedes earlier statements that native margin, owner operations or autonomous execution were disconnected. Earlier experiment results remain historical evidence.
+
+Versions remain pinned at `@ellipsis-labs/rise` 0.12.1, `@solana/kit` 8.4.0, LiteSVM 1.4.1, Node 26.9.0, pnpm 12.5.1, Next.js 16.4.6 and Vitest 4.1.7. Source remains Rise commit `84e95e5946aae60d4911ec509d43c1c27d5d3a62`. The native runners verify archive, SDK fixture and binary hashes before execution. No additional provider or on-chain program was introduced.
+
+### Actual read-only runtime checks
+
+`node --env-file=.env probes/phoenix-production-margin.mts` retrieved a native finalized position snapshot at slot 478444706 and a separate native margin view at 478444708. Margin is not claimed atomic with the position bank or sufficient to authorize an order. The reader now uses native portfolio and per-asset Hawkeye evidence, preserves each slot and blocks unsupported risk states.
+
+`node --env-file=.env probes/phoenix-owner-context.mts` verified the configured USDC/Ember accounting mint and current withdrawal queue. The observed fee was 500,000 USDC atoms. An initially conservative zero-fee-only gate was replaced after the native fee variant was verified. The full mainnet genesis identity is `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`.
+
+`node --env-file=.env probes/judge-example.mts` received HTTP 200 for three Jupiter event details. Event POLY-89502 contains the example's active downside markets POLY-1339768 ($40k), POLY-701503 ($35k) and POLY-1339769 ($30k). The captured quote fixture preserves actual local receipt time and does not invent provider timestamps. The application fetches current data through its existing shared scheduler. Demo copies use market identities with explicitly controlled signals, not stale fixture quotes presented as current.
+
+### Owner instruction paths and actual native proof
+
+Run `node probes/run-phoenix-owner-usdc-vm.mjs`. The retained test uses owner-only SDK initialization, Ember USDC deposit/redeem, paired initialization, collateral transfer, delegation and dual owner revocation. Required owner signers remain separate from delegated order execution. Exact signed bytes are persisted before any local native submission.
+
+The SDK `buildWithdrawIxsResolved` builds the legacy `WithdrawFunds` variant. With a configured queue fee, that legacy native instruction did not charge the fee in the controlled test. The verified fee-bearing native variant is `WithdrawFundsWithFee`, discriminant `[202,94,94,42,155,227,88,97]`, using the published native metadata layout and the SDK-resolved account scope. `apps/server/src/phoenix-usdc-plan.ts` selects that variant explicitly. It does not invent an SDK method.
+
+With a disposable queue fee of 500,000 atoms, a child withdrawal credited the owner 50,000,000 USDC atoms and debited 50,500,000 quote atoms. A parent withdrawal credited 10,000,000 and debited 10,500,000. Exact wallet and native collateral deltas were reconciled. Dual revocation also succeeded after restriction-flag drift while uncertain owner and trade journal records remained intact.
+
+Unsigned expiry requires contextual finalized height and an account observation at or after the expiry bank. Signed outcomes remain uncertain without an authoritative receipt. Arena counts are bounded before PDA derivation. Native grant signing and local submission reject an already-paused account. See `phoenix-owner-usdc-vm.json` and owner-operation tests.
+
+The native fee is read at execution and is not serialized as a maximum. Simulation checks the reviewed fee, queue state and expected wallet credit. A later governance fee change can still change gross debit. Mainnet signing remains disabled. Queued withdrawals remain unsupported.
+
+### Native autonomous execution and receipts
+
+Run `node probes/run-phoenix-autonomous-vm.mjs`. `phoenix-autonomous-vm.json` and its provenance record actual native entry, add, trim and exit with quantities 0 → 29 → 48 → 24 → 0 lots. Orders were signed only by the disposable delegate. Exact price-bounded bytes were simulated and durably persisted before local native submission. Portfolio and asset margin views were native program results.
+
+The event decoder matched all 87 events from the existing official Rust-decoded fixture. It binds raw CPI metadata, event ordinal, market, signer, account, side, quantities, price ticks, transaction bytes and post-transaction position. Unknown RPC failure shapes or impossible instruction indices do not resolve a signed attempt.
+
+Projected policy exposure uses conservative native per-lot marks in addition to collector and protected limit prices. A lower collector mark cannot understate the marked position. Authority and credential fingerprints are rechecked before signing and before signed bytes leave the process.
+
+The probe reopens the simulation database after a lost acknowledgement, preserves the original uncertain transaction, reconciles it once and prevents duplicate rules. It also performs owner-signed out-of-band native trades while conditions are false. Monitoring detects 0 → 10 → 0 external lots, requires attention and creates no Eventual fill. Liquidation or unexplained flattening is not mislabeled as a successful rule exit.
+
+`pnpm demo:verify` runs the reusable local runtime, including actual expired blockhash rejection, abandoned unsigned review expiry, retained signed uncertainty and typed native failure reconciliation. LiteSVM has no production block height; its local validity lease is explicitly simulated and tied to actual native blockhash rotation.
+
+### Authenticated browser and local production validation
+
+The desktop browser completed authentication → three-market example → immutable policy → owner-signed 2,000 test-USDC funding → paired native delegation → arm → signer disconnect → autonomous short entry → reduce-only exit → COMPLETED at zero lots. Activity showed entry at $99,500 and exit at $100,500 for 0.003 BTC each. Trigger values and local transaction identities are captured in `judge-browser-demo.json`. Repeating entry did not rearm. The 390px mobile activity layout was visually inspected. These are controlled native VM results, not public-chain fills.
+
+`node probes/production-restart.mts` verifies the actual production API entrypoint, SQLite WAL, database integrity, persistent sessions and drafts across restart, single-use challenge rejection and disabled mainnet arming. `production-restart.json` contains the actual run result. The built Next.js frontend returned HTTP 200 locally. The user chose local delivery rather than public deployment.
+
+### Outstanding live boundary
+
+No mainnet Eventual account was initialized, funded, delegated or traded. Native collateral-transfer authority is broader than the backend order allowlist. Direct delegate withdrawals rejected in controlled native tests; collateral-swap authority remains unverified. Removing swaps from product scope does not establish a native restriction. Mainnet signing, arming and submission remain disabled pending verified authority restrictions and explicit wallet, amount and test-scope approval. Real-money test authorization has not been provided.

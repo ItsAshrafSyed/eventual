@@ -1,8 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usdMicros, thresholdInput, leverageBps as parseLeverageBps } from "./inputs";
+import { usdMicros, thresholdInput, thresholdValue, leverageBps as parseLeverageBps } from "./inputs";
 import { PolicyReview } from "./policy-review";
+import { decimalLots, ExecutionHistory } from "./execution-history";
+import type { ExecutionHistoryItem } from "../../server/src/execution-history.ts";
+import { registerLocalDemoWallet } from "./local-wallet";
+import { OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
 import { ThresholdField } from "./threshold-field";
 import { AccountInspection } from "./account-inspection";
@@ -42,7 +46,9 @@ type Market = {
 };
 type Check = { id: string; label: string; status: string; detail: string };
 type Status = {
-  executionEnabled: false;
+  executionEnabled: boolean;
+  localNativeSimulation?: boolean;
+  mode?: "live" | "simulation";
   rpcConfigured: boolean;
   checks: Check[];
   collectors: {
@@ -64,6 +70,12 @@ type SavedThesis = {
   definition: ThesisDefinition;
   entryStatus?: TruthStatus;
   exitStatus?: TruthStatus;
+  addStatus?: TruthStatus;
+  trimStatus?: TruthStatus;
+  actualPositionLots?: string;
+  nativePosition?:{slot:string;receivedAt:number}|null;
+  lastBlock?:{reason:string;at:number}|null;
+  updatedAt?: number;
   createdAt?: number;
   evaluatedAt?: number;
 };
@@ -611,6 +623,7 @@ export default function Terminal() {
   const [editingIndex, setEditingIndex] = useState<string | null>(null);
   const [theses, setTheses] = useState<SavedThesis[]>([]);
   const [indexes, setIndexes] = useState<SavedIndex[]>([]);
+  const [executions, setExecutions] = useState<ExecutionHistoryItem[]>([]);
   const [history, setHistory] = useState<History[]>([]);
   const [owner, setOwner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -618,7 +631,7 @@ export default function Terminal() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState<
-    "thesis" | "index" | "wallet" | "policy" | null
+    "thesis" | "index" | "wallet" | "policy" | "owner-operations" | null
   >(null);
   const [wallets, setWallets] = useState<readonly Wallet[]>([]);
   const [query, setQuery] = useState("");
@@ -626,7 +639,9 @@ export default function Terminal() {
   const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
   const [observations, setObservations] = useState<Observation[]>([]);
   const [policyThesis, setPolicyThesis] = useState<SavedThesis | null>(null);
+  const [example, setExample] = useState<{ready:boolean;name:string;description:string;reason:string|null}|null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),5000);return()=>clearTimeout(timer);},[notice]);
   const dialog = useRef<HTMLDialogElement>(null);
   const defaultGroup = (): ConditionGroup => ({
     operator: "AND",
@@ -653,9 +668,16 @@ export default function Terminal() {
       },
     ],
   }));
+  const [addEnabled,setAddEnabled]=useState(false);
+  const [trimEnabled,setTrimEnabled]=useState(false);
+  const [add,setAdd]=useState<ConditionGroup>(defaultGroup);
+  const [trim,setTrim]=useState<ConditionGroup>(defaultGroup);
+  const [addAmount,setAddAmount]=useState("100");
+  const [trimPercent,setTrimPercent]=useState("50");
   const [name, setName] = useState("");
   const [market, setMarket] = useState("");
   const [direction, setDirection] = useState<"long" | "short">("long");
+  const [entryNotional,setEntryNotional]=useState("");
   const [collateral, setCollateral] = useState("");
   const [leverage, setLeverage] = useState("2");
   const [indexName, setIndexName] = useState("");
@@ -678,10 +700,11 @@ export default function Terminal() {
     const [s, m, session, phoenix] = publicResults;
     if (phoenix.status === "fulfilled")
       { setPhoenixMarkets(phoenix.value.markets);
-        const initial = phoenix.value.markets.find((market) => market.symbol === "SOL");
+        const initial = phoenix.value.markets.find((market) => market.symbol === "SOL") ?? phoenix.value.markets[0];
         if (initial) setSelectedMarket(current => current ?? { marketId: initial.symbol, title: `${initial.symbol} · Phoenix mark price`, status: initial.marketStatus, probabilityBps: null, valid: initial.valid, receivedAt: initial.receivedAt, providerAt: null });
       }
     if (s.status === "fulfilled") {
+      if(s.value.localNativeSimulation) await registerLocalDemoWallet();
       setStatus(s.value);
       setFeedError(null);
     } else
@@ -700,8 +723,10 @@ export default function Terminal() {
         request<{ theses: SavedThesis[] }>("/theses"),
         request<{ indexes: SavedIndex[] }>("/indexes"),
         request<{ history: History[] }>("/history"),
+        request<{ executions: ExecutionHistoryItem[] }>("/executions"),
       ]);
-      const [t, i, h] = privateResults;
+      const [t, i, h, e] = privateResults;
+      if (e.status === "fulfilled") setExecutions(e.value.executions);
       if (t.status === "fulfilled") setTheses(t.value.theses);
       if (i.status === "fulfilled") setIndexes(i.value.indexes);
       if (h.status === "fulfilled") setHistory(h.value.history);
@@ -709,6 +734,7 @@ export default function Terminal() {
       setTheses([]);
       setIndexes([]);
       setHistory([]);
+      setExecutions([]);
     }
     setLoading(false);
   }, []);
@@ -773,7 +799,7 @@ export default function Terminal() {
     async function load() {
       const keys = [
         ...new Set(
-          [...entry.conditions, ...exit.conditions]
+          [...entry.conditions, ...exit.conditions, ...(addEnabled?add.conditions:[]), ...(trimEnabled?trim.conditions:[])]
             .map((c) => c.key)
             .filter(Boolean),
         ),
@@ -783,7 +809,7 @@ export default function Terminal() {
           const params = new URLSearchParams({ key });
           const windows = [
             ...new Set(
-              [...entry.conditions, ...exit.conditions]
+              [...entry.conditions, ...exit.conditions, ...(addEnabled?add.conditions:[]), ...(trimEnabled?trim.conditions:[])]
                 .filter(
                   (condition) =>
                     condition.key === key && condition.windowMs !== undefined,
@@ -819,8 +845,9 @@ export default function Terminal() {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [modal, entry, exit]);
+  }, [modal, entry, exit, addEnabled, trimEnabled, add, trim]);
 
+  useEffect(()=>{if(!status)return;let cancelled=false;void request<{ready:boolean;name:string;description:string;reason:string|null}>("/example").then(result=>{if(!cancelled)setExample(result);}).catch(()=>{if(!cancelled)setExample({ready:false,name:"BTC downside hedge",description:"Combine a three-market downside index with Bitcoin price confirmation.",reason:"Example data is unavailable. Refresh market feeds."});});return()=>{cancelled=true;};},[Boolean(status),status?.localNativeSimulation]);
   function open(kind: typeof modal) {
     setError(null);
     if (kind === "index") {
@@ -876,9 +903,10 @@ export default function Terminal() {
         challengeId: challenge.challengeId,
         signature: btoa(String.fromCharCode(...signature)),
       });
+      if(status?.localNativeSimulation) await request("/demo/fund-wallet",{});
       setModal(null);
       setNotice(
-        "Wallet authenticated. Drafts and index versions are now saved to your workspace.",
+        "Wallet connected.",
       );
       await refresh();
     });
@@ -891,7 +919,7 @@ export default function Terminal() {
       const leverageBps = parseLeverageBps(leverage);
       const indexVersions = [
         ...new Set(
-          [...entry.conditions, ...exit.conditions]
+          [...entry.conditions, ...exit.conditions, ...(addEnabled?add.conditions:[]), ...(trimEnabled?trim.conditions:[])]
             .filter((c) => c.kind === "index")
             .map((c) => c.key),
         ),
@@ -902,10 +930,12 @@ export default function Terminal() {
         direction,
         entry,
         exit,
+        ...(addEnabled?{add:{group:add,notionalUsdMicros:usdMicros(addAmount)}}:{}),
+        ...(trimEnabled?{trim:{group:trim,bps:Number(thresholdValue(trimPercent,2,false))}}:{}),
         indexVersions,
         collateralUsdMicros,
         leverageBps,
-        notionalUsdMicros: (
+        notionalUsdMicros: entryNotional ? usdMicros(entryNotional) : (
           (BigInt(collateralUsdMicros) * BigInt(leverageBps)) /
           10000n
         ).toString(),
@@ -916,7 +946,7 @@ export default function Terminal() {
       setModal(null);
       setView("Theses");
       setNotice(
-        "Draft saved. Arming remains blocked by integration validation.",
+        "Draft saved. Review policy next.",
       );
       await refresh();
     });
@@ -998,22 +1028,17 @@ export default function Terminal() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="trust-mini">
-            <Icon name="shield" />
-            <strong>Backend-enforced limits</strong>
-            <p>Delegation requires trust.</p>
-          </div>
           <button
             className={view === "Integration" ? "nav-item active" : "nav-item"}
             onClick={() => setView("Integration")}
           >
             <Icon name="Integration" />
-            Integration status
+            System status
             <span className="amber-dot" />
           </button>
           <div className="network">
             <span>Solana / Phoenix</span>
-            <span className="mono">P0.1</span>
+
           </div>
         </div>
       </aside>
@@ -1064,7 +1089,7 @@ export default function Terminal() {
               </h1>
               <p>
                 {view === "Overview"
-                  ? "Trade your thesis, not just the price."
+                  ? "Prediction signals. Autonomous execution."
                   : view === "Index lab"
                     ? "Weighted prediction signals. A 0–100 expectation score."
                     : view === "Theses"
@@ -1084,6 +1109,9 @@ export default function Terminal() {
               {view === "Index lab" ? "Create index" : "Create thesis"}
             </button>
           </div>
+          {status?.localNativeSimulation && <div className="simulation-banner" role="status"><strong>LOCAL SIMULATION</strong><span>Test USDC · controlled signals · native fills</span></div>}
+          {(view === "Overview" || view === "Theses" && theses.length === 0) && <section className="journey-strip"><div><span className="eyebrow">PREDICTIONS → THESIS → POSITION</span><h2>{example?.name ?? "Trade the event behind the move."}</h2><p>{example?.description ?? "Combine prediction odds and Phoenix prices. Authorize once, then let your thesis execute."}</p><ol><li>Build a thesis</li><li>Approve limits</li><li>Fund USDC & delegate</li><li>Arm & observe</li></ol></div><button className="primary-button" disabled={busy || Boolean(owner && !example?.ready)} onClick={()=>{if(!owner){open("wallet");return;}void run(async()=>{const result=await request<{thesis:SavedThesis}>("/example",{});await refresh();setPolicyThesis(result.thesis);setView("Theses");open("policy");});}}>{owner?"Use example thesis":"Connect to start"}</button>{owner && example?.reason && <small>{example.reason}</small>}</section>}
+          {status?.localNativeSimulation && owner && <div className="demo-controls"><strong>Controlled signals</strong><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"entry"});await refresh();})}>Fire Now · entry signal</button><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"exit"});await refresh();})}>Fire Now · exit signal</button><button className="text-button" onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"stale"});await refresh();})}>Test stale data</button><button className="text-button" onClick={()=>void run(async()=>{for(const wallet of getWallets().get().filter(item=>item.name === "Eventual local native wallet")){const feature=wallet.features["standard:disconnect"];if(feature && typeof feature === 'object' && 'disconnect' in feature && typeof feature.disconnect === 'function')await feature.disconnect();}setNotice("Wallet signer disconnected. The authorized server worker continues.");})}>Disconnect signer</button></div>}
           {notice && (
             <div className="notice" role="status">
               <span>{notice}</span>
@@ -1106,21 +1134,21 @@ export default function Terminal() {
               {error}
             </div>
           )}
-          <div className="safety-banner">
+          {!status?.localNativeSimulation && <div className="safety-banner">
             <Icon name="shield" size={18} />
             <div>
-              <strong>Live execution disabled.</strong>
-              <span> Drafts and signals only.</span>
+              <strong>{status?.localNativeSimulation ? "Local native execution only." : "Live execution disabled."}</strong>
+              <span>{status?.localNativeSimulation ? " Test USDC, no mainnet funds." : " Drafts and signals only."}</span>
             </div>
             <button onClick={() => setView("Integration")}>View checks</button>
-          </div>
+          </div>}
           {view === "Overview" && (
             <>
               <div className="overview-grid">
                 <section className="main-panel">
                   <div className="section-heading">
                     <div>
-                      <span className="section-kicker">LIVE OBSERVATIONS</span>
+                      <span className="section-kicker">{status?.localNativeSimulation ? "SIMULATION OBSERVATIONS" : "LIVE OBSERVATIONS"}</span>
                       <h2>{selectedMarket ? marketLabel(selectedMarket) : "Phoenix marks"}</h2>
                     </div>
                     <span className="outline-badge">READ ONLY</span>
@@ -1216,7 +1244,7 @@ export default function Terminal() {
                     <article className="saved-thesis" key={t.id}>
                       <div className="saved-thesis-top">
                         <span className="outline-badge">{t.state}</span>
-                        <span className="mono muted">{t.id.slice(0, 8)}</span>
+
                       </div>
                       <h3>{t.definition.name}</h3>
                       <p>
@@ -1280,7 +1308,7 @@ export default function Terminal() {
                                 <br />
                                 <em>
                                   {c.measure === "level"
-                                    ? "Level"
+                                    ? ""
                                     : `${c.measure === "relative_change" ? "Relative change" : "Point change"} / ${(c.windowMs ?? 0) / 60000} min`}{" "}
                                   {c.operator === "gte" ? "≥" : "≤"}{" "}
                                   {thresholdInput(c.threshold, c.kind === "mark" && c.measure === "level" ? 6 : 2)}{" "}
@@ -1299,10 +1327,11 @@ export default function Terminal() {
                           ))}
                         </div>
                       ))}
+                      <p className="position-quantity">Position <strong>{executions.find(item=>item.thesisId===t.id)?.market ? decimalLots(t.actualPositionLots ?? "0",executions.find(item=>item.thesisId===t.id)?.market?.baseLotsDecimals ?? 0) : t.actualPositionLots ?? "0"} {executions.find(item=>item.thesisId===t.id)?.market || t.actualPositionLots === "0" ? t.definition.market : "lots"}</strong></p>{t.nativePosition && <p className="fine-print">Position checked {age(t.nativePosition.receivedAt)}{now-t.nativePosition.receivedAt>10000?" · STALE":""}</p>}
                       <p className="fine-print">
-                        Last evaluation: {age(t.evaluatedAt)}. No isolated
-                        account or delegation has been created.
+                        Conditions updated {age(t.evaluatedAt)}.
                       </p>
+                      {t.lastBlock && !["COMPLETED","CANCELLED"].includes(t.state) && <p className="fine-print amber-text">Last block · {t.lastBlock.reason} · {age(t.lastBlock.at)}</p>}
                       <div className="button-row">
                         <button
                           className="secondary-button"
@@ -1314,11 +1343,13 @@ export default function Terminal() {
                         >
                           Review policy
                         </button>
+                        <button className="secondary-button" onClick={() => { setPolicyThesis(t); open("owner-operations"); }}>USDC & owner setup</button>
+                        {status?.localNativeSimulation && ["DRAFT","PAUSED"].includes(t.state) && <button className="primary-button" disabled={busy} onClick={()=>void run(async()=>{await request(`/theses/${t.id}/arm`,{});await refresh();})}>Arm simulation</button>}
                         <button
                           className="text-button"
                           onClick={() => setView("Integration")}
                         >
-                          Execution gate
+                          Execution status
                         </button>
                         {[
                           "ARMED",
@@ -1365,13 +1396,10 @@ export default function Terminal() {
                 <div>
                   <h2>Your perspective, weighted.</h2>
                   <p>
-                    Two to four unique active markets. Weights total exactly
-                    10,000 bps. Invert a constituent when your thesis takes the
-                    other side.
+                    Combine 2–4 markets into one weighted signal.
                   </p>
                   <span className="fine-print">
-                    An expectation score, never an asset-return probability. Any
-                    invalid constituent suspends the entire index.
+                    0–100 expectation score. Invalid constituents suspend the index.
                   </span>
                 </div>
               </div>
@@ -1492,8 +1520,7 @@ export default function Terminal() {
                 </div>
                 {!phoenixMarkets.length && (
                   <p className="fine-print">
-                    Phoenix metadata is loading or unavailable. No sample prices
-                    are shown.
+                    Phoenix market data is unavailable.
                   </p>
                 )}
                 <p className="fine-print">
@@ -1558,11 +1585,12 @@ export default function Terminal() {
           {view === "Activity" && (
             <section className="workspace-section">
               <div className="section-heading">
-                <h2>Audit trail</h2>
+                <h2>Execution history</h2>
                 <span className="outline-badge">ACTUAL EVENTS ONLY</span>
               </div>
+              <ExecutionHistory executions={executions} labels={new Map([...markets.map(item=>[item.marketId,marketLabel(item)] satisfies [string,string]),...indexes.map(item=>[item.versionId,item.definition.name] satisfies [string,string])])} />
               {history.length ? (
-                <div className="audit-list">
+                <details><summary>Account and policy activity</summary><div className="audit-list">
                   {history.map((item, i) => (
                     <div key={item.id ?? i}>
                       <Icon name="Activity" />
@@ -1588,7 +1616,7 @@ export default function Terminal() {
                       </time>
                     </div>
                   ))}
-                </div>
+                </div></details>
               ) : (
                 <Empty
                   title={
@@ -1600,8 +1628,8 @@ export default function Terminal() {
                 >
                   <p>
                     {owner
-                      ? "No confirmed trades, fills, or trading statistics are available. Draft and policy events appear here as you work."
-                      : "Authenticate your wallet to read your audit history."}
+                      ? "Your confirmed trades will appear here."
+                      : "Connect your wallet to view activity."}
                   </p>
                 </Empty>
               )}
@@ -1611,9 +1639,9 @@ export default function Terminal() {
             <>
               <section className="workspace-section">
                 <div className="section-heading">
-                  <h2>Phase Zero verification</h2>
+                  <h2>Connections & execution</h2>
                   <span className="outline-badge amber-text">
-                    EXECUTION BLOCKED
+                    {status?.localNativeSimulation ? "SIMULATION" : "MAINNET DISABLED"}
                   </span>
                 </div>
                 <div className="checks">
@@ -1639,7 +1667,7 @@ export default function Terminal() {
                       </span>
                       <div>
                         <h3>{c.label}</h3>
-                        <p>{c.detail}</p>
+                        <details><summary>Details</summary><p>{c.detail}</p></details>
                       </div>
                       <span className="mono muted">
                         {c.status.toUpperCase()}
@@ -1654,16 +1682,10 @@ export default function Terminal() {
                 <div>
                   <h2>A clear trust boundary.</h2>
                   <p>
-                    Execution policies are enforced by this backend. Native
-                    Phoenix delegation may allow actions beyond your signed
-                    policy. This system is not trustless or cryptographically
-                    policy-bounded.
+                    Limits are enforced by Eventual. Phoenix grants broader native authority.
                   </p>
                   <p>
-                    Revoking delegation stops delegated execution and can leave
-                    an open position unmanaged. Policy expiry behavior must be
-                    explicitly approved. No owner key or recovery phrase is
-                    required.
+                    Revocation stops execution and may leave an open position unmanaged.
                   </p>
                 </div>
               </section>
@@ -1674,8 +1696,7 @@ export default function Terminal() {
                   </span>
                   <h2>Inspect a condition.</h2>
                   <p>
-                    Uses an ephemeral synthetic probability. It never enters the
-                    live collector, creates a fill, or submits a transaction.
+                    Test a probability condition without executing a trade.
                   </p>
                 </div>
                 <form
@@ -1739,13 +1760,7 @@ export default function Terminal() {
               </section>
             </>
           )}
-          <footer className="page-footer">
-            <span>
-              EVENTUAL <span className="footer-separator">/</span> Trade your
-              thesis, not just the price.
-            </span>
-            <span>Backend-enforced policies · Live execution disabled</span>
-          </footer>
+
         </main>
       </div>
       <dialog
@@ -1762,7 +1777,7 @@ export default function Terminal() {
         <div className="dialog-header">
           <div>
             <span className="section-kicker">
-              {modal === "policy"
+              {(modal === "policy" || modal === "owner-operations")
                 ? "OWNER AUTHORIZATION"
                 : modal === "wallet"
                   ? "YOUR WORKSPACE"
@@ -1771,7 +1786,7 @@ export default function Terminal() {
                     : "THE THESIS BUILDER"}
             </span>
             <h2 id="dialog-title">
-              {modal === "policy"
+              {modal === "owner-operations" ? "USDC & owner setup" : modal === "policy"
                 ? "Execution policy"
                 : modal === "wallet"
                   ? "Connect wallet"
@@ -1797,22 +1812,23 @@ export default function Terminal() {
           <PolicyReview
             key={`${owner}:${policyThesis.id}`}
             thesis={policyThesis}
+            {...(phoenixMarkets.find(item=>item.symbol===policyThesis.definition.market)?.markPriceUsdMicros ? {markPriceUsdMicros:phoenixMarkets.find(item=>item.symbol===policyThesis.definition.market)?.markPriceUsdMicros ?? undefined}:{})}
             owner={owner}
             request={request}
             onSaved={() => {
               setNotice(
-                "Off-chain policy recorded. Live execution remains disabled.",
+                "Policy signed. Fund and delegate next.",
               );
               void refresh();
+              setModal("owner-operations");
             }}
           />
         )}
+        {modal === "owner-operations" && policyThesis && owner && <OwnerOperations key={`${owner}:${policyThesis.id}`} thesisId={policyThesis.id} request={request} localNativeSimulation={status?.localNativeSimulation === true} collateralUsdcAtoms={policyThesis.definition.collateralUsdMicros} />}
         {modal === "wallet" && (
           <div className="wallet-content">
             <p>
-              Connect a Solana wallet and sign an expiring authentication
-              message. No transaction, funds, or trading permission is
-              requested.
+              Sign in with your Solana wallet. Authentication never moves funds.
             </p>
             {wallets
               .filter((w) => "solana:signMessage" in w.features)
@@ -1915,6 +1931,7 @@ export default function Terminal() {
                 history={conditionHistory}
                 now={now}
               />
+              <details className="adjustment-builder"><summary>Add & trim rules · optional</summary><label><input type="checkbox" checked={addEnabled} onChange={e=>setAddEnabled(e.target.checked)}/> Add exposure once</label>{addEnabled && <><label>Add notional · USD<input inputMode="decimal" value={addAmount} onChange={e=>setAddAmount(e.target.value)}/></label><ConditionEditor label="Add condition" group={add} onChange={setAdd} markets={markets} indexes={indexes} phoenixMarkets={phoenixMarkets} history={conditionHistory} now={now}/></>}<label><input type="checkbox" checked={trimEnabled} onChange={e=>setTrimEnabled(e.target.checked)}/> Trim position once · reduce-only</label>{trimEnabled && <><label>Position to trim · %<input inputMode="decimal" value={trimPercent} onChange={e=>setTrimPercent(e.target.value)}/></label><ConditionEditor label="Trim condition" group={trim} onChange={setTrim} markets={markets} indexes={indexes} phoenixMarkets={phoenixMarkets} history={conditionHistory} now={now}/></>}</details>
               <fieldset className="sizing">
                 <legend>Position sizing</legend>
                 <div className="form-grid">
@@ -1938,23 +1955,23 @@ export default function Terminal() {
                     />
                   </label>
                 </div>
+                <label>Entry notional · USD<input inputMode="decimal" value={entryNotional} placeholder="Defaults to collateral × leverage" onChange={event=>setEntryNotional(event.target.value)} /></label>
                 <div className="notional">
                   <span>Position notional</span>
                   <strong>
                     {Number(collateral) > 0 && Number(leverage) > 0
-                      ? `$${(Number(collateral) * Number(leverage)).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+                      ? `$${(entryNotional ? Number(entryNotional) : Number(collateral) * Number(leverage)).toLocaleString(undefined, { maximumFractionDigits: 2 })}`
                       : "—"}
                   </strong>
                 </div>
                 <p className="fine-print">
-                  Collateral is the margin assigned. Notional is your total
-                  market exposure.
+                  Notional is exposure. Collateral secures it.
                 </p>
               </fieldset>
               <div className="builder-warning">
                 <Icon name="shield" />
                 <p>
-                  Live arming is disabled. Review your conditions in a saved draft.
+                  Review and authorize the saved draft before arming.
                 </p>
               </div>
             </div>

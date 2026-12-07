@@ -1,6 +1,6 @@
 import { getProgramDerivedAddress } from '@solana/kit';
-import { ACCOUNT_DISCRIMINANTS, createMarginCalculator, decodePerpAssetMap, NATIVE_SOL_ASSET_INDEX, PHOENIX_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
-import type { ActiveTraderBuffer, GlobalTraderIndex, Trader, TraderPosition, ActiveTraderPosition, MarginTotals } from '@ellipsis-labs/rise';
+import { ACCOUNT_DISCRIMINANTS, decodePerpAssetMap, NATIVE_SOL_ASSET_INDEX, PHOENIX_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
+import type { ActiveTraderBuffer, GlobalTraderIndex, Trader, TraderPosition, ActiveTraderPosition } from '@ellipsis-labs/rise';
 
 export async function arenaAddresses(seed: 'global_trader_index' | 'active_trader_buffer', count: number) {
   return Promise.all(Array.from({ length: count }, async (_, index) => {
@@ -13,7 +13,7 @@ export function arenaCount(bytes: Buffer, kind: 'GLOBAL_TRADER_INDEX_HEADER' | '
   const discriminant = ACCOUNT_DISCRIMINANTS[kind];
   if (!discriminant || bytes.length < 96 || !Buffer.from(discriminant).equals(bytes.subarray(0, 8))) throw new Error('Invalid arena header');
   const count = bytes.readUInt16LE(52);
-  if (!count || bytes.readUInt16LE(54) > count) throw new Error('Invalid arena count');
+  if (!count || !bytes.readUInt16LE(54) || bytes.readUInt16LE(54) > count) throw new Error('Invalid arena count');
   return count;
 }
 
@@ -27,7 +27,6 @@ export function verifyColdEntries(bytes: Buffer) {
   }
 }
 
-type Margin = { kind: 'available'; totals: MarginTotals } | { kind: 'unavailable'; reason: string };
 function positionRow(assetId: number, position: TraderPosition, restingOrders: Omit<ActiveTraderPosition, 'position'> | null, symbols: ReadonlyMap<number, string>) {
   const symbol = symbols.get(assetId);
   if (!symbol) throw new Error('Unknown perp asset');
@@ -61,19 +60,16 @@ export function effectiveTraderSnapshot({ trader, bytes, gti, atb, symbols }: { 
   }
   if (lock && lock.consumedQuoteLots > lock.lockedQuoteLots) throw new Error('Invalid locked deposit');
   const quoteCollateralLots = state.quoteLotCollateral.toString();
-  const margin: Margin = positions.length || spot.length || lock || trader.numMarketsWithSplines || trader.occupiedConditionalOrderIndices.length
-    ? { kind: 'unavailable', reason: 'Native risk, funding, orders and non-quote collateral parity is not established.' }
-    : { kind: 'available', totals: createMarginCalculator([]).computeSubaccountMarginFromInputs({ subaccountIndex: trader.traderSubaccountIndex, collateralBalanceQuoteLots: quoteCollateralLots, markets: [] }).margin };
   return {
     account: trader.key, subaccountIndex: trader.traderSubaccountIndex, source: hot ? 'hot' as const : 'cold' as const,
     quoteCollateralLots, stateFlags: state.flags, positions,
     spotCollaterals: spot.map(item => ({ ...item, balance: item.balance.toString(), maxPerTraderBalanceOverride: item.maxPerTraderBalanceOverride?.toString() ?? null })),
     lockedDeposit: lock ? { ...lock, lockedQuoteLots: lock.lockedQuoteLots.toString(), consumedQuoteLots: lock.consumedQuoteLots.toString() } : null,
-    numMarketsWithSplines: trader.numMarketsWithSplines, occupiedConditionalOrderIndices: trader.occupiedConditionalOrderIndices, margin,
+    numMarketsWithSplines: trader.numMarketsWithSplines, occupiedConditionalOrderIndices: trader.occupiedConditionalOrderIndices,
   };
 }
 
-export function marketSymbols(bytes: Buffer) {
+export function nativeMarkets(bytes: Buffer) {
   // Pinned Rust accounts::perp_asset_map: 48-byte header and 1024 1584-byte slots.
   const maximumSlots = 1024;
   const discriminant = ACCOUNT_DISCRIMINANTS.PERP_ASSET_MAP;
@@ -82,11 +78,15 @@ export function marketSymbols(bytes: Buffer) {
   const tombstones = bytes.readUInt32LE(36);
   if (slotsUsed > maximumSlots || tombstones > slotsUsed) throw new Error('Invalid perp asset map bounds');
   const map = decodePerpAssetMap(bytes);
-  const symbols = new Map<number, string>();
+  const markets = new Map<number, { symbol: string; assetId: number; marketAccount: typeof map.metadata.entries[number]["value"]["staticMarketParams"]["marketAccount"]; tickSize: string; baseLotsDecimals: number }>();
+  const accounts = new Set<string>();
+  const symbols = new Set<string>();
   for (const { key, value } of map.metadata.entries) {
-    const id = value.staticMarketParams.assetId;
-    if (symbols.has(id) || !key) throw new Error('Invalid perp asset map');
-    symbols.set(id, key);
+    const { assetId, marketAccount, tickSize, baseLotDecimals } = value.staticMarketParams;
+    if (markets.has(assetId) || symbols.has(key) || accounts.has(marketAccount) || !key || tickSize <= 0n || !Number.isInteger(baseLotDecimals) || baseLotDecimals < -12 || baseLotDecimals > 18) throw new Error('Invalid perp asset map');
+    accounts.add(marketAccount);
+    symbols.add(key);
+    markets.set(assetId, { symbol: key, assetId, marketAccount, tickSize: tickSize.toString(), baseLotsDecimals: baseLotDecimals });
   }
-  return symbols;
+  return markets;
 }

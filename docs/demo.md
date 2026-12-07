@@ -1,16 +1,45 @@
-# Demo walkthrough
+# Judge walkthrough
 
-Start the application with the [setup commands](../README.md). Open http://localhost:3000. The walkthrough uses public market reads and inactive drafts. It never creates a live Phoenix account or submits an order.
+## The problem
 
-1. Open **Overview**. Inspect real Phoenix marks, recorded observations, the execution lock, and signal freshness. Account positions remain unavailable.
-2. Open **Markets**. Inspect SOL, BTC, and ETH marks from Phoenix. Select an asset or a prediction row to load its recorded observations. A chart appears after at least two valid observations. Gaps remain disconnected. Expand the observation table to inspect exact values and receipt times. Provider time remains unavailable when the source does not supply it.
-3. Search Jupiter for a topic. Search and event-detail requests share the global rate budget, so a request can wait behind position-priority subscriptions. Closed, invalid, or stale quotes cannot make conditions true.
-4. Select **Connect wallet**. Use a Wallet Standard Solana wallet to sign the domain-bound login challenge. No transaction is requested. Without a compatible wallet, the dialog explains the missing capability.
-5. Open **Index lab**, then **Create index**. Choose two to four distinct fresh markets. Use positive integer weights totaling 10,000 bps and optional inversion. Save an immutable version. **Edit as a new version** preserves the previous version and any thesis references. An invalid constituent suspends the entire expectation score.
-6. Select **Create thesis**. Choose a Phoenix market, direction, collateral, leverage, and independent entry/exit groups. Each group supports one AND/OR and at most three conditions. Inspect live true/false/unknown condition status. Momentum requires actual historical coverage. Save the inactive draft.
-7. Open **Theses**. Inspect both entry and reduce-only exit rules, their sources and windows, collateral, and notional. Select **Review policy** to specify bounds, expiry, frequency, and exit-after-expiry behavior. Preparing the review reserves a parent/child account pair and encrypted delegate when RPC and the master key are configured. Review both account addresses, the delegate, the broader parent authority, and the full canonical message before signing. This records an off-chain policy. On-chain setup and live execution remain unavailable.
-8. Open **Activity** for actual draft, authentication, index, and policy audit events. No synthetic fills, balances, transaction links, or trading performance are presented.
-9. Open **Integration status**. Compare live read-only metadata against local-only capability results and unresolved execution gates. With an authenticated wallet, **Account checks** accepts an owned Phoenix account and optional expected delegate. It reports finalized native positions and quote collateral, including the mapped parent when applicable. Nonflat margin remains unverified. Checks require refresh after ten seconds and cannot enable trading. The condition sandbox evaluates an ephemeral synthetic probability without changing live storage.
-10. Sign out. The web session ends. The app explicitly states that signing out does not revoke any on-chain authority.
+An asset price is the result of many possible futures. Traders often want exposure only when their view of those futures is supported by prediction markets. Eventual turns that view into explicit conditions and an authorized execution policy.
 
-Account initialization, funding, native delegation, arming, autonomous entry/exit, dashboard position tracking, live revocation and live execution history remain unavailable. The read-only account inspector does not drive the thesis lifecycle. See [integration validation](integration-validation.md).
+## Start
+
+```sh
+pnpm demo:prepare
+pnpm demo
+```
+
+Open http://localhost:3000. Stop any other Eventual process using ports 3000 or 8787 first. The page must show **LOCAL NATIVE SIMULATION**. No user funds or mainnet signer are needed. Do not reload the tab during the walkthrough; its disposable owner key stays in browser memory.
+
+## Show one thesis
+
+1. Select **Connect to start**, then **Eventual local native wallet**. The browser signs a domain-bound, expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
+2. Select **Use example thesis**. Eventual creates a versioned index with real Jupiter market identities for Bitcoin touching $40k, $35k and $30k in 2026. Weights are 50%, 30% and 20%. The thesis shorts BTC when its index score is at least 30, the $40k probability is at least 45%, and the native Phoenix price is below the displayed limit.
+3. Review the suggested policy limits. The example assigns 2,000 test USDC of margin to a $300 entry. Margin, notional and maximum leverage remain separate. Review the canonical policy, then select **Sign immutable policy**. This signature does not grant native authority.
+4. In **USDC & owner setup**, prepare and sign **Register funding account**. Repeat for **Deposit USDC to funding account**, then **Create, fund & delegate pair**. Each operation must say **CONFIRMED**. The browser signs the owner-only setup; the backend stores its exact bytes before the local VM executes it.
+5. Close the dialog. Select **Arm simulation**, then **Disconnect signer**. No owner signature is available to the trading worker.
+6. Select **Fire Now · entry signal**. This changes only controlled simulation observations. It does not bypass conditions, policy, margin, delegation or transaction checks. Wait for **POSITION_OPEN**.
+7. Open **Activity**. Show the index score, probability and price that caused entry, actual filled quantity and price, and the native receipt. No public explorer link is shown for a local transaction.
+8. Select **Fire Now · exit signal**. The index falls below the authorized exit threshold. Observe the confirmed reduce-only close and **COMPLETED**, with zero position lots. Repeating the entry signal cannot rearm that thesis.
+
+The demonstrated BTC oracle in the pinned native fixture is $100,000. It is not a current live-market price. Prediction metadata is real; demo probabilities are controlled. Execution and fills come from the actual native programs, not fabricated receipt objects.
+
+## Risk and recovery checks
+
+**Test stale data** records a newest invalid observation. Conditions become unknown. The worker cannot treat that as permission to enter. The native smoke test also proves database restart recovery, actual blockhash expiry, pending signed transaction preservation and native revocation. The four-action probe demonstrates add and trim separately without making the first journey longer.
+
+Owner withdrawals and dual revocation use the same reviewed owner-operation flow. Reconnect the disposable signer before an owner action. Revocation immediately pauses backend execution; native authority clears only after confirmation. It does not close an open position. Queued withdrawals remain unsupported. The current native withdrawal fee can change between review and execution.
+
+## Real-data view
+
+Stop the demo and run `pnpm dev` with the server environment configured. The same builders use actual current Jupiter quotes and Phoenix streams. Freshness and unavailable data remain visible. Mainnet account operations can be prepared and simulated, but signing, arming and submission remain disabled. Real-money testing requires separately verified authority restrictions and explicit wallet, amount and scope approval.
+
+## Evidence
+
+- [Browser native journey fixture](../probes/fixtures/judge-browser-demo.json)
+- [Four-action native proof](../probes/fixtures/phoenix-autonomous-vm.json)
+- [Proof provenance](../probes/fixtures/phoenix-autonomous-vm-provenance.json)
+- [USDC operations and fee proof](../probes/fixtures/phoenix-owner-usdc-vm.json)
+- [Integration validation](integration-validation.md)

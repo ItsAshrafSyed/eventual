@@ -1,0 +1,265 @@
+import { AccountRole, address, blockhash, getBase58Decoder, getSignatureFromTransaction, getTransactionDecoder, signature } from '@solana/kit';
+import { FailedTransactionMetadata } from 'litesvm';
+import { TransactionErrorInstructionError, InstructionErrorCustom } from 'litesvm/dist/internal.js';
+import { buildCreateAssociatedTokenAccountIdempotent, buildHawkeyeViewMarginIx, buildHawkeyeViewMarginForAssetIx, buildSetComputeUnitLimitIx, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer, decodeMint, decodeTokenAccount, decodeWithdrawQueueHeader, getAssociatedTokenAccountAddress, getPhoenixSplineCollectionAddress, PHOENIX_PROGRAM_ADDRESS, PHOENIX_LOG_AUTHORITY_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS } from '../src';
+import { createSdkLocalnetContext } from './test-harness/litesvm';
+import type { Store } from '__EVENTUAL_SERVER_ROOT__/store.ts';
+import { derivePhoenixThesisAccounts } from '__EVENTUAL_SERVER_ROOT__/phoenix-thesis-accounts.ts';
+import { decodeNativeTrader, inspectPhoenixAccount, requireNativeExposureEvidence } from '__EVENTUAL_SERVER_ROOT__/phoenix-account.ts';
+import { effectiveTraderSnapshot, nativeMarkets } from '__EVENTUAL_SERVER_ROOT__/phoenix-snapshot.ts';
+import { decodeNativeAsset, decodeNativePortfolio } from '__EVENTUAL_SERVER_ROOT__/phoenix-margin.ts';
+import { ownerOperationRequestSchema, type OwnerOperationContext } from '__EVENTUAL_SERVER_ROOT__/phoenix-usdc-plan.ts';
+import { solanaTransactionErrorSchema } from '__EVENTUAL_SERVER_ROOT__/solana-errors.ts';
+import { executionPolicy } from '__EVENTUAL_SERVER_ROOT__/execution-auth.ts';
+import type { OwnerOperationReader } from '__EVENTUAL_SERVER_ROOT__/owner-operations.ts';
+import type { NativeExecutionPort } from '__EVENTUAL_SERVER_ROOT__/execution-worker.ts';
+import type { AccountReservation } from '__EVENTUAL_CORE_ROOT__/index.ts';
+
+// LiteSVM 1.4.1 native numeric discriminants, as declared in dist/internal.d.ts.
+const nativeInstructionErrors: Record<number,string> = {
+  0:'GenericError',1:'InvalidArgument',2:'InvalidInstructionData',3:'InvalidAccountData',4:'AccountDataTooSmall',
+  5:'InsufficientFunds',6:'IncorrectProgramId',7:'MissingRequiredSignature',8:'AccountAlreadyInitialized',
+  9:'UninitializedAccount',10:'UnbalancedInstruction',29:'UnsupportedProgramId',36:'ComputationalBudgetExceeded',
+  42:'IncorrectAuthority',45:'ArithmeticOverflow',47:'IllegalOwner',
+};
+function nativeTransactionError(result:FailedTransactionMetadata){
+  const error=result.err();
+  let value:unknown;
+  if(error===7)value='BlockhashNotFound';
+  else if(error instanceof TransactionErrorInstructionError){
+    const instruction=error.err();
+    const detail=instruction instanceof InstructionErrorCustom?{Custom:instruction.code}:typeof instruction==='number'?nativeInstructionErrors[instruction]:undefined;
+    if(detail!==undefined)value={InstructionError:[error.index,detail]};
+  }
+  const parsed=solanaTransactionErrorSchema.safeParse(value);
+  // Unknown native failure shapes must not be projected as success or treated as a verified outcome.
+  return parsed.success?parsed.data:undefined;
+}
+
+/** Local native programs and synthetic capital only. Neither wallet nor delegate operations reach an RPC endpoint. */
+export async function createLocalDemoRuntime(store: Store, monotonicNow: () => number = () => performance.now()) {
+  if (store.mode !== 'simulation') throw new Error('Local demo requires an isolated simulation database');
+  const context = await createSdkLocalnetContext();
+  const { vm, fixture } = context;
+  if (!context.programPaths.hawkeye) throw new Error('Hawkeye native program required');
+  const payer = context.getSigner('payer').address;
+  const a = fixture.addresses;
+  const fakeUsdc = fixture.mints.find(mint => mint.name === 'fakeUsdc');
+  const receipt = fixture.mints.find(mint => mint.name === 'phoenixCollateral');
+  if (!fakeUsdc || !receipt) throw new Error('Missing local mint fixture');
+  const usdcMint = address(fakeUsdc.pubkey), canonicalMint = address(receipt.pubkey);
+  const funded = new Set<string>();
+  const sent = new Map<string, { bytes: Buffer; slot: bigint }>();
+  // LiteSVM has no block producer. These local validity heights track actual hash rotation.
+  const leaseBlocks=150n, blockMs=400;
+  let leaseStartedAt=monotonicNow(), leaseStartHeight=1n, tail=Promise.resolve();
+  const advanceLifetime=(refresh=false)=>{
+    const now=monotonicNow();
+    if(!Number.isFinite(now)||now<leaseStartedAt)throw new Error('Local monotonic clock regressed');
+    const height=leaseStartHeight+BigInt(Math.floor((now-leaseStartedAt)/blockMs)), lastValid=leaseStartHeight+leaseBlocks;
+    if(!refresh&&height<=lastValid)return height;
+    // The old hash must actually be rejected by the VM before reporting it expired.
+    vm.expireBlockhash();
+    leaseStartHeight=height>lastValid?height:lastValid+1n;leaseStartedAt=now;
+    return leaseStartHeight;
+  };
+  const locked = async <T>(work: () => Promise<T> | T): Promise<T> => {
+    const previous=tail; let release!:()=>void;
+    tail=new Promise<void>(resolve=>{release=resolve;});
+    await previous;
+    try {return await work();} finally {release();}
+  };
+  const slot = () => vm.getClock().slot;
+  const raw = (key: string) => {
+    const account = vm.getAccount(address(key));
+    return 'data' in account ? { bytes: Buffer.from(account.data), programOwner: account.programAddress, executable: account.executable } : null;
+  };
+  const required = (key: string) => { const value=raw(key); if(!value) throw new Error('Missing local native account'); return value; };
+  const config = () => decodeGlobalConfiguration(required(a.globalConfig).bytes);
+  const exchange = () => ({ ...a, phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS, logAuthorityAddress: PHOENIX_LOG_AUTHORITY_ADDRESS, globalConfigurationAddress: a.globalConfig, usdcMint, canonicalMint });
+  const markets = () => nativeMarkets(required(a.perpAssetMap).bytes);
+  const token = (key:string,mint:string,owner:string) => {
+    const account=raw(key); if(!account) return 0n;
+    if(account.programOwner!==SPL_TOKEN_PROGRAM_ADDRESS) throw new Error('Unexpected local SPL account program');
+    const decoded=decodeTokenAccount(account.bytes);
+    if(decoded.mint!==mint || decoded.owner!==owner) throw new Error('Unexpected local SPL token identity');
+    return decoded.amount;
+  };
+  const configuration=config(), inputMint=decodeMint(required(usdcMint).bytes), receiptMint=decodeMint(required(canonicalMint).bytes);
+  if(configuration.canonicalTokenMintKey!==canonicalMint || configuration.quoteDecimals!==6 || inputMint.decimals!==6 || inputMint.mintAuthority!==payer || receiptMint.decimals!==6 || receiptMint.mintAuthority!==a.emberState) throw new Error('Unverified local synthetic USDC/receipt mint');
+  token(a.emberVault,usdcMint,a.emberState); token(a.globalVault,canonicalMint,a.globalVault);
+  const tokens = async (owner:string) => ({ usdcTokenAccount: await getAssociatedTokenAccountAddress(address(owner),usdcMint), phoenixTokenAccount: await getAssociatedTokenAccountAddress(address(owner),canonicalMint) });
+  const readStates = () => {
+    const now=Date.now(), bank=slot(), marketMap=markets(), symbols=new Map([...marketMap].map(([assetId,market])=>[assetId,market.symbol]));
+    const gti=decodeGlobalTraderIndex(a.globalTraderIndex.map(key=>required(key).bytes)), atb=decodeActiveTraderBuffer(a.activeTraderBuffer.map(key=>required(key).bytes));
+    const trader=(key:string,owner:string,pdaIndex:number,subaccountIndex:number) => {
+      const data=raw(key); if(!data)return null;
+      const decoded=decodeNativeTrader(data);
+      if(decoded.key!==key || decoded.authority!==owner || decoded.traderPdaIndex!==pdaIndex || decoded.traderSubaccountIndex!==subaccountIndex) throw new Error('Native local trader identity mismatch');
+      return {data,decoded,effective:effectiveTraderSnapshot({trader:decoded,bytes:data.bytes,gti,atb,symbols})};
+    };
+    return {now,bank,marketMap,trader};
+  };
+  const resting = (state:ReturnType<typeof effectiveTraderSnapshot>) => state.positions.some(position => {
+    const orders=position.restingOrders;
+    return orders&&(orders.askOrdersHead!==null||orders.bidOrdersHead!==null||orders.totalNonReduceOnlyAskBaseLots||orders.totalReduceOnlyAskBaseLots||orders.totalNonReduceOnlyBidBaseLots||orders.totalReduceOnlyBidBaseLots);
+  });
+  const extensions=(state:ReturnType<typeof effectiveTraderSnapshot>)=>Boolean(state.spotCollaterals.length||state.lockedDeposit||state.numMarketsWithSplines||state.occupiedConditionalOrderIndices.length);
+  const flat=(state:ReturnType<typeof effectiveTraderSnapshot>|undefined)=>Boolean(state&&!state.positions.length&&!extensions(state));
+  async function fundWallet(owner:string) { return locked(async()=>{
+    address(owner);
+    if(funded.has(owner)) return;
+    if(funded.size>=32) throw new Error('Local demo wallet faucet limit reached');
+    if(vm.airdrop(address(owner),5_000_000_000n) instanceof FailedTransactionMetadata) throw new Error('Local fee airdrop rejected');
+    advanceLifetime();
+    const {usdcTokenAccount}=await tokens(owner);
+    const create=await buildCreateAssociatedTokenAccountIdempotent({payer,owner:address(owner),mint:usdcMint});
+    const mintData=Buffer.alloc(9); mintData[0]=7; mintData.writeBigUInt64LE(5_000_000_000n,1);
+    const mint={programAddress:SPL_TOKEN_PROGRAM_ADDRESS,accounts:[{address:usdcMint,role:AccountRole.WRITABLE},{address:usdcTokenAccount,role:AccountRole.WRITABLE},{address:payer,role:AccountRole.READONLY_SIGNER}],data:mintData};
+    await context.sendInstructions([create,mint],{feePayerSeed:'payer',label:'demo-synthetic-wallet-faucet'});
+    if(token(usdcTokenAccount,usdcMint,owner)<5_000_000_000n)throw new Error('Local synthetic capital not established');
+    funded.add(owner);
+  }); }
+  async function fundDelegate(delegate:string) {return locked(()=>{
+    if(!store.db.prepare('SELECT thesis_id FROM accounts WHERE delegate_public_key=?').get(delegate))throw new Error('Unreserved simulation delegate');
+    if((vm.getBalance(address(delegate))??0n)<100_000_000n && vm.airdrop(address(delegate),100_000_000n) instanceof FailedTransactionMetadata)throw new Error('Local delegate fee airdrop rejected');
+  });}
+  const provisionerReader={findUnusedNamespace:async(owner:string,excluded:ReadonlySet<number>)=>locked(async()=>{
+    for(let pdaIndex=1;pdaIndex<=100;pdaIndex++){
+      if(excluded.has(pdaIndex))continue;
+      const pair=await derivePhoenixThesisAccounts({owner,pdaIndex});
+      if(!raw(pair.parentAccount)&&!raw(pair.childAccount))return {...pair,availabilitySlot:slot().toString(),receivedAt:Date.now()};
+    }
+    throw new Error('No local native namespace available');
+  })};
+  const unresolvedOwner=()=>Boolean(store.db.prepare("SELECT id FROM owner_operations WHERE status IN ('PREPARED','SIGNED_REVIEW_ONLY','UNCERTAIN') LIMIT 1").get());
+  const unresolvedTrade=()=>Boolean(store.db.prepare("SELECT id FROM attempts WHERE status IN ('PREPARED','SUBMITTED','UNCERTAIN','RECONCILING') LIMIT 1").get());
+  const lifetime=(refresh:boolean)=>{advanceLifetime(refresh);return {blockhash:blockhash(vm.latestBlockhash()),lastValidBlockHeight:leaseStartHeight+leaseBlocks,slot:slot()};};
+  function simulate(bytes:Uint8Array,unsigned=false){
+    advanceLifetime();
+    const tx=getTransactionDecoder().decode(bytes);
+    if(unsigned)vm.withSigverify(false);
+    try {const result=vm.simulateTransaction(tx);if(result instanceof FailedTransactionMetadata){const error=result.err();throw new Error(error===7?'BlockhashNotFound':error.toString());}return result;}
+    finally{if(unsigned)vm.withSigverify(true);}
+  }
+  function send(bytes:Uint8Array){
+    advanceLifetime();
+    const tx=getTransactionDecoder().decode(bytes),id=getSignatureFromTransaction(tx);
+    if(sent.has(id))throw new Error('Duplicate local transaction submission');
+    const bank=slot(); const result=vm.sendTransaction(tx);
+    // A native failed transaction remains evidence too; callers reconcile its actual result.
+    const metadata=result instanceof FailedTransactionMetadata?result.meta():result;
+    if(getBase58Decoder().decode(metadata.signature())!==id)throw new Error('Unexpected local native transaction signature');
+    sent.set(id,{bytes:Buffer.from(bytes),slot:bank}); return id;
+  }
+  function transaction(id:string){
+    const record=sent.get(id); if(!record)return null;
+    const result=vm.getTransaction(signature(id));if(!result)return null;
+    const err=result instanceof FailedTransactionMetadata?nativeTransactionError(result):null;
+    if(err===undefined)return null;
+    const meta=result instanceof FailedTransactionMetadata?result.meta():result;
+    return {slot:record.slot,version:0,transaction:[record.bytes.toString('base64'),'base64'] as [string,'base64'],meta:{err,innerInstructions:meta.innerInstructions().map((group,index)=>({index,instructions:group.map(inner=>({stackHeight:inner.stackHeight(),programIdIndex:inner.instruction().programIdIndex(),accounts:[...inner.instruction().accounts()],data:getBase58Decoder().decode(inner.instruction().data())}))}))}};
+  }
+  async function ownerOperationContext(input:{owner:string;pdaIndex:number;delegatePublicKey:string},minimumSlot?:bigint):Promise<OwnerOperationContext>{return locked(async()=>{
+    const pair=await derivePhoenixThesisAccounts({owner:input.owner,pdaIndex:input.pdaIndex}), traderTokens=await tokens(pair.owner),{bank,now,trader}=readStates();
+    if(minimumSlot!==undefined&&bank<minimumSlot)throw new Error('Local bank predates requested slot');
+    const funding=trader(pair.fundingAccount,pair.owner,0,0), parent=trader(pair.parentAccount,pair.owner,pair.pdaIndex,0),child=trader(pair.childAccount,pair.owner,pair.pdaIndex,pair.childIndex);
+    const inspection=child?await inspectPhoenixAccount({owner:pair.owner,account:pair.childAccount,delegate:input.delegatePublicKey,...child.data,parent:parent?.data??null,slot:bank,receivedAt:now}):null;
+    const queue=decodeWithdrawQueueHeader(required(a.withdrawQueue).bytes), currentConfig=config();
+    const capacity=queue.totalQueuedAmount===0n?[queue.withdrawThrottle.remainingBudget,token(a.emberVault,usdcMint,a.emberState),token(a.globalVault,canonicalMint,a.globalVault)].reduce((x,y)=>x<y?x:y):0n;
+    const ready=(value:typeof funding)=>Boolean(value&&bank>=value.decoded.lastDepositSlot+currentConfig.depositCooldownPeriodInSlots);
+    const checks=inspection?.checks;
+    return {exchange:exchange() as OwnerOperationContext['exchange'],traderTokens:traderTokens as OwnerOperationContext['traderTokens'],state:{slot:bank.toString(),funding:funding?.effective.quoteCollateralLots??null,parent:parent?.effective.quoteCollateralLots??null,child:child?.effective.quoteCollateralLots??null,childAuthority:child?.decoded.positionAuthority??null,parentAuthority:parent?.decoded.positionAuthority??null,usdcAtoms:token(traderTokens.usdcTokenAccount,usdcMint,pair.owner).toString(),receiptAtoms:token(traderTokens.phoenixTokenAccount,canonicalMint,pair.owner).toString(),configuredPair:Boolean(checks&&checks.dedicatedConfiguration&&checks.collateralSweepDisabled&&checks.delegateSwapDisabled&&checks.preferencesKnown&&checks.parentConfiguration),fundingOwnerOnly:funding?.decoded.positionAuthority===pair.owner&&!funding.decoded.traderPreferenceFlags.hasReservedBits,fundingFlat:flat(funding?.effective),pairFlat:flat(child?.effective)&&flat(parent?.effective),withdrawalCapacity:capacity.toString(),withdrawalFeeAtoms:queue.withdrawalFee.toString(),queuedWithdrawalAtoms:queue.totalQueuedAmount.toString(),withdrawalRemainingBudgetAtoms:queue.withdrawThrottle.remainingBudget.toString(),fundingWithdrawalReady:ready(funding),childWithdrawalReady:ready(child),parentWithdrawalReady:ready(parent)}};
+  });}
+  const ownerReader:OwnerOperationReader={
+    ownerOperationContext,
+    ownerBlockhash:()=>locked(()=>lifetime(!unresolvedOwner()&&!unresolvedTrade())),
+    ownerFinalizedBlock:()=>locked(()=>({slot:slot(),blockHeight:advanceLifetime()})),
+    ownerSimulate:input=>locked(()=>{
+      if(slot()<input.minContextSlot)throw new Error('Local simulation slot regressed');
+      const bytes=Buffer.from(input.transaction,'base64'),tx=getTransactionDecoder().decode(bytes);
+      if(Buffer.from(tx.messageBytes).toString('base64')!==input.message||Object.keys(tx.signatures).length!==1||Object.values(tx.signatures).some(sig=>sig!==null))throw new Error('Unexpected local unsigned owner message');
+      const result=simulate(bytes,true);
+      if(input.withdrawal){
+        const {withdrawal}=input, post=result.postAccounts();
+        const queue=post.find(item=>item.address===withdrawal.queue), usdc=post.find(item=>item.address===withdrawal.usdcTokenAccount);
+        if(!queue||!usdc)throw new Error('Missing local withdrawal simulation post account');
+        const q=decodeWithdrawQueueHeader(queue.data),tokenState=decodeTokenAccount(usdc.data);
+        if(q.withdrawalFee.toString()!==withdrawal.feeAtoms||q.totalQueuedAmount!==0n||tokenState.owner!==withdrawal.owner||tokenState.mint!==usdcMint||tokenState.amount.toString()!==withdrawal.expectedUsdcAtoms)throw new Error('Local withdrawal simulation lacks expected USDC receipt');
+      }
+      return '5000'; // LiteSVM standard one-signature fee, not a live fee quote.
+    }),
+    ownerReceipt:id=>locked(()=>{const tx=transaction(id);return tx?{slot:tx.slot,transaction:tx.transaction,meta:{err:tx.meta.err}}:null;}),
+  };
+  const sendOwnerSigned=(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string})=>locked(()=>{
+    const row=store.db.prepare('SELECT status,operation,request,signed_bytes,transaction_id FROM owner_operations WHERE id=? AND owner=? AND thesis_id=?').get(identity.id,identity.owner,identity.thesisId);
+    if(!row||!['SIGNED_REVIEW_ONLY','UNCERTAIN'].includes(String(row.status))||!(row.signed_bytes instanceof Uint8Array)||!Buffer.from(row.signed_bytes).equals(Buffer.from(bytes)))throw new Error('Exact durable signed local owner operation required');
+    const request=ownerOperationRequestSchema.parse(JSON.parse(String(row.request)));
+    if(request.operation!==row.operation)throw new Error('Persisted owner operation request mismatch');
+    if(request.operation==='initialize-thesis'){
+      const gate=store.db.prepare('SELECT owner_execution_paused FROM accounts WHERE owner=? AND thesis_id=?').get(identity.owner,identity.thesisId);
+      if(gate?.owner_execution_paused!==0)throw new Error('Owner paused delegation; no new native grant allowed');
+      const {document}=executionPolicy(store,identity.thesisId);
+      if(document.version===1||document.owner!==identity.owner||Date.now()>=document.expiresAt)throw new Error('Current signed delegation policy unavailable');
+    }
+    const tx=getTransactionDecoder().decode(bytes);
+    if(Object.keys(tx.signatures).length!==1||!tx.signatures[address(identity.owner)]||getSignatureFromTransaction(tx)!==row.transaction_id)throw new Error('Unexpected local owner signature identity');
+    return send(bytes);
+  });
+  async function simulateHawkeye(account:string,assetId?:number){
+    advanceLifetime();
+    const accounts={...exchange(),globalTraderIndex:a.globalTraderIndex,activeTraderBuffer:a.activeTraderBuffer};
+    const view=assetId===undefined?buildHawkeyeViewMarginIx({...accounts,traderAccount:address(account)}):buildHawkeyeViewMarginForAssetIx({...accounts,traderAccount:address(account),assetId});
+    if(view.accounts.some(item=>item.role!==AccountRole.READONLY))throw new Error('Unexpected writable native view');
+    const tx=await context.buildTransaction([buildSetComputeUnitLimitIx(),view],{feePayerSeed:'payer'});
+    const result=vm.simulateTransaction(tx);if(result instanceof FailedTransactionMetadata)throw new Error('Native Hawkeye view unavailable');
+    const data=result.meta().returnData();return {context:{slot:slot()},value:{err:null,returnData:{programId:getBase58Decoder().decode(data.programId()),data:[Buffer.from(data.data()).toString('base64'),'base64']}}};
+  }
+  const marketSnapshot=()=>locked(async()=>{
+    const market=[...markets().values()].find(item=>item.symbol==='BTC');
+    if(!market)throw new Error('Native demo market unavailable');
+    const account=context.getActor('taker0').traderAccount;
+    const minimum=slot();
+    const asset=decodeNativeAsset({response:await simulateHawkeye(account,market.assetId),minimum,account,receivedAt:Date.now(),assetId:market.assetId,symbol:market.symbol});
+    if(BigInt(asset.totals.markPriceTicks)<=0n)throw new Error('Native demo mark unavailable');
+    return {symbol:market.symbol,assetId:market.assetId,tickSize:market.tickSize,baseLotsDecimals:market.baseLotsDecimals,priceTicks:asset.totals.markPriceTicks,slot:asset.slot,receivedAt:asset.receivedAt};
+  });
+  async function snapshot(input:{owner:string;account:string;delegate?:string;assetId?:number}){return locked(async()=>{
+    const data=required(input.account), decoded=decodeNativeTrader(data), pair=decoded.traderPdaIndex>0&&decoded.traderSubaccountIndex===1?await derivePhoenixThesisAccounts({owner:input.owner,pdaIndex:decoded.traderPdaIndex}):null;
+    const {bank,now,marketMap,trader}=readStates();
+    const child=trader(input.account,input.owner,decoded.traderPdaIndex,decoded.traderSubaccountIndex),parent=pair?trader(pair.parentAccount,input.owner,pair.pdaIndex,0):null;
+    if(!child)throw new Error('Missing local child');
+    const inspection=await inspectPhoenixAccount({...input,...child.data,parent:parent?.data??null,slot:bank,receivedAt:now});
+    const accounts={...exchange(),globalTraderIndex:a.globalTraderIndex,activeTraderBuffer:a.activeTraderBuffer};
+    const nativeMarketsWithSpline=await Promise.all([...marketMap.values()].map(async market=>({...market,splineCollection:await getPhoenixSplineCollectionAddress(market.marketAccount,PHOENIX_PROGRAM_ADDRESS)})));
+    const enrich=async(state:typeof child.effective,assetIds:number[])=>{
+      let nativeMargin;try{nativeMargin=decodeNativePortfolio({response:await simulateHawkeye(state.account),minimum:bank,account:state.account,receivedAt:Date.now()});}catch{nativeMargin={kind:'unavailable' as const,account:state.account,reason:'Local native Hawkeye portfolio unavailable'};}
+      const nativeAssetMargins=await Promise.all(assetIds.map(async assetId=>{const symbol=marketMap.get(assetId)?.symbol;if(!symbol)throw new Error('Unknown local asset');try{return decodeNativeAsset({response:await simulateHawkeye(state.account,assetId),minimum:bank,account:state.account,receivedAt:Date.now(),assetId,symbol});}catch{return{kind:'unavailable' as const,account:state.account,reason:'Local native asset margin unavailable',assetId,symbol};}}));
+      return {...state,nativeMargin,nativeAssetMargins};
+    };
+    const assets=new Set<number>(child.effective.positions.map(p=>p.assetId));if(input.assetId!==undefined)assets.add(input.assetId);
+    const childSnapshot=await enrich(child.effective,[...assets]),parentSnapshot=parent?await enrich(parent.effective,[]):null;
+    return {...inspection,simulation:true,snapshot:{source:'native-finalized' as const,commitment:'finalized' as const,slot:bank.toString(),receivedAt:now,quoteDecimals:6,canonicalTokenMintKey:canonicalMint,globalVaultKey:a.globalVault,exchange:accounts,markets:nativeMarketsWithSpline,readAccounts:[a.globalConfig,a.perpAssetMap,...a.globalTraderIndex,...a.activeTraderBuffer,input.account,...(pair?[pair.parentAccount]:[])],child:childSnapshot,parent:parentSnapshot}};
+  });}
+  const port:NativeExecutionPort={scope:'local-native-simulation',
+    async inspect(reservation:AccountReservation,symbol:string){
+      const known=await locked(()=>[...markets().values()].find(market=>market.symbol===symbol));if(!known)throw new Error('Unknown simulation market');
+      const observation=await snapshot({owner:reservation.owner,account:reservation.account,delegate:reservation.delegatePublicKey,assetId:known.assetId}),s=observation.snapshot;
+      const market=s.markets.find(value=>value.symbol===symbol);if(!market)throw new Error('Native market context changed');
+      const asset=s.child.nativeAssetMargins.find(value=>value.assetId===market.assetId), portfolio=s.child.nativeMargin;
+      let healthy=false;try{requireNativeExposureEvidence({observation,assetId:market.assetId,symbol,verifiedCanonicalTokenMintKey:canonicalMint,now:Date.now()});healthy=true;}catch{}
+      const states=[s.child,...(s.parent?[s.parent]:[])];
+      return {account:observation.account,owner:observation.owner,delegate:observation.positionAuthority,parentAccount:reservation.parentAccount,configurationVerified:observation.configurationVerified,slot:BigInt(s.slot),receivedAt:s.receivedAt,market:{symbol,assetId:market.assetId,tickSize:market.tickSize,baseLotsDecimals:market.baseLotsDecimals},context:{exchange:s.exchange,market:{marketAddress:market.marketAccount,splineCollection:market.splineCollection},trader:{authority:address(reservation.owner),positionAuthority:address(reservation.delegatePublicKey),traderAccount:address(reservation.account)}},actualPositionLots:s.child.positions.find(position=>position.assetId===market.assetId)?.baseLots??'0',unsupportedExposure:!s.parent||Boolean(s.parent.positions.length)||s.child.positions.some(position=>position.assetId!==market.assetId)||states.some(state=>resting(state)||state.numMarketsWithSplines||state.occupiedConditionalOrderIndices.length),unsupportedCollateral:states.some(state=>state.spotCollaterals.length||state.lockedDeposit)||s.canonicalTokenMintKey!==canonicalMint,margin:portfolio.kind==='available'?{kind:'available',slot:BigInt(portfolio.slot),receivedAt:portfolio.receivedAt,effectiveCollateralQuoteLots:portfolio.totals.effectiveCollateralQuoteLots,healthy}:{kind:'unavailable',reason:portfolio.reason},nativeMark:asset?.kind==='available'?{kind:'available',priceTicks:asset.totals.markPriceTicks,slot:BigInt(asset.slot),receivedAt:asset.receivedAt}:{kind:'unavailable',reason:'Local Hawkeye asset mark unavailable'}};
+    },
+    latestBlockhash:()=>locked(()=>lifetime(!unresolvedOwner()&&!unresolvedTrade())),
+    simulateExact:(bytes,minSlot)=>locked(()=>{if(slot()<minSlot)throw new Error('Local simulation slot regressed');simulate(bytes);return{slot:slot(),accepted:true};}),
+    sendExact:bytes=>locked(()=>{
+      const id=getSignatureFromTransaction(getTransactionDecoder().decode(bytes)), row=store.db.prepare("SELECT signed_bytes FROM attempts WHERE transaction_id=? AND status='PREPARED'").get(id);
+      if(!(row?.signed_bytes instanceof Uint8Array)||!Buffer.from(row.signed_bytes).equals(Buffer.from(bytes)))throw new Error('Exact durable signed native order required');
+      return send(bytes);
+    }),
+    finalizedTransaction:id=>locked(()=>transaction(id)),
+  };
+  const advanceWithdrawalCooldown=()=>locked(()=>{if(unresolvedOwner()||unresolvedTrade())throw new Error('Local transaction in flight');vm.warpToSlot(slot()+config().depositCooldownPeriodInSlots+1n);});
+  return {mode:'simulation' as const,port,ownerReader,accountReader:{snapshot},provisionerReader,fundWallet,fundDelegate,sendOwnerSigned,advanceWithdrawalCooldown,marketSnapshot};
+}

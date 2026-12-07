@@ -3,11 +3,12 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { base58 } from '@scure/base';
-import { address, getCompiledTransactionMessageDecoder, getTransactionDecoder } from '@solana/kit';
+import { address, getCompiledTransactionMessageDecoder, getSignatureFromTransaction, getTransactionDecoder } from '@solana/kit';
 import { PHOENIX_PROGRAM_ADDRESS, getPlaceMarketOrderDecoder, Side } from '@ellipsis-labs/rise';
 import { z } from 'zod';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Store } from './store.ts';
+import { selectRule } from './execution-rules.ts';
 import { AttemptJournal } from './attempts.ts';
 import { policyAuthorization } from './security.ts';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
@@ -154,6 +155,29 @@ describe('durable attempt journal with local VM transactions', () => {
       const exit = f.prepare('delegate-close-capped-long', now, '100');
       expect(f.journal.reconcile({ id: exit.id, mode: 'simulation', receipt: { kind: 'finalized-success', transactionId: exit.transactionId, slot: '11', account: { account: f.child, slot: '11', positionLots: String(100 - filled) }, fills: [{ eventIndex: 0, signedBaseLots: String(-filled), priceTicks: '99500' }] }, now })).toMatchObject({ state: filled === 100 ? 'COMPLETED' : 'REQUIRES_ATTENTION' });
     }
+  });
+  it('continues a verified partially filled exit exactly twice, then stops for attention', () => {
+    const f = setup(); const entry = f.prepare();
+    f.journal.reconcile({ id: entry.id, mode:'simulation', receipt:{kind:'finalized-success',transactionId:entry.transactionId,slot:'10',account:{account:f.child,slot:'10',positionLots:'100'},fills:[{eventIndex:0,signedBaseLots:'100',priceTicks:'100500'}]}, now });
+    const market = {symbol:'BTC',assetId:0,tickSize:'100',baseLotsDecimals:4};
+    const steps = [{ruleId:'exit',label:'delegate-close-capped-long',before:'100',after:'60',fill:'-40'},{ruleId:'exit:2',label:'delegate-reduce-only-close',before:'60',after:'40',fill:'-20'},{ruleId:'exit:3',label:'delegate-reduce-only-reduction',before:'40',after:'30',fill:'-10'}];
+    for (const [i,step] of steps.entries()) {
+      const item = records.find(record=>record.label===step.label); if(!item) throw new Error('Missing transaction fixture');
+      const signedBytes = Buffer.from(item.signedTransactionBase64,'base64');
+      const tx = getTransactionDecoder().decode(signedBytes), message = getCompiledTransactionMessageDecoder().decode(tx.messageBytes);
+      const id=`continuation-${i}`, transactionId=getSignatureFromTransaction(tx), slot=(11+i).toString();
+      f.store.claimRule({thesisId:f.draft.id,policyVersion:1,ruleId:step.ruleId,now});
+      // Exercise reconciliation with the stored shape of a new native attempt and controlled partial receipt, not a chain proof.
+      f.store.db.prepare('INSERT INTO attempts(id,thesis_id,account,policy_version,rule_id,status,signed_bytes,transaction_id,blockhash,last_valid_block_height,created_at,updated_at,action,expected_position_lots,proposed_base_lots,native_market) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id,f.draft.id,f.child,1,step.ruleId,'SUBMITTED',signedBytes,transactionId,message.lifetimeToken,'100',now,now,'exit',step.before,`-${step.before}`,JSON.stringify(market));
+      f.store.db.prepare("UPDATE theses SET state='EXIT_PENDING' WHERE id=?").run(f.draft.id);
+      const result=f.journal.reconcile({id,mode:'simulation',receipt:{kind:'finalized-success',transactionId,slot,account:{account:f.child,slot,positionLots:step.after},fills:[{eventIndex:4,signedBaseLots:step.fill,priceTicks:'99500'}]},evidence:{...market,source:'local-native-simulation',genesisHash:null,account:f.child,transactionSlot:slot,snapshotSlot:slot,eventCount:9,fillCount:1,messageDigest:createHash('sha256').update(Buffer.from(tx.messageBytes)).digest('hex')},now});
+      expect(result.state).toBe(i===2?'REQUIRES_ATTENTION':'POSITION_OPEN');
+      const thesis=f.store.listTheses(f.owner)[0]; if(!thesis) throw new Error('Missing thesis');
+      const continuation=selectRule(f.store,thesis,1,now);
+      if(i<2) expect(continuation).toMatchObject({ action:'exit',ruleId:`exit:${i+2}`,triggerEvaluation:{latched:true} });
+      else expect(continuation).toBeNull();
+    }
+    expect(f.store.db.prepare('SELECT count(*) AS count FROM attempts').get()).toMatchObject({count:4});
   });
   it('rejects a superseded policy before claiming its rule', () => {
     const f = setup();

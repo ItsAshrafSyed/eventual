@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { hash } from './security.ts';
 import { z } from 'zod';
-import { accountReservationSchema, freshnessMs, indexSchema, isFresh, observationSchema, stateSchema, thesisSchema, transition } from '../../../packages/core/src/index.ts';
+import { accountReservationSchema, allConditions, freshnessMs, indexSchema, isFresh, observationSchema, stateSchema, thesisSchema, transition } from '../../../packages/core/src/index.ts';
 import type { AccountReservation, Authorization, IndexDefinition, Observation, ThesisDefinition } from '../../../packages/core/src/index.ts';
 
 const thesisRow = z.object({ id: z.string(), owner: z.string(), definition: z.string(), state: stateSchema, actual_position_lots: z.string(), entry_filled: z.number(), created_at: z.number(), updated_at: z.number() });
@@ -14,11 +14,12 @@ function decodeObservation(raw: unknown) {
   const row = observationRow.parse(raw);
   return { id: row.id, observation: observationSchema.parse({ key: row.key, source: row.source, value: row.value, providerAt: row.provider_at, receivedAt: row.received_at, valid: row.valid === 1, ...(row.reason ? { reason: row.reason } : {}) }) };
 }
-export const storedThesisSchema = z.object({ id: z.string(), owner: z.string(), definition: thesisSchema, state: stateSchema, actualPositionLots: z.string(), entryFilled: z.boolean(), createdAt: z.number(), updatedAt: z.number() });
+export const storedThesisSchema = z.object({ id: z.string(), owner: z.string(), definition: thesisSchema, state: stateSchema, actualPositionLots: z.string(), entryFilled: z.boolean(), createdAt: z.number(), updatedAt: z.number(), nativePosition: z.object({slot:z.string(),receivedAt:z.number()}).nullable().optional() });
 export type StoredThesis = z.infer<typeof storedThesisSchema>;
 export type StoredIndex = { id: string; version: number; versionId: string; owner: string; definition: IndexDefinition; createdAt: number };
 
 export class Store {
+  private transactionDepth = 0;
   readonly db: DatabaseSync;
   readonly mode: 'live' | 'simulation';
   constructor({ path, mode = 'live' }: { path: string; mode?: 'live' | 'simulation' }) {
@@ -34,7 +35,7 @@ export class Store {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)');
-      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql'], [5, '005-attempt-evidence.sql'], [6, '006-paired-accounts.sql']] satisfies [number, string][]) {
+      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql'], [5, '005-attempt-evidence.sql'], [6, '006-paired-accounts.sql'], [7, '007-owner-operations.sql'], [8, '008-execution.sql'], [9, '009-owner-emergency-revocation.sql'], [10, '010-native-position-check.sql']] satisfies [number, string][]) {
         if (this.db.prepare('SELECT version FROM schema_migrations WHERE version=?').get(version)) continue;
         this.db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
         this.db.prepare('INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)').run(version, Date.now());
@@ -52,7 +53,7 @@ export class Store {
     return JSON.stringify(this.getAccountReservation(account)) === JSON.stringify(account) && Boolean(row && hash(row.ciphertext) === credentialFingerprint);
   }
   matchesAccountScope(document: Authorization): boolean {
-    if (document.version !== 2) return false;
+    if (document.version === 1) return false;
     const mapping = this.getAccountReservation(document);
     if (!mapping) return false;
     const scope = document.nativeScope;
@@ -61,10 +62,15 @@ export class Store {
   }
   close() { this.db.close(); }
   transaction<T>(work: () => T): T {
-    this.db.exec('BEGIN IMMEDIATE');
-    try { const result = work(); this.db.exec('COMMIT'); return result; }
-    catch (error) { this.db.exec('ROLLBACK'); throw error; }
+    const nested = this.transactionDepth > 0;
+    const savepoint = `nested_${this.transactionDepth}`;
+    this.db.exec(nested ? `SAVEPOINT ${savepoint}` : 'BEGIN IMMEDIATE');
+    this.transactionDepth++;
+    try { const result = work(); this.db.exec(nested ? `RELEASE ${savepoint}` : 'COMMIT'); return result; }
+    catch (error) { this.db.exec(nested ? `ROLLBACK TO ${savepoint}; RELEASE ${savepoint}` : 'ROLLBACK'); throw error; }
+    finally { this.transactionDepth--; }
   }
+
   audit({ owner, thesisId = null, kind, detail, now = Date.now() }: { owner: string; thesisId?: string | null; kind: string; detail: unknown; now?: number }) {
     this.db.prepare('INSERT INTO audit(owner,thesis_id,kind,detail,created_at) VALUES (?,?,?,?,?)').run(owner, thesisId, kind, JSON.stringify(detail), now);
   }
@@ -87,16 +93,16 @@ export class Store {
     });
   }
   listTheses(owner: string): StoredThesis[] {
-    return this.db.prepare('SELECT * FROM theses WHERE owner=? ORDER BY created_at DESC').all(owner).map(raw => {
-      const row = thesisRow.parse(raw);
-      return { id: row.id, owner: row.owner, definition: thesisSchema.parse(JSON.parse(row.definition)), state: row.state, actualPositionLots: row.actual_position_lots, entryFilled: row.entry_filled === 1, createdAt: row.created_at, updatedAt: row.updated_at };
+    return this.db.prepare('SELECT t.*,a.verified_at,a.last_position_slot FROM theses t LEFT JOIN accounts a ON a.thesis_id=t.id WHERE t.owner=? ORDER BY t.created_at DESC').all(owner).map(raw => {
+      const row = thesisRow.extend({verified_at:z.number().nullable(),last_position_slot:z.string().nullable()}).parse(raw);
+      return { id: row.id, owner: row.owner, definition: thesisSchema.parse(JSON.parse(row.definition)), state: row.state, actualPositionLots: row.actual_position_lots, entryFilled: row.entry_filled === 1, createdAt: row.created_at, updatedAt: row.updated_at, nativePosition:row.verified_at!==null && row.last_position_slot!==null?{slot:row.last_position_slot,receivedAt:row.verified_at}:null };
     });
   }
   saveThesis({ owner, definition, now = Date.now() }: { owner: string; definition: ThesisDefinition; now?: number }): StoredThesis {
     const parsed = thesisSchema.parse(definition);
     const validIndexes = new Set(this.listIndexes(owner).map(index => index.versionId));
     for (const version of parsed.indexVersions) if (!validIndexes.has(version)) throw new Error('Index version not found');
-    for (const condition of [...parsed.entry.conditions, ...parsed.exit.conditions]) {
+    for (const condition of allConditions(parsed)) {
       if (condition.kind === 'index' && !parsed.indexVersions.includes(condition.key)) throw new Error('Index condition must reference a frozen index version');
     }
     const id = randomUUID();
@@ -121,7 +127,7 @@ export class Store {
     return this.db.prepare('SELECT * FROM (SELECT * FROM observations WHERE key=? ORDER BY received_at DESC,id DESC LIMIT ?) ORDER BY received_at,id').all(key, Math.min(1000, Math.max(1, limit))).map(raw => decodeObservation(raw).observation);
   }
   windowHistory(input: { key: string; windowsMs: number[]; now: number }): { observations: Observation[]; coverage: 'complete' | 'limited'; reason?: string } {
-    const { key, windowsMs, now } = z.object({ key: z.string().min(1).max(150), windowsMs: z.array(z.number().int().positive().safe()).min(1).max(6), now: z.number().int().nonnegative().safe() }).parse(input);
+    const { key, windowsMs, now } = z.object({ key: z.string().min(1).max(150), windowsMs: z.array(z.number().int().positive().safe()).min(1).max(12), now: z.number().int().nonnegative().safe() }).parse(input);
     const starts = [...new Set(windowsMs.map(window => now - window))];
     const rows = this.db.prepare('SELECT * FROM observations WHERE key=? AND received_at>? ORDER BY received_at,id LIMIT 50001').all(key, Math.min(...starts));
     if (rows.length > 50000) return { observations: [], coverage: 'limited', reason: 'History exceeds the 50,000 observation evaluation budget' };

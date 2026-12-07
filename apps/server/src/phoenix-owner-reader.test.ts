@@ -1,0 +1,71 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { address, getAddressEncoder } from '@solana/kit';
+import { ACCOUNT_DISCRIMINANTS, decodeGlobalConfiguration, getAssociatedTokenAccountAddress, getTokenAccountEncoder, PHOENIX_PROGRAM_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, TokenAccountState, USDC_MINT_ADDRESS } from '@ellipsis-labs/rise';
+import { afterEach, expect, it, vi } from 'vitest';
+import { z } from 'zod';
+import { PhoenixOwnerReader } from './phoenix-owner-reader.ts';
+import { phoenixAuthoritySchema } from './phoenix-thesis-accounts.ts';
+import * as snapshot from './phoenix-snapshot.ts';
+
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+it('rejects oversized discovered owner arenas before deriving them or issuing the second account read', async () => {
+  const fixture = z.object({ owner: z.string(), delegate: z.string(), addresses: z.object({ globalConfig: z.string(), globalTraderIndex: z.tuple([z.string()]), activeTraderBuffer: z.tuple([z.string()]) }), stages: z.array(z.object({ accounts: z.record(z.string(), z.object({ owner: z.string(), executable: z.boolean(), gzipBase64: z.string() })) })).nonempty() }).parse(JSON.parse(readFileSync(new URL('../../../probes/fixtures/phoenix-native-snapshot.json', import.meta.url), 'utf8')));
+  const firstStage = fixture.stages[0]; if (!firstStage) throw new Error('Missing first native stage');
+  const accounts = firstStage.accounts;
+  const configKey = fixture.addresses.globalConfig;
+  const gtiKey = fixture.addresses.globalTraderIndex[0];
+  const raw = (key: string) => { const account = accounts[key]; if (!account) throw new Error('Missing native fixture account'); return { account, bytes: gunzipSync(Buffer.from(account.gzipBase64, 'base64')) }; };
+  const encode = getAddressEncoder();
+  const config = raw(configKey);
+  const originalMint = encode.encode(decodeGlobalConfiguration(config.bytes).canonicalTokenMintKey);
+  const offset = config.bytes.indexOf(Buffer.from(originalMint));
+  expect(offset).toBeGreaterThan(0);
+  Buffer.from(encode.encode(address('PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A'))).copy(config.bytes, offset);
+  expect(decodeGlobalConfiguration(config.bytes).canonicalTokenMintKey).toBe('PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A');
+  const gti = raw(gtiKey); gti.bytes.writeUInt16LE(100, 52);
+  const atb = raw(fixture.addresses.activeTraderBuffer[0]);
+  const wire = ({ account, bytes }: ReturnType<typeof raw>) => ({ owner: account.owner, executable: account.executable, data: [bytes.toString('base64'), 'base64'] });
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
+    const request = z.object({ id: z.string(), method: z.string() }).parse(JSON.parse(String(options?.body)));
+    if (request.method === 'getGenesisHash') return Response.json({ jsonrpc: '2.0', id: request.id, result: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d' });
+    return Response.json({ jsonrpc: '2.0', id: request.id, result: { context: { slot: 100 }, value: [wire(config), wire(gti), wire(atb)] } });
+  });
+  vi.stubGlobal('fetch', fetcher);
+  const derive = vi.spyOn(snapshot, 'arenaAddresses');
+  await expect(new PhoenixOwnerReader('https://rpc.example').ownerOperationContext({ owner: fixture.owner, delegatePublicKey: fixture.delegate, pdaIndex: 1 })).rejects.toThrow('Too many owner operation arenas');
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(derive.mock.calls).toEqual([['global_trader_index', 1], ['active_trader_buffer', 1]]);
+});
+
+
+it('strict withdrawal simulation accepts only the observed fee, immediate queue and exact owner USDC credit', async () => {
+  const owner = phoenixAuthoritySchema.parse('83qdTjJ4rxfBSTzGsVvCqCCE6VNdYQmdjnJLdBYLTRw6');
+  const ata = await getAssociatedTokenAccountAddress(owner, USDC_MINT_ADDRESS);
+  const queue = 'E2PdNFupWRyfTersboFbTKroQ7hLvcZtgzNQ81buCDbT';
+  let feeAtoms = 500000n;
+  let creditAtoms = 10000000n;
+  let queuedAtoms = 0n;
+  const wire = (owner: string, bytes: ArrayLike<number>) => ({ owner, executable: false, data: [Buffer.from(bytes).toString('base64'), 'base64'], lamports: 1, rentEpoch: 1, space: bytes.length });
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
+    const request = z.object({ id: z.string(), method: z.string() }).parse(JSON.parse(String(options?.body)));
+    if (request.method === 'getFeeForMessage') return Response.json({ jsonrpc: '2.0', id: request.id, result: { context: { slot: 100 }, value: 5000 } });
+    const queueData = Buffer.alloc(120);
+    const discriminator = ACCOUNT_DISCRIMINANTS.WITHDRAW_QUEUE_HEADER; if (!discriminator) throw new Error('Missing native queue discriminator');
+    Buffer.from(discriminator).copy(queueData);
+    queueData.writeBigUInt64LE(queuedAtoms, 56); queueData.writeBigUInt64LE(feeAtoms, 64);
+    const usdc = getTokenAccountEncoder().encode({ mint: USDC_MINT_ADDRESS, owner, amount: creditAtoms, delegateOption: 0, delegate: owner, state: TokenAccountState.Initialized, isNativeOption: 0, isNative: 0n, delegatedAmount: 0n, closeAuthorityOption: 0, closeAuthority: owner });
+    return Response.json({ jsonrpc: '2.0', id: request.id, result: { context: { slot: 100 }, value: { err: null, accounts: [wire(PHOENIX_PROGRAM_ADDRESS, queueData), wire(SPL_TOKEN_PROGRAM_ADDRESS, usdc)] } } });
+  });
+  vi.stubGlobal('fetch', fetcher);
+  const reader = new PhoenixOwnerReader('https://rpc.example');
+  const input = { transaction: 'AA==', message: 'AA==', minContextSlot: 100n, withdrawal: { queue, feeAtoms: '500000', owner, usdcTokenAccount: ata, expectedUsdcAtoms: '10000000' } };
+  expect(await reader.ownerSimulate(input)).toBe('5000');
+  feeAtoms = 500001n;
+  await expect(reader.ownerSimulate(input)).rejects.toThrow('did not match');
+  feeAtoms = 500000n; creditAtoms = 9999999n;
+  await expect(reader.ownerSimulate(input)).rejects.toThrow('did not match');
+  creditAtoms = 10000000n; queuedAtoms = 1n;
+  await expect(reader.ownerSimulate(input)).rejects.toThrow('did not match');
+});

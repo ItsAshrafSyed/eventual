@@ -55,7 +55,7 @@ export function AccountInspection({ authenticated, configured, inspect }: {
           <label>Expected delegate · optional<input value={delegate} disabled={busy} maxLength={44} spellCheck={false} autoComplete="off" onChange={event => { setDelegate(event.target.value); setResult(null); }} /></label>
         </div>
         <div className="inspection-actions">
-          <p className="fine-print">{!authenticated ? "Authenticate your wallet to inspect an account you own." : !configured ? "Add HELIUS_API_KEY to the server environment." : "Finalized positions and collateral. Read only."}</p>
+          <p className="fine-print">{!authenticated ? "Authenticate your wallet to inspect an account you own." : !configured ? "Account verification is not configured." : "Finalized positions and collateral. Read only."}</p>
           <button className="secondary-button" disabled={!authenticated || !configured || !account.trim() || busy}>{busy ? "Checking…" : "Inspect account"}</button>
         </div>
       </form>
@@ -70,10 +70,12 @@ export function AccountInspection({ authenticated, configured, inspect }: {
             <div className="section-heading"><h4>{index === 0 ? "Trading account" : "Parent account"}</h4></div>
             <div className="inspection-checks">
               <div><span>Quote collateral</span><strong>${thresholdInput(native.quoteCollateralLots, 6)}</strong></div>
-              <div><span>Initial margin</span><strong>{native.margin.kind === "available" ? `$${thresholdInput(native.margin.totals.initialMarginQuoteLots, 6)}` : "Unverified"}</strong></div>
+              <div><span>Initial margin</span><strong>{native.nativeMargin.kind === "available" ? `$${thresholdInput(native.nativeMargin.totals.initialMarginQuoteLots, 6)}` : "Unavailable"}</strong></div>
+              <div><span>Effective collateral</span><strong>{native.nativeMargin.kind === "available" ? `$${thresholdInput(native.nativeMargin.totals.effectiveCollateralQuoteLots, 6)}` : "Unavailable"}</strong></div>
             </div>
             {native.positions.length ? <div className="table-scroll"><table><caption className="sr-only">Finalized {index === 0 ? "trading account" : "parent"} positions in native Phoenix lots</caption><thead><tr><th>Market</th><th>Signed base lots</th><th>Position sequence</th></tr></thead><tbody>{native.positions.map(position => <tr key={position.assetId}><td>{position.symbol}</td><td>{position.baseLots}</td><td>{position.positionSequenceNumber}</td></tr>)}</tbody></table></div> : <p className="fine-print">No perp positions.</p>}
             {(native.spotCollaterals.length > 0 || native.lockedDeposit) && <p className="fine-print amber-text">Additional collateral or locks present. Margin verification required.</p>}
+            {native.nativeMargin.kind === "available" && <p className="fine-print">Margin view · finalized slot {native.nativeMargin.slot} · {now >= native.nativeMargin.receivedAt && now - native.nativeMargin.receivedAt <= freshnessMs.phoenix ? "Fresh" : "Stale · refresh"}</p>}
           </div>)}
           <p className="fine-print">One finalized snapshot{snapshot.parent ? " for both accounts" : ""}. Refresh to update. Quote collateral is not available trading margin.</p>
         </div>}

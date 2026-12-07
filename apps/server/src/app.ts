@@ -5,13 +5,20 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { accountInspectionSchema } from './phoenix-account.ts';
 import type { PhoenixAccountReader } from './phoenix-account.ts';
+import { ownerSignedSchema } from './owner-operations.ts';
+import { bitcoinExample, exampleReadiness } from './example.ts';
+import type { ExecutionWorker } from './execution-worker.ts';
+import { ownerOperationRequestSchema } from './phoenix-usdc-plan.ts';
+import type { OwnerOperations } from './owner-operations.ts';
 import type { AccountProvisioner } from './account-provisioner.ts';
-import { authorizationSchema, computeIndex, evaluateGroup, indexSchema, isFresh, policySchema, thesisSchema } from '../../../packages/core/src/index.ts';
+import { allConditions, authorizationSchema, computeIndex, indexSchema, isFresh, policySchema, thesisSchema } from '../../../packages/core/src/index.ts';
 import type { Observation } from '../../../packages/core/src/index.ts';
 import { authenticate, hash, issueChallenge, ownerSchema, policyAuthorization, sessionOwner, verifyOwnerSignature } from './security.ts';
-import type { JupiterCollector } from './jupiter.ts';
+import type { JupiterCollector, JupiterScheduler } from './jupiter.ts';
 import type { PhoenixCollector } from './phoenix.ts';
 import type { Store, StoredThesis } from './store.ts';
+import { executionHistory } from './execution-history.ts';
+import { ruleEvaluations } from './execution-rules.ts';
 
 export const integrationChecks = [
   { id: 'metadata', label: 'Phoenix metadata and supported markets', status: 'ready', detail: 'Read-only metadata probe passed with @ellipsis-labs/rise 0.12.1. This does not verify trading.' },
@@ -20,45 +27,21 @@ export const integrationChecks = [
   { id: 'fills', label: 'Actual fills and reconciliation', status: 'blocked', detail: 'Actual local fills and public live fills were decoded. Live Eventual account identity, fills, finality and execution reconciliation remain unverified.' },
 ] satisfies { id: string; label: string; status: 'blocked' | 'ready'; detail: string }[];
 
-export function conditionHistory(store: Store, thesis: StoredThesis, now: number): Map<string, Observation[]> {
-  const history = new Map<string, Observation[]>();
-  const windowsByKey = new Map<string, Set<number>>();
-  const limited = new Set<string>();
-  for (const condition of [...thesis.definition.entry.conditions, ...thesis.definition.exit.conditions]) {
-    const windows = windowsByKey.get(condition.key) ?? new Set<number>();
-    if (condition.windowMs !== undefined) windows.add(condition.windowMs);
-    windowsByKey.set(condition.key, windows);
-  }
-  for (const [key, windows] of windowsByKey) {
-    if (!windows.size) { history.set(key, store.observations(key, 1)); continue; }
-    const result = store.windowHistory({ key, windowsMs: [...windows], now });
-    history.set(key, result.observations);
-    if (result.coverage === 'limited') limited.add(key);
-  }
-  for (const index of store.listIndexes(thesis.owner).filter(item => thesis.definition.indexVersions.includes(item.versionId))) {
-    if (limited.has(index.versionId)) continue;
-    const constituents = new Map(index.definition.constituents.flatMap(item => {
-      const observation = store.observations(item.marketId, 1).at(-1);
-      return observation ? [[item.marketId, observation] satisfies [string, Observation]] : [];
-    }));
-    const result = computeIndex({ definition: index.definition, observations: constituents, now });
-    const values = history.get(index.versionId) ?? [];
-    // Invalid constituents explicitly override any older valid index level.
-    history.set(index.versionId, [...values, { source: 'index', key: index.versionId, value: result.valid ? result.value : '0', providerAt: result.valid ? result.providerAt : null, receivedAt: result.valid ? result.receivedAt : now, valid: result.valid, ...(!result.valid ? { reason: result.reason } : {}) }]);
-  }
-  return history;
-}
+export { conditionHistory } from './execution-rules.ts';
 
 export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) {
-  const history = conditionHistory(store, thesis, now);
-  const entryStatus = evaluateGroup({ group: thesis.definition.entry, history, now });
-  const exitStatus = thesis.entryFilled ? evaluateGroup({ group: thesis.definition.exit, history, now }) : { truth: 'unknown', conditions: [], reason: 'Exit activates after an actual entry fill' } satisfies ReturnType<typeof evaluateGroup> & { reason: string };
-  const evaluation = { entryStatus, exitStatus, evaluatedAt: now };
+  const { entryStatus, exitStatus, addStatus, trimStatus } = ruleEvaluations(store, thesis, now);
+  const evaluation = { entryStatus, exitStatus, addStatus, trimStatus, evaluatedAt: now };
   store.db.prepare('INSERT INTO rule_evaluations(thesis_id,detail,evaluated_at) VALUES (?,?,?) ON CONFLICT(thesis_id) DO UPDATE SET detail=excluded.detail,evaluated_at=excluded.evaluated_at').run(thesis.id, JSON.stringify(evaluation), now);
   return evaluation;
 }
 
-export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, origin, now = Date.now }: { store: Store; collector: JupiterCollector; phoenix?: PhoenixCollector; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; origin: string; now?: () => number }) {
+export type LocalNativeControls = {worker:ExecutionWorker;fundWallet(owner:string):Promise<void>;fundDelegate(delegate:string):Promise<void>;sendOwnerSigned(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string}):Promise<string>;fire(phase:'entry'|'exit'|'stale'):Promise<void>;advanceWithdrawalCooldown():Promise<void>};
+
+export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'>; localNative?:LocalNativeControls; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+  if (localNative && (store.mode !== 'simulation' || !['localhost','127.0.0.1'].includes(new URL(origin).hostname))) throw new Error('Local native demo requires simulation storage and loopback origin');
+  const localSimulation = Boolean(localNative && store.mode === 'simulation');
+  const accountMode = store.mode === 'live' || localSimulation;
   const app = new Hono<{ Variables: { owner: string } }>();
   let accountReadPending = false;
   let nextAccountReadAt = 0;
@@ -68,7 +51,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     c.header('Cache-Control', 'no-store'); c.header('X-Content-Type-Options', 'nosniff');
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && c.req.header('origin') !== origin) return c.json({ error: 'Origin does not match this application' }, 403);
     const owner = sessionOwner({ store, token: getCookie(c, 'eventual_session'), now: now() });
-    const publicPath = c.req.path.startsWith('/api/auth/') || ['/api/status', '/api/markets', '/api/phoenix/markets', '/api/observations', '/api/search'].includes(c.req.path);
+    const publicPath = c.req.path.startsWith('/api/auth/') || ['/api/status', '/api/markets', '/api/phoenix/markets', '/api/observations', '/api/search'].includes(c.req.path) || c.req.method === 'GET' && c.req.path === '/api/example';
     if (!publicPath && !owner) return c.json({ error: 'Authenticate your wallet first' }, 401);
     if (owner) c.set('owner', owner);
     await next();
@@ -78,10 +61,10 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (error instanceof SyntaxError) return c.json({ error: 'Request body must be valid JSON' }, 400);
     return c.json({ error: 'The request could not be completed. No transaction was submitted.' }, 500);
   });
-  app.get('/api/status', c => c.json({ mode: store.mode, executionEnabled: false, rpcConfigured: Boolean(accountReader), accountReservationConfigured: store.mode === 'live' && Boolean(accountProvisioner), checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions. No transaction submission is implemented.' }));
+  app.get('/api/status', c => c.json({ mode: store.mode, localNativeSimulation:localSimulation, executionEnabled:localSimulation, rpcConfigured: Boolean(accountReader), ownerOperationsConfigured: accountMode && Boolean(ownerOperations), ownerSubmissionEnabled: localSimulation, accountReservationConfigured: accountMode && Boolean(accountProvisioner), checks: integrationChecks, collectors: { jupiter: collector.scheduler.state, phoenix: phoenix?.state ?? { status: 'blocked', lastSuccessAt: null } }, trustModel: 'Policies are backend-enforced. Phoenix delegation may permit additional actions. Mainnet submission is disabled.' }));
   app.post('/api/phoenix/account-inspection', async c => {
     const body = accountInspectionSchema.parse(await c.req.json());
-    if (store.mode !== 'live') return c.json({ error: 'Live account reads are unavailable in simulation.' }, 409);
+    if (!accountMode) return c.json({ error: 'Live account reads are unavailable in simulation.' }, 409);
     if (!accountReader) return c.json({ error: 'Configure HELIUS_API_KEY or SOLANA_RPC_URL on the server.' }, 503);
     if (accountReadPending || now() < nextAccountReadAt) return c.json({ error: 'Account check in progress. Try again shortly.' }, 429);
     accountReadPending = true; nextAccountReadAt = now() + 2000;
@@ -160,18 +143,21 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     } catch { return c.json({ error: 'Index could not be saved. The previous version remains unchanged.' }, 409); }
   });
   app.get('/api/theses', c => { collector.expireClosed(now()); return c.json({ theses: store.listTheses(c.get('owner')).map(thesis => {
-    return { ...thesis, ...evaluateThesis(store, thesis, now()) };
+    const block=z.object({detail:z.string(),created_at:z.number()}).optional().parse(store.db.prepare("SELECT detail,created_at FROM audit WHERE thesis_id=? AND owner=? AND kind='EXECUTION_BLOCKED' ORDER BY id DESC LIMIT 1").get(thesis.id,thesis.owner));
+    const reason=block?z.object({reason:z.string().max(300)}).safeParse(JSON.parse(block.detail)):null;
+    return { ...thesis, ...evaluateThesis(store, thesis, now()), lastBlock:block && reason?.success?{reason:reason.data.reason,at:block.created_at}:null };
   }) }); });
   app.post('/api/theses', async c => {
     const definition = thesisSchema.parse(await c.req.json());
     try {
       const thesis = store.saveThesis({ owner: c.get('owner'), definition, now: now() });
-      for (const condition of [...definition.entry.conditions, ...definition.exit.conditions]) if (condition.kind === 'probability') collector.subscribe(condition.key, 2);
+      for (const condition of allConditions(definition)) if (condition.kind === 'probability') collector.subscribe(condition.key, 2);
       return c.json({ thesis }, 201);
     } catch { return c.json({ error: 'Thesis references an unavailable index version' }, 409); }
   });
-  app.post('/api/theses/:id/arm', c => {
+  app.post('/api/theses/:id/arm', async c => {
     if (!store.listTheses(c.get('owner')).some(thesis => thesis.id === c.req.param('id'))) return c.json({ error: 'Thesis not found' }, 404);
+    if (localNative) { try { await localNative.worker.arm(c.req.param('id')); return c.json({armed:true,mode:'simulation'}); } catch(error) {return c.json({error:error instanceof Error?error.message:'Native arming failed'},409);} }
     store.audit({ owner: c.get('owner'), thesisId: c.req.param('id'), kind: 'ARM_BLOCKED', detail: { checks: integrationChecks.map(check => check.id) }, now: now() });
     return c.json({ error: 'Live arming is disabled until Phoenix delegation, isolation, reduce-only exits, revocation and fill reconciliation are demonstrated.', checks: integrationChecks }, 503);
   });
@@ -190,31 +176,68 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     z.object({}).strict().parse(await c.req.json());
     const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
     if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
-    if (store.mode !== 'live') return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
+    if (!accountMode) return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
     if (!accountProvisioner) return c.json({ error: 'Server account reservation is not configured.' }, 503);
-    try { return c.json({ account: await accountProvisioner.reserve({ ...identity, now: now() }), executionEnabled: false }); }
+    try { const account = await accountProvisioner.reserve({ ...identity, now: now() }); if(localNative) await localNative.fundDelegate(account.delegatePublicKey); return c.json({ account, executionEnabled: localSimulation }); }
     catch { return c.json({ error: 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
+  });
+  app.get('/api/theses/:id/owner-operations', c => {
+    const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
+    if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
+    if (!ownerOperations || !accountMode) return c.json({ error: 'Owner operations are not configured.' }, 503);
+    return c.json({ operations: ownerOperations.list(identity), backendPaused: ownerOperations.backendPaused(identity), submissionEnabled: false });
+  });
+  app.post('/api/theses/:id/owner-operations', async c => {
+    const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
+    const request = ownerOperationRequestSchema.parse(await c.req.json());
+    if (!ownerOperations || !accountMode) return c.json({ error: 'Owner operations are not configured.' }, 503);
+    if(localNative && request.operation === 'withdraw-usdc') await localNative.advanceWithdrawalCooldown();
+    try { return c.json({ operation: await ownerOperations.prepare({ ...identity, request }) }); }
+    catch { return c.json({ error: 'Owner operation could not be prepared. Verify signed policy, account state, wallet balance, deposit cooldown, immediate withdrawal liquidity, protocol fees, unresolved operations and network simulation. Queued withdrawals are not supported. No transaction was submitted.' }, 409); }
+  });
+  app.post('/api/theses/:id/owner-operations/:operationId/sign', async c => {
+    if (!localNative || !ownerOperations) return c.json({error:'Mainnet signing and submission are disabled pending explicit activation approval.'},503);
+    const body=ownerSignedSchema.parse(await c.req.json());
+    const identity={owner:c.get('owner'),thesisId:c.req.param('id'),id:c.req.param('operationId')};
+    try {
+      const operation=ownerOperations.sign({...identity,...body});
+      if(operation.status==='CONFIRMED') return c.json({operation});
+      const transactionId=await localNative.sendOwnerSigned(Buffer.from(body.signedTransaction,'base64'),identity);
+      if(transactionId!==operation.transactionId) throw new Error('Native submission identity differs');
+      return c.json({operation:await ownerOperations.confirm(identity)});
+    } catch {
+      store.db.prepare("UPDATE owner_operations SET status='UNCERTAIN',updated_at=? WHERE id=? AND owner=? AND thesis_id=? AND status='SIGNED_REVIEW_ONLY'").run(now(),identity.id,identity.owner,identity.thesisId);
+      return c.json({error:'Local outcome is unresolved. Check the recorded operation before continuing.'},409);
+    }
+  });
+  app.post('/api/theses/:id/owner-operations/:operationId/confirm', async c => {
+    z.strictObject({}).parse(await c.req.json());
+    if (!ownerOperations || !accountMode) return c.json({ error: 'Owner operations are not configured.' }, 503);
+    try { return c.json({ operation: await ownerOperations.confirm({ owner: c.get('owner'), thesisId: c.req.param('id'), id: c.req.param('operationId') }) }); }
+    catch { return c.json({ error: 'Finalized outcome could not be established. The operation remains locked.' }, 409); }
   });
   app.post('/api/theses/:id/policy-review', async c => {
     const thesis = store.listTheses(c.get('owner')).find(item => item.id === c.req.param('id'));
     if (!thesis) return c.json({ error: 'Thesis not found' }, 404);
     if (!['DRAFT', 'PAUSED'].includes(thesis.state)) return c.json({ error: 'Pause the thesis before changing its policy' }, 409);
     const body = z.object({ policy: policySchema }).strict().parse(await c.req.json());
+    z.literal(thesis.definition.market).parse(body.policy.market);
+    z.literal(thesis.definition.direction).parse(body.policy.direction);
     const fields = { owner: c.get('owner'), thesisId: thesis.id, thesis: thesis.definition, policy: body.policy, nonce: randomBytes(24).toString('hex'), expiresAt: body.policy.expiresAt };
-    authorizationSchema.parse({ ...fields, version: 1, account: fields.owner, policyVersion: 1 });
     if (fields.expiresAt <= now()) return c.json({ error: 'Policy has already expired' }, 400);
-    if (store.mode !== 'live') return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
+    if (!accountMode) return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
     if (!accountProvisioner) return c.json({ error: 'Server account reservation is not configured.' }, 503);
     let account;
     try { account = await accountProvisioner.reserve({ owner: fields.owner, thesisId: thesis.id, now: now() }); }
     catch { return c.json({ error: 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
+    if(localNative) await localNative.fundDelegate(account.delegatePublicKey);
     return store.transaction(() => {
       const current = store.listTheses(fields.owner).find(item => item.id === thesis.id);
       if (!current || !['DRAFT', 'PAUSED'].includes(current.state) || current.actualPositionLots !== '0' || current.entryFilled || JSON.stringify(current.definition) !== JSON.stringify(fields.thesis)) return c.json({ error: 'Thesis changed. Request a fresh review.' }, 409);
       if (fields.expiresAt <= now()) return c.json({ error: 'Policy has already expired' }, 400);
       const latest = z.object({ version: z.number().nullable() }).parse(store.db.prepare('SELECT max(version) AS version FROM policies WHERE thesis_id=?').get(thesis.id));
       const nativeScope = { kind: 'phoenix-thesis-pair', parentAccount: account.parentAccount, fundingAccount: account.fundingAccount, pdaIndex: account.pdaIndex, childIndex: account.childIndex, delegatePublicKey: account.delegatePublicKey };
-      const document = authorizationSchema.parse({ ...fields, version: 2, account: account.account, nativeScope, policyVersion: (latest.version ?? 0) + 1 });
+      const document = authorizationSchema.parse({ ...fields, version: 3, account: account.account, nativeScope, policyVersion: (latest.version ?? 0) + 1 });
       if (!store.matchesAccountScope(document)) return c.json({ error: 'Account reservation changed. Request a fresh review.' }, 409);
       const review = policyAuthorization(document);
       const reviewId = randomUUID();
@@ -227,7 +250,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     const owner = c.get('owner');
     const thesisId = c.req.param('id');
     const body = z.object({ reviewId: z.string().uuid(), signature: z.string().max(100) }).strict().parse(await c.req.json());
-    if (store.mode !== 'live' || !accountProvisioner) return c.json({ error: 'Server account reservation is unavailable.' }, 503);
+    if (!accountMode || !accountProvisioner) return c.json({ error: 'Server account reservation is unavailable.' }, 503);
     try {
       const validated = await accountProvisioner.validateExisting({ owner, thesisId }).catch(() => null);
       return store.transaction(() => {
@@ -240,7 +263,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
         if (!row || row.used_at !== null || row.expires_at <= at) return c.json({ error: 'Policy authorization rejected' }, 401);
         const document = authorizationSchema.parse(JSON.parse(row.document));
         const review = policyAuthorization(document);
-        if (document.version !== 2 || document.owner !== owner || document.thesisId !== thesisId || document.nonce !== row.nonce || document.expiresAt <= at
+        if (document.version === 1 || document.owner !== owner || document.thesisId !== thesisId || document.nonce !== row.nonce || document.expiresAt <= at
           || JSON.stringify(document.thesis) !== JSON.stringify(thesis.definition) || !store.matchesAccountScope(document)
           || row.document !== review.canonicalDocument || row.hash !== review.hash || row.message !== review.message ||
           !verifyOwnerSignature({ owner, message: review.message, signature: body.signature })) return c.json({ error: 'Policy authorization rejected' }, 401);
@@ -253,6 +276,33 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
         return c.json({ hash: row.hash, policyVersion: document.policyVersion, executionEnabled: false });
       });
     } catch { return c.json({ error: 'Policy authorization rejected. Request a fresh review.' }, 409); }
+  });
+  app.get('/api/executions', c => c.json({ executions: executionHistory(store,c.get('owner')) }));
+  app.post('/api/demo/fund-wallet',async c=>{
+    z.strictObject({}).parse(await c.req.json());
+    if(!localNative)return c.json({error:'Local native simulation only'},404);
+    await localNative.fundWallet(c.get('owner'));return c.json({mode:'simulation',testUsdc:'5000'});
+  });
+  app.post('/api/demo/fire',async c=>{
+    if(!localNative)return c.json({error:'Fire Now is available only in local native simulation'},404);
+    const {phase}=z.strictObject({phase:z.enum(['entry','exit','stale'])}).parse(await c.req.json());
+    await localNative.fire(phase);return c.json({mode:'simulation',phase,conditionsRevalidated:true});
+  });
+  app.get('/api/example',async c=>{
+    await collector.discoverEvent(bitcoinExample.eventId);
+    for(const item of bitcoinExample.constituents)collector.subscribe(item.marketId,2);
+    return c.json(exampleReadiness(store,collector.snapshot(),now()));
+  });
+  app.post('/api/example',async c=>{
+    z.strictObject({}).parse(await c.req.json());
+    const example=exampleReadiness(store,collector.snapshot(),now());
+    if(!example.ready || !example.mark)return c.json({error:example.reason},409);
+    const mark=BigInt(example.mark.value);
+    return store.transaction(()=>{
+      const index=store.saveIndex({owner:c.get('owner'),definition:{name:bitcoinExample.indexName,constituents:bitcoinExample.constituents},now:now()});
+      const definition=thesisSchema.parse({name:bitcoinExample.name,market:'BTC',direction:'short',collateralUsdMicros:'2000000000',notionalUsdMicros:'300000000',leverageBps:10000,indexVersions:[index.versionId],entry:{operator:'AND',conditions:[{kind:'index',key:index.versionId,measure:'level',operator:'gte',threshold:'3000'},{kind:'probability',key:'POLY-1339768',measure:'level',operator:'gte',threshold:'4500'},{kind:'mark',key:'BTC',measure:'level',operator:'lte',threshold:(mark*101n/100n).toString()}]},exit:{operator:'OR',conditions:[{kind:'index',key:index.versionId,measure:'level',operator:'lte',threshold:'2000'},{kind:'mark',key:'BTC',measure:'level',operator:'gte',threshold:(mark*110n/100n).toString()}]}});
+      return c.json({index,thesis:store.saveThesis({owner:c.get('owner'),definition,now:now()})},201);
+    });
   });
   app.get('/api/history', c => c.json({ history: store.history(c.get('owner')) }));
   app.notFound(c => c.json({ error: 'Not found' }, 404));

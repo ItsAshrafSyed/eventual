@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-07T05:25:05.540Z",
+  "verification": "LOCAL_PRODUCTION_PROCESS_RESTART",
+  "runtime": "v26.9.0",
+  "completed": true,
+  "migrations": 10,
+  "journalMode": "wal",
+  "persistedAuthenticatedSession": true,
+  "persistedDraft": true,
+  "singleUseChallengeReplayRejected": true,
+  "mainnetArmRejected": true,
+  "databaseIntegrity": "ok",
+  "externalTransactionsSubmitted": 0,
+  "providerAvailability": "Not asserted by this persistence probe",
+  "hostedDeploymentVerified": false
+}

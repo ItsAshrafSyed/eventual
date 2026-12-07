@@ -14,7 +14,10 @@ export class AccountProvisioner {
   private readonly reader: Pick<PhoenixAccountReader, 'findUnusedNamespace'>;
   private readonly masterKey: string;
 
-  constructor({ store, reader, masterKey }: { store: Store; reader: Pick<PhoenixAccountReader, 'findUnusedNamespace'>; masterKey: string }) {
+  readonly localNativeSimulation: boolean;
+  constructor({ store, reader, masterKey, localNativeSimulation = false }: { store: Store; reader: Pick<PhoenixAccountReader, 'findUnusedNamespace'>; masterKey: string; localNativeSimulation?: boolean }) {
+    if (localNativeSimulation && store.mode !== 'simulation') throw new Error('Local native reservation requires simulation storage');
+    this.localNativeSimulation = localNativeSimulation;
     if (!validDelegateMasterKey(masterKey)) throw new Error('Invalid delegate master key configuration');
     this.store = store;
     this.reader = reader;
@@ -22,7 +25,7 @@ export class AccountProvisioner {
   }
 
   private eligible({ owner, thesisId }: { owner: string; thesisId: string }) {
-    if (this.store.mode !== 'live') throw new Error('Live account reservation is unavailable in simulation');
+    if (this.store.mode !== 'live' && !this.localNativeSimulation) throw new Error('Live account reservation is unavailable in simulation');
     const thesis = this.store.listTheses(owner).find(item => item.id === thesisId);
     if (!thesis || !['DRAFT', 'PAUSED'].includes(thesis.state) || thesis.actualPositionLots !== '0' || thesis.entryFilled
       || this.store.db.prepare("SELECT id FROM attempts WHERE thesis_id=? AND status IN ('PREPARED','SUBMITTED','UNCERTAIN','RECONCILING')").get(thesisId)) {

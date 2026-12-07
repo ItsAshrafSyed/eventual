@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+.git
+.env*
+**/.env*
+data
+.audit
+coverage
+probes
+**/*.test.ts
+**/*.tsbuildinfo

@@ -1,24 +1,27 @@
-import { address, createSolanaRpcFromTransport } from '@solana/kit';
+import { address, blockhash, createSolanaRpcFromTransport } from '@solana/kit';
 import type { RpcTransport } from '@solana/kit';
-import { decodeTrader, getPhoenixTraderSubaccountAddress, PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer } from '@ellipsis-labs/rise';
-import type { HawkeyeBaseAccounts, GlobalTraderIndexArenaAddress, ActiveTraderBufferArenaAddress } from '@ellipsis-labs/rise';
+import { decodeTrader, getPhoenixTraderSubaccountAddress, HAWKEYE_PROGRAM_ADDRESS, PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixLogAuthorityAddress, getPhoenixSplineCollectionAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer } from '@ellipsis-labs/rise';
+import type { HawkeyeBaseAccounts, GlobalTraderIndexArenaAddress, ActiveTraderBufferArenaAddress, LogAuthorityAddress } from '@ellipsis-labs/rise';
 import { z } from 'zod';
+import { freshnessMs } from '../../../packages/core/src/index.ts';
 import { ownerSchema } from './security.ts';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
-import { arenaAddresses, arenaCount, effectiveTraderSnapshot, marketSymbols } from './phoenix-snapshot.ts';
+import { arenaAddresses, arenaCount, effectiveTraderSnapshot, nativeMarkets } from './phoenix-snapshot.ts';
+import { decodeNativeAsset, decodeNativePortfolio, nativeMarginBlockhashSchema, nativeMarginWire } from './phoenix-margin.ts';
+import type { NativeAssetMargin, NativeMargin, NativeMarginUnavailable } from './phoenix-margin.ts';
 
 export const accountInspectionSchema = z.object({ account: ownerSchema, delegate: ownerSchema.optional() }).strict();
 type InspectionIdentity = z.infer<typeof accountInspectionSchema> & { owner: string };
-const base64Data = (maximum: number) => z.string().min(1).max(maximum).refine(data => data.length % 4 === 0 && !/[^A-Za-z0-9+/=]/.test(data) && /^[A-Za-z0-9+/]*={0,2}$/.test(data));
+export const base64Data = (maximum: number) => z.string().min(1).max(maximum).refine(data => data.length % 4 === 0 && !/[^A-Za-z0-9+/=]/.test(data) && /^[A-Za-z0-9+/]*={0,2}$/.test(data));
 const rpcNativeAccountSchema = z.object({
   owner: ownerSchema, executable: z.literal(false),
   data: z.tuple([base64Data(87384), z.literal('base64')]),
 });
 const rpcGlobalAccountSchema = rpcNativeAccountSchema.extend({ data: z.tuple([base64Data(13_981_016), z.literal('base64')]) });
-const rpcContextSchema = z.object({ slot: z.bigint().nonnegative().max(0xffffffffffffffffn) });
+export const rpcContextSchema = z.object({ slot: z.bigint().nonnegative().max(0xffffffffffffffffn) });
 const rpcAccountSchema = z.object({ context: rpcContextSchema, value: rpcNativeAccountSchema.nullable() });
 const rpcPairSchema = z.object({ context: rpcContextSchema, value: z.tuple([rpcNativeAccountSchema.nullable(), rpcNativeAccountSchema.nullable()]) });
-const rpcSnapshotSchema = z.object({ context: rpcContextSchema, value: z.array(rpcGlobalAccountSchema.nullable()).max(100) });
+export const rpcSnapshotSchema = z.object({ context: rpcContextSchema, value: z.array(rpcGlobalAccountSchema.nullable()).max(100) });
 const MAX_RPC_RESPONSE_BYTES = 32 * 1024 * 1024;
 async function boundedRpcBody(response: Response, signal?: AbortSignal) {
   if (!response.ok || !response.body) throw new Error('Solana RPC response failed');
@@ -38,19 +41,19 @@ async function boundedRpcBody(response: Response, signal?: AbortSignal) {
   // RPC integers can exceed Number.MAX_SAFE_INTEGER.
   return JSON.parse(Buffer.concat(chunks).toString('utf8'), (_key, value: unknown, context?: { source?: string }) => {
     if (typeof value !== 'number') return value;
-    if (!context?.source || !/^-?(0|[1-9]\d*)$/.test(context.source) || context.source.length > 21) throw new Error('Invalid Solana RPC integer');
+    if (!context?.source || !/^(0|-?[1-9]\d*)$/.test(context.source) || context.source.length > 21) throw new Error('Invalid Solana RPC integer');
     return BigInt(context.source);
   }) as unknown;
 }
 type NativeAccount = { bytes: Uint8Array; programOwner: string; executable: boolean };
-function nativeAccount(value: z.infer<typeof rpcNativeAccountSchema>): NativeAccount {
+export function nativeAccount(value: z.infer<typeof rpcNativeAccountSchema>): NativeAccount {
   return { bytes: Buffer.from(value.data[0], 'base64'), programOwner: value.owner, executable: value.executable };
 }
-function phoenixBytes(input: NativeAccount) {
+export function phoenixBytes(input: NativeAccount) {
   if (input.programOwner !== PHOENIX_PROGRAM_ADDRESS || input.executable !== false) throw new Error('Account is not a Phoenix trader or global account');
   return Buffer.isBuffer(input.bytes) ? input.bytes : Buffer.from(input.bytes);
 }
-function decodeNativeTrader(input: NativeAccount) {
+export function decodeNativeTrader(input: NativeAccount) {
   const bytes = phoenixBytes(input);
   if (bytes.length < 240 || bytes.length > 65536) throw new Error('Invalid trader account size');
   // Rise 0.12.1 has a 224-byte header, a 16-byte map prefix, and 40-byte entries.
@@ -109,26 +112,28 @@ export async function inspectPhoenixAccount(input: InspectionIdentity & NativeAc
   };
 }
 
+export function createVerifiedSolanaRpc(url: string) {
+  const validated = resolveSolanaRpcUrl({ SOLANA_RPC_URL: url });
+  if (!validated) throw new Error('Solana RPC is not configured');
+  const envelopeSchema = z.object({ jsonrpc: z.literal('2.0'), id: z.string() });
+  const transport: RpcTransport = async <TResponse>(request: Parameters<RpcTransport>[0]) => {
+    const expected = envelopeSchema.parse(request.payload);
+    const body = JSON.stringify(request.payload, (_key, value: unknown) => {
+      if (typeof value !== 'bigint') return value;
+      const number = Number(value);
+      if (!Number.isSafeInteger(number)) throw new Error('Invalid Solana RPC request integer');
+      return number;
+    });
+    const response = await boundedRpcBody(await fetch(validated, { method: 'POST', headers: { 'content-type': 'application/json' }, body, redirect: 'error', ...(request.signal ? { signal: request.signal } : {}) }), request.signal);
+    if (envelopeSchema.parse(response).id !== expected.id) throw new Error('Invalid Solana RPC response');
+    return response as TResponse;
+  };
+  return createSolanaRpcFromTransport(transport);
+}
+
 export class PhoenixAccountReader {
-  private readonly rpc: ReturnType<typeof createSolanaRpcFromTransport>;
-  constructor(url: string) {
-    const validated = resolveSolanaRpcUrl({ SOLANA_RPC_URL: url });
-    if (!validated) throw new Error('Solana RPC is not configured');
-    const envelopeSchema = z.object({ jsonrpc: z.literal('2.0'), id: z.string() });
-    const transport: RpcTransport = async <TResponse>(request: Parameters<RpcTransport>[0]) => {
-      const expected = envelopeSchema.parse(request.payload);
-      const body = JSON.stringify(request.payload, (_key, value: unknown) => {
-        if (typeof value !== 'bigint') return value;
-        const number = Number(value);
-        if (!Number.isSafeInteger(number)) throw new Error('Invalid Solana RPC request integer');
-        return number;
-      });
-      const response = await boundedRpcBody(await fetch(validated, { method: 'POST', headers: { 'content-type': 'application/json' }, body, redirect: 'error', ...(request.signal ? { signal: request.signal } : {}) }), request.signal);
-      if (envelopeSchema.parse(response).id !== expected.id) throw new Error('Invalid Solana RPC response');
-      return response as TResponse;
-    };
-    this.rpc = createSolanaRpcFromTransport(transport);
-  }
+  private readonly rpc: ReturnType<typeof createVerifiedSolanaRpc>;
+  constructor(url: string) { this.rpc = createVerifiedSolanaRpc(url); }
   async findUnusedNamespace(owner: string, excludedIndices: ReadonlySet<number>) {
     const abortSignal = AbortSignal.timeout(10000);
     const candidates = await Promise.all(Array.from({ length: 100 }, (_, index) => index + 1)
@@ -168,7 +173,7 @@ export class PhoenixAccountReader {
     if (!child) throw new Error('Phoenix child account no longer exists');
     return inspectPhoenixAccount({ ...input, ...nativeAccount(child), parent: parent ? nativeAccount(parent) : null, slot: pair.context.slot, receivedAt: Date.now() });
   }
-  async snapshot(input: InspectionIdentity) {
+  async snapshot(input: InspectionIdentity & { assetId?: number }) {
     const expected = accountInspectionSchema.parse({ account: input.account, ...(input.delegate ? { delegate: input.delegate } : {}) });
     const abortSignal = AbortSignal.timeout(10000);
     const configKey = await getPhoenixGlobalConfigurationAddress(PHOENIX_PROGRAM_ADDRESS);
@@ -219,14 +224,90 @@ export class PhoenixAccountReader {
     const atb = decodeActiveTraderBuffer(atbKeys.map(key => phoenixBytes(required(final.accounts, key))));
     const nodes = new Set(gti.entries.map(item => item.nodeIndex));
     if (atb.entries.some(item => item.id.traderId === null || !nodes.has(item.id.traderId))) throw new Error('Active position has no global trader node');
-    const symbols = marketSymbols(phoenixBytes(required(final.accounts, config.perpAssetMapKey)));
+    const marketMap = nativeMarkets(phoenixBytes(required(final.accounts, config.perpAssetMapKey)));
+    const symbols = new Map([...marketMap].map(([id, market]) => [id, market.symbol]));
+    if (input.assetId !== undefined && !symbols.has(input.assetId)) throw new Error('Unknown requested Phoenix margin asset');
     const effective = (account: NativeAccount) => effectiveTraderSnapshot({ trader: decodeNativeTrader(account), bytes: phoenixBytes(account), gti, atb, symbols });
     // Hawkeye instructions take the active arena prefix; the atomic snapshot above reads every registered arena.
-    const exchange: HawkeyeBaseAccounts = { phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS, globalConfigurationAddress: configKey, perpAssetMap: config.perpAssetMapKey, globalTraderIndex: [config.globalTraderIndexHeaderKey, ...gtiKeys.slice(1, gti.header.numActiveArenas) as GlobalTraderIndexArenaAddress[]], activeTraderBuffer: [config.activeTraderBufferHeaderKey, ...atbKeys.slice(1, atb.header.numActiveArenas) as ActiveTraderBufferArenaAddress[]] };
-    const snapshot = { source: 'native-finalized' as const, commitment: inspection.commitment, slot: inspection.slot, receivedAt: inspection.receivedAt, quoteDecimals: config.quoteDecimals, exchange, readAccounts, child: effective(child), parent: parent ? effective(parent) : null };
+    const exchange: HawkeyeBaseAccounts & { logAuthorityAddress: LogAuthorityAddress } = { logAuthorityAddress: await getPhoenixLogAuthorityAddress(PHOENIX_PROGRAM_ADDRESS), phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS, globalConfigurationAddress: configKey, perpAssetMap: config.perpAssetMapKey, globalTraderIndex: [config.globalTraderIndexHeaderKey, ...gtiKeys.slice(1, gti.header.numActiveArenas) as GlobalTraderIndexArenaAddress[]], activeTraderBuffer: [config.activeTraderBufferHeaderKey, ...atbKeys.slice(1, atb.header.numActiveArenas) as ActiveTraderBufferArenaAddress[]] };
+    const markets = await Promise.all([...marketMap.values()].map(async market => ({ ...market, splineCollection: await getPhoenixSplineCollectionAddress(market.marketAccount, PHOENIX_PROGRAM_ADDRESS) })));
     abortSignal.throwIfAborted();
+    const childState = effective(child);
+    const parentState = parent ? effective(parent) : null;
+    const unavailable = (account: string): NativeMarginUnavailable => ({ kind: 'unavailable', account, reason: 'Finalized Hawkeye margin view unavailable.' });
+    // Portfolio and asset views run on finalized banks at or after this position snapshot, not in its atomic read.
+    const latest = await (async () => {
+      try {
+        const result = nativeMarginBlockhashSchema.parse(await this.rpc.getLatestBlockhash({ commitment: 'finalized', minContextSlot: final.slot }).send({ abortSignal }));
+        abortSignal.throwIfAborted();
+        if (result.context.slot < final.slot) throw new Error('Blockhash context went backwards');
+        return { minimum: result.context.slot, lifetime: { blockhash: blockhash(result.value.blockhash), lastValidBlockHeight: result.value.lastValidBlockHeight } };
+      } catch { return null; }
+    })();
+    const simulate = async (account: typeof childState.account, assetId?: number) => {
+      if (!latest) throw new Error('Finalized blockhash unavailable');
+      abortSignal.throwIfAborted();
+      const response = await this.rpc.simulateTransaction(nativeMarginWire({ ...exchange, traderAccount: account }, latest.lifetime, assetId), {
+        commitment: 'finalized', minContextSlot: latest.minimum, encoding: 'base64', replaceRecentBlockhash: true, sigVerify: false,
+      }).send({ abortSignal });
+      abortSignal.throwIfAborted();
+      return { response, minimum: latest.minimum, receivedAt: Date.now(), account };
+    };
+    const marginState = async (state: typeof childState, assetIds: number[]) => {
+      const portfolio = async (): Promise<NativeMargin> => {
+        try { return decodeNativePortfolio(await simulate(state.account)); }
+        catch { return unavailable(state.account); }
+      };
+      const assets = assetIds.map(async (assetId): Promise<NativeAssetMargin> => {
+        const symbol = symbols.get(assetId);
+        if (!symbol) throw new Error('Unknown Phoenix margin asset');
+        try { return decodeNativeAsset({ ...await simulate(state.account, assetId), assetId, symbol }); }
+        catch { return { ...unavailable(state.account), assetId, symbol }; }
+      });
+      const [nativeMargin, nativeAssetMargins] = await Promise.all([portfolio(), Promise.all(assets)]);
+      return { ...state, nativeMargin, nativeAssetMargins };
+    };
+    const assetIds = new Set<number>();
+    if (childState.positions.length === 1 && childState.positions[0]) assetIds.add(childState.positions[0].assetId);
+    if (input.assetId !== undefined) assetIds.add(input.assetId);
+    const [childSnapshot, parentSnapshot] = await Promise.all([marginState(childState, [...assetIds]), parentState ? marginState(parentState, []) : null]);
+    const snapshot = { source: 'native-finalized' as const, commitment: inspection.commitment, slot: inspection.slot, receivedAt: inspection.receivedAt, quoteDecimals: config.quoteDecimals, canonicalTokenMintKey: config.canonicalTokenMintKey, globalVaultKey: config.globalVaultKey, exchange, markets, readAccounts, child: childSnapshot, parent: parentSnapshot };
     return { ...inspection, snapshot };
   }
 }
 
 export type PhoenixAccountSnapshot = Awaited<ReturnType<PhoenixAccountReader['snapshot']>>;
+
+/** Evidence gate only. A successful view does not prove affordability or authorize a transaction. */
+export function requireNativeExposureEvidence(input: {
+  observation: PhoenixAccountSnapshot; assetId: number; symbol: string;
+  verifiedCanonicalTokenMintKey: string; now: number;
+}) {
+  const { observation, assetId, symbol, verifiedCanonicalTokenMintKey, now } = input;
+  const { snapshot } = observation;
+  const fresh = (receivedAt: number) => Number.isSafeInteger(now) && Number.isSafeInteger(receivedAt) && receivedAt >= snapshot.receivedAt && receivedAt <= now && now - receivedAt <= freshnessMs.phoenix;
+  if (!observation.configurationVerified || !snapshot.parent || !fresh(snapshot.receivedAt)) throw new Error('Fresh paired native configuration required');
+  if (snapshot.canonicalTokenMintKey !== verifiedCanonicalTokenMintKey || snapshot.quoteDecimals !== 6) throw new Error('Verified USDC-backed quote mint required');
+  if (snapshot.parent.positions.length) throw new Error('Parent position or orders require reconciliation');
+  for (const state of [snapshot.child, snapshot.parent]) {
+    if (state.spotCollaterals.length || state.lockedDeposit || state.numMarketsWithSplines || state.occupiedConditionalOrderIndices.length) throw new Error('Unsupported native collateral, lock or orders');
+    const margin = state.nativeMargin;
+    if (margin.kind !== 'available' || margin.account !== state.account || margin.program !== HAWKEYE_PROGRAM_ADDRESS || margin.commitment !== 'finalized' || !fresh(margin.receivedAt) || BigInt(margin.slot) < BigInt(snapshot.slot)) throw new Error('Fresh bound native margin required');
+    const { totals } = margin;
+    if (totals.collateralQuoteLots !== state.quoteCollateralLots || totals.positionCount !== state.positions.length) throw new Error('Native position and margin observations disagree');
+    const emptyParent = state.account === snapshot.parent.account && totals.riskState.label === 'zero_collateral_no_positions'
+      && totals.positionCount === 0 && totals.collateralQuoteLots === '0';
+    if ((!emptyParent && totals.riskState.label !== 'healthy') || totals.riskTier.label !== 'safe' || totals.isLiquidatable) throw new Error('Unsupported native risk state');
+  }
+  const market = snapshot.markets.find(row => row.assetId === assetId && row.symbol === symbol);
+  const asset = snapshot.child.nativeAssetMargins.find(row => row.assetId === assetId && row.symbol === symbol);
+  const portfolio = snapshot.child.nativeMargin;
+  if (!market || !asset || asset.kind !== 'available' || portfolio.kind !== 'available' || asset.account !== snapshot.child.account || asset.program !== HAWKEYE_PROGRAM_ADDRESS || asset.commitment !== 'finalized' || asset.totals.assetId !== assetId || !fresh(asset.receivedAt) || BigInt(asset.slot) < BigInt(snapshot.slot)) throw new Error('Fresh bound native market margin required');
+  if (BigInt(portfolio.totals.freeCollateralQuoteLots) <= 0n || asset.totals.riskState.label !== 'healthy' || asset.totals.riskTier.label !== 'safe' || BigInt(asset.totals.markPriceTicks) <= 0n) throw new Error('Unsupported native market margin or risk');
+  const positions = snapshot.child.positions;
+  const position = positions.find(row => row.assetId === assetId);
+  if (positions.length !== (position ? 1 : 0) || asset.totals.baseLots !== (position?.baseLots ?? '0') || asset.totals.virtualQuoteLots !== (position?.virtualQuoteLots ?? '0')
+    || (position?.restingOrders && (position.restingOrders.askOrdersHead !== null || position.restingOrders.bidOrdersHead !== null))
+    || (!position && asset.totals.hasPositionOrOrders)) throw new Error('Unexpected native position or orders for the target market');
+  return { market, portfolio, asset };
+}

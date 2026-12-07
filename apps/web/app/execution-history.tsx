@@ -1,0 +1,27 @@
+'use client';
+import type { ExecutionHistoryItem } from '../../server/src/execution-history.ts';
+import { thresholdInput, usdInput } from './inputs';
+
+export function ExecutionHistory({ executions, labels }: {executions:ExecutionHistoryItem[];labels:Map<string,string>}) {
+  return <div className="execution-list">{executions.map(item=><article key={item.id} className="execution-record">
+    <header><div><span className="eyebrow">{item.mode === 'simulation' ? 'LOCAL SIMULATION' : 'PHOENIX'} · {item.market?.symbol ?? 'Market unverified'}</span><h3>{item.ruleId.startsWith('exit')?'Exit':item.ruleId === 'add'?'Add':item.ruleId === 'trim'?'Trim':'Entry'} <span className="outline-badge">{item.status.replaceAll('_',' ')}</span></h3></div><time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleString()}</time></header>
+    {item.trigger ? <div className="trade-reason"><strong>{item.trigger.latched?'Continuing a partially filled exit':`Triggered when ${item.trigger.group.operator === 'AND'?'all':'any'} conditions passed`}</strong>{item.trigger.group.conditions.map((condition,index)=>{
+      const result=item.trigger?.result.conditions[index];
+      const format=(value:string)=>condition.kind==='mark' && condition.measure==='level' ? `$${thresholdInput(value,6)}` : `${thresholdInput(value,2)}${condition.measure==='relative_change'?'%':condition.kind==='index'?' pts':condition.measure==='change'?' pp':'%'}`;
+      return <p key={index}><span>{labels.get(condition.key) ?? condition.key}</span><b>{result?.value ? format(result.value):'Unknown'}</b><span>{condition.operator === 'gte'?'≥':'≤'} {format(condition.threshold)}{condition.windowMs?` over ${condition.windowMs/60000} min`:''}</span><small>{result?.truth==='true'?'Met':result?.truth==='false'?'Not met':'Unknown'}</small></p>;
+    })}</div>:<p className="fine-print">Trigger evidence is unavailable for this historical attempt.</p>}
+    {item.fills.length ? <div className="fill-list">{item.fills.map(fill=>{
+      const market=item.market;
+      let price:string|null=null;
+      if(market){let micros=BigInt(fill.priceTicks)*BigInt(market.tickSize);micros=market.baseLotsDecimals>=0?micros*10n**BigInt(market.baseLotsDecimals):micros/10n**BigInt(-market.baseLotsDecimals);price=usdInput(micros.toString());}
+      return <p key={fill.eventIndex}><strong>{market ? decimalLots(fill.baseLots,market.baseLotsDecimals):`${fill.baseLots} lots`} {market?.symbol}</strong><span>filled{price?` at $${price}`:` · ${fill.priceTicks} ticks`}</span></p>;
+    })}{item.fillsLimited && <p>Additional fills omitted. Inspect the stored transaction record.</p>}</div>:<p className="fine-print">{['PREPARED','SUBMITTED','UNCERTAIN','RECONCILING'].includes(item.status)?'Awaiting verified outcome. This account remains locked against replacement orders.':'No confirmed fill.'}</p>}
+    <footer>{item.evidence?<span>{item.evidence.source==='local-native-simulation'?'Native VM receipt':'Finalized Solana receipt'} · slot {item.evidence.transactionSlot}</span>:<span>Receipt unverified</span>}{item.explorerUrl?<a href={item.explorerUrl} target="_blank" rel="noreferrer">View transaction ↗</a>:<code title={item.transactionId}>{item.transactionId.slice(0,8)}…{item.transactionId.slice(-6)}</code>}</footer>
+  </article>)}</div>;
+}
+export function decimalLots(value:string,decimals:number):string {
+  const amount=BigInt(value), magnitude=amount<0n?-amount:amount;
+  if(decimals<=0)return (amount*10n**BigInt(-decimals)).toString();
+  const digits=magnitude.toString().padStart(decimals+1,'0');
+  return `${amount<0n?'-':''}${digits.slice(0,-decimals)}.${digits.slice(-decimals).replace(/0+$/,'') || '0'}`;
+}

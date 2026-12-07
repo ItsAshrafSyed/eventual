@@ -1,12 +1,16 @@
 import { resolve } from 'node:path';
 import { serve } from '@hono/node-server';
 import { z } from 'zod';
-import { computeIndex } from '../../../packages/core/src/index.ts';
+import { allConditions, computeIndex } from '../../../packages/core/src/index.ts';
 import type { Observation } from '../../../packages/core/src/index.ts';
 import { createApp, evaluateThesis } from './app.ts';
 import { Store } from './store.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
 import { PhoenixCollector } from './phoenix.ts';
+import { PhoenixOwnerReader } from './phoenix-owner-reader.ts';
+import { ExecutionWorker } from './execution-worker.ts';
+import { productionExecutionPort } from './phoenix-execution.ts';
+import { OwnerOperations } from './owner-operations.ts';
 import { AccountProvisioner } from './account-provisioner.ts';
 import { validDelegateMasterKey } from './security.ts';
 import { PhoenixAccountReader, resolveSolanaRpcUrl } from './phoenix-account.ts';
@@ -33,10 +37,13 @@ const phoenix = new PhoenixCollector(store, env.PHOENIX_API_URL);
 const rpcUrl = resolveSolanaRpcUrl(env);
 const accountReader = rpcUrl ? new PhoenixAccountReader(rpcUrl) : null;
 const accountProvisioner = accountReader && env.DELEGATE_MASTER_KEY && validDelegateMasterKey(env.DELEGATE_MASTER_KEY) ? new AccountProvisioner({ store, reader: accountReader, masterKey: env.DELEGATE_MASTER_KEY }) : null;
-const app = createApp({ store, collector, phoenix, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), origin: env.APP_ORIGIN });
+const ownerReader = rpcUrl ? new PhoenixOwnerReader(rpcUrl) : null;
+const ownerOperations = ownerReader ? new OwnerOperations(store, ownerReader, Date.now, accountProvisioner ?? undefined) : null;
+const execution = rpcUrl && accountReader && ownerReader ? new ExecutionWorker(store, productionExecutionPort(accountReader, ownerReader, rpcUrl), env.DELEGATE_MASTER_KEY) : null;
+const app = createApp({ store, collector, phoenix, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), origin: env.APP_ORIGIN });
 const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT });
 let evaluating = false;
-const timer = setInterval(() => {
+const timer = setInterval(async () => {
   if (evaluating) return;
   evaluating = true;
   try {
@@ -48,8 +55,8 @@ const timer = setInterval(() => {
     for (const { owner } of owners) {
       const indexPriorities = new Map<string, number>();
       for (const thesis of store.listTheses(owner).filter(item => !['CANCELLED', 'COMPLETED', 'EXPIRED'].includes(item.state))) {
-        const priority = ['POSITION_OPEN', 'EXIT_PENDING', 'RECONCILING'].includes(thesis.state) ? 10 : thesis.state === 'ARMED' ? 5 : 1;
-        for (const condition of [...thesis.definition.entry.conditions, ...thesis.definition.exit.conditions]) {
+        const priority = ['POSITION_OPEN', 'ENTRY_PENDING', 'ADJUST_PENDING', 'EXIT_PENDING', 'RECONCILING'].includes(thesis.state) ? 10 : thesis.state === 'ARMED' ? 5 : 1;
+        for (const condition of allConditions(thesis.definition)) {
           if (condition.kind === 'probability') collector.subscribe(condition.key, priority);
           if (condition.kind === 'mark') markSubscriptions.set(condition.key, Math.max(priority, markSubscriptions.get(condition.key) ?? 0));
           if (condition.kind === 'index') indexPriorities.set(condition.key, Math.max(priority, indexPriorities.get(condition.key) ?? 0));
@@ -70,7 +77,10 @@ const timer = setInterval(() => {
         if (result.valid && (previous?.receivedAt !== result.receivedAt || previous.value !== result.value || !previous.valid)) store.addObservation({ source: 'index', key: index.versionId, value: result.value, providerAt: result.providerAt, receivedAt: result.receivedAt, valid: true });
         if (!result.valid && previous?.valid) store.addObservation({ source: 'index', key: index.versionId, value: '0', providerAt: null, receivedAt: now, valid: false, reason: result.reason });
       }
-      for (const thesis of store.listTheses(owner).filter(item => !['CANCELLED', 'COMPLETED', 'EXPIRED'].includes(item.state))) evaluateThesis(store, thesis, now);
+      for (const thesis of store.listTheses(owner).filter(item => !['CANCELLED', 'COMPLETED', 'EXPIRED'].includes(item.state))) {
+        evaluateThesis(store, thesis, now);
+        if (execution && ['ARMED', 'PAUSED', 'BLOCKED', 'REQUIRES_ATTENTION', 'ENTRY_PENDING', 'ADJUST_PENDING', 'EXIT_PENDING', 'RECONCILING', 'POSITION_OPEN'].includes(thesis.state)) await execution.tick(thesis.id);
+      }
     }
     phoenix.setSubscriptions(markSubscriptions);
     void collector.tick(now);

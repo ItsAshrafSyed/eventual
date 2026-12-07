@@ -8,10 +8,12 @@ import type { SolanaSignMessageFeature } from "@solana/wallet-standard-features"
 import { policySchema } from "../../../packages/core/src/index.ts";
 import type {
   AccountReservation,
+  Authorization,
   ThesisDefinition,
 } from "../../../packages/core/src/index.ts";
 
 type Review = {
+  document: Authorization;
   reviewId: string;
   hash: string;
   message: string;
@@ -30,11 +32,13 @@ export function PolicyReview({
   owner,
   request,
   onSaved,
+  markPriceUsdMicros,
 }: {
   thesis: { id: string; definition: ThesisDefinition };
   owner: string;
   request: <T>(path: string, body?: unknown) => Promise<T>;
   onSaved: () => void;
+  markPriceUsdMicros?:string;
 }) {
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -147,7 +151,16 @@ export function PolicyReview({
           <span className="outline-badge amber-text">
             RESERVED · SETUP REQUIRED
           </span>
-          <dl className="policy-scope">
+          <dl className="policy-scope policy-summary">
+            <div><dt>Market</dt><dd>{review.document.policy.direction.toUpperCase()} {review.document.policy.market}</dd></div>
+            <div><dt>Total / order cap</dt><dd>${usdInput(review.document.policy.totalNotionalUsdMicros)} / ${usdInput(review.document.policy.perOrderNotionalUsdMicros)}</dd></div>
+            <div><dt>Margin / max leverage</dt><dd>${usdInput(review.document.policy.marginUsdMicros)} / {review.document.policy.maxLeverageBps/10000}×</dd></div>
+            <div><dt>Entry bounds</dt><dd>${usdInput(review.document.policy.minEntryPriceUsdMicros)}–${usdInput(review.document.policy.maxEntryPriceUsdMicros)}</dd></div>
+            <div><dt>Slippage / interval</dt><dd>{review.document.policy.slippageBps} bps / {review.document.policy.minTradeIntervalMs/1000}s</dd></div>
+            <div><dt>Expires</dt><dd>{new Date(review.document.expiresAt).toLocaleString()}</dd></div>
+            <div><dt>Exits after expiry</dt><dd>{review.document.policy.exitsAfterExpiry?'Continue while delegated':'Stop'}</dd></div>
+          </dl>
+          <details><summary>Account pair & delegate</summary><dl className="policy-scope">
             <div>
               <dt>Trading child</dt>
               <dd>{review.account.account}</dd>
@@ -161,22 +174,21 @@ export function PolicyReview({
               <dd>{review.account.delegatePublicKey}</dd>
             </div>
           </dl>
-          <p>{review.warning}</p>
+          </details><p className="fine-print">Off-chain approval. Native setup follows separately.</p>
           <p className="fine-print">
-            Native delegation covers both accounts, including parent trading.
-            Eventual enforces the narrower policy limits on its backend.
+            Both accounts receive native delegation, including parent trading. Eventual enforces the narrower policy.
           </p>
           <div className="policy-hash">
             <span>Canonical SHA-256</span>
             <code>{review.hash}</code>
           </div>
-          <pre
+          <details><summary>Full signed policy</summary><pre
             className="policy-document"
             tabIndex={0}
             aria-label="Full signed policy"
           >
             {review.message}
-          </pre>
+          </pre></details>
           <div className="button-row">
             <button
               className="primary-button"
@@ -204,9 +216,7 @@ export function PolicyReview({
         >
           <div className="builder-body">
             <p>
-              Set limits for <strong>{thesis.definition.name}</strong>. Review
-              reserves a dedicated account pair and encrypted delegate. On-chain
-              setup is a separate step.
+              Set execution limits for <strong>{thesis.definition.name}</strong>.
             </p>
             <div className="form-grid">
               <label>
@@ -215,7 +225,7 @@ export function PolicyReview({
                   name="total"
                   inputMode="decimal"
                   required
-                  defaultValue={usdInput(thesis.definition.notionalUsdMicros)}
+                  defaultValue={usdInput((BigInt(thesis.definition.notionalUsdMicros) + BigInt(thesis.definition.add?.notionalUsdMicros ?? "0")).toString())}
                 />
               </label>
               <label>
@@ -277,6 +287,7 @@ export function PolicyReview({
                   inputMode="decimal"
                   required
                   placeholder="Explicit lower bound"
+                  defaultValue={markPriceUsdMicros ? usdInput((BigInt(markPriceUsdMicros)*95n/100n).toString()):undefined}
                 />
               </label>
               <label>
@@ -286,12 +297,13 @@ export function PolicyReview({
                   inputMode="decimal"
                   required
                   placeholder="Explicit upper bound"
+                  defaultValue={markPriceUsdMicros ? usdInput((BigInt(markPriceUsdMicros)*105n/100n).toString()):undefined}
                 />
               </label>
             </div>
             <label>
               Policy expiry · local time
-              <input name="expiry" type="datetime-local" required />
+              <input name="expiry" type="datetime-local" required defaultValue={new Date(Date.now()+30*60000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)} />
             </label>
             <label className="checkbox-label">
               <input name="exitsAfterExpiry" type="checkbox" />
@@ -299,16 +311,12 @@ export function PolicyReview({
               while delegated
             </label>
             <p className="fine-print">
-              Unchecked means execution stops at expiry, including exits.
-              Revocation stops all delegated execution and can leave an open
-              position unmanaged. Entry caps and frequency limits do not prevent
-              authorized risk reduction.
+              Unchecked stops exits at expiry. Revocation can leave positions unmanaged.
+              Risk reduction is exempt from entry caps and frequency limits.
             </p>
             <div className="builder-warning">
               <p>
-                Policies are backend-enforced. Phoenix delegation is broader
-                than this signature. Never treat it as cryptographically
-                policy-bounded.
+                Backend-enforced policy. Native delegation grants broader authority.
               </p>
             </div>
           </div>

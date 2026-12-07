@@ -65,6 +65,17 @@ describe('protected Phoenix IOC construction', () => {
       expect(result.packet.side).toBe(direction === 'long' ? Side.Ask : Side.Bid);
     }
   });
+  it('uses the signed adjustment amount and floors a trim without reversal', () => {
+    const add = buildProtectedPhoenixOrder({ ...input, action: 'add', actualPositionLots: '100' });
+    expect(add.signedBaseLots).toBe('99');
+    expect(add.packet.numQuoteLots).toBe(1000000000n);
+    expect(add.packet.orderFlags).toBe(OrderFlags.None);
+    const trim = buildProtectedPhoenixOrder({ ...input, action: 'trim', actualPositionLots: '101', bps: 5000 });
+    expect(trim.signedBaseLots).toBe('-50');
+    expect(trim.packet.orderFlags & OrderFlags.ReduceOnly).toBe(OrderFlags.ReduceOnly);
+    expect(() => buildProtectedPhoenixOrder({ ...input, action: 'trim', actualPositionLots: '1', bps: 5000 })).toThrow('quantity');
+    expect(() => buildProtectedPhoenixOrder({ ...input, action: 'add', actualPositionLots: '0' })).toThrow('actual position');
+  });
   it('handles negative base lot decimals and large exact integer amounts', () => {
     const large = '9007199254740993';
     const result = buildProtectedPhoenixOrder({ ...input, market: { ...input.market, baseLotsDecimals: -1 }, notionalUsdMicros: large, policy: { ...policy, slippageBps: 0, totalNotionalUsdMicros: large, perOrderNotionalUsdMicros: large } });

@@ -170,6 +170,12 @@ export class JupiterCollector {
     }
     return { markets: query ? this.snapshot().filter(market => discoveredIds.has(market.marketId)) : this.snapshot(), error: accepted !== null ? detailError : result.ok ? 'Jupiter discovery returned an unsupported response' : result.error };
   }
+  async discoverEvent(eventId: string) {
+    if (!/^[A-Za-z0-9_-]{1,150}$/.test(eventId)) throw new Error('Invalid event identity');
+    const result = await this.scheduler.request({path:`/events/${eventId}`,ttl:60_000,priority:2});
+    if (result.ok && !this.stopped) this.acceptEvents({data:[result.body]},result.receivedAt);
+    return {markets:this.snapshot(),error:result.ok?null:result.error};
+  }
   private acceptEvents(body: unknown, receivedAt: number) {
     const payload = z.union([z.object({ data: z.array(z.unknown()) }), z.array(z.unknown())]).safeParse(body);
     if (!payload.success) return null;

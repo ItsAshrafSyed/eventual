@@ -1,0 +1,214 @@
+import { createHash, createPrivateKey, sign } from 'node:crypto';
+import { dirname, join } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { address, blockhash, getBase58Decoder, getSignatureFromTransaction, getTransactionDecoder, signature } from '@solana/kit';
+import { FailedTransactionMetadata } from 'litesvm';
+import { expect, test } from 'vitest';
+import { buildHawkeyeViewMarginIx, buildHawkeyeViewMarginForAssetIx, buildSetComputeUnitLimitIx, decodeHawkeyeReturnData, HAWKEYE_PROGRAM_ADDRESS, HAWKEYE_RETURN_VERSION, decodeTrader, decodeGlobalTraderIndex, decodeActiveTraderBuffer, getPhoenixSplineCollectionAddress, buildPlaceMarketOrderIxResolved, buildMarketOrderPacketFromMarketParams, Side, OrderFlags, quoteLots } from '../src';
+import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetMarketParams, buildSdkLocalnetTransaction, sdkLocalnetSeedBytes } from './test-harness/litesvm';
+import { Store } from '__EVENTUAL_SERVER_ROOT__/store.ts';
+import { buildPhoenixOwnerPlan } from '__EVENTUAL_SERVER_ROOT__/phoenix-owner-plan.ts';
+import { policyAuthorization, encryptDelegate } from '__EVENTUAL_SERVER_ROOT__/security.ts';
+import { inspectPhoenixAccount } from '__EVENTUAL_SERVER_ROOT__/phoenix-account.ts';
+import { effectiveTraderSnapshot, nativeMarkets } from '__EVENTUAL_SERVER_ROOT__/phoenix-snapshot.ts';
+import { ExecutionWorker, type NativeExecutionPort } from '__EVENTUAL_SERVER_ROOT__/execution-worker.ts';
+import type { AccountReservation, Authorization, ThesisDefinition } from '__EVENTUAL_CORE_ROOT__/index.ts';
+
+// Every execution and reconciliation below is against a disposable official localnet VM. Synthetic market observations never leave its simulation store.
+test('Eventual autonomous disposable native entry, add, trim, exit and restart', async () => {
+  const output = process.env.EVENTUAL_AUTONOMOUS_RESULT;
+  if (!output) throw new Error('Missing isolated native result path');
+  const context = await createSdkLocalnetContext();
+  expect(context.programPaths.hawkeye).toBeTruthy();
+  const owner = context.getActor('taker0'), delegate = context.getActor('taker1');
+  const original = buildSdkLocalnetPlaceOrderContext(context, { actorName: owner.name, symbol: 'BTC' });
+  const plan = await buildPhoenixOwnerPlan({ exchange: original.exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey, pdaIndex: 1, childIndex: 1, delegate: delegate.pubkey, collateralQuoteLots: '2000000000' } });
+  if (plan.operation !== 'initialize-thesis') throw new Error('Expected paired owner plan');
+  const { childAccount, parentAccount, fundingAccount } = plan;
+  const ownerTransactions: { signature: string; signer: string; operation: string }[] = [];
+  async function ownerOperation(operation: string, instructions: typeof plan.instructions) {
+    context.vm.expireBlockhash();
+    const tx = await buildSdkLocalnetTransaction(context.vm, context.signers, instructions, { feePayerSeed: owner.seed });
+    expect(Object.keys(tx.signatures)).toEqual([owner.pubkey]);
+    const result = context.vm.sendTransaction(tx);
+    if (result instanceof FailedTransactionMetadata) throw new Error(`${operation} failed: ${result.meta().logs().join('\n')}`);
+    ownerTransactions.push({ signature: getSignatureFromTransaction(tx), signer: owner.pubkey, operation });
+  }
+  await ownerOperation('setup-pair', plan.instructions);
+  const masterKey = createHash('sha256').update('eventual-disposable-autonomous-fixture').digest('base64');
+  const ownerSeed = sdkLocalnetSeedBytes(owner.seed, context.fixture);
+  const key = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420','hex'), ownerSeed]), format: 'der', type: 'pkcs8' });
+  let now = Date.now();
+  const clock = () => now;
+  const stores: Store[] = [];
+  const path = join(dirname(output), 'autonomous.sqlite');
+  let store = new Store({ path, mode: 'simulation' }); stores.push(store);
+  function seedPolicy(db: Store) {
+    // Standalone engine worktree is checked before the parallel owner migration is merged.
+    // This is a test-only equivalent of its two gate fields; production has no schema fallback.
+    if (!db.db.prepare("SELECT version FROM schema_migrations WHERE version=7").get()) db.db.exec('ALTER TABLE accounts ADD COLUMN owner_execution_paused INTEGER NOT NULL DEFAULT 0; CREATE TABLE owner_operations(id TEXT PRIMARY KEY,owner TEXT NOT NULL,status TEXT NOT NULL);');
+    const index = db.saveIndex({ owner: owner.pubkey, now, definition: { name: 'Synthetic BTC thesis conviction', constituents: [{ marketId: 'topic-a', weightBps: 5000, inverted: false }, { marketId: 'topic-b', weightBps: 3000, inverted: false }, { marketId: 'topic-c', weightBps: 2000, inverted: false }] } });
+    const group = (key: string, operator: 'gte' | 'lte', threshold: string) => ({ operator: 'AND' as const, conditions: [{ kind: 'probability' as const, key, measure: 'level' as const, operator, threshold }] });
+    const definition: ThesisDefinition = { name: 'Local native BTC autonomy', market: 'BTC', direction: 'long', collateralUsdMicros: '2000000000', notionalUsdMicros: '300000000', leverageBps: 10000, indexVersions: [index.versionId],
+      entry: { operator: 'AND', conditions: [...group('topic-a','gte','6000').conditions, { kind: 'index', key: index.versionId, measure: 'level', operator: 'gte', threshold: '6500' }, { kind: 'mark', key: 'BTC', measure: 'level', operator: 'gte', threshold: '100000000000' }] },
+      add: { group: group('topic-b','gte','8000'), notionalUsdMicros: '200000000' }, trim: { group: group('topic-c','lte','4000'), bps: 5000 }, exit: group('topic-a','lte','3000') };
+    const draft = db.saveThesis({ owner: owner.pubkey, definition, now });
+    const reservation: AccountReservation = { owner: owner.pubkey, thesisId: draft.id, account: childAccount, parentAccount, fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: delegate.pubkey, reservedAt: now, availabilitySlot: context.vm.getClock().slot.toString(), setupStatus: 'reserved', executionEnabled: false };
+    db.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES (?,?,?,?,?,?,?,?,?,?)').run(draft.id, owner.pubkey, childAccount, delegate.pubkey, parentAccount, fundingAccount, 1, 1, now, reservation.availabilitySlot);
+    const delegateSeed = sdkLocalnetSeedBytes(delegate.seed,context.fixture);
+    try { db.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES (?,?)').run(draft.id, encryptDelegate({ secret: delegateSeed, masterKey, ...reservation })); } finally { delegateSeed.fill(0); }
+    const document: Authorization = { version: 3, owner: owner.pubkey, account: childAccount, thesisId: draft.id, policyVersion: 1, nonce: 'eventual-disposable-native-rule-proof', expiresAt: now + 600000, thesis: definition,
+      nativeScope: { kind: 'phoenix-thesis-pair', parentAccount, fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: delegate.pubkey },
+      policy: { market: 'BTC', direction: 'long', totalNotionalUsdMicros: '600000000', perOrderNotionalUsdMicros: '300000000', maxLeverageBps: 10000, marginUsdMicros: '2000000000', slippageBps: 100, minEntryPriceUsdMicros: '99000000000', maxEntryPriceUsdMicros: '101000000000', expiresAt: now + 600000, minTradeIntervalMs: 0, exitsAfterExpiry: true } };
+    const authorization = policyAuthorization(document);
+    db.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(draft.id, 1, authorization.canonicalDocument, authorization.hash, sign(null,Buffer.from(authorization.message),key).toString('base64'), now);
+    return { draft, reservation, index, policyHash: authorization.hash };
+  }
+  const f = seedPolicy(store);
+  const accountData = (account: string) => {
+    const native = context.vm.getAccount(address(account));
+    if (!('data' in native)) throw new Error('Missing local native account');
+    return { bytes: Buffer.from(native.data), programOwner: native.programAddress, executable: native.executable };
+  };
+  type Captured = { transactionId: string; bytes: Buffer; slot: bigint; signer: string; beforePosition: string };
+  const submitted = new Map<string,Captured>(); const marginViews: object[] = [];
+  let loseAck = true, hideReceipt = false;
+  const openOrders = (s: ReturnType<typeof effectiveTraderSnapshot>) => s.positions.some(p => p.restingOrders && (p.restingOrders.askOrdersHead !== null || p.restingOrders.bidOrdersHead !== null || p.restingOrders.totalNonReduceOnlyAskBaseLots || p.restingOrders.totalReduceOnlyAskBaseLots || p.restingOrders.totalNonReduceOnlyBidBaseLots || p.restingOrders.totalReduceOnlyBidBaseLots));
+  async function nativeInspection(reservation: AccountReservation, marketSymbol: string) {
+    const child = accountData(reservation.account), parent = accountData(reservation.parentAccount);
+    const slot = context.vm.getClock().slot;
+    const inspection = await inspectPhoenixAccount({ owner: reservation.owner, account: reservation.account, delegate: reservation.delegatePublicKey, ...child, parent, slot, receivedAt: now });
+    const mapBytes = accountData(original.exchange.perpAssetMap).bytes;
+    const marketMap = nativeMarkets(mapBytes);
+    const params = [...marketMap.values()].find(row => row.symbol === marketSymbol);
+    if (!params) throw new Error('Missing native market');
+    const gti = decodeGlobalTraderIndex(original.exchange.globalTraderIndex.map(key => accountData(key).bytes));
+    const atb = decodeActiveTraderBuffer(original.exchange.activeTraderBuffer.map(key => accountData(key).bytes));
+    const symbols = new Map([...marketMap].map(([assetId,market]) => [assetId,market.symbol]));
+    const childState = effectiveTraderSnapshot({ trader: decodeTrader(child.bytes), bytes: child.bytes, gti, atb, symbols });
+    const parentState = effectiveTraderSnapshot({ trader: decodeTrader(parent.bytes), bytes: parent.bytes, gti, atb, symbols });
+    const positions = childState.positions.filter(p => p.assetId === params.assetId);
+    const actualPositionLots = positions[0]?.baseLots ?? '0';
+    const view = buildHawkeyeViewMarginIx({ ...original.exchange, traderAccount: childAccount });
+    expect(view.accounts.every(account => account.role === 0)).toBe(true);
+    const tx = await context.buildTransaction([buildSetComputeUnitLimitIx(),view], { feePayerSeed: 'payer' });
+    const sim = context.vm.simulateTransaction(tx);
+    if (sim instanceof FailedTransactionMetadata) throw new Error(`Native margin failed: ${sim.meta().logs().join('\n')}`);
+    const returnData = sim.meta().returnData();
+    expect(getBase58Decoder().decode(returnData.programId())).toBe(HAWKEYE_PROGRAM_ADDRESS);
+    const nativeMargin = decodeHawkeyeReturnData(returnData.data());
+    if (nativeMargin.kind !== 'view_margin' || nativeMargin.version !== HAWKEYE_RETURN_VERSION) throw new Error('Unexpected native margin');
+    expect(nativeMargin.collateralQuoteLots.toString()).toBe(childState.quoteCollateralLots);
+    const assetView = buildHawkeyeViewMarginForAssetIx({ ...original.exchange, traderAccount: childAccount, assetId: params.assetId });
+    expect(assetView.accounts.every(account => account.role === 0)).toBe(true);
+    const assetTx = await context.buildTransaction([buildSetComputeUnitLimitIx(),assetView], { feePayerSeed: 'payer' });
+    const assetSim = context.vm.simulateTransaction(assetTx);
+    if (assetSim instanceof FailedTransactionMetadata) throw new Error('Native Hawkeye asset mark view unavailable');
+    const assetReturn = assetSim.meta().returnData();
+    expect(getBase58Decoder().decode(assetReturn.programId())).toBe(HAWKEYE_PROGRAM_ADDRESS);
+    const nativeAsset = decodeHawkeyeReturnData(assetReturn.data());
+    if (nativeAsset.kind !== 'view_margin_for_asset' || nativeAsset.version !== HAWKEYE_RETURN_VERSION || nativeAsset.assetId !== params.assetId || nativeAsset.markPriceTicks <= 0n || nativeAsset.baseLots.toString() !== actualPositionLots) throw new Error('Invalid native Hawkeye asset mark evidence');
+    marginViews.push({ markPriceTicks: nativeAsset.markPriceTicks.toString(), slot: slot.toString(), positionLots: actualPositionLots, collateralQuoteLots: nativeMargin.collateralQuoteLots.toString(), effectiveCollateralQuoteLots: nativeMargin.effectiveCollateralQuoteLots.toString(), initialMarginQuoteLots: nativeMargin.initialMarginQuoteLots.toString(), risk: nativeMargin.riskState.label });
+    return { owner: inspection.owner, account: inspection.account, parentAccount: reservation.parentAccount, delegate: inspection.positionAuthority, configurationVerified: inspection.configurationVerified, slot, receivedAt: now,
+      market: { symbol: marketSymbol, assetId: params.assetId, tickSize: params.tickSize.toString(), baseLotsDecimals: params.baseLotsDecimals },
+      context: { ...original, market: { marketAddress: params.marketAccount, splineCollection: await getPhoenixSplineCollectionAddress(params.marketAccount, original.exchange.phoenixProgramAddress) }, trader: { authority: original.trader.authority, traderAccount: childAccount, positionAuthority: address(reservation.delegatePublicKey) } },
+      actualPositionLots, unsupportedExposure: parentState.positions.some(p => p.baseLots !== '0') || childState.positions.some(p => p.assetId !== params.assetId && p.baseLots !== '0') || [childState,parentState].some(s => openOrders(s) || s.numMarketsWithSplines || s.occupiedConditionalOrderIndices.length), unsupportedCollateral: [childState,parentState].some(s => s.spotCollaterals.length || s.lockedDeposit),
+      nativeMark: { kind: 'available' as const, priceTicks: nativeAsset.markPriceTicks.toString(), slot, receivedAt: now },
+      margin: { kind: 'available' as const, slot, receivedAt: now, effectiveCollateralQuoteLots: nativeMargin.effectiveCollateralQuoteLots.toString(), healthy: nativeMargin.riskState.label === 'healthy' && nativeMargin.riskTier.label === 'safe' && !nativeMargin.isLiquidatable } };
+  }
+  const port: NativeExecutionPort = {
+    scope: 'local-native-simulation', inspect: nativeInspection,
+    async latestBlockhash() { context.vm.expireBlockhash(); return { blockhash: blockhash(context.vm.latestBlockhash()), lastValidBlockHeight: context.vm.getClock().slot + 150n }; },
+    async simulateExact(bytes, minSlot) {
+      const slot = context.vm.getClock().slot; expect(slot >= minSlot).toBe(true);
+      const tx = getTransactionDecoder().decode(bytes);
+      const result = context.vm.simulateTransaction(tx);
+      if (result instanceof FailedTransactionMetadata) throw new Error(`Exact native order rejected: ${result.meta().logs().join('\n')}`);
+      return { slot, accepted: true };
+    },
+    async sendExact(bytes) {
+      const tx = getTransactionDecoder().decode(bytes), id = getSignatureFromTransaction(tx);
+      expect(Object.keys(tx.signatures)).toEqual([delegate.pubkey]);
+      const persisted = store.db.prepare('SELECT status,signed_bytes,expected_position_lots FROM attempts WHERE transaction_id=?').get(id);
+      expect(persisted?.status).toBe('PREPARED'); expect(Buffer.from(persisted.signed_bytes)).toEqual(Buffer.from(bytes));
+      expect(submitted.has(id)).toBe(false);
+      const slot = context.vm.getClock().slot;
+      const result = context.vm.sendTransaction(tx);
+      if (result instanceof FailedTransactionMetadata) throw new Error(`Native execution rejected: ${result.meta().logs().join('\n')}`);
+      expect(getBase58Decoder().decode(result.signature())).toBe(id);
+      submitted.set(id,{ transactionId: id, bytes: Buffer.from(bytes), slot, signer: delegate.pubkey, beforePosition: persisted.expected_position_lots });
+      if (loseAck) { loseAck = false; throw new Error('Controlled lost acknowledgement after actual local send'); }
+      return id;
+    },
+    async finalizedTransaction(id) {
+      if (hideReceipt) return null;
+      const captured = submitted.get(id); if (!captured) return null;
+      const result = context.vm.getTransaction(signature(id)); if (!result) return null;
+      const meta = result instanceof FailedTransactionMetadata ? result.meta() : result;
+      return { slot: captured.slot, version: 0, transaction: [captured.bytes.toString('base64'),'base64'], meta: { err: result instanceof FailedTransactionMetadata ? result.err().toString() : null,
+        innerInstructions: meta.innerInstructions().map((group,index) => ({ index, instructions: group.map(inner => ({ stackHeight: inner.stackHeight(), programIdIndex: inner.instruction().programIdIndex(), accounts: [...inner.instruction().accounts()], data: getBase58Decoder().decode(inner.instruction().data()) })) })) } };
+    },
+  };
+  const observe = (db: Store, values: string[], stale = false) => {
+    now += 1000;
+    for (const [i,key] of ['topic-a','topic-b','topic-c'].entries()) db.addObservation({ source: 'jupiter', key, value: values[i], valid: true, providerAt: null, receivedAt: stale ? now-21000 : now });
+    db.addObservation({ source: 'phoenix', key: 'BTC', value: '100000000000', valid: true, providerAt: null, receivedAt: stale ? now-11000 : now });
+  };
+  const currentState = () => store.listTheses(owner.pubkey)[0];
+  const rows = () => store.db.prepare('SELECT rule_id,status,transaction_id,expected_position_lots,proposed_base_lots,receipt,receipt_evidence,trigger_evaluation FROM attempts ORDER BY created_at,id').all();
+  try {
+    let worker = new ExecutionWorker(store, port, masterKey, clock);
+    await worker.arm(f.draft.id);
+    observe(store,['7000','7000','6000'],true);
+    expect(await worker.tick(f.draft.id)).toMatchObject({kind:'blocked',reason:'Rule observations are stale or unavailable'}); expect(rows()).toHaveLength(0);
+    observe(store,['7000','7000','6000']);
+    const ticks = await Promise.all([worker.tick(f.draft.id),worker.tick(f.draft.id)]);
+    expect(ticks.map(item=>item.kind).sort()).toEqual(['idle','pending']);
+    expect(rows()).toHaveLength(1); expect(rows()[0]?.status).toBe('UNCERTAIN'); expect(submitted.size).toBe(1); expect(store.db.prepare('SELECT count(*) AS count FROM fills').get()?.count).toBe(0);
+    stores.splice(stores.indexOf(store),1); store.close();
+    store = new Store({ path, mode: 'simulation' }); stores.push(store); expect(store.recover(now)).toBe(1);
+    worker = new ExecutionWorker(store,port,masterKey,clock);
+    hideReceipt = true; expect(await worker.tick(f.draft.id)).toMatchObject({kind:'pending'}); expect(rows()).toHaveLength(1); expect(submitted.size).toBe(1);
+    hideReceipt = false; expect(await worker.tick(f.draft.id)).toMatchObject({kind:'reconciled',state:'POSITION_OPEN'});
+    const entryPosition = BigInt(currentState().actualPositionLots); expect(entryPosition).toBeGreaterThan(0n);
+    observe(store,['7000','8500','6000']); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'submitted'}); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'reconciled',state:'POSITION_OPEN'});
+    const addedPosition = BigInt(currentState().actualPositionLots); expect(addedPosition).toBeGreaterThan(entryPosition); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'idle'});
+    observe(store,['7000','8500','3500']); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'submitted'}); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'reconciled',state:'POSITION_OPEN'});
+    const trimmedPosition = BigInt(currentState().actualPositionLots); expect(trimmedPosition).toBe(addedPosition-addedPosition*5000n/10000n); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'idle'});
+    observe(store,['2500','8500','3500']); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'submitted'}); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'reconciled',state:'COMPLETED'});
+    expect(currentState().actualPositionLots).toBe('0'); expect(await worker.tick(f.draft.id)).toMatchObject({kind:'idle'});
+    const attempts = rows(); expect(attempts.map(row=>row.rule_id)).toEqual(['entry','add','trim','exit']); expect(attempts.every(row=>row.status==='CONFIRMED')).toBe(true);
+    const fills = store.db.prepare('SELECT transaction_id,event_index,base_lots,price_ticks FROM fills ORDER BY rowid').all(); expect(fills.length).toBeGreaterThanOrEqual(4);
+    expect(fills.reduce((sum,row)=>sum+BigInt(row.base_lots),0n)).toBe(0n); expect(submitted.size).toBe(4);
+    expect(attempts.map(row=>JSON.parse(row.receipt_evidence).source)).toEqual(Array(4).fill('local-native-simulation'));
+    // Native manual orders outside Eventual's journal; the entry condition is false throughout.
+    const externalStore = new Store({ path: ':memory:', mode: 'simulation' }); stores.push(externalStore);
+    const external = seedPolicy(externalStore), externalWorker = new ExecutionWorker(externalStore,port,masterKey,clock);
+    await externalWorker.arm(external.draft.id); observe(externalStore,['1000','7000','6000']);
+    expect(await externalWorker.tick(external.draft.id)).toMatchObject({kind:'idle'});
+    const params=buildSdkLocalnetMarketParams(context,'BTC');
+    const manualOrder=(side:Side,reduceOnly:boolean)=>buildPlaceMarketOrderIxResolved({...original,trader:{authority:original.trader.authority,traderAccount:childAccount},orderPacket:buildMarketOrderPacketFromMarketParams({side,baseUnits:'0.001',minBaseUnitsToFill:'0.001',minQuoteLotsToFill:quoteLots(0n),priceLimitUsd:side===Side.Bid?'101000':'99000',orderFlags:reduceOnly?OrderFlags.ReduceOnly:OrderFlags.None},params)});
+    await ownerOperation('owner-manual-order-outside-journal',[manualOrder(Side.Bid,false)]);
+    const actualNative=await nativeInspection(external.reservation,'BTC');
+    expect(actualNative.actualPositionLots).toBe('10');
+    expect(await externalWorker.tick(external.draft.id)).toMatchObject({kind:'blocked',reason:'Native position opened outside Eventual; no confirmed entry'});
+    expect(externalStore.listTheses(owner.pubkey)[0]).toMatchObject({state:'REQUIRES_ATTENTION',actualPositionLots:'10',entryFilled:false});
+    await ownerOperation('owner-manual-close-outside-journal',[manualOrder(Side.Ask,true)]);
+    expect((await nativeInspection(external.reservation,'BTC')).actualPositionLots).toBe('0');
+    expect(await externalWorker.tick(external.draft.id)).toMatchObject({kind:'blocked',reason:'Native position is flat outside Eventual; close or liquidation unverified'});
+    expect(externalStore.listTheses(owner.pubkey)[0]).toMatchObject({state:'REQUIRES_ATTENTION',actualPositionLots:'0',entryFilled:false});
+    expect(externalStore.db.prepare('SELECT count(*) AS count FROM attempts').get()).toEqual({count:0});
+    expect(externalStore.db.prepare('SELECT count(*) AS count FROM fills').get()).toEqual({count:0});
+    // Independently re-arm a fresh simulation store while native authority is still in place, then revoke out of band.
+    const revokedStore = new Store({ path: ':memory:',mode:'simulation' }); stores.push(revokedStore); const r=seedPolicy(revokedStore);
+    const revokedWorker = new ExecutionWorker(revokedStore,port,masterKey,clock); await revokedWorker.arm(r.draft.id); observe(revokedStore,['7000','7000','6000']);
+    const revoke=await buildPhoenixOwnerPlan({exchange:original.exchange,request:{operation:'revoke',owner:owner.pubkey,pdaIndex:1,childIndex:1}});
+    await ownerOperation('revoke-pair',revoke.instructions);
+    expect(await revokedWorker.tick(r.draft.id)).toMatchObject({kind:'blocked',reason:'Native delegation or configuration not verified'});
+    revokedStore.db.prepare('UPDATE accounts SET owner_execution_paused=1 WHERE thesis_id=?').run(r.draft.id);
+    expect(await revokedWorker.tick(r.draft.id)).toMatchObject({kind:'blocked',reason:'Owner paused execution'});
+    expect(revokedStore.db.prepare('SELECT * FROM attempts').all()).toEqual([]); expect(submitted.size).toBe(4);
+    const nativeAfter = await nativeInspection(f.reservation,'BTC'); expect(nativeAfter.actualPositionLots).toBe('0'); expect(nativeAfter.configurationVerified).toBe(false);
+    writeFileSync(output, JSON.stringify({ completed:true, verification:'LOCAL_NATIVE_AUTONOMOUS_SIMULATION', externalTransactionsSubmitted:0, policyVersion:3, policyHash:f.policyHash, owner:owner.pubkey, delegate:delegate.pubkey, account:childAccount, ownerTransactions, stages:{entryPosition:entryPosition.toString(),addedPosition:addedPosition.toString(),trimmedPosition:trimmedPosition.toString(),finalPosition:'0'}, counts:{rules:attempts.length,fills:fills.length,delegateSubmissions:submitted.size}, checks:{staleRejected:true,duplicateRejected:true,uncertaintyRecovered:true,receiptAbsenceLocked:true,nativeRevocationRejected:true,backendPauseRejected:true,manualExternalNativePositionDetected:true}, attempts:attempts.map(row=>({...row,receipt:JSON.parse(row.receipt),receipt_evidence:JSON.parse(row.receipt_evidence),trigger_evaluation:JSON.parse(row.trigger_evaluation)})), fills, marginViews, nativeAfter:{actualPositionLots:nativeAfter.actualPositionLots,configurationVerified:nativeAfter.configurationVerified} },(_key,value)=>typeof value==='bigint'?value.toString():value,2)+'\n');
+  } finally { for (const db of stores) db.close(); ownerSeed.fill(0); }
+},120000);

@@ -1,0 +1,138 @@
+import { createPrivateKey, sign } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+import { AccountRole, address, getTransactionDecoder } from '@solana/kit';
+import { FailedTransactionMetadata } from 'litesvm';
+import { expect, test } from 'vitest';
+import { buildCreateAssociatedTokenAccountIdempotent, buildTransferCollateralIxResolved, buildUpdateTraderPreferenceBitsIx, TraderPreferenceToggleTarget, decodeMint, decodeTokenAccount, decodeWithdrawQueueHeader, getAssociatedTokenAccountAddress, PHOENIX_PROGRAM_ADDRESS, PHOENIX_LOG_AUTHORITY_ADDRESS, PHOENIX_GLOBAL_CONFIGURATION_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS } from '../src';
+import { createSdkLocalnetContext, readSdkLocalnetEffectiveTraderState, sdkLocalnetSeedBytes } from './test-harness/litesvm';
+import { OwnerOperations } from '__EVENTUAL_SERVICE__';
+import type { OwnerOperationReader } from '__EVENTUAL_SERVICE__';
+import { Store } from '__EVENTUAL_STORE__';
+import { derivePhoenixThesisAccounts } from '__EVENTUAL_IDENTITIES__';
+import { policyAuthorization, encryptDelegate } from '__EVENTUAL_SECURITY__';
+import { AccountProvisioner } from '__EVENTUAL_PROVISIONER__';
+import type { OwnerOperationContext, OwnerOperationRequest } from '__EVENTUAL_PLAN__';
+
+test('disposable owner prepares, signs, persists and executes the exact Eventual USDC flows', async () => {
+  const context = await createSdkLocalnetContext();
+  const { vm, fixture } = context;
+  const signer = context.getSigner('payer');
+  const owner = signer.address;
+  const delegate = context.getActor('taker1').pubkey;
+  const seed = sdkLocalnetSeedBytes('payer', fixture);
+  const key = createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b657004220420', 'hex'), Buffer.from(seed)]), format: 'der', type: 'pkcs8' });
+  const signedMessage = (bytes: Uint8Array) => sign(null, bytes, key);
+  const signedTransaction = (unsigned: string) => {
+    const tx = getTransactionDecoder().decode(Buffer.from(unsigned, 'base64'));
+    return Buffer.concat([Buffer.from([1]), signedMessage(tx.messageBytes), Buffer.from(tx.messageBytes)]).toString('base64');
+  };
+  const { addresses } = fixture;
+  const usdcMint = address(fixture.mints.find(item => item.name === 'fakeUsdc')!.pubkey);
+  const canonicalMint = address(fixture.mints.find(item => item.name === 'phoenixCollateral')!.pubkey);
+  const usdcTokenAccount = await getAssociatedTokenAccountAddress(owner, usdcMint as Parameters<typeof getAssociatedTokenAccountAddress>[1]);
+  const phoenixTokenAccount = await getAssociatedTokenAccountAddress(owner, canonicalMint as Parameters<typeof getAssociatedTokenAccountAddress>[1]);
+  await context.sendInstructions([await buildCreateAssociatedTokenAccountIdempotent({ payer: owner, owner, mint: usdcMint as Parameters<typeof getAssociatedTokenAccountAddress>[1] })], { feePayerSeed: 'payer' });
+  const mintData = Buffer.alloc(9); mintData[0] = 7; mintData.writeBigUInt64LE(100_000_000n, 1);
+  await context.sendInstructions([{ programAddress: SPL_TOKEN_PROGRAM_ADDRESS, accounts: [{ address: usdcMint, role: AccountRole.WRITABLE }, { address: usdcTokenAccount, role: AccountRole.WRITABLE }, { address: owner, role: AccountRole.READONLY_SIGNER }], data: mintData }], { feePayerSeed: 'payer' });
+  function accountData(pubkey: string) { const raw = vm.getAccount(address(pubkey)); if (!('data' in raw)) throw new Error('Missing native fixture account'); return raw.data; }
+  const receiptMint = decodeMint(accountData(canonicalMint));
+  const inputMint = decodeMint(accountData(usdcMint));
+  const emberTokenAccount = decodeTokenAccount(accountData(addresses.emberVault));
+  const globalTokenAccount = decodeTokenAccount(accountData(addresses.globalVault));
+  expect(receiptMint.decimals).toBe(6); expect(inputMint.decimals).toBe(6);
+  expect(receiptMint.mintAuthority).toBe(addresses.emberState);
+  expect(emberTokenAccount.mint).toBe(usdcMint); expect(emberTokenAccount.owner).toBe(addresses.emberState);
+  expect(globalTokenAccount.mint).toBe(canonicalMint);
+  const pair = await derivePhoenixThesisAccounts({ owner, pdaIndex: 1 });
+  const exchange = { ...addresses, globalConfigurationAddress: PHOENIX_GLOBAL_CONFIGURATION_ADDRESS, phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS, logAuthorityAddress: PHOENIX_LOG_AUTHORITY_ADDRESS, usdcMint, canonicalMint } as OwnerOperationContext['exchange'];
+  const store = new Store({ path: ':memory:' });
+  const now = 1800000000000;
+  const thesis = { name: 'Local owner USDC', market: 'BTC', direction: 'long' as const, collateralUsdMicros: '100000000', notionalUsdMicros: '100000000', leverageBps: 10000, indexVersions: [], entry: { operator: 'AND' as const, conditions: [{ kind: 'mark' as const, key: 'BTC', measure: 'level' as const, operator: 'gte' as const, threshold: '1' }] }, exit: { operator: 'AND' as const, conditions: [{ kind: 'mark' as const, key: 'BTC', measure: 'level' as const, operator: 'lte' as const, threshold: '1' }] } };
+  const { id: thesisId } = store.saveThesis({ owner, definition: thesis, now });
+  store.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES (?,?,?,?,?,?,?,?,?,?)').run(thesisId, owner, pair.childAccount, delegate, pair.parentAccount, pair.fundingAccount, 1, 1, now, '1');
+  const review = policyAuthorization({ version: 2, owner, thesisId, account: pair.childAccount, nativeScope: { kind: 'phoenix-thesis-pair', parentAccount: pair.parentAccount, fundingAccount: pair.fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: delegate }, policyVersion: 1, thesis, nonce: 'local-only-nonce-1', expiresAt: now+10000, policy: { market: 'BTC', direction: 'long', marginUsdMicros: '100000000', totalNotionalUsdMicros: '100000000', perOrderNotionalUsdMicros: '100000000', maxLeverageBps: 10000, slippageBps: 10, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '100000000000', expiresAt: now+10000, minTradeIntervalMs: 0, exitsAfterExpiry: false } });
+  store.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(thesisId,1,review.canonicalDocument,review.hash,signedMessage(Buffer.from(review.message)).toString('base64'),now);
+  let slot = 1n;
+  function balance(pubkey: string) { const raw = vm.getAccount(address(pubkey)); return 'data' in raw ? decodeTokenAccount(raw.data).amount : 0n; }
+  function trader(pubkey: string) { const raw = vm.getAccount(address(pubkey)); return 'data' in raw ? readSdkLocalnetEffectiveTraderState(context, pubkey) : null; }
+  function snapshot(): OwnerOperationContext {
+    const funding = trader(pair.fundingAccount), parent = trader(pair.parentAccount), child = trader(pair.childAccount);
+    const queueAccount = vm.getAccount(address(addresses.withdrawQueue)); if (!('data' in queueAccount)) throw new Error('Missing queue');
+    const queue = decodeWithdrawQueueHeader(queueAccount.data);
+    const capacity = queue.totalQueuedAmount === 0n ? [queue.withdrawThrottle.remainingBudget, balance(addresses.emberVault), balance(addresses.globalVault)].reduce((a,b)=> a<b?a:b) : 0n;
+    return { exchange, traderTokens: { usdcTokenAccount: usdcTokenAccount as OwnerOperationContext['traderTokens']['usdcTokenAccount'], phoenixTokenAccount: phoenixTokenAccount as OwnerOperationContext['traderTokens']['phoenixTokenAccount'] }, state: { slot: slot.toString(), funding: funding?.state.quoteLotCollateral.toString() ?? null, parent: parent?.state.quoteLotCollateral.toString() ?? null, child: child?.state.quoteLotCollateral.toString() ?? null, childAuthority: child?.trader.positionAuthority ?? null, parentAuthority: parent?.trader.positionAuthority ?? null, usdcAtoms: balance(usdcTokenAccount).toString(), receiptAtoms: balance(phoenixTokenAccount).toString(), configuredPair: Boolean(child?.trader.maxPositions === 1 && parent?.trader.maxPositions === 32 && child.trader.disableCollateralSweep && parent.trader.disableCollateralSweep && child.trader.disablePositionAuthoritySwap && parent.trader.disablePositionAuthoritySwap), fundingOwnerOnly: funding?.trader.positionAuthority === owner, fundingFlat: Boolean(funding && !funding.trader.positions.entries.length), pairFlat: Boolean(parent && child && !parent.trader.positions.entries.length && !child.trader.positions.entries.length), withdrawalCapacity: capacity.toString(), withdrawalFeeAtoms: queue.withdrawalFee.toString(), queuedWithdrawalAtoms: queue.totalQueuedAmount.toString(), withdrawalRemainingBudgetAtoms: queue.withdrawThrottle.remainingBudget.toString(), fundingWithdrawalReady: Boolean(funding), childWithdrawalReady: Boolean(child), parentWithdrawalReady: Boolean(parent) } };
+  }
+  let receipt: Awaited<ReturnType<OwnerOperationReader['ownerReceipt']>> = null;
+  const adapter: OwnerOperationReader = {
+    ownerOperationContext: async () => snapshot(), ownerBlockhash: async () => ({ blockhash: vm.latestBlockhash(), slot, lastValidBlockHeight: slot+100n }), ownerFinalizedBlock: async () => ({ slot, blockHeight: slot }),
+    ownerSimulate: async ({ transaction }) => { const result = vm.simulateTransaction(getTransactionDecoder().decode(Buffer.from(signedTransaction(transaction), 'base64'))); if (result instanceof FailedTransactionMetadata) throw new Error(result.meta().logs().join('\n')); return '5000'; }, ownerReceipt: async () => receipt,
+  };
+  const masterKey = Buffer.alloc(32, 11).toString('base64');
+  store.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES (?,?)').run(thesisId, encryptDelegate({ secret: sdkLocalnetSeedBytes(context.getActor('taker1').seed, fixture), masterKey, owner, thesisId, account: pair.childAccount }));
+  const provisioner = new AccountProvisioner({ store, masterKey, reader: { findUnusedNamespace: async () => { throw new Error('Already reserved'); } } });
+  const service = new OwnerOperations(store, adapter, () => now, provisioner);
+  const identity = { owner, thesisId };
+  const results = [];
+  async function execute(request: OwnerOperationRequest) {
+    vm.expireBlockhash(); ++slot;
+    const prepared = await service.prepare({ ...identity, request });
+    expect(prepared.status).toBe('PREPARED');
+    const signed = signedTransaction(prepared.unsignedTransaction!);
+    const saved = service.sign({ ...identity, id: prepared.id, signedTransaction: signed });
+    const persisted = store.db.prepare('SELECT signed_bytes FROM owner_operations WHERE id=?').get(prepared.id)?.signed_bytes as Uint8Array;
+    expect(Buffer.from(persisted).toString('base64')).toBe(signed);
+    const result = vm.sendTransaction(getTransactionDecoder().decode(persisted));
+    if (result instanceof FailedTransactionMetadata) throw new Error(result.meta().logs().join('\n'));
+    ++slot; receipt = { slot, transaction: [signed, 'base64'], meta: { err: null } };
+    const confirmed = await service.confirm({ ...identity, id: prepared.id });
+    expect(confirmed.status).toBe('CONFIRMED');
+    results.push({ request, transactionId: saved.transactionId, before: prepared.before, after: snapshot().state, logs: result.logs() });
+  }
+  try {
+    expect(snapshot().state.funding).toBeNull();
+    expect(snapshot().state.usdcAtoms).toBe('100000000');
+    await execute({ operation: 'initialize-funding' });
+    await execute({ operation: 'deposit-usdc', amountUsdcAtoms: '100000000' });
+    expect(snapshot().state.funding).toBe('100000000'); expect(snapshot().state.usdcAtoms).toBe('0');
+    vm.warpToSlot(vm.getClock().slot + 151n);
+    await execute({ operation: 'withdraw-usdc', source: 'funding', amountUsdcAtoms: '10000000' });
+    expect(snapshot().state.funding).toBe('90000000'); expect(snapshot().state.usdcAtoms).toBe('10000000');
+    await execute({ operation: 'deposit-usdc', amountUsdcAtoms: '10000000' });
+    await execute({ operation: 'initialize-thesis', amountUsdcAtoms: '100000000' });
+    expect(snapshot().state.child).toBe('100000000'); expect(snapshot().state.funding).toBe('0');
+    await expect(service.prepare({ ...identity, request: { operation: 'withdraw-usdc', source: 'thesis-child', amountUsdcAtoms: '50000000' } })).rejects.toThrow('WithdrawDepositCooldownActive');
+    vm.warpToSlot(vm.getClock().slot + 151n);
+
+    // Explicit fixture-only queue configuration: native WithdrawQueueHeader has 8-byte discriminator, 16-byte sequence, 32-byte throttle, then queued amount and fee.
+    const queueAccount = vm.getAccount(address(addresses.withdrawQueue)); if (!('data' in queueAccount)) throw new Error('Missing native queue');
+    const queueData = Buffer.from(queueAccount.data); queueData.writeBigUInt64LE(500000n, 64);
+    vm.setAccount({ ...queueAccount, data: queueData });
+    expect(decodeWithdrawQueueHeader(accountData(addresses.withdrawQueue)).withdrawalFee).toBe(500000n);
+    await execute({ operation: 'withdraw-usdc', source: 'thesis-child', amountUsdcAtoms: '50000000' });
+    expect(snapshot().state.usdcAtoms).toBe('50000000'); expect(snapshot().state.child).toBe('49500000');
+    // Native owner transfer outside Eventual injects actual parent collateral to exercise parent recovery.
+    vm.expireBlockhash();
+    await context.sendInstructions([buildTransferCollateralIxResolved({ exchange: exchange as Parameters<typeof buildTransferCollateralIxResolved>[0]['exchange'], trader: { authority: owner as Parameters<typeof buildTransferCollateralIxResolved>[0]['trader']['authority'], srcTraderAccount: pair.childAccount as Parameters<typeof buildTransferCollateralIxResolved>[0]['trader']['srcTraderAccount'], dstTraderAccount: pair.parentAccount as Parameters<typeof buildTransferCollateralIxResolved>[0]['trader']['dstTraderAccount'] }, amount: 10500000n })], { feePayerSeed: 'payer' });
+    expect(snapshot().state.parent).toBe('10500000');
+    vm.warpToSlot(vm.getClock().slot + 151n);
+    await execute({ operation: 'withdraw-usdc', source: 'thesis-parent', amountUsdcAtoms: '10000000' });
+    expect(snapshot().state.parent).toBe('0'); expect(snapshot().state.child).toBe('39000000'); expect(snapshot().state.usdcAtoms).toBe('60000000');
+    vm.expireBlockhash(); ++slot;
+    const pendingWithdrawal = await service.prepare({ ...identity, request: { operation: 'withdraw-usdc', source: 'thesis-child', amountUsdcAtoms: '1000000' } });
+    service.sign({ ...identity, id: pendingWithdrawal.id, signedTransaction: signedTransaction(pendingWithdrawal.unsignedTransaction!) });
+    slot += 101n; receipt = null; vm.expireBlockhash();
+    expect((await service.confirm({ ...identity, id: pendingWithdrawal.id })).status).toBe('UNCERTAIN');
+    // Native owner changes a restriction outside the app. Revocation must recover both mapped authorities despite drift.
+    vm.expireBlockhash();
+    await context.sendInstructions([buildUpdateTraderPreferenceBitsIx({ traderWallet: owner, traderAccount: pair.childAccount, toggles: [{ target: TraderPreferenceToggleTarget.CollateralSweep, set: true }] })], { feePayerSeed: 'payer' });
+    expect(snapshot().state.configuredPair).toBe(false);
+    // Preserve the existing uncertain owner operation and an unresolved trade journal while revoking.
+    store.db.prepare("INSERT INTO attempts(id,thesis_id,account,policy_version,rule_id,status,created_at,updated_at) VALUES (?,?,?,?,?,'UNCERTAIN',?,?)").run('local-uncertain-trade', thesisId, pair.childAccount, 1, 'entry', now, now);
+    await execute({ operation: 'revoke' });
+    expect(store.db.prepare('SELECT status FROM attempts WHERE id=?').get('local-uncertain-trade')).toEqual({ status: 'UNCERTAIN' });
+    expect(store.db.prepare('SELECT status FROM owner_operations WHERE id=?').get(pendingWithdrawal.id)).toEqual({ status: 'UNCERTAIN' });
+    expect(snapshot().state.parentAuthority).toBe(owner); expect(snapshot().state.childAuthority).toBe(owner);
+    expect(store.db.prepare('SELECT owner_execution_paused FROM accounts').get()).toEqual({ owner_execution_paused: 1 });
+    writeFileSync(process.env.EVENTUAL_OWNER_USDC_RESULT!, JSON.stringify({ completed: true, evidence: 'LOCAL_LITESVM_ONLY', externalTransactionsSubmitted: 0, owner, delegate, mints: { usdcMint, canonicalMint, receiptMintAuthority: receiptMint.mintAuthority, emberVaultOwner: emberTokenAccount.owner, globalVaultOwner: globalTokenAccount.owner }, funding: pair.fundingAccount, child: pair.childAccount, parent: pair.parentAccount, unresolvedAfterRevocation: { ownerOperation: pendingWithdrawal.id, ownerOperationStatus: 'UNCERTAIN', tradeStatus: 'UNCERTAIN' }, results }, null, 2)+'\n');
+  } finally { store.close(); }
+}, 120_000);

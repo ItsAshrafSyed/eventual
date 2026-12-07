@@ -20,7 +20,10 @@
     "probe:phoenix:litesvm": "node probes/phoenix-litesvm.mts",
     "probe:phoenix:capabilities": "node probes/run-phoenix-vm.mjs",
     "start:web": "pnpm --filter @eventual/web start",
-    "start": "node scripts/dev.mjs --production"
+    "start": "node scripts/dev.mjs --production",
+    "demo": "node scripts/dev.mjs --demo",
+    "demo:prepare": "node --env-file-if-exists=.env scripts/prepare-demo.mts",
+    "demo:verify": "node probes/run-local-demo.mjs --smoke"
   },
   "dependencies": {
     "@hono/node-server": "1.19.19",

@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-12-07T04:15:07.010Z",
+  "evidence": "MAINNET_FINALIZED_READ_ONLY_OWNER_CONTEXT",
+  "rpc": "[configured RPC, redacted]",
+  "transactionsSubmitted": 0,
+  "owner": "83qdTjJ4rxfBSTzGsVvCqCCE6VNdYQmdjnJLdBYLTRw6",
+  "pdaIndex": 1,
+  "result": {
+    "exchange": {
+      "phoenixProgramAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+      "logAuthorityAddress": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+      "globalConfigurationAddress": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+      "canonicalMint": "PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A",
+      "usdcMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "globalVault": "csZXgw2G58hbiWc9ndxaxrQVYVvqdXgQzYLuznEzHJu",
+      "perpAssetMap": "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+      "withdrawQueue": "3c3NTwpg7yW91FxijkHBXwVH1xUifun3Z8TC5eW5Si3K",
+      "emberState": "6ur7v6AXNpnHeEb6xuk7PyezvZ1i5GrgYyWZkNCpzbRz",
+      "emberVault": "FKcEb4TdPDTRuMnQDpSEPQBcrm15S73xiUD6Qf8ZLUkq",
+      "globalTraderIndex": [
+        "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK"
+      ],
+      "activeTraderBuffer": [
+        "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok"
+      ]
+    },
+    "traderTokens": {
+      "usdcTokenAccount": "8fNFN1ZmW8vHpggPhcEAA4542NZLJvgppTkYg4dvuz7M",
+      "phoenixTokenAccount": "3Wyu9fEidhxp45913WL9GYTbbhiHnx8WeVwLFAM2wBdv"
+    },
+    "state": {
+      "slot": "478447783",
+      "funding": "18991581",
+      "parent": null,
+      "child": null,
+      "childAuthority": null,
+      "parentAuthority": null,
+      "usdcAtoms": "0",
+      "receiptAtoms": "0",
+      "configuredPair": false,
+      "fundingOwnerOnly": false,
+      "fundingFlat": true,
+      "pairFlat": false,
+      "withdrawalCapacity": "0",
+      "withdrawalFeeAtoms": "500000",
+      "queuedWithdrawalAtoms": "0",
+      "withdrawalRemainingBudgetAtoms": "1999750000000",
+      "fundingWithdrawalReady": true,
+      "childWithdrawalReady": false,
+      "parentWithdrawalReady": false
+    }
+  }
+}
