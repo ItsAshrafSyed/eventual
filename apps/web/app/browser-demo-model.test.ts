@@ -30,6 +30,26 @@ describe('wallet-free illustrative demo', () => {
     expect(browserDemoReducer(state, { type: 'reset' })).toEqual(createBrowserDemo());
   });
 
+  it('keeps filled entry completed when its original thresholds stop passing or signals become stale', () => {
+    let state = createBrowserDemo();
+    expect(evaluateBrowserDemo(state).entryCompleted).toBe(false);
+    state = next(state);
+    expect(evaluateBrowserDemo(state).entryCompleted).toBe(false);
+    state = next(state);
+    expect(evaluateBrowserDemo(state).entryCompleted).toBe(true);
+    state = next(state);
+    expect(evaluateBrowserDemo(state).entry.truth).toBe('false');
+    expect(evaluateBrowserDemo(state).entryCompleted).toBe(true);
+    state = browserDemoReducer(state, { type: 'stale' });
+    expect(evaluateBrowserDemo(state).entry.truth).toBe('unknown');
+    expect(evaluateBrowserDemo(state).entryCompleted).toBe(true);
+    state = browserDemoReducer(state, { type: 'refresh' });
+    state = next(state);
+    expect(state.stage).toBe('completed');
+    expect(evaluateBrowserDemo(state).entryCompleted).toBe(true);
+    expect(evaluateBrowserDemo(browserDemoReducer(state, { type: 'reset' })).entryCompleted).toBe(false);
+  });
+
   it('includes optional bounded add and reduce-only trim, then prioritizes exit', () => {
     let state = browserDemoReducer(createBrowserDemo(), { type: 'toggle-resizing' });
     for (let i = 0; i < 3; i++) state = next(state);

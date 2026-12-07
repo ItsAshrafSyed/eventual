@@ -4,7 +4,10 @@ import { useState } from "react";
 import { groupPredictions, predictionIsActive, predictionIsFresh } from "./builder-model";
 import { AssetIcon } from "./asset-icon";
 import { marketLabel } from "./market-label";
+import eventImages from "./event-images.json";
 import { perpetualCategory, predictionCategory, sortPerpetuals } from "./market-discovery-model";
+
+const cachedEventImages: Readonly<Record<string, string>> = eventImages;
 
 export type PerpetualMarket = {
   symbol: string; name: string; marketStatus: string; maxLeverage: number;
@@ -74,6 +77,6 @@ export function PredictionBrowser({ markets, onSelect, loading = false }: { mark
 
 function EventImage({ src, title }: { src?: string | null; title: string }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-  const url = src?.startsWith("https://") ? src : null;
-  return url && failedUrl !== url ? <img className="event-image" src={url} alt="" width={48} height={48} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} /> : <span className="event-image event-image-fallback" aria-hidden="true">{title.slice(0, 1)}</span>;
+  const url = src?.startsWith("https://") ? cachedEventImages[src] ?? src : null;
+  return <span className="event-image event-image-fallback" aria-hidden="true"><span>{title.trim().slice(0, 1) || "?"}</span>{url && failedUrl !== url && <img src={url} alt="" width={48} height={48} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} />}</span>;
 }

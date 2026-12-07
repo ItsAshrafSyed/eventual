@@ -10,6 +10,7 @@ import { demoWalletName, registerLocalDemoWallet } from "./local-wallet";
 import { OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
 import { BrowserDemo } from "./browser-demo";
+import { HowItWorks } from "./how-it-works";
 import { AssetIcon } from "./asset-icon";
 import { PerpetualBrowser, PredictionBrowser, priceLabel } from "./market-discovery";
 import type { PerpetualMarket, PredictionMarket } from "./market-discovery";
@@ -46,6 +47,7 @@ type View =
   | "History"
   | "Explore"
   | "Integration"
+  | "How it works"
   | "Demo";
 type ConditionTarget = { group: "entry" | "exit" | "add" | "trim"; index: number };
 type MarketTarget = { kind: "condition"; condition: ConditionTarget } | { kind: "constituent"; index: number };
@@ -175,6 +177,7 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
       </>
     ),
     Explore: <path d="m21 3-7 18-4-7-7-4 18-7ZM10 14l5-5" />,
+    "How it works": <path d="M12 6c-3-2-6-2-9-1v15c3-1 6-1 9 1m0-15c3-2 6-2 9-1v15c-3-1-6-1-9 1V6Z" />,
     Markets: (
       <>
         <path d="M3 19V5m0 14h18M6 14l4-5 4 3 6-8" />
@@ -1117,7 +1120,7 @@ export default function Terminal() {
             <div className="example-copy"><span className="eyebrow">AN EVENT-DRIVEN THESIS</span><h2>{example?.name ?? "BTC downside hedge"}</h2><p>Short BTC only when prediction odds and price confirm downside risk.</p><div className="example-index"><strong>{exampleIndex?.valid ? units(exampleIndex.value) : "—"}</strong><span>/ 100 downside index<br />{exampleIndex?.valid ? status?.localNativeSimulation ? "Controlled prediction index score" : "Live prediction index score" : "Waiting for fresh signals"}</span></div><span className="simulation-label">Example strategy · {status?.localNativeSimulation ? "controlled signals" : "live signals where available"}</span></div>
             <div className="example-signals">{(example?.constituents ?? []).map(item => { const prediction = markets.find(market => market.marketId === item.marketId) ?? example?.markets.find(market => market.marketId === item.marketId); const fresh = prediction ? predictionIsFresh(prediction, Date.now()) : false; return <div key={item.marketId}><span>{prediction ? marketLabel(prediction) : "Prediction unavailable"}</span><strong>{fresh && prediction ? `${units(prediction.probabilityBps)}%` : "Unknown"}</strong><small>{item.weightBps / 100}% weight</small></div>; })}<div><span>BTC mark</span><strong>{example?.mark && now - example.mark.receivedAt <= 10000 && example.mark.valid ? `$${units(example.mark.value, 1000000)}` : "Unknown"}</strong><small>{status?.localNativeSimulation ? "Native simulator" : "Phoenix"}</small></div></div>
             <div className="example-rules"><div><strong>ENTRY · {exampleIndex?.valid ? BigInt(exampleIndex.value) >= 3000n ? "INDEX MET" : "WAITING" : "SIGNALS UNKNOWN"}</strong><p>Index ≥ 30 and $40k outcome ≥ 45%, with BTC inside your approved price range.</p></div><div><strong>EXIT · REDUCE ONLY</strong><p>Index ≤ 20. Close the confirmed position once; no automatic rearming.</p></div></div>
-            <button className="text-button" onClick={() => open("demo")}>See it in action →</button><p className="discovery-attribution">Prediction signals by Jupiter. Perpetuals by Phoenix.</p>
+            <button className="text-button" onClick={() => open("demo")}>See it in action →</button><p className="discovery-attribution provider-attribution"><span><img src="/assets/providers/jupiter.svg" width={20} height={20} alt="" />Prediction signals by Jupiter.</span><span><img src="/assets/providers/phoenix.png" width={20} height={20} alt="" />Perpetuals by Phoenix.</span></p>
           </section>);
   let wizardReview: { definition: ThesisDefinition; policy: ExecutionPolicy } | null = null;
   if (modal === "thesis" && builderStep === 3) {
@@ -1154,6 +1157,7 @@ export default function Terminal() {
             </button>
           ))}
         </nav>
+        <div className="sidebar-guide"><button className={view === "How it works" ? "nav-item active" : "nav-item"} aria-current={view === "How it works" ? "page" : undefined} onClick={() => { setView("How it works"); window.scrollTo({ top: 0, behavior: "instant" }); }}><Icon name="How it works" /><span>How it works</span></button></div>
       </aside>
       <div className="main-shell">
         <header className="topbar">
@@ -1182,7 +1186,7 @@ export default function Terminal() {
           </div>
         </header>
         <main id="main">
-          {view !== "Demo" && <div className="page-heading">
+          {view !== "Demo" && view !== "How it works" && <div className="page-heading">
             <div>
               <h1>
                 {view === "Overview"
@@ -1218,9 +1222,9 @@ export default function Terminal() {
             </button>{view === "Overview" && <button className={!owner ? "primary-button" : "secondary-button"} onClick={() => open("demo")}>Try interactive demo <span aria-hidden="true">↗</span></button>}</div>
           </div>}
           {inThesisWorkspace && <nav className="workspace-tabs" aria-label="Thesis workspace">{(["Theses", "Indexes", "History"] satisfies View[]).map(item => <button key={item} className={view === item ? "active" : ""} aria-current={view === item ? "page" : undefined} onClick={() => setView(item)}>{item === "Theses" ? "Strategies" : item}</button>)}</nav>}
-          {status?.localNativeSimulation && view !== "Demo" && <div className="simulation-banner" role="status"><strong>{status.hostedNativeSimulation ? 'NATIVE SIMULATION' : 'LOCAL SIMULATION'}</strong><span>Test USDC · controlled signals · native fills</span>{status.hostedNativeSimulation && <><span>Resets after 15 min without actions or on restart</span><button className="text-button" disabled={busy} onClick={()=>void run(async()=>{await request('/demo/reset',{});window.location.reload();})}>Reset demo</button></>}</div>}
+          {status?.localNativeSimulation && view !== "Demo" && view !== "How it works" && <div className="simulation-banner" role="status"><strong>{status.hostedNativeSimulation ? 'NATIVE SIMULATION' : 'LOCAL SIMULATION'}</strong><span>Test USDC · controlled signals · native fills</span>{status.hostedNativeSimulation && <><span>Resets after 15 min without actions or on restart</span><button className="text-button" disabled={busy} onClick={()=>void run(async()=>{await request('/demo/reset',{});window.location.reload();})}>Reset demo</button></>}</div>}
           {(view === "Overview" || view === "Theses" && theses.length === 0) && <p className="journey-steps">Build a thesis <span aria-hidden="true">→</span> Approve limits <span aria-hidden="true">→</span> Fund USDC & delegate <span aria-hidden="true">→</span> Activate thesis</p>}
-          {status?.localNativeSimulation && owner && view !== "Demo" && <div className="demo-controls"><strong>Controlled signals</strong><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"entry"});await refresh();})}>Fire Now · entry signal</button><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"exit"});await refresh();})}>Fire Now · exit signal</button><button className="text-button" onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"stale"});await refresh();})}>Test stale data</button><button className="text-button" onClick={()=>void run(async()=>{for(const wallet of getWallets().get().filter(item=>item.name === demoWalletName)){const feature=wallet.features["standard:disconnect"];if(feature && typeof feature === 'object' && 'disconnect' in feature && typeof feature.disconnect === 'function')await feature.disconnect();}setNotice("Wallet signer disconnected. The authorized server worker continues.");})}>Disconnect signer</button></div>}
+          {status?.localNativeSimulation && owner && view !== "Demo" && view !== "How it works" && <div className="demo-controls"><strong>Controlled signals</strong><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"entry"});await refresh();})}>Fire Now · entry signal</button><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"exit"});await refresh();})}>Fire Now · exit signal</button><button className="text-button" onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"stale"});await refresh();})}>Test stale data</button><button className="text-button" onClick={()=>void run(async()=>{for(const wallet of getWallets().get().filter(item=>item.name === demoWalletName)){const feature=wallet.features["standard:disconnect"];if(feature && typeof feature === 'object' && 'disconnect' in feature && typeof feature.disconnect === 'function')await feature.disconnect();}setNotice("Wallet signer disconnected. The authorized server worker continues.");})}>Disconnect signer</button></div>}
           {notice && (
             <div className="notice" role="status">
               <span>{notice}</span>
@@ -1233,7 +1237,7 @@ export default function Terminal() {
               </button>
             </div>
           )}
-          {feedError && view !== "Overview" && (
+          {feedError && view !== "Overview" && view !== "How it works" && (
             <div className="feed-error" role="status">
               {feedError}
             </div>
@@ -1243,7 +1247,7 @@ export default function Terminal() {
               {error}
             </div>
           )}
-          {status && !status.executionEnabled && !status.localNativeSimulation && view !== "Demo" && <div className="safety-banner">
+          {status && !status.executionEnabled && !status.localNativeSimulation && view !== "Demo" && view !== "How it works" && <div className="safety-banner">
             <Icon name="shield" size={18} />
             <div>
               <strong>{status?.localNativeSimulation ? "Local native execution only." : "Execution unavailable."}</strong>
@@ -1251,6 +1255,7 @@ export default function Terminal() {
             </div>
             <button onClick={() => setView("Integration")}>View checks</button>
           </div>}
+          {view === "How it works" && <HowItWorks onDemo={() => open("demo")} onCreate={() => open("thesis")} />}
           {view === "Demo" && <section className="demo-view" aria-label="Interactive demo">
             <div className="demo-view-heading"><button className="text-button" onClick={() => setView("Overview")}><Icon name="back" size={16} /> Back to overview</button><span>No wallet required</span></div>
             <BrowserDemo onCustomize={customizeExample} />

@@ -26,7 +26,10 @@
 .bd-score-track span { display: block; height: 100%; background: var(--violet); transition: width .4s ease; }
 .bd-position { display: flex; flex-direction: column; gap: 9px; padding-left: 24px; border-left: 1px solid var(--line); font-size: 12px; animation: bd-position-change .45s ease; }
 .bd-position > span, .bd-position > small { color: var(--muted); }
+.bd-position > span > b { display: block; margin-top: 6px; color: var(--lime); font-size: 10px; font-weight: 500; }
+.bd-position-executed { border-left-color: var(--violet); }
 .bd-position strong { color: var(--text); font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.bd-position-executed strong { color: #d7c9ff; }
 .bd-position small { font-size: 10px; line-height: 1.6; }
 .bd-signals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; padding: 25px 0; margin-top: 3px; border-bottom: 1px solid var(--line); }
 .bd-signal { display: flex; flex-direction: column; gap: 12px; font-size: 11px; }
@@ -38,7 +41,7 @@
 .browser-demo h2 > span { color: var(--muted); font-size: 8px; letter-spacing: .8px; font-weight: 400; }
 .browser-demo h2.bd-resize-title { margin-top: 20px; }
 .bd-rule { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 11px; padding: 9px 0; transition: color .25s ease; }
-.bd-rule-met { color: #d2e7a0; }
+.bd-rule-met { color: #d2e7a0; background: #d2e7a008; box-shadow: inset 2px 0 #d2e7a0; padding-left: 8px; animation: bd-condition-met .4s ease; }
 .bd-truth { font-size: 10px; white-space: nowrap; color: var(--muted); }
 .bd-truth-true, .bd-truth-done { color: var(--lime); }
 .bd-truth-unknown { color: var(--amber); }
@@ -96,7 +99,8 @@
   .bd-rules { grid-template-columns: 1fr; gap: 20px; }
   .bd-history ol { max-height: 340px; }
 }
-@media (prefers-reduced-motion: reduce) { .bd-score-track span, .bd-rule { transition: none; } .bd-position { animation: none; } }
+@keyframes bd-condition-met { from { background: #d2e7a026; } to { background: #d2e7a008; } }
+@media (prefers-reduced-motion: reduce) { .bd-score-track span, .bd-rule { transition: none; } .bd-position, .bd-rule-met { animation: none; } }
 
 @media (min-width: 751px) and (max-height: 950px) {
   main:has(.demo-view) { padding-top: 24px; }

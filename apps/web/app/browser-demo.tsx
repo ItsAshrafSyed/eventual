@@ -40,7 +40,7 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
     setPlaying(!running || completed);
   }
   function rule(label: string, truth: Truth | 'inactive' | 'done', inactiveLabel = 'After entry') {
-    return <div className={`bd-rule ${truth === 'true' ? 'bd-rule-met' : ''}`} key={label}><span>{label}</span><span className={`bd-truth bd-truth-${truth}`}>{truth === 'done' ? 'Done' : truth === 'inactive' ? inactiveLabel : truthLabel(truth)}</span></div>;
+    return <div className={`bd-rule ${truth === 'true' ? 'bd-rule-met' : ''}`} key={label}><span>{label}</span><span className={`bd-truth bd-truth-${truth}`}>{truth === 'done' ? '✓ Completed' : truth === 'inactive' ? inactiveLabel : truthLabel(truth)}</span></div>;
   }
 
   return <section className="browser-demo" aria-label="Interactive thesis simulation">
@@ -55,13 +55,13 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
     <div className="bd-layout"><div className="bd-workspace">
       <div className="bd-snapshot">
         <div className="bd-score"><span>Prediction index score</span><strong>{current.index.valid ? (Number(current.index.value) / 100).toFixed(1) : '—'}<small>/ 100</small></strong><div className="bd-score-track" aria-hidden="true"><span style={{ width: current.index.valid ? `${Number(current.index.value) / 100}%` : '0%' }} /></div></div>
-        <div className="bd-position" key={state.stage}><span>Illustrative position</span><strong>{current.quantityMicroBtc > 0 ? `Short ${current.quantityMicroBtc / 1_000_000} BTC` : 'Flat'}</strong><small>{state.stale ? 'Current exposure unavailable' : `${dollars(exposureMicros)} exposure`} · BTC {state.stale ? 'unavailable' : dollars(current.priceMicros)}</small></div>
+        <div className={`bd-position ${current.entryCompleted ? 'bd-position-executed' : ''}`} key={state.stage} aria-live="polite"><span>Illustrative position{current.entryCompleted && <b>{current.label}</b>}</span><strong>{current.quantityMicroBtc > 0 ? `Short ${current.quantityMicroBtc / 1_000_000} BTC` : 'Flat'}</strong><small>{state.stale ? 'Current exposure unavailable' : `${dollars(exposureMicros)} exposure`} · BTC {state.stale ? 'unavailable' : dollars(current.priceMicros)}</small></div>
       </div>
       <div className="bd-signals">{demoSignals.map((signal, i) => <div className="bd-signal" key={signal.marketId}><span>{signal.label}<small>YES · {signal.weightBps / 100}% weight</small></span><span><strong>{state.stale ? '—' : `${(current.probabilities[i] ?? 0) / 100}%`}</strong><small>{state.stale ? 'Stale' : `${((current.probabilities[i] ?? 0) * signal.weightBps / 1_000_000).toFixed(1)} points`}</small></span></div>)}</div>
       <div className="bd-rules">
         <div><h2>Enter short <span>ALL CONDITIONS</span></h2>{[
           'Downside index ≥ 30', 'BTC below $40k odds ≥ 45%', 'BTC price ≤ $46,800',
-        ].map((label, i) => rule(label, current.entry.conditions[i]?.truth ?? 'unknown'))}</div>
+        ].map((label, i) => rule(label, current.entryCompleted ? 'done' : current.entry.conditions[i]?.truth ?? 'unknown'))}</div>
         <div><h2>Exit <span>REDUCE ONLY</span></h2>{rule('Downside index ≤ 20', completed ? 'done' : exitActive ? current.exit.truth : 'inactive')}
           <h2 className="bd-resize-title">Optional resizing <span>AFTER ENTRY</span></h2>{rule('Add 0.002 BTC when index ≥ 45', added ? 'done' : state.resizing && exitActive ? current.add.truth : 'inactive', state.resizing ? 'After entry' : 'Off')}{rule('Trim 0.002 BTC when index ≤ 36', trimmed ? 'done' : state.resizing && exitActive ? current.trim.truth : 'inactive', state.resizing ? 'After entry' : 'Off')}</div>
       </div>

@@ -1,0 +1,58 @@
+.sidebar-guide { margin-top: auto; padding-top: 22px; border-top: 1px solid var(--line); }
+.sidebar-guide .nav-item { font-size: 12px; }
+.provider-attribution { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.provider-attribution > span { display: inline-flex; align-items: center; gap: 7px; }
+.provider-attribution img { object-fit: contain; }
+.how-it-works { max-width: 1280px; margin: 0 auto; }
+.how-intro { max-width: 690px; margin: 6px 0 44px; }
+.how-intro h1 { font-size: clamp(32px, 3.3vw, 46px); letter-spacing: -1.8px; margin: 17px 0 16px; }
+.how-intro p { color: var(--muted); font-size: 15px; }
+.how-journey { list-style: none; padding: 0; margin: 0 0 42px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+.how-journey li { min-width: 0; position: relative; }
+.how-step-symbol { color: var(--violet); display: flex; align-items: center; justify-content: space-between; padding: 0 0 20px; border-bottom: 1px solid #494254; }
+.how-step-symbol span { font-size: 11px; letter-spacing: 1px; }
+.how-journey h2, .how-details h2 { font-size: 16px; font-weight: 500; letter-spacing: -.3px; }
+.how-journey h2 { margin: 21px 0 11px; }
+.how-journey p { color: var(--muted); font-size: 12px; }
+.how-journey small { display: block; margin-top: 18px; color: #cbbbea; font-size: 10px; line-height: 1.6; }
+.how-details { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 64px; border-block: 1px solid var(--line); padding: 30px 0; }
+.how-details h2 { margin-bottom: 23px; }
+.how-navigation dl { display: grid; gap: 20px; margin: 0; }
+.how-navigation dt { color: var(--violet); font-size: 12px; margin-bottom: 5px; }
+.how-navigation dd { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.65; }
+.how-control ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 13px; }
+.how-control li { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.how-control strong { color: var(--text); font-weight: 500; }
+.how-verification { padding: 28px 0 0; }
+.how-verification > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 16px; }
+.how-verification p strong { display: block; font-weight: 500; font-size: 12px; margin-bottom: 7px; }
+.how-verification p span { display: block; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.how-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.how-actions button { font-size: 12px; min-height: 44px; }
+@media (max-width: 1100px) and (min-width: 761px) {
+  .how-journey { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 30px; }
+  .how-details { gap: 32px; }
+}
+@media (max-width: 760px) {
+  .sidebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 8px; }
+  .sidebar .brand { grid-column: 1 / -1; }
+  .sidebar-guide { margin: 14px 0 8px; padding: 0 0 0 8px; border-top: 0; border-left: 1px solid var(--line); }
+  .sidebar-guide .nav-item { font-size: 10px; padding-inline: 6px; }
+  .sidebar-guide svg { display: none; }
+  .sidebar nav .nav-item { padding-inline: 5px; }
+  .how-intro { margin: 0 0 30px; }
+  .how-intro h1 { font-size: 33px; letter-spacing: -1.3px; }
+  .how-intro p { font-size: 13px; }
+  .how-journey { grid-template-columns: 1fr; gap: 0; margin-bottom: 28px; }
+  .how-journey li { padding: 0 0 28px 58px; margin-left: 19px; border-left: 1px solid var(--line); }
+  .how-journey li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .how-step-symbol { position: absolute; left: -20px; top: -1px; width: 40px; height: 40px; background: var(--bg); padding: 0; border: 0; justify-content: center; }
+  .how-step-symbol svg { display: none; }
+  .how-step-symbol span { font-size: 14px; }
+  .how-journey h2 { margin: 0 0 8px; padding-top: 8px; }
+  .how-journey small { margin-top: 9px; }
+  .how-details, .how-verification > div { grid-template-columns: 1fr; gap: 28px; }
+  .how-navigation dl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .how-navigation dd { font-size: 11px; }
+  .how-actions button { flex: 1; padding-inline: 10px; font-size: 11px; }
+}

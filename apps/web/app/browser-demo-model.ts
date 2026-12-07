@@ -65,7 +65,7 @@ export function evaluateBrowserDemo(state: BrowserDemoState) {
   if (index.valid) observations.set('illustrative-downside', { source: 'index', key: 'illustrative-downside', ...index });
   observations.set('illustrative-BTC', { source: 'phoenix', key: 'illustrative-BTC', value: frame.priceMicros, providerAt: null, receivedAt, valid: true });
   const history = new Map([...observations].map(([key, observation]) => [key, [observation]]));
-  return { ...frame, index, entry: evaluateGroup({ group: demoEntry, history, now }), exit: evaluateGroup({ group: demoExit, history, now }), add: evaluateGroup({ group: demoAdd, history, now }), trim: evaluateGroup({ group: demoTrim, history, now }) };
+  return { ...frame, index, entryCompleted: state.history.some(event => event.title === 'Simulated entry filled'), entry: evaluateGroup({ group: demoEntry, history, now }), exit: evaluateGroup({ group: demoExit, history, now }), add: evaluateGroup({ group: demoAdd, history, now }), trim: evaluateGroup({ group: demoTrim, history, now }) };
 }
 
 const transitions: Record<Exclude<Stage, 'completed'>, { stage: Stage; event: DemoEvent }> = {
