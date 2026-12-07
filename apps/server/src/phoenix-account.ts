@@ -1,26 +1,57 @@
-import { address, createDefaultRpcTransport, createSolanaRpcFromTransport } from '@solana/kit';
+import { address, createSolanaRpcFromTransport } from '@solana/kit';
 import type { RpcTransport } from '@solana/kit';
-import { decodeTrader, getPhoenixTraderSubaccountAddress, PHOENIX_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
+import { decodeTrader, getPhoenixTraderSubaccountAddress, PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer } from '@ellipsis-labs/rise';
+import type { HawkeyeBaseAccounts, GlobalTraderIndexArenaAddress, ActiveTraderBufferArenaAddress } from '@ellipsis-labs/rise';
 import { z } from 'zod';
 import { ownerSchema } from './security.ts';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
+import { arenaAddresses, arenaCount, effectiveTraderSnapshot, marketSymbols } from './phoenix-snapshot.ts';
 
 export const accountInspectionSchema = z.object({ account: ownerSchema, delegate: ownerSchema.optional() }).strict();
 type InspectionIdentity = z.infer<typeof accountInspectionSchema> & { owner: string };
+const base64Data = (maximum: number) => z.string().min(1).max(maximum).refine(data => data.length % 4 === 0 && !/[^A-Za-z0-9+/=]/.test(data) && /^[A-Za-z0-9+/]*={0,2}$/.test(data));
 const rpcNativeAccountSchema = z.object({
   owner: ownerSchema, executable: z.literal(false),
-  data: z.tuple([z.string().min(1).max(87384).regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/), z.literal('base64')]),
+  data: z.tuple([base64Data(87384), z.literal('base64')]),
 });
-const rpcContextSchema = z.object({ slot: z.bigint().nonnegative() });
+const rpcGlobalAccountSchema = rpcNativeAccountSchema.extend({ data: z.tuple([base64Data(13_981_016), z.literal('base64')]) });
+const rpcContextSchema = z.object({ slot: z.bigint().nonnegative().max(0xffffffffffffffffn) });
 const rpcAccountSchema = z.object({ context: rpcContextSchema, value: rpcNativeAccountSchema.nullable() });
 const rpcPairSchema = z.object({ context: rpcContextSchema, value: z.tuple([rpcNativeAccountSchema.nullable(), rpcNativeAccountSchema.nullable()]) });
+const rpcSnapshotSchema = z.object({ context: rpcContextSchema, value: z.array(rpcGlobalAccountSchema.nullable()).max(100) });
+const MAX_RPC_RESPONSE_BYTES = 32 * 1024 * 1024;
+async function boundedRpcBody(response: Response, signal?: AbortSignal) {
+  if (!response.ok || !response.body) throw new Error('Solana RPC response failed');
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  try {
+    for (;;) {
+      signal?.throwIfAborted();
+      const { done, value } = await reader.read();
+      if (done) break;
+      length += value.length;
+      if (length > MAX_RPC_RESPONSE_BYTES) throw new Error('Solana RPC response exceeds limit');
+      chunks.push(value);
+    }
+  } finally { await reader.cancel(); }
+  // RPC integers can exceed Number.MAX_SAFE_INTEGER.
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'), (_key, value: unknown, context?: { source?: string }) => {
+    if (typeof value !== 'number') return value;
+    if (!context?.source || !/^-?(0|[1-9]\d*)$/.test(context.source) || context.source.length > 21) throw new Error('Invalid Solana RPC integer');
+    return BigInt(context.source);
+  }) as unknown;
+}
 type NativeAccount = { bytes: Uint8Array; programOwner: string; executable: boolean };
 function nativeAccount(value: z.infer<typeof rpcNativeAccountSchema>): NativeAccount {
   return { bytes: Buffer.from(value.data[0], 'base64'), programOwner: value.owner, executable: value.executable };
 }
+function phoenixBytes(input: NativeAccount) {
+  if (input.programOwner !== PHOENIX_PROGRAM_ADDRESS || input.executable !== false) throw new Error('Account is not a Phoenix trader or global account');
+  return Buffer.isBuffer(input.bytes) ? input.bytes : Buffer.from(input.bytes);
+}
 function decodeNativeTrader(input: NativeAccount) {
-  if (input.programOwner !== PHOENIX_PROGRAM_ADDRESS || input.executable !== false) throw new Error('Account is not a Phoenix trader');
-  const bytes = Buffer.from(input.bytes);
+  const bytes = phoenixBytes(input);
   if (bytes.length < 240 || bytes.length > 65536) throw new Error('Invalid trader account size');
   // Rise 0.12.1 has a 224-byte header, a 16-byte map prefix, and 40-byte entries.
   const length = bytes.readBigUInt64LE(224);
@@ -86,10 +117,15 @@ export class PhoenixAccountReader {
     const envelopeSchema = z.object({ jsonrpc: z.literal('2.0'), id: z.string() });
     const transport: RpcTransport = async <TResponse>(request: Parameters<RpcTransport>[0]) => {
       const expected = envelopeSchema.parse(request.payload);
-      // A fresh transport prevents Kit from coalescing requests with distinct IDs.
-      const response = await createDefaultRpcTransport({ url: validated })<TResponse>(request);
+      const body = JSON.stringify(request.payload, (_key, value: unknown) => {
+        if (typeof value !== 'bigint') return value;
+        const number = Number(value);
+        if (!Number.isSafeInteger(number)) throw new Error('Invalid Solana RPC request integer');
+        return number;
+      });
+      const response = await boundedRpcBody(await fetch(validated, { method: 'POST', headers: { 'content-type': 'application/json' }, body, redirect: 'error', ...(request.signal ? { signal: request.signal } : {}) }), request.signal);
       if (envelopeSchema.parse(response).id !== expected.id) throw new Error('Invalid Solana RPC response');
-      return response;
+      return response as TResponse;
     };
     this.rpc = createSolanaRpcFromTransport(transport);
   }
@@ -132,4 +168,65 @@ export class PhoenixAccountReader {
     if (!child) throw new Error('Phoenix child account no longer exists');
     return inspectPhoenixAccount({ ...input, ...nativeAccount(child), parent: parent ? nativeAccount(parent) : null, slot: pair.context.slot, receivedAt: Date.now() });
   }
+  async snapshot(input: InspectionIdentity) {
+    const expected = accountInspectionSchema.parse({ account: input.account, ...(input.delegate ? { delegate: input.delegate } : {}) });
+    const abortSignal = AbortSignal.timeout(10000);
+    const configKey = await getPhoenixGlobalConfigurationAddress(PHOENIX_PROGRAM_ADDRESS);
+    const [gtiKey] = await arenaAddresses('global_trader_index', 1);
+    const [atbKey] = await arenaAddresses('active_trader_buffer', 1);
+    if (!gtiKey || !atbKey) throw new Error('Could not derive arena headers');
+    const read = async (keys: string[], minimum?: bigint) => {
+      if (keys.length > 100 || new Set(keys).size !== keys.length) throw new Error('Invalid atomic snapshot account count');
+      abortSignal.throwIfAborted();
+      const result = rpcSnapshotSchema.parse(await this.rpc.getMultipleAccounts(keys.map(address), {
+        encoding: 'base64', commitment: 'finalized', ...(minimum === undefined ? {} : { minContextSlot: minimum }),
+      }).send({ abortSignal }).catch(() => { throw new Error('Solana RPC snapshot read failed'); }));
+      abortSignal.throwIfAborted();
+      if (result.value.length !== keys.length || (minimum !== undefined && result.context.slot < minimum)) throw new Error('Invalid snapshot context');
+      const accounts = result.value.map(value => {
+        if (!value) throw new Error('Missing Phoenix snapshot account');
+        return nativeAccount(value);
+      });
+      return { slot: result.context.slot, receivedAt: Date.now(), accounts: new Map(keys.map((key, index) => [key, accounts[index]])) };
+    };
+    const required = (accounts: Awaited<ReturnType<typeof read>>['accounts'], key: string) => {
+      const account = accounts.get(key);
+      if (!account) throw new Error('Missing Phoenix snapshot account');
+      return account;
+    };
+    const discovery = await read([configKey, gtiKey, atbKey, expected.account]);
+    const configuration = (accounts: typeof discovery.accounts) => {
+      const config = decodeGlobalConfiguration(phoenixBytes(required(accounts, configKey)));
+      if (config.accountKey !== configKey || config.globalTraderIndexHeaderKey !== gtiKey || config.activeTraderBufferHeaderKey !== atbKey) throw new Error('Invalid Phoenix global configuration identity');
+      if (config.quoteDecimals !== 6) throw new Error('Unsupported Phoenix quote lot precision');
+      return config;
+    };
+    const discovered = configuration(discovery.accounts);
+    const gtiCount = arenaCount(phoenixBytes(required(discovery.accounts, gtiKey)), 'GLOBAL_TRADER_INDEX_HEADER');
+    const atbCount = arenaCount(phoenixBytes(required(discovery.accounts, atbKey)), 'ACTIVE_TRADER_BUFFER_HEADER');
+    const initial = await inspectPhoenixAccount({ ...input, ...required(discovery.accounts, expected.account), slot: discovery.slot, receivedAt: discovery.receivedAt });
+    if (2 + gtiCount + atbCount + (initial.parentAccount ? 2 : 1) > 100) throw new Error('Too many accounts for an atomic snapshot');
+    const [gtiKeys, atbKeys] = await Promise.all([arenaAddresses('global_trader_index', gtiCount), arenaAddresses('active_trader_buffer', atbCount)]);
+    const readAccounts = [configKey, discovered.perpAssetMapKey, ...gtiKeys, ...atbKeys, expected.account, ...(initial.parentAccount ? [initial.parentAccount] : [])];
+    const final = await read(readAccounts, discovery.slot);
+    const config = configuration(final.accounts);
+    if (config.perpAssetMapKey !== discovered.perpAssetMapKey || arenaCount(phoenixBytes(required(final.accounts, gtiKey)), 'GLOBAL_TRADER_INDEX_HEADER') !== gtiCount || arenaCount(phoenixBytes(required(final.accounts, atbKey)), 'ACTIVE_TRADER_BUFFER_HEADER') !== atbCount) throw new Error('Phoenix snapshot discovery changed');
+    const child = required(final.accounts, expected.account);
+    const parent = initial.parentAccount ? required(final.accounts, initial.parentAccount) : null;
+    const inspection = await inspectPhoenixAccount({ ...input, ...child, ...(parent ? { parent } : {}), slot: final.slot, receivedAt: final.receivedAt });
+    if (inspection.parentAccount !== initial.parentAccount) throw new Error('Phoenix snapshot identity changed');
+    const gti = decodeGlobalTraderIndex(gtiKeys.map(key => phoenixBytes(required(final.accounts, key))));
+    const atb = decodeActiveTraderBuffer(atbKeys.map(key => phoenixBytes(required(final.accounts, key))));
+    const nodes = new Set(gti.entries.map(item => item.nodeIndex));
+    if (atb.entries.some(item => item.id.traderId === null || !nodes.has(item.id.traderId))) throw new Error('Active position has no global trader node');
+    const symbols = marketSymbols(phoenixBytes(required(final.accounts, config.perpAssetMapKey)));
+    const effective = (account: NativeAccount) => effectiveTraderSnapshot({ trader: decodeNativeTrader(account), bytes: phoenixBytes(account), gti, atb, symbols });
+    // Hawkeye instructions take the active arena prefix; the atomic snapshot above reads every registered arena.
+    const exchange: HawkeyeBaseAccounts = { phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS, globalConfigurationAddress: configKey, perpAssetMap: config.perpAssetMapKey, globalTraderIndex: [config.globalTraderIndexHeaderKey, ...gtiKeys.slice(1, gti.header.numActiveArenas) as GlobalTraderIndexArenaAddress[]], activeTraderBuffer: [config.activeTraderBufferHeaderKey, ...atbKeys.slice(1, atb.header.numActiveArenas) as ActiveTraderBufferArenaAddress[]] };
+    const snapshot = { source: 'native-finalized' as const, commitment: inspection.commitment, slot: inspection.slot, receivedAt: inspection.receivedAt, quoteDecimals: config.quoteDecimals, exchange, readAccounts, child: effective(child), parent: parent ? effective(parent) : null };
+    abortSignal.throwIfAborted();
+    return { ...inspection, snapshot };
+  }
 }
+
+export type PhoenixAccountSnapshot = Awaited<ReturnType<PhoenixAccountReader['snapshot']>>;

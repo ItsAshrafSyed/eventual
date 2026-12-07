@@ -4,7 +4,7 @@ Eventual policies are enforced by the backend. They are not cryptographically en
 
 ## Native authority
 
-The local capability suite demonstrated that a native child delegate can transfer collateral to the owner's parent account even when collateral sweep is disabled. It rejected the tested direct withdrawal and preference edit. Permissionless sweeps become possible when the owner enables them. Parent synchronization copies the parent's authority and preferences into the child. The current paired setup therefore configures matching values on both accounts. Collateral swaps remain unverified.
+The local capability suite demonstrated that a delegate can transfer quote collateral in either direction between the thesis parent and child even when collateral sweep is disabled. Both funded accounts rejected delegate-only quote withdrawals, including controls with the same destination and amount as successful owner withdrawals. Permissionless sweeps become possible when the owner enables them. Parent synchronization copies the parent's authority and preferences into the child. The paired setup therefore configures matching values on both accounts. Collateral swaps remain unverified.
 
 A dedicated child account limits the tested position's collateral source. It is not a blanket proof of custody isolation, liquidation isolation, cross-market isolation, or restricted delegate capabilities. See the [exact evidence](integration-validation.md).
 
@@ -36,6 +36,10 @@ The live application cannot arm or submit an order. An environment variable cann
 
 Authenticated account checks bind a finalized RPC trader header to the session owner and derived PDA. Account preferences and delegation are observations at a recorded slot, not permanent approval. The UI marks checks stale after ten seconds.
 
+The native snapshot reads global configuration, every registered global-index and active-buffer arena, the perp map, and the parent and child in one finalized bank. Hot traders use the global index and active buffer; cold traders use their account state. Mismatched membership, malformed data and oversized atomic requests fail closed. Current quote-only margin is calculated only for genuinely flat accounts without other risk state. Nonflat margin remains unverified in the application.
+
+The official Hawkeye native margin program passed a nonflat local VM probe and a public flat-account RPC simulation. It is not connected to the production account endpoint or executor. Its simulation slot is separate from the position snapshot. A successful read-only margin view is not an order affordability check or an execution receipt.
+
 A separate Phoenix HTTP snapshot can report positions and margin. Its slot is provider-reported, its finality is unverified, and missing fields remain unavailable. It never updates thesis positions, account mappings, or reconciliation receipts. These reads cannot unlock live execution.
 
 The tracked account probes accept only the fixed public SDK fixture identity. They cannot accidentally publish another owner's financial snapshot into fixtures.
@@ -48,4 +52,4 @@ An immediate setup check cannot prove permanent delegation or preference isolati
 
 The current setup uses a fresh parent/child namespace with matching delegate and restriction flags. Its retained VM test shows unrelated canonical sync preserves the configuration, foreign parents and sibling substitution are rejected, and clearing both authorities prevents regrant after revocation. Legacy shared-parent accounts are not considered verified by the current inspector.
 
-Delegating the dedicated parent grants additional native authority, including trading its 32-position cross account. Owner consent and immutable policy scope must identify both parent and child. Phoenix enforces native delegate authority on both accounts. Eventual enforces the narrower thesis policy in its backend. Header inspection verifies configuration in one finalized view, not exclusive namespace reservation or all namespace exposure. The UI labels its market/margin snapshot as requested-account coverage only.
+Delegating the dedicated parent grants additional native authority, including trading its 32-position cross account. Owner consent and immutable policy scope must identify both accounts. Phoenix enforces native authority; Eventual enforces the narrower policy in its backend. The native snapshot covers both mapped accounts. It does not establish exclusive namespace reservation or monitor other subaccounts created outside Eventual.

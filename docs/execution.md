@@ -1,6 +1,6 @@
 # Execution components
 
-Live execution remains disabled. The protected-order and attempt modules have no production callers, signing implementation, submission endpoint, or worker integration. A separate read-only RPC adapter checks finalized account configuration. An optional Phoenix HTTP snapshot reports provider positions/margin with explicit missing-data coverage. Neither adapter supplies finalized execution receipts or enables execution.
+Live execution remains disabled. The protected-order and attempt modules have no production callers, signing implementation, submission endpoint, or worker integration. A read-only RPC adapter now returns atomic finalized native positions and quote collateral for both thesis accounts. The optional HTTP snapshot remains provider-reported. Neither supplies execution receipts or enables execution.
 
 ## Owner setup and revocation plans
 
@@ -12,9 +12,9 @@ The exact production plan passes the native LiteSVM experiment. Public canonical
 
 Revocation atomically returns both parent and child authority to the owner. Public sync afterward cannot restore the old delegate. The test preserves open position size and quote collateral across revocation, rejects a later old-delegate order, and closes with an explicitly owner-signed reduce-only order.
 
-The delegate also controls the 32-position parent. Owner review and signed policy binding must cover both accounts before live use, and reconciliation must include parent/namespace exposure. Current snapshot UI explicitly covers only the requested account. No policy is cryptographically bounded by these native grants.
+The delegate also controls the 32-position parent. Owner review and signed policy binding must cover both accounts before live use. Account inspection now covers the mapped parent and child; continuous namespace reconciliation remains unfinished. No policy is cryptographically bounded by these native grants.
 
-Only 100 fresh namespaces are available per owner in the tested program. SDK u8 encoding does not establish a usable limit of 255. Reusing an occupied namespace requires a separately verified cleanup flow and is not implemented. Parent and child require rent. Current account inspection verifies both headers in one finalized RPC response, but does not establish exclusive application allocation, live exposure, margin or complete isolation.
+Only 100 fresh namespaces are available per owner in the tested program. SDK u8 encoding does not establish a usable limit of 255. Reusing an occupied namespace requires a separately verified cleanup flow and is not implemented. Parent and child require rent. The finalized snapshot establishes observed positions and quote collateral, but not exclusive allocation or complete isolation. Nonflat margin and account-specific execution receipts remain outside the application adapter.
 
 ## Protected orders
 

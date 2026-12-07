@@ -1,0 +1,131 @@
+import { address, getSignatureFromTransaction, getTransactionEncoder } from '@solana/kit';
+import { FailedTransactionMetadata } from 'litesvm';
+import { expect, test } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { buildTransferCollateralIxResolved, buildTransferCollateralChildToParentIxResolved,
+  buildWithdrawFundsIxResolved, buildUpdateTraderPreferenceBitsIx, TraderPreferenceToggleTarget,
+  decodeGlobalConfiguration, decodeTokenAccount, GLOBAL_FEATURE_NATIVE_SOL_COLLATERALS,
+  type TraderAddress } from '../src';
+import { buildPhoenixOwnerPlan } from '__EVENTUAL_OWNER_PLANNER__';
+import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetWithdrawInput,
+  buildSdkLocalnetTransaction, readSdkLocalnetEffectiveTraderState, readSdkLocalnetTrader,
+  type SdkLocalnetInstruction } from './test-harness/litesvm';
+
+test('paired account quote collateral authority, local VM only', async () => {
+  const records: unknown[] = [];
+  let completed = false;
+  try {
+    const context = await createSdkLocalnetContext();
+    const owner = context.getActor('taker0');
+    const delegate = context.getActor('taker1');
+    const unrelated = context.getActor('stopLossTaker');
+    const { exchange, trader: { authority } } = buildSdkLocalnetPlaceOrderContext(context, { actorName: owner.name, symbol: 'BTC' });
+    const ownerWithdraw = buildSdkLocalnetWithdrawInput(context, { actorName: owner.name, amount: 1n });
+    const delegateWithdraw = buildSdkLocalnetWithdrawInput(context, { actorName: delegate.name, amount: 1n });
+    const plan = await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey,
+      pdaIndex: 1, childIndex: 1, delegate: delegate.pubkey, collateralQuoteLots: '2000000000' } });
+    if (plan.operation !== 'initialize-thesis') throw new Error('Wrong plan variant');
+    const { parentAccount, childAccount, fundingAccount } = plan;
+    function accountData(accountAddress: string) {
+      const account = context.vm.getAccount(address(accountAddress));
+      if (!('data' in account)) throw new Error(`Missing local fixture account ${accountAddress}`);
+      return account.data;
+    }
+    const config = decodeGlobalConfiguration(accountData(exchange.globalConfigurationAddress));
+    records.push({ label: 'native-sol-fixture-configuration', featureSet: config.featureSet,
+      nativeCollateralEnabled: Boolean(config.featureSet & GLOBAL_FEATURE_NATIVE_SOL_COLLATERALS),
+      nativeSolSpotMetadata: config.nativeSolSpotMetadata, venueFixtureAvailable: false });
+    function traderState(account: TraderAddress) {
+      const value = context.vm.getAccount(account);
+      if (!('data' in value)) return null;
+      const header = readSdkLocalnetTrader(context, account);
+      return { quoteLots: readSdkLocalnetEffectiveTraderState(context, account).state.quoteLotCollateral,
+        positionAuthority: header.positionAuthority, disableCollateralSweep: header.disableCollateralSweep,
+        disablePositionAuthoritySwap: header.disablePositionAuthoritySwap };
+    }
+    function state() {
+      return { funding: traderState(fundingAccount), parent: traderState(parentAccount), child: traderState(childAccount),
+        ownerQuoteTokenAtoms: decodeTokenAccount(accountData(owner.phoenixTokenAccount)).amount,
+        delegateQuoteTokenAtoms: decodeTokenAccount(accountData(delegate.phoenixTokenAccount)).amount };
+    }
+    async function execute(label: string, instructions: readonly SdkLocalnetInstruction[], signer: typeof owner, expected: true | RegExp) {
+      const before = state();
+      context.vm.expireBlockhash();
+      const tx = await buildSdkLocalnetTransaction(context.vm, context.signers, instructions, { feePayerSeed: signer.seed });
+      const requiredSigners = Object.keys(tx.signatures);
+      expect(requiredSigners).toEqual([signer.pubkey]);
+      const result = context.vm.sendTransaction(tx);
+      const accepted = !(result instanceof FailedTransactionMetadata);
+      const error = result instanceof FailedTransactionMetadata ? result.err().toString() : null;
+      const after = state();
+      const bytes = getTransactionEncoder().encode(tx).length;
+      expect(bytes).toBeLessThanOrEqual(1232);
+      const logs = (result instanceof FailedTransactionMetadata ? result.meta() : result).logs();
+      records.push({ label, evidenceLevel: 'LOCAL_LITESVM', accepted, error, requiredSigners,
+        signature: getSignatureFromTransaction(tx), bytes,
+        instructions: instructions.map(instruction => ({ programAddress: instruction.programAddress, accounts: instruction.accounts,
+          dataBase64: Buffer.from(instruction.data).toString('base64') })),
+        logs, before, after });
+      if (expected === true) expect(accepted, `${label}: ${error}`).toBe(true);
+      else { expect(error, label).toMatch(expected); expect(after).toEqual(before); }
+      return { before, after };
+    }
+    await execute('owner-setup-pair', plan.instructions, owner, true);
+    for (const account of [parentAccount, childAccount]) {
+      expect(traderState(account)).toMatchObject({ positionAuthority: delegate.pubkey,
+        disableCollateralSweep: true, disablePositionAuthoritySwap: true });
+    }
+    const amount = 10_000_000n;
+    const transfer = (srcTraderAccount: TraderAddress, dstTraderAccount: TraderAddress, positionAuthority?: typeof authority) =>
+      buildTransferCollateralIxResolved({ exchange, trader: { authority, positionAuthority, srcTraderAccount, dstTraderAccount }, amount });
+    const funded = await execute('owner-fund-parent', [transfer(fundingAccount, parentAccount)], owner, true);
+    expect(funded.after.parent?.quoteLots).toBe(amount);
+    const ownerTransfer = await execute('owner-parent-to-child-transfer', [transfer(parentAccount, childAccount)], owner, true);
+    expect(ownerTransfer.after.parent?.quoteLots).toBe(0n);
+    const delegateTransfer = await execute('delegate-child-to-paired-parent-transfer', [transfer(childAccount, parentAccount, delegateWithdraw.trader.authority)], delegate, true);
+    expect(delegateTransfer.after.parent?.quoteLots).toBe(amount);
+    expect(delegateTransfer.after.child?.quoteLots).toBe(2_000_000_000n);
+    const delegateReturn = await execute('delegate-paired-parent-to-child-transfer', [transfer(parentAccount, childAccount, delegateWithdraw.trader.authority)], delegate, true);
+    expect(delegateReturn.after.parent?.quoteLots).toBe(0n);
+    expect(delegateReturn.after.child?.quoteLots).toBe(2_010_000_000n);
+    await execute('owner-balance-paired-parent', [transfer(childAccount, parentAccount)], owner, true);
+    await execute('owner-top-up-parent', [transfer(fundingAccount, parentAccount)], owner, true);
+    context.vm.warpToSlot(context.vm.getClock().slot + BigInt(config.depositCooldownPeriodInSlots) + 1n);
+    for (const [label, account] of [['parent', parentAccount], ['child', childAccount]] as const) {
+      await execute(`delegate-${label}-owner-destination-withdraw-rejected`, [buildWithdrawFundsIxResolved({ exchange: ownerWithdraw.exchange,
+        trader: { authority: delegateWithdraw.trader.authority, traderAccount: account, destinationTokenAccount: ownerWithdraw.trader.phoenixTokenAccount }, amount })], delegate, /IncorrectAuthority/);
+      await execute(`delegate-${label}-quote-withdraw-rejected`, [buildWithdrawFundsIxResolved({ exchange: delegateWithdraw.exchange,
+        trader: { authority: delegateWithdraw.trader.authority, traderAccount: account, destinationTokenAccount: delegateWithdraw.trader.phoenixTokenAccount }, amount })], delegate, /IncorrectAuthority/);
+      const withdrawn = await execute(`owner-${label}-quote-withdraw`, [buildWithdrawFundsIxResolved({ exchange: ownerWithdraw.exchange,
+        trader: { authority, traderAccount: account, destinationTokenAccount: ownerWithdraw.trader.phoenixTokenAccount }, amount })], owner, true);
+      const beforeAccount = withdrawn.before[label];
+      if (!beforeAccount) throw new Error('Missing funded paired account');
+      expect(withdrawn.after[label]?.quoteLots).toBe(beforeAccount.quoteLots - amount);
+      expect(withdrawn.after.ownerQuoteTokenAtoms).toBe(withdrawn.before.ownerQuoteTokenAtoms + amount);
+      expect(withdrawn.after.delegateQuoteTokenAtoms).toBe(withdrawn.before.delegateQuoteTokenAtoms);
+    }
+    const sweep = buildTransferCollateralChildToParentIxResolved({ exchange, trader: { authority, childTraderAccount: childAccount, parentTraderAccount: parentAccount } });
+    await execute('delegate-automatic-quote-sweep-disabled', [sweep], delegate, /MissingRequiredSignature/);
+    await execute('unrelated-automatic-quote-sweep-disabled', [sweep], unrelated, /MissingRequiredSignature/);
+    const swept = await execute('owner-quote-sweep-with-preference-disabled', [sweep], owner, true);
+    expect(swept.after.child?.quoteLots).toBe(0n);
+    if (!swept.before.parent || !swept.before.child) throw new Error('Missing paired account before sweep');
+    expect(swept.after.parent?.quoteLots).toBe(swept.before.parent.quoteLots + swept.before.child.quoteLots);
+    await execute('owner-refund-child', [transfer(parentAccount, childAccount)], owner, true);
+    await execute('owner-enable-child-sweep', [buildUpdateTraderPreferenceBitsIx({ traderWallet: authority,
+      traderAccount: childAccount, toggles: [{ target: TraderPreferenceToggleTarget.CollateralSweep, set: true }] })], owner, true);
+    expect(traderState(childAccount)?.disableCollateralSweep).toBe(false);
+    const enabled = await execute('unrelated-automatic-quote-sweep-enabled', [sweep], unrelated, true);
+    expect(enabled.after.child?.quoteLots).toBe(0n);
+    if (!enabled.before.parent) throw new Error('Missing parent before sweep');
+    expect(enabled.after.parent?.quoteLots).toBe(enabled.before.parent.quoteLots + amount);
+    completed = true;
+  } finally {
+    const output = process.env.EVENTUAL_PAIRED_AUTHORITY_RESULT;
+    if (output) writeFileSync(output, JSON.stringify({ probe: 'phoenix-paired-authority', checkedAt: new Date().toISOString(), completed,
+      verification: 'LOCAL_LITESVM_ONLY', externalTransactionsSubmitted: 0,
+      provenance: process.env.EVENTUAL_PAIRED_AUTHORITY_PROVENANCE ? JSON.parse(process.env.EVENTUAL_PAIRED_AUTHORITY_PROVENANCE) : null,
+      unresolved: ['Native SOL collateral and valid external swap venue are not initialized in the official localnet fixture.',
+        'No positive collateral-swap control; authority-swap preference enforcement remains unverified.'], records }, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
+  }
+}, 120_000);

@@ -1,0 +1,96 @@
+{
+  "checkedAt": "2026-12-07T03:15:52.088Z",
+  "evidence": "LIVE_READ_ONLY_NATIVE_FINALIZED_SNAPSHOT",
+  "sdk": "@ellipsis-labs/rise@0.12.1",
+  "rpc": "[configured RPC, redacted]",
+  "transactionsSubmitted": 0,
+  "result": {
+    "account": "JBUARfdh3GNpFxnMxKsxonK8Ge8796j6DD47JZfAUr5e",
+    "owner": "83qdTjJ4rxfBSTzGsVvCqCCE6VNdYQmdjnJLdBYLTRw6",
+    "positionAuthority": "FDbsTgp2ikh9rUGkb1hr492djsaXRLMPSZFf1jifZBCG",
+    "parentAccount": null,
+    "parentPositionAuthority": null,
+    "fundingAccount": null,
+    "plannedDelegationScope": null,
+    "pdaIndex": 0,
+    "subaccountIndex": 0,
+    "slot": "478431113",
+    "receivedAt": 1796613352017,
+    "commitment": "finalized",
+    "checks": {
+      "identity": true,
+      "dedicatedConfiguration": false,
+      "collateralSweepDisabled": false,
+      "delegateSwapDisabled": false,
+      "preferencesKnown": true,
+      "delegateMatches": true,
+      "parentConfiguration": null,
+      "parentDelegateMatches": null
+    },
+    "configurationVerified": false,
+    "executionEnabled": false,
+    "snapshot": {
+      "source": "native-finalized",
+      "commitment": "finalized",
+      "slot": "478431113",
+      "receivedAt": 1796613352017,
+      "quoteDecimals": 6,
+      "exchange": {
+        "phoenixProgramAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+        "globalConfigurationAddress": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+        "perpAssetMap": "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+        "globalTraderIndex": [
+          "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK"
+        ],
+        "activeTraderBuffer": [
+          "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok"
+        ]
+      },
+      "readAccounts": [
+        "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+        "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+        "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+        "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+        "JBUARfdh3GNpFxnMxKsxonK8Ge8796j6DD47JZfAUr5e"
+      ],
+      "child": {
+        "account": "JBUARfdh3GNpFxnMxKsxonK8Ge8796j6DD47JZfAUr5e",
+        "subaccountIndex": 0,
+        "source": "cold",
+        "quoteCollateralLots": "18991581",
+        "stateFlags": 62,
+        "positions": [],
+        "spotCollaterals": [],
+        "lockedDeposit": null,
+        "numMarketsWithSplines": 0,
+        "occupiedConditionalOrderIndices": [],
+        "margin": {
+          "kind": "available",
+          "totals": {
+            "collateralBalanceQuoteLots": "18991581",
+            "effectiveCollateralQuoteLots": "18991581",
+            "effectiveCollateralForWithdrawalsQuoteLots": "18991581",
+            "withdrawableQuoteCollateralPreLockQuoteLots": "18991581",
+            "withdrawableQuoteCollateralQuoteLots": "18991581",
+            "portfolioValueQuoteLots": "18991581",
+            "initialMarginQuoteLots": "0",
+            "initialMarginForWithdrawalsQuoteLots": "0",
+            "maintenanceMarginQuoteLots": "0",
+            "cancelMarginQuoteLots": "0",
+            "backstopMarginQuoteLots": "0",
+            "highRiskMarginQuoteLots": "0",
+            "limitOrderMarginQuoteLots": "0",
+            "unrealizedPnlQuoteLots": "0",
+            "discountedUnrealizedPnlQuoteLots": "0",
+            "discountedPnlForWithdrawalsQuoteLots": "0",
+            "unsettledFundingQuoteLots": "0",
+            "accumulatedFundingQuoteLots": "0",
+            "riskState": "healthy",
+            "riskTier": "safe"
+          }
+        }
+      },
+      "parent": null
+    }
+  }
+}

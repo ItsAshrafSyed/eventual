@@ -26,7 +26,7 @@ All responses prohibit caching. Every write requires an exact `Origin` match wit
 | --- | --- |
 | `GET /api/status` | Integration gates, collector status, `rpcConfigured`, `accountReservationConfigured`, and `executionEnabled: false` |
 | `GET /api/markets` | Cached market metadata, normalized quotes, freshness, and collector errors |
-| `POST /api/phoenix/account-inspection` | Authenticated `{account, delegate?}`. Finalized account configuration and an optional separate Phoenix HTTP snapshot for the session owner. No transaction or mapping change. |
+| `POST /api/phoenix/account-inspection` | Authenticated `{account, delegate?}`. Atomic finalized native configuration, positions and quote collateral, plus an optional separate HTTP estimate. No transaction or mapping change. |
 | `GET /api/phoenix/markets` | Phoenix metadata and marks for subscribed symbols |
 | `POST /api/search` | `{query}`. Uses the common request budget. |
 | `GET /api/observations?key=...` | Up to 1,000 stored observations in receipt order. Index observations require their owner's session. |
@@ -63,7 +63,11 @@ Known prediction-market close times are checked before condition evaluation and 
 
 The result reports the fixed thesis-child layout, restriction flags, known preference bits, and expected separate delegate. A supported child also requires its derived parent to match the owner, PDA index, 32-position layout, restrictions, and delegate. Omitting the delegate cannot produce `configurationVerified: true`. These are configuration checks, not proof of current positions, margin, liquidation isolation, or execution readiness. Cold trader fields alone are insufficient for those claims.
 
-The reader discovers the child, then reads parent and child together through `getMultipleAccounts` with finalized commitment and `minContextSlot`. One ten-second deadline covers both requests. Old shared-parent layouts, missing parents, stale contexts, or mismatched authorities cannot pass configuration verification. `plannedDelegationScope` describes required setup scope and is not an active-authority attestation.
+The endpoint uses `snapshot`, which discovers configuration and arena counts, then reads configuration, every registered GTI/ATB arena, the perp map, and mapped accounts in one finalized `getMultipleAccounts` response. One ten-second deadline covers discovery and final load. More than 100 keys, changed discovery, malformed layouts, noncanonical numeric tokens and regressing slots fail closed. Responses are bounded to 32 MiB. `inspect` remains available for configuration-only callers. `plannedDelegationScope` describes required setup scope, not active permission.
+
+`snapshot.child` and `snapshot.parent` contain effective exact native positions and quote collateral. Hot membership must agree between the trader and global index; hot positions come from the active buffer. Cold positions come from the trader only. Unknown extensions fail closed. No source copies are merged. `snapshot.readAccounts` lists the complete atomic read; `snapshot.exchange` includes only active overflow arenas for instruction builders. Both use verified native u16 arena seeds, rather than the pinned SDK helper's u8 encoding.
+
+Margin is available only for flat quote-only accounts without positions, orders, splines, conditions, spot collateral or locks. Other margin is explicitly unavailable. Hawkeye native margin probes are separate verification tools and are not called by this endpoint.
 
 The endpoint requires the configured origin and wallet session. Simulation databases reject it. Requests share one in-flight read and a two-second minimum interval. Provider failures return a generic error without the RPC URL or API key. The tracked-fixture read-only probe is `node --env-file=.env probes/phoenix-account-read.mts`, restricted to the documented public SDK fixture owner/account, with explicit `PHOENIX_INSPECT_OWNER`, `PHOENIX_INSPECT_ACCOUNT`, and optional `PHOENIX_INSPECT_DELEGATE` public keys.
 

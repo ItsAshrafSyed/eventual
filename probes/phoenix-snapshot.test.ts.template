@@ -1,0 +1,64 @@
+import { getProgramDerivedAddress } from '@solana/kit';
+import { FailedTransactionMetadata } from 'litesvm';
+import { expect, test } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { gzipSync } from 'node:zlib';
+import { buildMarketOrderPacketFromMarketParams, buildPlaceMarketOrderIxResolved, buildLimitOrderPacketFromMarketParams, buildPlaceLimitOrderIxResolved, SelfTradeBehavior,
+  Side, type Authority, PHOENIX_PROGRAM_ADDRESS } from '../src';
+import { buildPhoenixOwnerPlan } from '__EVENTUAL_OWNER_PLANNER__';
+import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetMarketParams,
+  buildSdkLocalnetTransaction, readSdkLocalnetEffectiveTraderState, readSdkLocalnetEffectiveTraderPosition,
+  type SdkLocalnetInstruction } from './test-harness/litesvm';
+
+test('capture actual native hot and cold paired snapshot bytes', async () => {
+  const context = await createSdkLocalnetContext();
+  const owner = context.getActor('taker0');
+  const delegate = context.getActor('taker1');
+  const original = buildSdkLocalnetPlaceOrderContext(context, { actorName: owner.name, symbol: 'BTC' });
+  const plan = await buildPhoenixOwnerPlan({ exchange: original.exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey,
+    pdaIndex: 1, childIndex: 1, delegate: delegate.pubkey, collateralQuoteLots: '2000000000' } });
+  if (plan.operation !== 'initialize-thesis') throw new Error('Wrong plan');
+  async function execute(instructions: readonly SdkLocalnetInstruction[], feePayerSeed: string) {
+    context.vm.expireBlockhash();
+    const tx = await buildSdkLocalnetTransaction(context.vm, context.signers, instructions, { feePayerSeed });
+    expect(context.vm.sendTransaction(tx)).not.toBeInstanceOf(FailedTransactionMetadata);
+  }
+  const addresses = context.fixture.addresses;
+  function capture(label: string) {
+    const accountKeys = [addresses.globalConfig, addresses.perpAssetMap, ...addresses.globalTraderIndex,
+      ...addresses.activeTraderBuffer, plan.parentAccount, plan.childAccount];
+    const accounts = Object.fromEntries(accountKeys.map(key => {
+      const raw = context.vm.getAccount(key);
+      if (!('data' in raw)) throw new Error(`Missing account ${key}`);
+      return [key, { owner: raw.programAddress, executable: raw.executable, gzipBase64: gzipSync(raw.data).toString('base64') }];
+    }));
+    const expected = Object.fromEntries([plan.parentAccount, plan.childAccount].map(key => {
+      const { source, state } = readSdkLocalnetEffectiveTraderState(context, key);
+      const position = readSdkLocalnetEffectiveTraderPosition(context, key, 0)?.position ?? null;
+      return [key, { source: source === 'cold' ? 'cold' : 'hot', collateral: state.quoteLotCollateral, position }];
+    }));
+    return { label, accounts, expected };
+  }
+  const [gti] = await getProgramDerivedAddress({ programAddress: PHOENIX_PROGRAM_ADDRESS, seeds: ['global_trader_index', Buffer.alloc(2)] });
+  const [atb] = await getProgramDerivedAddress({ programAddress: PHOENIX_PROGRAM_ADDRESS, seeds: ['active_trader_buffer', Buffer.alloc(2)] });
+  expect(gti).toBe(addresses.globalTraderIndex[0]); expect(atb).toBe(addresses.activeTraderBuffer[0]);
+  await execute(plan.instructions, owner.seed);
+  const cold = capture('cold-setup');
+  expect(cold.expected[plan.childAccount]?.source).toBe('cold');
+  await execute([buildPlaceMarketOrderIxResolved({ ...original,
+    trader: { authority: original.trader.authority, traderAccount: plan.childAccount, positionAuthority: delegate.pubkey as Authority },
+    orderPacket: buildMarketOrderPacketFromMarketParams({ side: Side.Bid, baseUnits: '0.01', minBaseUnitsToFill: '0', priceLimitUsd: '101000' }, buildSdkLocalnetMarketParams(context, 'BTC')) })], delegate.seed);
+  await execute([buildPlaceLimitOrderIxResolved({ ...original,
+    trader: { authority: original.trader.authority, traderAccount: plan.childAccount, positionAuthority: delegate.pubkey as Authority },
+    orderPacket: buildLimitOrderPacketFromMarketParams({ side: Side.Bid, baseUnits: '0.001', priceUsd: '90000', selfTradeBehavior: SelfTradeBehavior.CancelProvide }, buildSdkLocalnetMarketParams(context, 'BTC')) })], delegate.seed);
+  const hot = capture('hot-entry');
+  expect(hot.expected[plan.childAccount]?.source).toBe('hot');
+  expect(hot.expected[plan.childAccount]?.position?.baseLotPosition).toBe(100n);
+  const output = process.env.EVENTUAL_SNAPSHOT_RESULT;
+  assert(output, 'Set EVENTUAL_SNAPSHOT_RESULT');
+  writeFileSync(output, JSON.stringify({
+    completed: true, evidence: 'LOCAL_LITESVM_ONLY', externalTransactionsSubmitted: 0, owner: owner.pubkey, delegate: delegate.pubkey,
+    child: plan.childAccount, parent: plan.parentAccount, addresses, stages: [cold, hot],
+  }, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
+}, 120_000);

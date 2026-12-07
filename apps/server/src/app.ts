@@ -58,7 +58,7 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
   return evaluation;
 }
 
-export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, origin, now = Date.now }: { store: Store; collector: JupiterCollector; phoenix?: PhoenixCollector; accountReader?: Pick<PhoenixAccountReader, 'inspect'>; accountProvisioner?: AccountProvisioner; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, origin, now = Date.now }: { store: Store; collector: JupiterCollector; phoenix?: PhoenixCollector; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; origin: string; now?: () => number }) {
   const app = new Hono<{ Variables: { owner: string } }>();
   let accountReadPending = false;
   let nextAccountReadAt = 0;
@@ -86,7 +86,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (accountReadPending || now() < nextAccountReadAt) return c.json({ error: 'Account check in progress. Try again shortly.' }, 429);
     accountReadPending = true; nextAccountReadAt = now() + 2000;
     try {
-      const configuration = await accountReader.inspect({ owner: c.get('owner'), ...body });
+      const configuration = await accountReader.snapshot({ owner: c.get('owner'), ...body });
       const traderState = phoenix ? await phoenix.readTraderState({ owner: c.get('owner'), pdaIndex: configuration.pdaIndex, subaccountIndex: configuration.subaccountIndex }).catch(() => null) : null;
       return c.json({ ...configuration, traderState });
     }

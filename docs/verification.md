@@ -13,7 +13,7 @@ pnpm test
 pnpm build
 ```
 
-The application suite has 182 tests across core domain logic, the real SQLite/Hono backend, decimal form inputs, process startup failure propagation, configurable API proxy ports, protected Phoenix instructions, paired reservations, and durable attempts. Coverage includes deterministic integer indexes, freshness, unknown AND/OR semantics, momentum coverage over 36,001 samples with exact multiple-window baselines, malformed numeric inputs, owner challenge replay/domain/expiry, policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation prechecks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, cancelled uncertain attempts, subscription budgets, closed quotes, and simulation storage isolation.
+The current application suite has 218 tests in 12 files across core domain logic, real SQLite/Hono behavior, form inputs, startup, protected Phoenix instructions, reservations, durable attempts and native snapshots. Coverage includes deterministic indexes, freshness, unknown AND/OR semantics, momentum coverage, malformed numbers, challenge replay/domain/expiry, signed policy binding, encryption integrity, immutable versions, projected exposure, expiry/revocation checks, exit priority, lifecycle guards, durable claims, unresolved-attempt uniqueness, restart marking, subscription budgets, closed quotes and simulation isolation. Earlier checkpoint counts below are historical.
 
 The disconnected execution components additionally test actual SDK price/quantity fields, historical local-VM Ed25519 signatures, transaction tampering, atomic insert failure, uncertain restart recovery, superseded policies, receipt identity and slot checks, duplicate fills, partial entries, partial exits, complete closes, and external position changes. These receipts are synthetic simulation inputs. They do not establish live RPC provenance. See [execution components](execution.md).
 
@@ -49,7 +49,7 @@ The added account tests use serialized account bytes from the actual local VM, i
 
 ## Unavailable dependent functionality
 
-Live account setup, finalized account-position/margin evidence, collateral swap capability verification, sustained stream recovery, continuous account-position/trader streams and gap recovery, native delegation and revocation UI, signed-transaction persistence within an executor, submission authorization, real order submission, confirmation/fill reconciliation, bounded partial-exit continuation, and live execution history remain blocked or unimplemented. No environment switch enables them. See [trust-model.md](trust-model.md) before extending the system.
+Live account setup, production nonflat margin, collateral swap capability verification, sustained stream recovery, continuous account-position/trader streams and gap recovery, native delegation and revocation UI, signed-transaction persistence within an executor, submission authorization, real order submission, confirmation/fill reconciliation, bounded partial-exit continuation, and live execution history remain blocked or unimplemented. Read-only finalized native position inspection is now implemented. No environment switch enables trading. See [trust-model.md](trust-model.md).
 
 ## Sync safeguard continuation
 
@@ -64,3 +64,17 @@ The final root run passed `pnpm test` with 182 tests in 11 files, `pnpm typechec
 The retained read-only reservation probe at `2026-12-07T02:33:22.815Z` used the configured RPC, a generated owner, and disposable local storage. It found absent accounts at finalized slot 478419207, signed format2 policy revision1 locally, rejected replay, and reopened the same encrypted delegate. This is not native setup or a user-wallet browser result. See [integration validation](integration-validation.md#off-chain-reservation-and-paired-policy-binding).
 
 Chrome visual inspection covered the production public terminal at desktop size and a 390×741 responsive viewport. Fresh provider data, builder layout, an added reduce-only exit condition, focus outlines, and Escape dismissal were observed. The new private policy screen is typechecked and built but still needs authenticated browser verification. No owner-wallet signing or transaction flow was exercised. Both local task services were stopped afterward.
+
+## Native snapshot and margin continuation
+
+The final root run passed all 218 application tests, type checking, linting and production build. The paired quote-authority VM probe passed 19 transactions with six expected failures. The native snapshot VM producer passed and retained cold/hot bytes with matching independent effective state. The downloaded official Hawkeye binary passed a separate nonflat native VM test. Root reran each native producer sequentially before consuming its fixtures.
+
+The finalized public snapshot probe passed at slot478431113. The read-only native margin simulation passed at slot478432815, after its position snapshot at slot478432814. This public account was flat; nonflat native margin was tested locally. No external transaction was signed or submitted. See the [integration report](integration-validation.md#finalized-native-account-snapshots).
+
+Independent review found and checked fixes for rounded numeric tokens, missing native map bounds, inactive arenas leaking into instruction metas, and revoked-parent labeling. Margin-probe review found a valid u64 compatibility issue and destructive fixture initialization. Both were fixed. A planted missing-artifact run failed as expected while preserving both retained margin fixtures byte-for-byte. Tests and native return decoding are evidence of their stated behavior, not autonomous readiness.
+
+Final independent code and scoped trail review found no remaining blocking findings in these units. It checked tool records and artifacts without rerunning network requests. The reviewer was requested as `gpt-6.2-astra`; its runtime identity and cross-family diversity are unverified. This review does not clear the remaining MVP execution gates.
+
+Chrome checks at desktop size and 390×741 covered the unauthenticated account gate and responsive layout. The condition sandbox returned true at 6,500 bps, false at 5,000 bps, and a range error at 10,001. It explicitly created no order. This is condition evaluation only, not the requested execution Fire Now feature. Authenticated native-result rendering and wallet/policy signing remain unverified in the browser. No new chart or authenticated-flow completion is claimed.
+
+The configured Jupiter, RPC and encryption secrets had zero matches in reviewable files and generated frontend assets. The ignored `.env` retained mode0600. No new environment input was required.

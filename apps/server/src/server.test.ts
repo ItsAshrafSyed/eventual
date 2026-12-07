@@ -64,9 +64,10 @@ describe('wallet authentication and authorization', () => {
     const read = vi.spyOn(phoenix, 'readTraderState').mockRejectedValue(new Error('private-provider-detail'));
     const configuration = { account: signer.owner, owner: signer.owner, positionAuthority: signer.owner, pdaIndex: 7, subaccountIndex: 2,
       slot: '123', receivedAt: now, commitment: 'finalized' as const, executionEnabled: false as const, configurationVerified: false,
+      snapshot: { source: 'native-finalized', slot: '123' },
       checks: { identity: true, dedicatedConfiguration: true, collateralSweepDisabled: true, delegateSwapDisabled: true, preferencesKnown: true, delegateMatches: null } };
     const inspect = vi.fn().mockResolvedValue(configuration);
-    const app = createApp({ store: db, collector, phoenix, origin, now: () => now, accountReader: { inspect } });
+    const app = createApp({ store: db, collector, phoenix, origin, now: () => now, accountReader: { snapshot: inspect } });
     const body = JSON.stringify({ account: signer.owner });
     try {
       expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers: { origin }, body })).status).toBe(401);
@@ -74,11 +75,12 @@ describe('wallet authentication and authorization', () => {
       const result = await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body });
       expect(result.status).toBe(200);
       expect(await result.json()).toEqual({ ...configuration, traderState: null });
+      expect(inspect).toHaveBeenCalledExactlyOnceWith({ owner: signer.owner, account: signer.owner });
       expect(read).toHaveBeenCalledExactlyOnceWith({ owner: signer.owner, pdaIndex: 7, subaccountIndex: 2 });
       expect((await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body })).status).toBe(429);
     } finally { phoenix.stop(); }
     const deniedRead = vi.fn().mockRejectedValue(new Error('Invalid RPC identity'));
-    const blocked = createApp({ store: db, collector, phoenix, origin, now: () => now, accountReader: { inspect: deniedRead } });
+    const blocked = createApp({ store: db, collector, phoenix, origin, now: () => now, accountReader: { snapshot: deniedRead } });
     expect((await blocked.request('/api/phoenix/account-inspection', { method: 'POST', headers, body })).status).toBe(422);
     expect(read).toHaveBeenCalledTimes(1);
   });
@@ -91,7 +93,7 @@ describe('wallet authentication and authorization', () => {
   it('binds account inspection to the authenticated wallet, rate-limits it and hides transport errors', async () => {
     const { db, collector, headers, signer } = fixture();
     const inspect = vi.fn().mockRejectedValue(new Error('Transport error with private-transport-token'));
-    const app = createApp({ store: db, collector, origin, now: () => now, accountReader: { inspect } });
+    const app = createApp({ store: db, collector, origin, now: () => now, accountReader: { snapshot: inspect } });
     const body = JSON.stringify({ account: signer.owner });
     const response = await app.request('/api/phoenix/account-inspection', { method: 'POST', headers, body });
     expect(response.status).toBe(422);

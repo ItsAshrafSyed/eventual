@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { inspectPhoenixAccount } from "../../server/src/phoenix-account";
+import type { PhoenixAccountSnapshot } from "../../server/src/phoenix-account";
 import type { projectPhoenixTraderState } from "../../server/src/phoenix-trader-state";
 import { freshnessMs } from "../../../packages/core/src/index";
+import { thresholdInput } from "./inputs";
 
-type Inspection = Awaited<ReturnType<typeof inspectPhoenixAccount>> & {
+type Inspection = PhoenixAccountSnapshot & {
   traderState: ReturnType<typeof projectPhoenixTraderState> | null;
 };
 export function AccountInspection({ authenticated, configured, inspect }: {
@@ -24,8 +25,8 @@ export function AccountInspection({ authenticated, configured, inspect }: {
     const timer = setInterval(() => setNow(Date.now()), 2000);
     return () => clearInterval(timer);
   }, [result]);
-  const state = result?.traderState;
-  const fresh = state && now >= state.receivedAt && now - state.receivedAt <= freshnessMs.phoenix;
+  const snapshot = result?.snapshot;
+  const accounts = snapshot ? [snapshot.child, ...(snapshot.parent ? [snapshot.parent] : [])] : [];
   const configurationFresh = result && now >= result.receivedAt && now - result.receivedAt <= freshnessMs.phoenix;
   const labels: Record<keyof Inspection['checks'], string> = {
     identity: "Owner & PDA",
@@ -54,24 +55,28 @@ export function AccountInspection({ authenticated, configured, inspect }: {
           <label>Expected delegate · optional<input value={delegate} disabled={busy} maxLength={44} spellCheck={false} autoComplete="off" onChange={event => { setDelegate(event.target.value); setResult(null); }} /></label>
         </div>
         <div className="inspection-actions">
-          <p className="fine-print">{!authenticated ? "Authenticate your wallet to inspect an account you own." : !configured ? "Add HELIUS_API_KEY to the server environment." : "Configuration and provider snapshot. Read only."}</p>
+          <p className="fine-print">{!authenticated ? "Authenticate your wallet to inspect an account you own." : !configured ? "Add HELIUS_API_KEY to the server environment." : "Finalized positions and collateral. Read only."}</p>
           <button className="secondary-button" disabled={!authenticated || !configured || !account.trim() || busy}>{busy ? "Checking…" : "Inspect account"}</button>
         </div>
       </form>
       {error && <p role="alert" className="error-banner">{error}</p>}
       {result && <div aria-live="polite">
         <div className="inspection-checks">{Object.entries(result.checks).map(([key, value]) => <div key={key}><span>{labels[key as keyof Inspection['checks']]}</span><strong className={configurationFresh && value === true ? "lime-text" : "amber-text"}>{!configurationFresh ? "Stale · refresh" : value === null ? "Not checked" : value ? "Verified" : "Blocked"}</strong></div>)}</div>
-        {result.parentAccount && <details className="delegation-scope"><summary>Required setup scope · two accounts</summary><dl><dt>Parent</dt><dd>{result.parentAccount}</dd><dt>Child</dt><dd>{result.account}</dd></dl><p className="fine-print">The delegate can also trade the 32-position parent. Setup grants both accounts; revocation must clear both.</p></details>}
+        {result.parentAccount && <details className="delegation-scope"><summary>Required setup scope · two accounts</summary><dl><dt>Parent</dt><dd>{result.parentAccount}</dd><dt>Child</dt><dd>{result.account}</dd></dl><p className="fine-print">When delegated, the signer can also trade the 32-position parent. Revocation must clear both accounts.</p></details>}
         <p className="fine-print">Finalized slot {result.slot} · {new Date(result.receivedAt).toLocaleTimeString()} local receipt · Execution disabled</p>
-        {state ? <div className="trader-snapshot">
-          <div className="section-heading"><h3>Requested account snapshot</h3><span className="outline-badge">{fresh ? "SNAPSHOT" : "STALE · REFRESH"}</span></div>
-          <div className="inspection-checks">
-            <div><span>Effective collateral</span><strong>{state.margin ? `$${state.margin.effectiveCollateral.ui}` : "Unavailable"}</strong></div>
-            <div><span>Initial margin</span><strong>{state.margin ? `$${state.margin.initialMargin.ui}` : "Unavailable"}</strong></div>
-          </div>
-          {state.positions === null ? <p className="fine-print">Position coverage unavailable.</p> : state.positions.length ? <div className="table-scroll"><table><caption className="sr-only">Provider snapshot positions in native Phoenix lots</caption><thead><tr><th>Market</th><th>Base lots</th><th>Entry ticks</th></tr></thead><tbody>{state.positions.map(position => <tr key={position.symbol}><td>{position.symbol}</td><td>{position.basePositionLots}</td><td>{position.entryPriceTicks}</td></tr>)}</tbody></table></div> : <p className="fine-print">No positions in this snapshot.</p>}
-          <p className="fine-print">Phoenix reported slot {state.slot} · {new Date(state.receivedAt).toLocaleTimeString()} local receipt. Requested account only; other accounts are excluded. Finality unverified. Refresh to update.</p>
-        </div> : <p className="fine-print">Position and margin snapshot unavailable.</p>}
+        {snapshot && <div className="trader-snapshot">
+          <div className="section-heading"><h3>Native account state</h3><span className="outline-badge">{configurationFresh ? "FINALIZED" : "STALE · REFRESH"}</span></div>
+          {accounts.map((native, index) => <div key={native.account} className="native-account-state">
+            <div className="section-heading"><h4>{index === 0 ? "Trading account" : "Parent account"}</h4></div>
+            <div className="inspection-checks">
+              <div><span>Quote collateral</span><strong>${thresholdInput(native.quoteCollateralLots, 6)}</strong></div>
+              <div><span>Initial margin</span><strong>{native.margin.kind === "available" ? `$${thresholdInput(native.margin.totals.initialMarginQuoteLots, 6)}` : "Unverified"}</strong></div>
+            </div>
+            {native.positions.length ? <div className="table-scroll"><table><caption className="sr-only">Finalized {index === 0 ? "trading account" : "parent"} positions in native Phoenix lots</caption><thead><tr><th>Market</th><th>Signed base lots</th><th>Position sequence</th></tr></thead><tbody>{native.positions.map(position => <tr key={position.assetId}><td>{position.symbol}</td><td>{position.baseLots}</td><td>{position.positionSequenceNumber}</td></tr>)}</tbody></table></div> : <p className="fine-print">No perp positions.</p>}
+            {(native.spotCollaterals.length > 0 || native.lockedDeposit) && <p className="fine-print amber-text">Additional collateral or locks present. Margin verification required.</p>}
+          </div>)}
+          <p className="fine-print">One finalized snapshot{snapshot.parent ? " for both accounts" : ""}. Refresh to update. Quote collateral is not available trading margin.</p>
+        </div>}
       </div>}
     </section>
   );

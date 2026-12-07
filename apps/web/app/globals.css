@@ -1642,6 +1642,9 @@ legend {
 .inspection-checks > div { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
 .account-inspection .error-banner { margin-top: 18px; }
 .trader-snapshot { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 24px; }
+.native-account-state + .native-account-state { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+.native-account-state .section-heading { margin-bottom: 12px; }
+.native-account-state .section-heading h4 { font-size: 12px; font-weight: 500; }
 @media (max-width: 760px) { .inspection-checks { grid-template-columns: 1fr; } .inspection-actions { align-items: flex-start; flex-direction: column; } }
 
 .delegation-scope { margin-top: 18px; font-size: 12px; }

@@ -1,0 +1,211 @@
+{
+  "completed": true,
+  "verification": "LOCAL_LITESVM_NATIVE_HAWKEYE",
+  "checkedAt": "2026-12-07T03:22:35.801Z",
+  "externalTransactionsSubmitted": 0,
+  "actor": "taker0",
+  "account": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+  "assetId": 0,
+  "positionSource": "cold",
+  "effectivePosition": {
+    "baseLotPosition": "100",
+    "virtualQuoteLotPosition": "-1005000000",
+    "cumulativeFundingSnapshot": "0",
+    "positionSequenceNumber": 1,
+    "accumulatedFundingForActivePosition": "0"
+  },
+  "effectiveQuoteCollateralLots": "9999999648250",
+  "before": {
+    "instruction": {
+      "programAddress": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 0
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 0
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 0
+        },
+        {
+          "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+          "role": 0
+        }
+      ],
+      "dataBase64": "sgp8rezSdQY="
+    },
+    "returnData": "PyX/PZ1bX5UBAAAAAAAAAACgck4YCQAAAKByThgJAAAAoHJOGAkAAACgck4YCQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+    "unitsConsumed": "4915",
+    "decoded": {
+      "kind": "view_margin",
+      "magic": {
+        "decimal": "10763422365346899263",
+        "hex": "0x955f5b9d3dff253f"
+      },
+      "version": 1,
+      "positionCount": 0,
+      "riskState": {
+        "code": 0,
+        "label": "healthy"
+      },
+      "riskTier": {
+        "code": 0,
+        "label": "safe"
+      },
+      "isLiquidatable": false,
+      "collateralQuoteLots": "10000000000000",
+      "effectiveCollateralQuoteLots": "10000000000000",
+      "freeCollateralQuoteLots": "10000000000000",
+      "withdrawableCollateralQuoteLots": "10000000000000",
+      "initialMarginQuoteLots": "0",
+      "maintenanceMarginQuoteLots": "0",
+      "cancelMarginQuoteLots": "0",
+      "backstopMarginQuoteLots": "0",
+      "highRiskMarginQuoteLots": "0",
+      "unrealizedPnlQuoteLots": "0",
+      "discountedUnrealizedPnlQuoteLots": "0",
+      "unsettledFundingQuoteLots": "0"
+    }
+  },
+  "after": {
+    "instruction": {
+      "programAddress": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 0
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 0
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 0
+        },
+        {
+          "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+          "role": 0
+        }
+      ],
+      "dataBase64": "sgp8rezSdQY="
+    },
+    "returnData": "PyX/PZ1bX5UBAAEAAAAAAPpBbU4YCQAAuvYgThgJAAA6BiZLGAkAADoGJksYCQAAgPD6AgAAAABgK/8BAAAAAMAOFgIAAAAAQHh9AQAAAACAlpgAAAAAAMC0s///////wLSz//////8AAAAAAAAAAA==",
+    "unitsConsumed": "10033",
+    "decoded": {
+      "kind": "view_margin",
+      "magic": {
+        "decimal": "10763422365346899263",
+        "hex": "0x955f5b9d3dff253f"
+      },
+      "version": 1,
+      "positionCount": 1,
+      "riskState": {
+        "code": 0,
+        "label": "healthy"
+      },
+      "riskTier": {
+        "code": 0,
+        "label": "safe"
+      },
+      "isLiquidatable": false,
+      "collateralQuoteLots": "9999999648250",
+      "effectiveCollateralQuoteLots": "9999994648250",
+      "freeCollateralQuoteLots": "9999944648250",
+      "withdrawableCollateralQuoteLots": "9999944648250",
+      "initialMarginQuoteLots": "50000000",
+      "maintenanceMarginQuoteLots": "33500000",
+      "cancelMarginQuoteLots": "35000000",
+      "backstopMarginQuoteLots": "25000000",
+      "highRiskMarginQuoteLots": "10000000",
+      "unrealizedPnlQuoteLots": "-5000000",
+      "discountedUnrealizedPnlQuoteLots": "-5000000",
+      "unsettledFundingQuoteLots": "0"
+    }
+  },
+  "asset": {
+    "instruction": {
+      "programAddress": "RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj",
+      "accounts": [
+        {
+          "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+          "role": 0
+        },
+        {
+          "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+          "role": 0
+        },
+        {
+          "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+          "role": 0
+        },
+        {
+          "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+          "role": 0
+        },
+        {
+          "address": "2yLiFHyZiTj6339LJfn8PJfZPNpxdtDsq6iXi8A7Xt67",
+          "role": 0
+        },
+        {
+          "address": "GHkq1eHeZGi96RmGPZ23e3BDEcdfpPzsPwpYdm17SWgc",
+          "role": 0
+        }
+      ],
+      "dataBase64": "IBKv/qHtTZsAAAAAAAAAAA=="
+    },
+    "returnData": "uR1eKPj/WNsAAAAAAQABAAAAAAAAAAAAZAAAAAAAAADA6hjE/////6CGAQAAAAAA0FmZAAAAAAAAypo7AAAAAMC0s///////wLSz//////8AAAAAAAAAAIDw+gIAAAAAYCv/AQAAAADADhYCAAAAAEB4fQEAAAAAgJaYAAAAAAA=",
+    "unitsConsumed": "7434",
+    "decoded": {
+      "kind": "view_margin_for_asset",
+      "magic": {
+        "decimal": "15805664333550984633",
+        "hex": "0xdb58fff8285e1db9"
+      },
+      "assetId": 0,
+      "version": 1,
+      "hasPositionOrOrders": true,
+      "riskState": {
+        "code": 0,
+        "label": "healthy"
+      },
+      "riskTier": {
+        "code": 0,
+        "label": "safe"
+      },
+      "baseLots": "100",
+      "virtualQuoteLots": "-1005000000",
+      "markPriceTicks": "100000",
+      "entryPriceQuoteLotsPerBaseLot": "10050000",
+      "positionValueQuoteLots": "1000000000",
+      "unrealizedPnlQuoteLots": "-5000000",
+      "discountedUnrealizedPnlQuoteLots": "-5000000",
+      "unsettledFundingQuoteLots": "0",
+      "initialMarginQuoteLots": "50000000",
+      "maintenanceMarginQuoteLots": "33500000",
+      "cancelMarginQuoteLots": "35000000",
+      "backstopMarginQuoteLots": "25000000",
+      "highRiskMarginQuoteLots": "10000000"
+    }
+  }
+}

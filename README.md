@@ -48,7 +48,7 @@ Preparing a policy review reserves an unused Phoenix parent/child namespace and 
 - Jupiter discovery/search, two-sided midpoint validation, shared scheduling, caching, backoff, and observation storage.
 - Integer index scores, immutable versions, AND/OR groups, levels and momentum, with unknown semantics and freshness checks.
 - Wallet challenges, replay protection, sessions, private drafts, immutable signed policy documents, and audit history.
-- Authenticated Phoenix account checks with finalized configuration and a separate provider snapshot. Missing positions remain unavailable; ten-second-old checks require refresh.
+- Authenticated Phoenix account checks with atomic finalized native positions and quote collateral, including both thesis accounts. Hot and cold state are selected separately. Checks become stale after ten seconds.
 - A two-second worker that persists condition evaluations. It never claims or submits an order.
 - Durable rule identities, account uniqueness, unresolved-attempt locks, encrypted credential functions, and restart marking for reconciliation. These storage protections are not a functioning live executor.
 - A browser-only condition sandbox. Its synthetic observations never enter live SQLite or collectors.
@@ -57,6 +57,6 @@ Preparing a policy review reserves an unused Phoenix parent/child namespace and 
 
 Local LiteSVM tests demonstrate native delegate entry, reduce-only reduction and close, child-margin separation, and revocation using public deployed program binaries. Unsigned owner setup/revocation plans are also verified in that VM and remain internal. The current setup uses a dedicated parent/child namespace so public sync preserves delegation and restriction flags. Revocation clears both authorities; the parent grant must also be reviewed. These are local VM results. Public fills belong to other traders, not Eventual accounts.
 
-Collateral swap capabilities and live Eventual account identity, trader state, account-specific fill reconciliation, finality, transaction submission uncertainty, and sustained reconnect recovery remain unverified. The application has no live submission implementation. Completing those integrations requires a verified adapter and explicit owner authorization for the wallet, amounts, and test scope before any real-money transaction.
+Collateral swap capabilities, account-specific fill reconciliation, submission uncertainty, and sustained reconnect recovery remain unverified. Native positions work through finalized read-only RPC; official native margin views pass local nonflat and public flat-account probes but are not wired into execution. The application has no live submitter. Real-money testing requires explicit owner authorization for the wallet, amounts, and scope.
 
 Read the [trust model](docs/trust-model.md), [server contracts](docs/server.md), [architecture](docs/architecture.md), [verification status](docs/verification.md), and [demo walkthrough](docs/demo.md).

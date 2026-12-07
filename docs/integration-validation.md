@@ -210,3 +210,64 @@ Migration006 adds nullable paired fields and unique namespace constraints while 
 The reader checks raw JSON-RPC version and response ID before Kit transforms the result, then validates slot, batch length, and explicit absence of both accounts. Tests cover malformed envelopes, occupied halves, exhausted namespaces, slot regression, concurrent reservations, insertion rollback, restart, wrong master keys, and simulation refusal. Authorizing an outstanding review requires the existing encrypted delegate to validate again. The consume transaction checks its ciphertext fingerprint to reject a concurrent credential change.
 
 Reservation is a point-in-time read plus an application mapping. It cannot prevent another owner-authorized application from initializing those addresses later. Native setup and execution must recheck them. Cleanup and reuse of the 100 fresh namespaces are not implemented. Wallet setup/funding/delegation UI, collateral-swap capability, finalized positions and account-specific fills, and autonomous execution remain blocked or unfinished.
+
+## Paired quote collateral authority
+
+Run the pinned local VM with `node probes/run-phoenix-vm.mjs --paired-authority` after setting the two program binary paths described above. This mode leaves the historical fixtures intact. The run writes `probes/fixtures/phoenix-paired-authority.json`, including the source, installed fixture, and binary hashes. The retained run at `2026-12-07T03:01:33.078Z` completed 19 transactions with public fixture signers and no external transactions. Each record includes its local signature, instructions, required signer, native logs and before/after state. These signatures are not public-chain transactions.
+
+The test uses the production owner plan and a fresh parent and child in namespace 1. Both accounts have the same distinct delegate and both restriction flags enabled. The test funds each account before checking its withdrawal authority.
+
+- Owner quote withdrawals debit exactly 10,000,000 quote lots and credit the owner's token account by 10,000,000 atoms. Delegate-only withdrawals on both accounts fail with `IncorrectAuthority`, with no changes to either trader or token balance. Negative controls cover the same owner destination and the delegate's own destination.
+- The delegate can transfer quote collateral between the paired child and parent in either direction while collateral sweep is disabled. The restriction affects automatic sweeps, not explicit collateral transfers.
+- With the child sweep restriction set, the permissionless sweep instruction fails with `MissingRequiredSignature` when its sole signer and fee payer is the delegate or an unrelated wallet. This does not test every explicitly delegate-authorized sweep variant. An owner-signed sweep succeeds under the same restriction. After the owner enables automatic sweep, an unrelated signer can sweep the child.
+
+This establishes quote collateral behavior for the tested paired configuration. It does not establish all custody restrictions or native SOL behavior.
+
+### Collateral swap remains unverified
+
+The local VM's decoded global configuration has `featureSet = 0`, inactive native SOL metadata, zero per-trader and global native SOL balance caps, and no configured SOL oracle. The pinned SDK's separate `ts/tests/mocks/global_config.json` account snapshot also has the native SOL feature disabled and inactive metadata. The official default-localnet fixture initializes no external swap venue. Its separate `ts/tests/mocks/swap-transaction.json` is a response-format mock with placeholder accounts and unsigned transaction bytes, not an executable Jupiter route.
+
+The SDK's `NativeSol/ix.ts` documents that the administrative instructions to configure or activate native SOL collateral are not exposed. The pinned Rust `native_sol.rs` documents the swap preference, but a builder or an invalid swap simulation cannot verify on-chain authority enforcement. A real swap venue and a coherent active native SOL collateral fixture with valid canonical quote mint, funded balances, and oracle are both missing.
+
+The next usable experiment must first complete an owner-signed swap and verify both collateral changes. It must then compare delegate-only swaps with the position-authority swap preference disabled and enabled for each paired account. Neither native SOL withdrawal or transfer authority nor swap authority can be inferred from the quote-collateral controls above. Keep live execution disabled.
+
+## Finalized native account snapshots
+
+The application account endpoint now uses `PhoenixAccountReader.snapshot`. Configuration, all registered GTI/ATB arenas, the perp asset map, and the mapped parent/child are read in one finalized RPC response after discovery. The final bank cannot precede discovery. Both HOT membership checks must agree; hot positions come from GTI/ATB and cold positions come from the trader account. The sources are never merged. Exact quantities and context slots remain integers.
+
+Native arena seeds use a u16 little-endian index, as specified in pinned `rust/accounts/src/pda.rs`. The installed TS helper uses u8. Instruction metas use the active arena prefix; the complete atomic read includes inactive registered arenas. The reader checks raw response IDs, integer tokens, owners, native layout bounds, unsupported entries and count changes. A request exceeding 100 accounts fails rather than splitting its bank context.
+
+Run these probes with Rise0.12.1, Kit8.4.0, Node26.9.0 and Vitest4.1.7:
+
+```sh
+RISE_SDK_LOCALNET_ETERNAL_SO=/tmp/eventual-phoenix-programs/phoenix_eternal.so \
+RISE_SDK_LOCALNET_EMBER_SO=/tmp/eventual-phoenix-programs/phoenix_ember_program.so \
+node probes/run-phoenix-snapshot-vm.mjs
+node --env-file=.env probes/phoenix-finalized-snapshot.mts
+```
+
+`phoenix-native-snapshot.json` retains real program-produced bytes, independently read effective state, source/binary hashes and a completed guard. The test creates a cold paired account, executes an entry, then posts a resting order to retain hot state. The reader matches the actual 100-base-lot BTC position and collateral. Deliberately emptied stale cold fields do not erase the hot position. Other tests exercise malformed responses, exact u64 slots, unknown extensions, map bounds and inactive arenas.
+
+The retained public read at `2026-12-07T03:15:52.088Z` observed finalized slot478431113. It found the fixed SDK fixture account cold and flat with 18,991,581 quote lots. This is another trader's public account, not an Eventual account. The result correctly fails dedicated configuration checks. `phoenix-finalized-snapshot.json` is historical evidence and never enters collectors.
+
+The frontend shows the native account results and ten-second freshness. Current SDK margin calculation is restricted to genuinely flat, quote-only accounts without other risk state. Nonflat margin remains unverified in this production endpoint. These reads neither update thesis positions nor reconcile fills.
+
+## Official native margin views
+
+The installed SDK exports `buildHawkeyeViewMarginIx`, `buildHawkeyeViewMarginForAssetIx`, `encodeHawkeyeSimulationTransaction` and `decodeHawkeyeReturnData`. The high-level RPC helper discards context and uses confirmed commitment, so the probe makes explicit finalized RPC requests. It validates the native program, return kind/version, 112-byte portfolio data and known risk labels. Positions and the later view retain separate slots.
+
+```sh
+node --env-file=.env probes/phoenix-hawkeye.mts --dump
+node probes/run-phoenix-hawkeye-vm.mjs
+node --env-file=.env probes/phoenix-hawkeye.mts --margin
+```
+
+The runner uses the three dumped binaries in `/tmp/eventual-phoenix-programs`, or explicit `RISE_SDK_LOCALNET_ETERNAL_SO`, `RISE_SDK_LOCALNET_EMBER_SO` and `RISE_SDK_LOCALNET_HAWKEYE_SO` paths. It verifies their recorded hashes and the pinned source archive before running. A failed prerequisite preserves retained results; successful results are published after native assertions pass.
+
+The official Hawkeye program is `RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj`. Its 798,520-byte binary has SHA-256 `20ce7b3580d8ead7000778c7f1622c9d1e4df0525e68b39bb34ff6822795dd84`, deployed slot466314629. The finalized read-only dump at slot478432808 is recorded in `phoenix-hawkeye-program.json`.
+
+The real binary passes the local nonflat VM test. After an owner-signed fixture entry, the 100-base-lot BTC position has 50,000,000 initial-margin and 33,500,000 maintenance-margin quote lots. The asset view matches the independently read position. Portfolio and asset views agree on margin and unsettled funding. Read-only views leave the position and collateral unchanged. Raw returns and three-program provenance are retained in `phoenix-hawkeye-vm.json` and `phoenix-hawkeye-vm-provenance.json`.
+
+The final public flat-account simulation returned valid native margin at finalized simulation slot478432815, after the native position snapshot at slot478432814. `phoenix-hawkeye-margin.json` retains the unsigned transaction digest, exact read-only instruction accounts and raw return bytes. It required no signature and submitted no transaction.
+
+These demonstrate native margin-view capability. They do not establish order affordability, spot-collateral parity, a fill receipt, production margin wiring or autonomous execution. The collateral-swap gate remains open.
