@@ -27,7 +27,7 @@ export async function createLocalDemo(factory:(store:Store)=>Promise<LocalRuntim
   const provisioner=new AccountProvisioner({store,reader:runtime.provisionerReader,masterKey,localNativeSimulation:true});
   const ownerOperations=new OwnerOperations(store,runtime.ownerReader,Date.now,provisioner,{kind:'local-native-simulation'});
   const worker=new ExecutionWorker(store,runtime.port,masterKey);
-  const fixture=z.object({records:z.array(z.object({body:z.object({metadata:z.object({title:z.string()}),markets:z.array(z.object({marketId:z.string(),title:z.string()}))})}))}).parse(JSON.parse(readFileSync(new URL('../../../probes/fixtures/judge-example-markets.json',import.meta.url),'utf8')));
+  const fixture=z.object({records:z.array(z.object({body:z.object({eventId:z.string().optional(),category:z.string().optional(),metadata:z.object({title:z.string()}),markets:z.array(z.object({marketId:z.string(),title:z.string()}))})}))}).parse(JSON.parse(readFileSync(new URL('../../../probes/fixtures/judge-example-markets.json',import.meta.url),'utf8')));
   const event=fixture.records.find(item=>item.body.markets.some(m=>m.marketId===bitcoinExample.constituents[0]?.marketId));
   if(!event)throw new Error('Verified real prediction market metadata fixture missing');
   let phase:'entry'|'exit'|'stale'='exit';
@@ -41,7 +41,7 @@ export async function createLocalDemo(factory:(store:Store)=>Promise<LocalRuntim
       const metadata=event?.body.markets.find(m=>m.marketId===item.marketId);
       if(!metadata)throw new Error('Example metadata identity missing');
       store.addObservation({source:'jupiter',key:item.marketId,value,providerAt:null,receivedAt,valid:phase!=='stale',...(phase==='stale'?{reason:'Simulation feed marked stale'}:{})});
-      return {marketId:item.marketId,title:metadata.title,eventTitle:event?.body.metadata.title??null,status:'open',closeTime:null,probabilityBps:value,receivedAt,providerAt:null,valid:phase!=='stale',reason:'Controlled simulation signal; not a live Jupiter quote'};
+      return {marketId:item.marketId,title:metadata.title,eventTitle:event?.body.metadata.title??null,eventId:event?.body.eventId??null,category:event?.body.category??null,status:'open',closeTime:null,probabilityBps:value,receivedAt,providerAt:null,valid:phase!=='stale',reason:'Controlled simulation signal; not a live Jupiter quote'};
     });
     const native=await runtime.marketSnapshot();
     nativeMark=(BigInt(native.priceTicks)*BigInt(native.tickSize)*10n**BigInt(native.baseLotsDecimals)).toString();
