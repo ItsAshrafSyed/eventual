@@ -1,3 +1,14 @@
+## Submission polish, December 7
+
+- Live read-only Phoenix probe received fresh marks for all 115 eligible markets through the SDK `marketStatsV2` aggregate stream. A separate root run reproduced 115/115. The stored fixture records actual provider and receipt timestamps; repeated mark slots cannot renew freshness. No RPC transaction was submitted.
+- Cached all 115 official Phoenix logo assets. The shared asset icon appears in discovery, selectors, thesis positions and execution history. Prediction discovery retains source thumbnails, event grouping, closing dates and resolution text.
+- Wallet-free browser illustration completed entry and exit, stale blocking/restoration, and mobile add/trim replay. Its observations, positions, fills and history are explicitly illustrative, with no wallet, API or native transaction path.
+- Native Chrome local production workflow authenticated a disposable wallet, saved a 50/30/20 index inline, bound its immutable version to both rules, signed policy, registered/funded/delegated using test USDC, armed, disconnected the signer and produced actual native entry and reduce-only exit fills. Final thesis state was COMPLETED with zero position, exactly two confirmed attempts and two fills. See [sanitized browser evidence](../probes/fixtures/submission-polish-browser.json).
+- Inspected desktop and 390×741 mobile demo, grouped discovery and authenticated thesis views. Tested nested discovery return and Escape dismissal. No horizontal overflow was observed. Browser checks identified and corrected duplicated search and simulation labels.
+- Independent review found no blocking execution or UI issues after source-category precedence and simulation labels were corrected. The complete suite passed 338 tests in 29 files; strict server/frontend TypeScript, ESLint and the Next.js production webpack build passed.
+
+Funded Eventual mainnet execution remains unverified. This UI work did not change execution enablement, native permission checks, policy enforcement or recovery logic. Human usability timings are acceptance targets, not results of a measured user study.
+
 # Verification status
 
 The local native trading journey is functional. No mainnet Eventual transaction has been authorized, signed or submitted.

@@ -9,10 +9,16 @@ import type { ExecutionHistoryItem } from "../../server/src/execution-history.ts
 import { demoWalletName, registerLocalDemoWallet } from "./local-wallet";
 import { OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
+import { BrowserDemo } from "./browser-demo";
+import { AssetIcon } from "./asset-icon";
+import { PerpetualBrowser, PredictionBrowser, priceLabel } from "./market-discovery";
+import type { PerpetualMarket, PredictionMarket } from "./market-discovery";
+import { perpetualCategory, sortPerpetuals } from "./market-discovery-model";
+import { SearchableSelect } from "./searchable-select";
 import { ThresholdField } from "./threshold-field";
 import { AccountInspection } from "./account-inspection";
 import { PolicyFields } from "./policy-fields";
-import { builderSteps, conditionSummary, equalWeights, exposureMicros, initialPolicyInputs, groupPredictions, parsePolicyInputs, percentWeight, predictionIsActive, predictionIsFresh, thesisStatus, thesisPriority, validateBuilderStep } from "./builder-model";
+import { builderSteps, conditionSummary, equalWeights, exposureMicros, initialPolicyInputs, parsePolicyInputs, percentWeight, predictionIsActive, predictionIsFresh, thesisStatus, thesisPriority, validateBuilderStep } from "./builder-model";
 import type { BuilderStep, PolicyInputs } from "./builder-model";
 import { activitySummary } from "./activity";
 import { getWallets } from "@wallet-standard/app";
@@ -42,20 +48,7 @@ type View =
   | "Integration";
 type ConditionTarget = { group: "entry" | "exit" | "add" | "trim"; index: number };
 type MarketTarget = { kind: "condition"; condition: ConditionTarget } | { kind: "constituent"; index: number };
-type Market = {
-  marketId: string;
-  title: string;
-  eventTitle?: string | null;
-  eventId?: string | null;
-  category?: string | null;
-  closeTime?: number | null;
-  status: string;
-  probabilityBps: string | null;
-  valid: boolean;
-  receivedAt: number | null;
-  providerAt: number | null;
-  reason?: string;
-};
+type Market = PredictionMarket;
 type ExamplePreview = { name: string; description: string; indexName: string; constituents: IndexDefinition["constituents"]; ready: boolean; markets: Market[]; mark: Observation | null; reason: string | null };
 type WizardProgress = { kind: "editing" } | { kind: "policy"; thesis: SavedThesis; policy: ExecutionPolicy } | { kind: "funding"; thesis: SavedThesis; policy: ExecutionPolicy };
 type Check = { id: string; label: string; status: string; detail: string };
@@ -94,16 +87,7 @@ type SavedThesis = {
   createdAt?: number;
   evaluatedAt?: number;
 };
-type PhoenixMarket = {
-  symbol: string;
-  name: string;
-  marketStatus: string;
-  maxLeverage: number;
-  markPriceUsdMicros: string | null;
-  receivedAt: number | null;
-  valid: boolean;
-  reason: string | null;
-};
+type PhoenixMarket = PerpetualMarket;
 type SavedIndex = {
   id: string;
   versionId: string;
@@ -333,33 +317,9 @@ function ConditionEditor({
                 {condition.kind === "mark"
                   ? "Market"
                   : "Source"}
-                <select name="condition-source"
-                  value={condition.key}
-                  onChange={(e) => update(i, { key: e.target.value })}
-                >
-                  <option value="">Select a source</option>
-                  {condition.kind === "mark" &&
-                    phoenixMarkets.map((m) => (
-                      <option key={m.symbol} value={m.symbol}>
-                        {m.symbol} · {m.name}
-                      </option>
-                    ))}
-                  {condition.kind === "probability" &&
-                    markets.map((m) => (
-                      <option key={m.marketId} value={m.marketId}>
-                        {marketLabel(m)}
-                      </option>
-                    ))}
-                  {condition.kind === "index" &&
-                    indexes.map((x) => (
-                      <option key={x.versionId} value={x.versionId}>
-                        {x.definition.name} · v{x.version}
-                      </option>
-                    ))}
-                </select>
+                {condition.kind === "probability" ? <button type="button" className="source-choice" aria-label={condition.key ? `Prediction: ${marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" })}` : "Choose a prediction"} onClick={() => onFindMarket(i)}>{condition.key ? marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" }) : "Choose a prediction"}<span aria-hidden="true">⌕</span></button> : <SearchableSelect label={condition.kind === "mark" ? "Perpetual market" : "Prediction index"} value={condition.key} onChange={key => update(i, { key })} options={condition.kind === "mark" ? sortPerpetuals(phoenixMarkets.filter(market => market.marketStatus === "active" || market.symbol === condition.key), now).map(market => ({ value: market.symbol, label: `${market.symbol} · ${market.name}`, detail: `${perpetualCategory(market)} · ${priceLabel(market, now)} · ${market.maxLeverage}×`, symbol: market.symbol, category: perpetualCategory(market), imageUrl: market.imageUrl })) : indexes.map(index => ({ value: index.versionId, label: `${index.definition.name} · v${index.version}` }))} />}
               </label>
             </div>
-            {condition.kind === "probability" && <button type="button" className="text-button signal-tool" onClick={() => onFindMarket(i)}>Find a prediction market</button>}
             {condition.kind === "index" && <button type="button" className="text-button signal-tool" onClick={() => onCreateIndex(i)}>Create index</button>}
             <div className="condition-values">
               <label>
@@ -432,6 +392,7 @@ function ConditionEditor({
             )}
               </div>
             </details>
+            {condition.key && condition.threshold && <p className="condition-summary">{conditionSummary(condition, condition.kind === "mark" ? condition.key : condition.kind === "index" ? indexes.find(index => index.versionId === condition.key)?.definition.name ?? "Prediction index" : marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Prediction" }))}</p>}
             <p
               className={
                 status.conditions[i]?.truth === "true"
@@ -660,9 +621,8 @@ export default function Terminal() {
   const [builderStep, setBuilderStep] = useState<BuilderStep>(0);
   const [wizardProgress, setWizardProgress] = useState<WizardProgress>({ kind: "editing" });
   const [policyInputs, setPolicyInputs] = useState<PolicyInputs>(initialPolicyInputs);
-  const [marketSearch, setMarketSearch] = useState("");
   const [exploreTab, setExploreTab] = useState<"perpetuals" | "predictions">("predictions");
-  const [topic, setTopic] = useState("All");
+  const [customizingExample, setCustomizingExample] = useState(false);
   const [example, setExample] = useState<ExamplePreview | null>(null);
   const [walletReturn, setWalletReturn] = useState<"thesis" | "demo" | "index" | null>(null);
   const [wallets, setWallets] = useState<readonly Wallet[]>([]);
@@ -908,7 +868,7 @@ export default function Terminal() {
     setError(null);
     if (kind === "thesis" && wizardProgress.kind !== "editing") {
       setWizardProgress({ kind: "editing" }); setBuilderStep(0); setPolicyInputs(initialPolicyInputs());
-      setName(""); setMarket(""); setMarketSearch(""); setDirection("long"); setCollateral(""); setEntryNotional(""); setLeverage("2");
+      setName(""); setMarket(""); setDirection("long"); setCollateral(""); setEntryNotional(""); setLeverage("2");
       setEntry(defaultGroup()); setExit({ operator: "OR", conditions: [{ kind: "probability", key: "", measure: "level", operator: "lte", threshold: "4500" }] });
       setAddEnabled(false); setTrimEnabled(false);
     }
@@ -951,6 +911,7 @@ export default function Terminal() {
   function createSignalIndex(target: ConditionTarget) {
     open("index");
     setIndexCondition(target);
+    if (customizingExample && example) { setIndexName(example.indexName); setConstituents(example.constituents); }
   }
   function chooseMarket(prediction: Market) {
     if (!predictionIsActive(prediction, Date.now())) {
@@ -1070,6 +1031,15 @@ export default function Terminal() {
       await refresh();
     });
   }
+  function customizeExample() {
+    if (name && wizardProgress.kind === "editing") { open("thesis"); setNotice("Your existing draft is preserved."); return; }
+    open("thesis"); setBuilderStep(0); setCustomizingExample(true);
+    setName(example?.name ?? "BTC downside hedge"); setMarket("BTC"); setDirection("short");
+    const probability = example?.constituents[0]?.marketId ?? "";
+    const price = example?.mark?.valid ? example.mark.value : "";
+    setEntry({ operator: "AND", conditions: [{ kind: "index", key: "", measure: "level", operator: "gte", threshold: "3000" }, { kind: "probability", key: probability, measure: "level", operator: "gte", threshold: "4500" }, { kind: "mark", key: "BTC", measure: "level", operator: "lte", threshold: price }] });
+    setExit({ operator: "AND", conditions: [{ kind: "index", key: "", measure: "level", operator: "lte", threshold: "2000" }] });
+  }
   async function startNativeDemo() {
     if (!status?.localNativeSimulation) return;
     if (!owner) { setWalletReturn("demo"); open("wallet"); return; }
@@ -1100,6 +1070,10 @@ export default function Terminal() {
       setEditingIndex(null);
       if (indexCondition) {
         updateSignal(indexCondition, saved.index.versionId);
+        if (customizingExample) {
+          const bindIndex = (group: ConditionGroup): ConditionGroup => ({ ...group, conditions: group.conditions.map(condition => condition.kind === "index" && !condition.key ? { ...condition, key: saved.index.versionId } : condition) });
+          setEntry(bindIndex); setExit(bindIndex); setCustomizingExample(false);
+        }
         setModal("thesis");
         setIndexCondition(null);
       } else {
@@ -1130,10 +1104,17 @@ export default function Terminal() {
   const freshEvaluation = (thesis: SavedThesis) =>
     thesis.evaluatedAt !== undefined && now - thesis.evaluatedAt <= 10000;
   const indexPreview = computeIndex({ definition: { name: indexName || "Preview", constituents }, observations: new Map(markets.filter(item => item.probabilityBps !== null && item.receivedAt !== null).map(item => [item.marketId, { source: "jupiter" as const, key: item.marketId, value: item.probabilityBps ?? "0", receivedAt: item.receivedAt ?? 0, providerAt: item.providerAt, valid: predictionIsFresh(item, Date.now()) }])), now });
+  const exampleObservations = new Map<string, Observation>();
+  for (const item of example?.markets ?? []) {
+    const prediction = markets.find(market => market.marketId === item.marketId) ?? item;
+    if (prediction.probabilityBps !== null && prediction.receivedAt !== null) exampleObservations.set(item.marketId, { source: "jupiter", key: item.marketId, value: prediction.probabilityBps, providerAt: prediction.providerAt, receivedAt: prediction.receivedAt, valid: predictionIsFresh(prediction, now) });
+  }
+  const exampleIndex = example ? computeIndex({ definition: { name: example.indexName, constituents: example.constituents }, observations: exampleObservations, now }) : null;
   const exampleCard = (<section className="example-thesis">
-            <div className="example-copy"><span className="eyebrow">AN EVENT-DRIVEN THESIS</span><h2>{example?.name ?? "BTC downside hedge"}</h2><p>Short BTC only when prediction odds and price confirm downside risk.</p><span className="simulation-label">Simulated execution · {status?.localNativeSimulation ? "controlled signals" : "live signals where available"}</span></div>
+            <div className="example-copy"><span className="eyebrow">AN EVENT-DRIVEN THESIS</span><h2>{example?.name ?? "BTC downside hedge"}</h2><p>Short BTC only when prediction odds and price confirm downside risk.</p><div className="example-index"><strong>{exampleIndex?.valid ? units(exampleIndex.value) : "—"}</strong><span>/ 100 downside index<br />{exampleIndex?.valid ? status?.localNativeSimulation ? "Controlled expectation score" : "Live expectation score" : "Waiting for fresh signals"}</span></div><span className="simulation-label">Example strategy · {status?.localNativeSimulation ? "controlled signals" : "live signals where available"}</span></div>
             <div className="example-signals">{(example?.constituents ?? []).map(item => { const prediction = markets.find(market => market.marketId === item.marketId) ?? example?.markets.find(market => market.marketId === item.marketId); const fresh = prediction ? predictionIsFresh(prediction, Date.now()) : false; return <div key={item.marketId}><span>{prediction ? marketLabel(prediction) : "Prediction unavailable"}</span><strong>{fresh && prediction ? `${units(prediction.probabilityBps)}%` : "Unknown"}</strong><small>{item.weightBps / 100}% weight</small></div>; })}<div><span>BTC mark</span><strong>{example?.mark && now - example.mark.receivedAt <= 10000 && example.mark.valid ? `$${units(example.mark.value, 1000000)}` : "Unknown"}</strong><small>{status?.localNativeSimulation ? "Native simulator" : "Phoenix"}</small></div></div>
-            <button className="text-button" onClick={() => open("demo")}>See how this thesis works →</button>
+            <div className="example-rules"><div><strong>ENTRY · {exampleIndex?.valid ? BigInt(exampleIndex.value) >= 3000n ? "INDEX MET" : "WAITING" : "SIGNALS UNKNOWN"}</strong><p>Index ≥ 30 and $40k outcome ≥ 45%, with BTC inside your approved price range.</p></div><div><strong>EXIT · REDUCE ONLY</strong><p>Index ≤ 20. Close the confirmed position once; no automatic rearming.</p></div></div>
+            <button className="text-button" onClick={() => open("demo")}>Watch the lifecycle →</button><p className="discovery-attribution">Signals by Jupiter · Perpetuals by Phoenix</p>
           </section>);
   let wizardReview: { definition: ThesisDefinition; policy: ExecutionPolicy } | null = null;
   if (modal === "thesis" && builderStep === 3) {
@@ -1226,12 +1207,12 @@ export default function Terminal() {
               </p>
             </div>
             <div className="heading-actions"><button
-              className="primary-button"
+              className={view === "Overview" && !owner ? "secondary-button" : "primary-button"}
               onClick={() => open(view === "Indexes" ? "index" : "thesis")}
             >
               <Icon name="plus" size={17} />
               {view === "Indexes" ? "Create index" : "Create Thesis"}
-            </button>{view === "Overview" && <button className="secondary-button" onClick={() => open("demo")}>Try Demo <span aria-hidden="true">↗</span></button>}</div>
+            </button>{view === "Overview" && <button className={!owner ? "primary-button" : "secondary-button"} onClick={() => open("demo")}>Try Demo <span aria-hidden="true">↗</span></button>}</div>
           </div>
           {inThesisWorkspace && <nav className="workspace-tabs" aria-label="Thesis workspace">{(["Theses", "Indexes", "History"] satisfies View[]).map(item => <button key={item} className={view === item ? "active" : ""} aria-current={view === item ? "page" : undefined} onClick={() => setView(item)}>{item === "Theses" ? "Strategies" : item}</button>)}</nav>}
           {status?.localNativeSimulation && <div className="simulation-banner" role="status"><strong>{status.hostedNativeSimulation ? 'NATIVE SIMULATION' : 'LOCAL SIMULATION'}</strong><span>Test USDC · controlled signals · native fills</span>{status.hostedNativeSimulation && <><span>Resets after 15 min without actions or on restart</span><button className="text-button" disabled={busy} onClick={()=>void run(async()=>{await request('/demo/reset',{});window.location.reload();})}>Reset demo</button></>}</div>}
@@ -1322,7 +1303,7 @@ export default function Terminal() {
                         >
                           {t.definition.direction.toUpperCase()}
                         </span>{" "}
-                        {t.definition.market}{" "}
+                        <AssetIcon symbol={t.definition.market} imageUrl={phoenixMarkets.find(market => market.symbol === t.definition.market)?.imageUrl} category={perpetualCategory(phoenixMarkets.find(market => market.symbol === t.definition.market) ?? { symbol: t.definition.market })} size={24} /> {t.definition.market}{" "}
                         <span className="muted">
                           · {t.definition.leverageBps / 10000}× leverage
                         </span>
@@ -1518,7 +1499,7 @@ export default function Terminal() {
                   title={
                     owner
                       ? "No indexes created"
-                      : "Authenticate to build your index"
+                      : "Build a prediction index"
                   }
                   icon="Indexes"
                 >
@@ -1529,7 +1510,7 @@ export default function Terminal() {
                     className="secondary-button"
                     onClick={() => open(owner ? "index" : "wallet")}
                   >
-                    {owner ? "Create index" : "Authenticate wallet"}
+                    {owner ? "Create index" : "Connect wallet"}
                   </button>
                 </Empty>
               )}
@@ -1537,11 +1518,7 @@ export default function Terminal() {
           )}
           {view === "Explore" && <section className="explore-workspace">
             <div className="segmented-control" aria-label="Market type"><button className={exploreTab === "perpetuals" ? "active" : ""} onClick={() => { setExploreTab("perpetuals"); setQuery(""); }}>Perpetuals</button><button className={exploreTab === "predictions" ? "active" : ""} onClick={() => { setExploreTab("predictions"); setQuery(""); setSearchIds(null); }}>Prediction markets</button></div>
-            {exploreTab === "perpetuals" ? <>
-              <label className="explore-search">Find a perpetual<input type="search" placeholder="Search market name or symbol" value={query} onChange={event => setQuery(event.target.value)} /></label>
-              <div className="perpetual-grid">{phoenixMarkets.filter(item => `${item.symbol} ${item.name}`.toLowerCase().includes(query.toLowerCase())).map(item => <article className="perpetual-card" key={item.symbol}><header><h3>{item.symbol}</h3><span className={freshPhoenix(item) ? "lime-text" : "muted"}>{freshPhoenix(item) ? "Fresh" : "Price unavailable"}</span></header><p>{item.name}</p><strong>{freshPhoenix(item) && item.markPriceUsdMicros ? `$${units(item.markPriceUsdMicros, 1000000)}` : "—"}</strong><div className="market-meta"><span>Up to {item.maxLeverage}×</span><span>{item.marketStatus}</span></div><button className="secondary-button" disabled={item.marketStatus !== "active"} onClick={() => { open("thesis"); selectPosition(item.symbol); setBuilderStep(0); }}>Create thesis</button></article>)}</div>
-              {!phoenixMarkets.length && <p className="fine-print">Perpetual market metadata is unavailable. Refresh when the connection recovers.</p>}
-            </> : <>
+            {exploreTab === "perpetuals" ? <PerpetualBrowser markets={phoenixMarkets} onSelect={symbol => { open("thesis"); selectPosition(symbol); setBuilderStep(0); }} /> : <>
               <form
                 className="search-form"
                 onSubmit={(e) => {
@@ -1567,10 +1544,9 @@ export default function Terminal() {
                   </button>
                 </div>
               </form>
-              <label className="category-filter">Category<select value={topic} onChange={event => setTopic(event.target.value)}>{["All", ...new Set(markets.map(item => item.category || "Uncategorized"))].map(item => <option key={item} value={item}>{item === "All" ? "All categories" : item.charAt(0).toUpperCase() + item.slice(1)}</option>)}</select></label>
               <MarketTable
                 key={searchIds?.join(',') ?? 'all'}
-                markets={(searchIds ? markets.filter(market => searchIds.includes(market.marketId)) : markets).filter(item => topic === "All" || (item.category || "Uncategorized") === topic)}
+                markets={searchIds ? markets.filter(market => searchIds.includes(market.marketId)) : markets}
                 paginate
                 loading={loading}
                 error={feedError}
@@ -1581,7 +1557,7 @@ export default function Terminal() {
           {view === "History" && (
             <section className="workspace-section">
 
-              <ExecutionHistory executions={executions} labels={new Map([...markets.map(item=>[item.marketId,marketLabel(item)] satisfies [string,string]),...indexes.map(item=>[item.versionId,item.definition.name] satisfies [string,string])])} />
+              <ExecutionHistory assets={phoenixMarkets} executions={executions} labels={new Map([...markets.map(item=>[item.marketId,marketLabel(item)] satisfies [string,string]),...indexes.map(item=>[item.versionId,item.definition.name] satisfies [string,string])])} />
               {history.length ? (
                 <details><summary>Account and policy activity</summary><div className="audit-list">
                   {history.map((item, i) => {
@@ -1744,7 +1720,7 @@ export default function Terminal() {
         aria-labelledby="dialog-title"
         ref={dialog}
         className={
-          modal === "wallet" ? "builder-dialog wallet-dialog" : modal === "thesis" ? "builder-dialog wizard-dialog" : "builder-dialog"
+          modal === "wallet" ? "builder-dialog wallet-dialog" : modal === "demo" ? "builder-dialog demo-dialog" : modal === "thesis" ? "builder-dialog wizard-dialog" : "builder-dialog"
         }
         onCancel={event => { event.preventDefault(); closeModal(); }}
         onClick={(e) => {
@@ -1762,7 +1738,7 @@ export default function Terminal() {
                     ? "Create index"
                     : "Create thesis"}
             </h2>
-            {modal !== "wallet" && <span className="environment-label">{modal === "demo" ? status?.localNativeSimulation ? "Native simulation" : "Read-only example" : status?.localNativeSimulation ? "Simulation" : status?.mode === "live" ? "Mainnet" : "Connecting"}</span>}
+            {modal !== "wallet" && modal !== "demo" && <span className="environment-label">{status?.localNativeSimulation ? "Simulation" : status?.mode === "live" ? "Mainnet" : "Connecting"}</span>}
           </div>
           <button
             className="icon-button"
@@ -1811,7 +1787,7 @@ export default function Terminal() {
                 >
                   {w.name}
                   <span>
-                    {busy ? "Waiting for wallet…" : "Connect & authenticate"}
+                    {busy ? "Waiting for wallet…" : "Connect & sign in"}
                   </span>
                 </button>
               ))}
@@ -1821,8 +1797,9 @@ export default function Terminal() {
                 <h3>No compatible wallet detected</h3>
                 <p>
                   Open this app in a browser with a Wallet Standard Solana
-                  wallet installed, then return here.
+                  wallet installed, then return here. Your draft stays here.
                 </p>
+                <div className="button-row"><a className="secondary-button" href="https://phantom.com/download" target="_blank" rel="noreferrer">Get Phantom ↗</a><a className="text-button" href="https://solflare.com/download" target="_blank" rel="noreferrer">Get Solflare ↗</a></div>
               </div>
             )}
             <p className="fine-print">
@@ -1836,10 +1813,7 @@ export default function Terminal() {
             {builderStep === 0 && <section><div className="step-intro"><h3>What position expresses your view?</h3><p>Choose an eligible Phoenix perpetual and give your thesis a name.</p></div>
               <label>Thesis name<input name="thesis-name" value={name} onChange={event => setName(event.target.value)} placeholder="e.g. Bitcoin downside confirmation" maxLength={100} autoFocus /></label>
               <div className="direction-control" aria-label="Direction"><button type="button" aria-pressed={direction === "long"} className={direction === "long" ? "active long" : ""} onClick={() => setDirection("long")}>Long <span>Price rises</span></button><button type="button" aria-pressed={direction === "short"} className={direction === "short" ? "active short" : ""} onClick={() => setDirection("short")}>Short <span>Price falls</span></button></div>
-              <label>Perpetual market<input name="position-market-search" type="search" value={marketSearch} onChange={event => setMarketSearch(event.target.value)} placeholder="Search name or symbol" /></label>
-              {market && <p className="selected-market">Selected <strong>{market}</strong></p>}
-              <div className="market-choices" role="radiogroup" aria-label="Phoenix perpetual market">{phoenixMarkets.filter(item => item.marketStatus === "active" && `${item.symbol} ${item.name}`.toLowerCase().includes(marketSearch.toLowerCase())).map(item => <label className={market === item.symbol ? "market-choice selected" : "market-choice"} key={item.symbol}><input type="radio" name="thesis-market" value={item.symbol} checked={market === item.symbol} onChange={() => selectPosition(item.symbol)} /><span><strong>{item.symbol}</strong><small>{item.name}</small></span><span className="market-choice-price">{freshPhoenix(item) && item.markPriceUsdMicros ? `$${units(item.markPriceUsdMicros, 1000000)}` : "Awaiting price"}<small>Up to {item.maxLeverage}×</small></span></label>)}</div>
-              {!phoenixMarkets.length && <p className="feed-error">Market metadata is unavailable. Reconnect before continuing.</p>}
+              <PerpetualBrowser selecting markets={phoenixMarkets} selected={market} onSelect={selectPosition} />
             </section>}
             {builderStep === 1 && <section><div className="step-intro"><h3>When should your thesis act?</h3><p>Entry opens once. Exit activates only after an actual fill and always reduces exposure.</p></div><div className="wizard-condition-grid">
               <ConditionEditor
@@ -1886,7 +1860,7 @@ export default function Terminal() {
           </div>
           <div className="dialog-footer wizard-footer"><span>{wizardProgress.kind === "editing" ? "Draft · no execution authority yet" : "Saved draft · wallet approval required"}</span><div className="button-row">{builderStep > 0 && wizardProgress.kind === "editing" && <button className="secondary-button" disabled={busy} onClick={() => { setError(null); setBuilderStep(builderStep === 3 ? 2 : builderStep === 2 ? 1 : 0); }}>Back</button>}{builderStep < 3 ? <button className="primary-button" disabled={busy} onClick={nextBuilderStep}>Continue</button> : wizardProgress.kind === "editing" ? <button className="primary-button" disabled={busy || !wizardReview} onClick={() => void saveThesis()}>{busy ? "Saving…" : owner ? "Save & review policy" : "Connect wallet to continue"}</button> : <button className="text-button" onClick={() => { setModal(null); setView("Theses"); }}>Finish later</button>}</div></div>
         </div>}
-        {modal === "demo" && <div className="builder-body demo-preview"><span className="simulation-label">SIMULATED EXECUTION</span><h3>{example?.name ?? "BTC downside hedge"}</h3><p>Combine a 50 / 30 / 20 weighted downside index, prediction odds and the BTC price. Entry opens once; exit reduces only the confirmed position.</p><ol><li>Index reaches 30 and the $40k outcome reaches 45%.</li><li>BTC also stays within the approved entry price.</li><li>A fall in the index to 20 triggers a reduce-only exit.</li></ol>{example?.reason && <p className="fine-print">{example.reason}</p>}{status?.localNativeSimulation ? <><p>Actual Phoenix transactions run in this isolated native simulator with test USDC.</p><button className="primary-button" disabled={busy || !example?.ready} onClick={() => void startNativeDemo()}>{owner ? "Start native demo" : "Connect demo wallet"}</button></> : <><p>This is a read-only example. No orders, balances or fills are simulated here. Run the native demo locally to observe execution.</p><code>pnpm demo</code><button className="secondary-button" onClick={() => { open("thesis"); setBuilderStep(0); }}>Build my own thesis</button></>}</div>}
+        {modal === "demo" && <div className="builder-body"><BrowserDemo onCustomize={customizeExample} />{status?.localNativeSimulation && <details className="native-demo-option"><summary>Run native Phoenix simulation</summary><p className="fine-print">Separate isolated VM · test USDC · actual Phoenix program execution.</p><button className="secondary-button" disabled={busy || !example?.ready} onClick={() => void startNativeDemo()}>{owner ? "Start native demo" : "Connect demo wallet"}</button></details>}</div>}
         {modal === "markets" && <div className="builder-body">              <form
                 className="search-form"
                 onSubmit={(e) => {
@@ -1946,32 +1920,7 @@ export default function Terminal() {
               {constituents.map((c, i) => (
                 <fieldset className="index-constituent" key={i}>
                   <legend>Prediction market {i + 1}</legend>
-                  <label>
-                    Prediction market
-                    <select name="constituent-market"
-                      required
-                      value={c.marketId}
-                      onChange={(e) =>
-                        setConstituents((cs) =>
-                          cs.map((x, n) =>
-                            n === i ? { ...x, marketId: e.target.value } : x,
-                          ),
-                        )
-                      }
-                    >
-                      <option value="">Select an active market</option>
-                      {markets
-                        .filter(
-                          (m) => predictionIsActive(m, Date.now()) || m.marketId === c.marketId,
-                        )
-                        .map((m) => (
-                          <option key={m.marketId} value={m.marketId}>
-                            {marketLabel(m)}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <button type="button" className="text-button signal-tool" onClick={() => findMarket({ kind: "constituent", index: i })}>Find a prediction market</button>
+                  <div className="index-signal"><button type="button" className="source-choice" onClick={() => findMarket({ kind: "constituent", index: i })}>{c.marketId ? marketLabel(markets.find(market => market.marketId === c.marketId) ?? { title: "Market unavailable" }) : "Choose a prediction"}<span aria-hidden="true">⌕</span></button>{c.marketId && <p className="signal-contribution">{(() => { const prediction = markets.find(market => market.marketId === c.marketId); if (!prediction || !predictionIsFresh(prediction, now) || prediction.probabilityBps === null) return "Awaiting a fresh probability"; const probability = BigInt(prediction.probabilityBps); const selected = c.inverted ? 10000n - probability : probability; return `${units(selected.toString())}% ${c.inverted ? "NO" : "YES"} × ${c.weightBps / 100}% weight = ${units((selected * BigInt(c.weightBps) / 10000n).toString())} points`; })()}</p>}</div>
                   <div className="form-grid">
                     <WeightField key={`${editingIndex ?? "new"}:${i}`} value={c.weightBps} onChange={weightBps => setConstituents(items => items.map((item, index) => index === i ? { ...item, weightBps } : item))} />
                     <label>Outcome<select name="constituent-outcome" value={c.inverted ? "no" : "yes"} onChange={event => setConstituents(items => items.map((item, index) => index === i ? { ...item, inverted: event.target.value === "no" } : item))}><option value="yes">YES</option><option value="no">NO</option></select></label>
@@ -1990,7 +1939,7 @@ export default function Terminal() {
                 </fieldset>
               ))}
               {indexQuoteError && <p className="feed-error" role="status">{indexQuoteError}</p>}
-              <div className="index-preview"><span>Expectation score</span><strong>{indexPreview.valid ? `${units(indexPreview.value)} / 100` : "Unavailable"}</strong><p>{indexPreview.valid ? "Weighted from current prediction quotes." : indexPreview.reason}</p></div>
+              <div className="index-preview"><span>Expectation score</span><strong>{indexPreview.valid ? `${units(indexPreview.value)} / 100` : "Unavailable"}</strong><p>{indexPreview.valid ? "Weighted from current prediction quotes." : constituents.some(item => !item.marketId) ? "Choose a prediction for each row to preview your index." : constituents.reduce((sum, item) => sum + item.weightBps, 0) !== 10000 ? "Adjust the weights to total 100%." : indexPreview.reason}</p></div>
               <div className="index-total"><button type="button" className="text-button" disabled={busy} onClick={() => void run(refreshIndexQuotes)}>Refresh quotes</button><button type="button" className="text-button" onClick={() => setConstituents(equalWeights(constituents))}>Equal weights</button>
                 <button
                   className="text-button"
@@ -2039,53 +1988,6 @@ export default function Terminal() {
     </div>
   );
 }
-function MarketTable({
-  markets,
-  loading,
-  error,
-  onSelect,
-  paginate = false,
-  searched = false,
-}: {
-  markets: Market[];
-  paginate?: boolean;
-  searched?: boolean;
-  loading: boolean;
-  error: string | null;
-  onSelect: (m: Market) => void;
-}) {
-  const [page, setPage] = useState(0);
-  const groups = groupPredictions(markets);
-  const pages = Math.max(1, Math.ceil(groups.length / 10));
-  const currentPage = Math.min(page, pages - 1);
-  const visibleGroups = paginate ? groups.slice(currentPage * 10, (currentPage + 1) * 10) : groups;
-  return (
-    <>
-      {error && (
-        <div className="feed-error" role="status">
-          <span className="amber-dot" />
-          {error}
-        </div>
-      )}
-      <div className="prediction-event-list">{visibleGroups.map(group => <article className="prediction-event" key={group.key}><header><h3>{group.title}</h3><span>{group.markets.length} {group.markets.length === 1 ? "outcome" : "outcomes"}</span></header><div className="prediction-outcomes">{group.markets.map(item => { const fresh = predictionIsFresh(item, Date.now()); return <div className="prediction-outcome" key={item.marketId}><div><h4>{item.title === group.title ? "YES / NO" : item.title}</h4>{item.closeTime && <time dateTime={new Date(item.closeTime * 1000).toISOString()}>Closes {new Date(item.closeTime * 1000).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" })}</time>}</div><strong>{fresh ? `${units(item.probabilityBps)}%` : "—"}<small>YES</small></strong><span className={fresh ? "quote-tag valid" : "quote-tag"} title={item.reason}>{fresh ? `Fresh · ${age(item.receivedAt)}` : !predictionIsActive(item, Date.now()) ? item.status === "open" ? "Closed" : item.status : "Stale / unknown"}</span><button className="text-button" disabled={!predictionIsActive(item, Date.now())} onClick={() => onSelect(item)}>Use as signal →</button></div>; })}</div></article>)}</div>
-      {paginate && groups.length > 10 && (
-        <div className="table-pagination" aria-label="Market pages">
-          <span>{currentPage * 10 + 1}–{Math.min((currentPage + 1) * 10, groups.length)} of {groups.length} events</span>
-          <div><button className="secondary-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button><button className="secondary-button" disabled={currentPage >= pages - 1} onClick={() => setPage(currentPage + 1)}>Next</button></div>
-        </div>
-      )}
-      {markets.length === 0 && (
-        <Empty
-          title={
-            loading
-              ? "Connecting to the signal desk…"
-              : searched ? "No matching markets" : "Waiting for verified market data"
-          }
-          icon="Markets"
-        >
-          <p>{loading ? "Connecting to Jupiter." : searched ? "Try a shorter keyword or clear the search." : "Search for an event or wait for market data."}</p>
-        </Empty>
-      )}
-    </>
-  );
+function MarketTable({ markets, loading, error, onSelect }: { markets: Market[]; paginate?: boolean; searched?: boolean; loading: boolean; error: string | null; onSelect: (market: Market) => void }) {
+  return <>{error && <div className="feed-error" role="status">{error}</div>}<PredictionBrowser markets={markets} onSelect={onSelect} loading={loading} /></>;
 }

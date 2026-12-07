@@ -1,3 +1,13 @@
+## Wallet-free judging walkthrough
+
+1. Open Eventual and select **Try Demo**. The modal says **Illustrative simulation**.
+2. Select **Play demo**. Watch the weighted index reach entry conditions, the illustrative short open, the index fall, and the reduce-only exit complete.
+3. Read **Why each action happened** for exact simulated trigger values and outcomes.
+4. Reset and enable **Include add & trim**, or use **Test stale signals** to stop progression until signals are restored.
+5. Select **Customize this thesis** to enter the real builder. The index can be created inline using the actual three prediction markets. Choose your own collateral and limits before wallet approval.
+
+This public illustration uses the shared integer index and condition evaluator. It does not run a blockchain VM, create native transactions, or prove live execution. Existing drafts are preserved when you return from the demo.
+
 # Judge walkthrough
 
 ## The problem
@@ -15,7 +25,7 @@ Open http://localhost:3000. Stop any other Eventual process using ports 3000 or 
 
 ## Show one thesis
 
-1. Select **Try Demo**, then **Connect demo wallet** and **Eventual demo wallet**. The browser signs an expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
+1. Select **Try Demo**, expand **Run native Phoenix simulation**, then **Connect demo wallet** and **Eventual demo wallet**. The browser signs an expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
 2. Select **Start native demo**. The example creates a BTC short with a three-market 50/30/20 downside index, 2,000 test USDC collateral and $300 notional in isolated simulation storage. Its entry requires index score at least 30, $40k probability at least 45% and BTC mark at most $101,000. Its exit responds when the index falls to 20 or BTC reaches $110,000. All signal values and execution are labelled as simulation.
 3. Expand **Thesis summary** and review the actual conditions and limits. Sign the immutable policy. Margin, notional and maximum leverage remain separate. This off-chain signature does not grant native authority.
 4. In the same Review step, prepare and sign **Register funding account**. Repeat for **Deposit USDC to funding account**, then **Create, fund & delegate pair**. Each operation must say **CONFIRMED**. The browser signs the owner-only setup; the backend stores its exact bytes before the local VM executes it.

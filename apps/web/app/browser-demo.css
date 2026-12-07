@@ -64,3 +64,6 @@
   .bd-footer { flex-direction: column-reverse; gap: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .bd-score-track span { transition: none; } }
+.bd-options label { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+.bd-options input[type=checkbox] { width: 16px; height: 16px; min-height: 16px; margin: 0; padding: 0; flex: 0 0 auto; }
+.demo-dialog .dialog-header { padding-top: 18px; padding-bottom: 18px; }

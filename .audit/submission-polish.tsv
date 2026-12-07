@@ -1,0 +1,6 @@
+ts	phase	decision	why	evidence	result
+2026-12-07T13:42:37Z	frame	Keep existing architecture and separate illustration from native verification	Wallet-free lifecycle should not require a new hosted VM service	.audit/submission-polish-design.md	Implemented; native demo retained
+2026-12-07T13:42:37Z	data	Use supported aggregate mark stream and official metadata logos	Existing default three streams caused missing explorer quotes	probes/fixtures/phoenix-quote-coverage.json	115 of 115 fresh; independently rerun read-only
+2026-12-07T13:42:37Z	review	Fix simulation labels and prefer source categories	Independent review reproduced misleading labels and category precedence	apps/web/app/market-discovery-model.test.ts	Fixed; focused checks pass
+2026-12-07T13:48:45Z	native	Completed authenticated native browser entry and exit after disconnecting signer	Verify revised selectors and authorization against actual program execution	probes/fixtures/submission-polish-browser.json	COMPLETED; zero position; two confirmed attempts and fills
+2026-12-07T13:48:45Z	checks	Passed tests, strict TypeScript, lint and production webpack build	Preserve existing risk and UI behavior	docs/verification.md	338 tests in29files pass; build exit0

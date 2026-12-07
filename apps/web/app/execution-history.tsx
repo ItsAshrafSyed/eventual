@@ -1,10 +1,13 @@
 'use client';
 import type { ExecutionHistoryItem } from '../../server/src/execution-history.ts';
+import { AssetIcon } from './asset-icon';
+import type { PerpetualMarket } from './market-discovery';
+import { perpetualCategory } from './market-discovery-model';
 import { thresholdInput, usdInput } from './inputs';
 
-export function ExecutionHistory({ executions, labels }: {executions:ExecutionHistoryItem[];labels:Map<string,string>}) {
+export function ExecutionHistory({ executions, labels, assets = [] }: {assets?:PerpetualMarket[];executions:ExecutionHistoryItem[];labels:Map<string,string>}) {
   return <div className="execution-list">{executions.map(item=><article key={item.id} className="execution-record">
-    <header><div><span className="eyebrow">{item.mode === 'simulation' ? 'NATIVE SIMULATION' : 'PHOENIX'} · {item.market?.symbol ?? 'Market unverified'}</span><h3>{item.ruleId.startsWith('exit')?'Exit':item.ruleId === 'add'?'Add':item.ruleId === 'trim'?'Trim':'Entry'} <span className="outline-badge">{item.status.replaceAll('_',' ')}</span></h3></div><time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleString()}</time></header>
+    <header><div>{item.market && <AssetIcon symbol={item.market.symbol} imageUrl={assets.find(asset => asset.symbol === item.market?.symbol)?.imageUrl} category={perpetualCategory(assets.find(asset => asset.symbol === item.market?.symbol) ?? { symbol: item.market.symbol })} />}<span className="eyebrow">{item.mode === 'simulation' ? 'NATIVE SIMULATION' : 'PHOENIX'} · {item.market?.symbol ?? 'Market unverified'}</span><h3>{item.ruleId.startsWith('exit')?'Exit':item.ruleId === 'add'?'Add':item.ruleId === 'trim'?'Trim':'Entry'} <span className="outline-badge">{item.status.replaceAll('_',' ')}</span></h3></div><time dateTime={new Date(item.createdAt).toISOString()}>{new Date(item.createdAt).toLocaleString()}</time></header>
     {item.trigger ? <div className="trade-reason"><strong>{item.trigger.latched?'Continuing a partially filled exit':`Triggered when ${item.trigger.group.operator === 'AND'?'all':'any'} conditions passed`}</strong>{item.trigger.group.conditions.map((condition,index)=>{
       const result=item.trigger?.result.conditions[index];
       const format=(value:string)=>condition.kind==='mark' && condition.measure==='level' ? `$${thresholdInput(value,6)}` : `${thresholdInput(value,2)}${condition.measure==='relative_change'?'%':condition.kind==='index'?' pts':condition.measure==='change'?' pp':'%'}`;

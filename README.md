@@ -4,7 +4,11 @@
 
 A price alert knows where Bitcoin trades. It does not know *why* you want exposure. Eventual combines Jupiter prediction odds, weighted prediction indexes and Phoenix perpetual prices into an authorized trading thesis. Entry fires once. Confirmed fills activate a reduce-only exit. The worker continues after the wallet disconnects.
 
-## Try the local native demo
+## Try Eventual
+
+Open [Eventual](https://eventual.ashrafsyed.dev/) and choose **Try Demo**. The wallet-free browser illustration plays the full monitoring, entry and reduce-only exit lifecycle. You can pause, replay, include add/trim, test stale signals, and customize the example. Its prices and fills are synthetic and never reach a wallet, collector or execution API.
+
+## Verify native execution locally
 
 Node 26.9.0 and pnpm 12.5.1 were used for verification. Dependencies are pinned in the lockfile.
 
@@ -14,7 +18,7 @@ pnpm demo:prepare
 pnpm demo
 ```
 
-Open **http://localhost:3000** and select **Try Demo**. Connect the **Eventual demo wallet** to start the BTC downside example, or use **Create Thesis** to walk through Position, Conditions, Limits and Review. Sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Theses → History** explains each trigger and shows actual native fills.
+Open **http://localhost:3000** and select **Try Demo**. Expand **Run native Phoenix simulation** and connect the **Eventual demo wallet** to start the BTC downside example, or use **Create Thesis** to walk through Position, Conditions, Limits and Review. Sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Theses → History** explains each trigger and shows actual native fills.
 
 The demo runs the actual Phoenix, Ember and Hawkeye programs in LiteSVM. Its USDC and prediction signals are simulated. Its transaction identities have no public-chain explorer links. The browser creates a disposable signing key; Eventual never receives that private key. Keep the tab open through the journey. A reload creates a new disposable wallet. Each demo server launch creates a separate temporary database and native VM.
 
@@ -29,7 +33,7 @@ Preparation verifies pinned source and binary hashes. Missing binaries require a
 
 The included **BTC downside hedge** uses real Jupiter markets for Bitcoin touching $40k, $35k and $30k in 2026, weighted 50/30/20. A short entry requires the risk score, the $40k market and the Phoenix BTC mark to agree. The live-data template requires fresh active quotes. The local demo deliberately controls those signals and labels them as simulation.
 
-Overview leads with the thesis and its signals. Theses contains Strategies, Indexes and History; Explore separates all supplied Phoenix perpetuals from prediction events. Index weights use percentages while policies and indexes retain exact integer arithmetic internally. On a live deployment, Try Demo is a read-only example preview; native execution remains available through the isolated local demo.
+Overview leads with the thesis and its signals. Theses contains Strategies, Indexes and History; Explore separates all supplied Phoenix perpetuals from prediction events. Index weights use percentages while policies and indexes retain exact integer arithmetic internally. Explore uses compact, categorized perpetual rows with cached official asset logos and parent prediction events with expandable outcomes. The same discovery controls serve the builders. Public Try Demo is an illustrative browser simulation; native program execution remains available through the isolated local demo.
 
 ## Run with real market data
 
