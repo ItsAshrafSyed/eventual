@@ -14,7 +14,7 @@ pnpm demo:prepare
 pnpm demo
 ```
 
-Open **http://localhost:3000**. Select **Eventual local native wallet**, then **Use example thesis**. Review and sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Activity** explains each trigger and shows actual native fills.
+Open **http://localhost:3000**. Select **Eventual demo wallet**, then **Use example thesis**. Review and sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Activity** explains each trigger and shows actual native fills.
 
 The demo runs the actual Phoenix, Ember and Hawkeye programs in LiteSVM. Its USDC and prediction signals are simulated. Its transaction identities have no public-chain explorer links. The browser creates a disposable signing key; Eventual never receives that private key. Keep the tab open through the journey. A reload creates a new disposable wallet. Each demo server launch creates a separate temporary database and native VM.
 

@@ -11,6 +11,8 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 const appRoot = process.env.EVENTUAL_APP_ROOT ?? root;
 const smoke = process.argv.includes('--smoke');
+const hostedSmoke = process.argv.includes('--hosted-smoke');
+const hosted = hostedSmoke || process.argv.includes('--hosted');
 const digest = data => createHash('sha256').update(data).digest('hex');
 const dir = '/tmp/eventual-phoenix-programs';
 const programs = [
@@ -75,15 +77,19 @@ const coreRoot = join(appRoot, 'packages/core/src');
 const runtimeTemplate = await readFile(join(root, 'probes/local-demo-runtime.ts.template'), 'utf8');
 const substitute = template => template.replaceAll('__EVENTUAL_SERVER_ROOT__', serverRoot).replaceAll('__EVENTUAL_CORE_ROOT__', coreRoot);
 await writeFile(join(source, 'ts/tests/eventual-local-demo-runtime.ts'), substitute(runtimeTemplate));
-const entry = process.env.EVENTUAL_DEMO_ENTRY ?? join(serverRoot, 'local-demo.ts');
-const test = smoke
+const entry = hosted ? join(serverRoot, 'hosted-demo-entry.ts') : process.env.EVENTUAL_DEMO_ENTRY ?? join(serverRoot, 'local-demo.ts');
+const start = hosted ? 'startHostedDemo' : 'startLocalDemo';
+const test = hostedSmoke
+  ? substitute(await readFile(join(root, 'probes/hosted-demo-smoke.test.ts.template'), 'utf8'))
+  : smoke
   ? substitute(await readFile(join(root, 'probes/local-demo-smoke.test.ts.template'), 'utf8'))
-  : `import { test } from 'vitest';\nimport { createLocalDemoRuntime } from './eventual-local-demo-runtime.ts';\nimport { startLocalDemo } from ${JSON.stringify(entry)};\ntest('Local native demo server', async () => { await startLocalDemo(createLocalDemoRuntime); }, 43_200_000);\n`;
+  : `import { test } from 'vitest';\nimport { createLocalDemoRuntime } from './eventual-local-demo-runtime.ts';\nimport { ${start} } from ${JSON.stringify(entry)};\ntest('Native demo server', async () => { await ${start}(createLocalDemoRuntime); }, ${hosted ? 0 : 43_200_000});\n`;
 await writeFile(join(source, 'ts/tests/eventual-local-demo.test.ts'), test);
 await run(process.execPath, [join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs'), 'run', '--root', join(source, 'ts'), '--config', join(source, 'ts/vitest.config.ts'), 'tests/eventual-local-demo.test.ts', '--reporter=verbose'], {
   cwd: appRoot,
   env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
     API_PORT: process.env.API_PORT ?? '8787', APP_ORIGIN: process.env.APP_ORIGIN ?? 'http://localhost:3000',
+    ...(hosted ? { EVENTUAL_DEMO_MAX_SESSIONS: process.env.EVENTUAL_DEMO_MAX_SESSIONS ?? '1' } : {}),
     EVENTUAL_LOCAL_DEMO_DB: join(source, 'demo.sqlite'), EVENTUAL_LOCAL_DEMO_RUNTIME: source,
     ...Object.fromEntries(programs.map(program => [program.env, program.path])), RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1' },
 });

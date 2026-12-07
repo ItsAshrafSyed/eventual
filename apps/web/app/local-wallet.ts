@@ -10,6 +10,7 @@ const chain = "solana:localnet" as const;
 const messageFeature = "solana:signMessage" as const;
 const transactionFeature = "solana:signTransaction" as const;
 const approved = new Set<string>();
+export const demoWalletName = 'Eventual demo wallet';
 let registration: Promise<void> | undefined;
 
 function encode(bytes: Uint8Array) { return btoa(String.fromCharCode(...bytes)); }
@@ -24,11 +25,11 @@ export function registerLocalDemoWallet(): Promise<void> {
   return registration ??= (async () => {
     const keys = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]);
     const publicKey = new Uint8Array(await crypto.subtle.exportKey("raw", keys.publicKey));
-    const account = { address: getAddressDecoder().decode(publicKey), publicKey, chains: [chain], features: [messageFeature, transactionFeature], label: "Disposable local native owner" };
+    const account = { address: getAddressDecoder().decode(publicKey), publicKey, chains: [chain], features: [messageFeature, transactionFeature], label: "Disposable demo owner" };
     let connected = false;
     const signMessage: SolanaSignMessageFeature[typeof messageFeature] = { version: "1.0.0", async signMessage(...inputs) {
       return Promise.all(inputs.map(async input => {
-        if (!connected || input.account.address !== account.address) throw new Error("Connect the local wallet first.");
+        if (!connected || input.account.address !== account.address) throw new Error("Connect the demo wallet first.");
         const signedMessage = new Uint8Array(input.message);
         const signature = new Uint8Array(await crypto.subtle.sign("Ed25519", keys.privateKey, signedMessage));
         return { signedMessage, signature };
@@ -49,7 +50,7 @@ export function registerLocalDemoWallet(): Promise<void> {
       }));
     } };
     const wallet: Wallet = {
-      version: "1.0.0", name: "Eventual local native wallet", icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwYjI1MjkiLz48cGF0aCBkPSJNMTQgMTloMzZ2N0gyMnY1aDIzdjdIMjJ2NmgydjdoLTh6IiBmaWxsPSIjOGFmMmM1Ii8+PC9zdmc+",
+      version: "1.0.0", name: demoWalletName, icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwYjI1MjkiLz48cGF0aCBkPSJNMTQgMTloMzZ2N0gyMnY1aDIzdjdIMjJ2NmgydjdoLTh6IiBmaWxsPSIjOGFmMmM1Ii8+PC9zdmc+",
       chains: [chain], get accounts() { return connected ? [account] : []; }, features: {
         "standard:connect": { version: "1.0.0", async connect() { connected = true; return { accounts: [account] }; } },
         "standard:disconnect": { version: "1.0.0", async disconnect() { connected = false; approved.clear(); } },

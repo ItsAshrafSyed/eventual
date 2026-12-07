@@ -1,6 +1,6 @@
 # Deploy to Railway and Vercel
 
-Deploy the real-data application from `https://github.com/ItsAshrafSyed/eventual`. Mainnet signing, funding submission and trading remain disabled. The LiteSVM trading demo remains local-only.
+Deploy the real-data application from `https://github.com/ItsAshrafSyed/eventual`. Mainnet signing, funding submission and trading remain disabled. The LiteSVM trading demo uses separate simulation services; see [isolated demo deployment](hosted-demo.md).
 
 ## Publish the code
 
@@ -53,6 +53,6 @@ The browser calls `/api` on the frontend origin. Next.js proxies to Railway. The
 5. Inspect desktop and mobile views. Confirm there are no browser requests to localhost, leaked API credentials or false execution success states.
 6. Monitor resource use before relying on Railway Free. Back up SQLite using its backup facility. Keep WAL files on the volume and never copy an active database alone.
 
-No public deployment, hosted cookie round trip or Linux container build has been verified yet. Local production checks do not establish those results.
+The production frontend and API are deployed at `https://eventual.ashrafsyed.dev` and `https://eventualserver-production.up.railway.app`. Hosted authentication and real-data collectors were verified. The API has a 500 MB volume mounted at `/data`; SQLite integrity, WAL, permissions and retained observations were checked after container replacement. Set `PORT=8787` as well as the networking target port: Railway healthchecks use `PORT`. The isolated native simulation image and its browser journey still require separate Linux deployment verification.
 
 References: [Railway Dockerfiles](https://docs.railway.com/builds/dockerfiles), [volumes](https://docs.railway.com/volumes), [healthchecks](https://docs.railway.com/deployments/healthchecks), [Free plan](https://docs.railway.com/pricing/free-plan), [Vercel monorepos](https://vercel.com/docs/monorepos/monorepo-faq), [Corepack](https://vercel.com/docs/builds/configure-a-build#corepack).

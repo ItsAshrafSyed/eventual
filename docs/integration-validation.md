@@ -319,3 +319,15 @@ The desktop browser completed authentication → three-market example → immuta
 ### Outstanding live boundary
 
 No mainnet Eventual account was initialized, funded, delegated or traded. Native collateral-transfer authority is broader than the backend order allowlist. Direct delegate withdrawals rejected in controlled native tests; collateral-swap authority remains unverified. Removing swaps from product scope does not establish a native restriction. Mainnet signing, arming and submission remain disabled pending verified authority restrictions and explicit wallet, amount and test-scope approval. Real-money test authorization has not been provided.
+
+
+## December 7 hosted configuration and storage verification
+
+The production API runs in Railway US East with the existing approved Helius and Jupiter credentials. A generated master key enables encrypted account reservation. Neither credentials nor SQLite backups are committed. Mainnet arming, signing and submission remain disabled.
+
+A consistent SQLite backup contained 15,210 observations, zero theses and zero account mappings. Its SHA-256 was `dde49973940cad599374544adc444ec7ce00ab38bd4d0a59b80911087da35432`. It was restored to `/data/eventual.sqlite` on a 500 MB Railway volume. The API was replaced twice; the final container retained the migration marker and 24,778 observations. Direct container assertions returned `quick_check=ok`, `journal_mode=wal`, file mode `600`, RPC configured, reservations configured and execution disabled. These checks demonstrate hosted storage across container replacement, not native trading recovery. The healthcheck uses `/api/status` and explicit `PORT=8787`.
+
+The isolated hosted-demo adapter reuses the verified native runtime with separate browser contexts. `node probes/run-local-demo.mjs --hosted-smoke` verified two independent real native VMs, private test USDC and journals, with zero external submissions. The original `--smoke` also passed. Actual localhost HTTP checks verified health, cold initialization, a one-session capacity cap, reset and rejection of an expired session. A slow-body/reset regression is covered. Docker Linux native execution and the public simulation browser journey remain unverified until separately deployed. No simulation observation or credential is shared with the production process.
+
+
+`node probes/hosted-policy.mts` passed against the actual Vercel production proxy with a disposable test owner. It verified Secure/HttpOnly/Strict cookies, challenge replay rejection, RPC-backed paired account reservation, independently recomputed canonical policy hashing, off-chain authorization, authorization replay rejection and disabled mainnet arming. The draft was cancelled and its session logged out. No blockchain transaction was signed or submitted. This is hosted API evidence, not a browser-wallet test; see `probes/fixtures/hosted-policy.json`.

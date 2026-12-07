@@ -1,0 +1,67 @@
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { base58 } from '@scure/base';
+import { expect, test } from 'vitest';
+import { z } from 'zod';
+import { createLocalDemoRuntime } from './eventual-local-demo-runtime.ts';
+import { createLocalDemo, type LocalRuntime } from '__EVENTUAL_SERVER_ROOT__/local-demo.ts';
+import { createHostedDemo } from '__EVENTUAL_SERVER_ROOT__/hosted-demo.ts';
+
+test('hosted browser contexts have private native capital, signals, journals and owner bindings', async () => {
+  const source = z.string().includes('eventual-local-demo-rise-').parse(process.env.EVENTUAL_LOCAL_DEMO_RUNTIME);
+  const origin = 'https://demo.example.com';
+  const runtimes: LocalRuntime[] = [];
+  const rss = [process.memoryUsage().rss];
+  const hosted = createHostedDemo({ origin, maxSessions: 2, create: async () => {
+    const directory = await mkdtemp(join(source, 'hosted-proof-'));
+    const context = await createLocalDemo(async store => {
+      const runtime = await createLocalDemoRuntime(store); runtimes.push(runtime); rss.push(process.memoryUsage().rss); return runtime;
+    }, { path: join(directory, 'simulation.sqlite'), origin, hosted: true });
+    return { fetch: (request: Request) => context.app.fetch(request), close: async () => { await context.close(); await rm(directory, { recursive: true, force: true }); } };
+  } });
+  const request = (path: string, cookie?: string, body?: unknown) => hosted.app.request(path, { method: body === undefined ? 'GET' : 'POST', headers: { origin, ...(cookie ? { cookie } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+  async function session() {
+    const response = await request('/api/status');
+    const cookie = response.headers.get('set-cookie')?.split(';')[0]; if (!cookie) throw new Error('Hosted cookie missing');
+    for (let i = 0; i < 600; i++) {
+      const status = await request('/api/status', cookie);
+      const body = z.object({ simulationSessionReady: z.boolean().optional() }).passthrough().parse(await status.json());
+      if (status.status === 503) throw new Error('Native context failed');
+      if (body.simulationSessionReady) return cookie;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    throw new Error('Native context readiness timed out');
+  }
+  const signer = generateKeyPairSync('ed25519');
+  const owner = base58.encode(new Uint8Array(signer.publicKey.export({ type: 'spki', format: 'der' }).subarray(-32)));
+  async function authenticate(cookie: string) {
+    const challenge = z.object({ challengeId: z.string(), message: z.string() }).parse(await (await request('/api/auth/challenge', cookie, { owner })).json());
+    const response = await request('/api/auth/verify', cookie, { challengeId: challenge.challengeId, signature: sign(null, Buffer.from(challenge.message), signer.privateKey).toString('base64') });
+    expect(response.status).toBe(200);
+    const auth = response.headers.get('set-cookie')?.split(';')[0]; if (!auth) throw new Error('Auth cookie missing');
+    return `${cookie}; ${auth}`;
+  }
+  try {
+    expect((await request('/health')).status).toBe(200);
+    expect(runtimes).toHaveLength(0);
+    const a = await authenticate(await session()), b = await authenticate(await session());
+    expect(runtimes).toHaveLength(2);
+    const [runtimeA, runtimeB] = runtimes; if (!runtimeA || !runtimeB) throw new Error('Native contexts missing');
+    expect((await request('/api/demo/fund-wallet', a, {})).status).toBe(200);
+    const input = { owner, pdaIndex: 1, delegatePublicKey: owner };
+    expect((await runtimeA.ownerReader.ownerOperationContext(input)).state.usdcAtoms).toBe('5000000000');
+    expect((await runtimeB.ownerReader.ownerOperationContext(input)).state.usdcAtoms).toBe('0');
+    expect((await request('/api/demo/fund-wallet', b, {})).status).toBe(200);
+    expect((await runtimeB.ownerReader.ownerOperationContext(input)).state.usdcAtoms).toBe('5000000000');
+    expect((await request('/api/demo/fire', a, { phase: 'entry' })).status).toBe(200);
+    const markets = z.object({ markets: z.array(z.object({ probabilityBps: z.string() })) });
+    expect(markets.parse(await (await request('/api/markets', a)).json()).markets.every(item => item.probabilityBps === '6000')).toBe(true);
+    expect(markets.parse(await (await request('/api/markets', b)).json()).markets.every(item => item.probabilityBps === '1000')).toBe(true);
+    const created = z.object({ thesis: z.object({ id: z.string() }) }).parse(await (await request('/api/example', a, {})).json());
+    expect(z.object({ theses: z.array(z.unknown()) }).parse(await (await request('/api/theses', b)).json()).theses).toHaveLength(0);
+    expect((await request(`/api/theses/${created.thesis.id}/arm`, b, {})).status).toBe(404);
+    expect((await request('/api/status')).status).toBe(503);
+    process.stdout.write(JSON.stringify({ event: 'hosted_native_session_isolation_verified', contexts: 2, rssBytes: rss, externalTransactionsSubmitted: 0 }) + '\n');
+  } finally { await hosted.close(); }
+}, 120_000);

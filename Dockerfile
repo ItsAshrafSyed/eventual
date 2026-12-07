@@ -8,6 +8,6 @@ RUN pnpm install --prod --frozen-lockfile
 COPY apps/server/src apps/server/src
 COPY apps/server/migrations apps/server/migrations
 COPY packages/core/src packages/core/src
-ENV NODE_ENV=production API_HOST=0.0.0.0 API_PORT=8787 DATABASE_PATH=/data/eventual.sqlite SIMULATION_DATABASE_PATH=/data/eventual-simulation.sqlite
+ENV NODE_ENV=production API_HOST=0.0.0.0 API_PORT=8787 PORT=8787 DATABASE_PATH=/data/eventual.sqlite SIMULATION_DATABASE_PATH=/data/eventual-simulation.sqlite
 EXPOSE 8787
 CMD ["node", "apps/server/src/main.ts"]

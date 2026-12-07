@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { getWallets } from "@wallet-standard/app";
 import type { SolanaSignTransactionFeature } from "@solana/wallet-standard-features";
-import { approveLocalDemoTransaction } from "./local-wallet";
+import { approveLocalDemoTransaction, demoWalletName } from "./local-wallet";
 import type { PublicOwnerOperation } from "../../server/src/owner-operations";
 import type { AccountReservation } from "../../../packages/core/src/index.ts";
 import { usdInput, usdMicros } from "./inputs";
@@ -49,7 +49,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   }
   async function signLocal(operation: PublicOwnerOperation) {
     if (!localNativeSimulation || operation.cluster !== "solana:localnet" || !operation.signingEnabled || !operation.unsignedTransaction || !account) throw new Error("Local native signing is unavailable.");
-    const wallet = getWallets().get().find(wallet => wallet.name === "Eventual local native wallet" && wallet.chains.includes("solana:localnet") && wallet.name === "Eventual local native wallet");
+    const wallet = getWallets().get().find(wallet => wallet.name === demoWalletName && wallet.chains.includes("solana:localnet"));
     if(wallet && !wallet.accounts.length){const connect=wallet.features["standard:connect"];if(connect && typeof connect === "object" && "connect" in connect && typeof connect.connect === "function")await connect.connect();}
     const owner = wallet?.accounts.find(walletAccount => walletAccount.address === account.owner);
     const feature = wallet?.features["solana:signTransaction"];
@@ -65,7 +65,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   const requiresAmount = kind === "deposit-usdc" || kind === "initialize-thesis" || kind === "withdraw-usdc";
   const pending = operations.find(unresolved);
   return <div className="builder-body">
-    {localNativeSimulation ? <div className="builder-warning"><strong>LOCAL NATIVE SIMULATION</strong><p>Test USDC. Transactions execute only in the local Phoenix VM.</p></div> : <div className="builder-warning"><strong>MAINNET ACTIVATION BLOCKED</strong><p>Review and simulation only. Mainnet signing is disabled.</p></div>}
+    {localNativeSimulation ? <div className="builder-warning"><strong>NATIVE SIMULATION</strong><p>Test USDC. Transactions run only in an isolated Phoenix VM.</p></div> : <div className="builder-warning"><strong>MAINNET ACTIVATION BLOCKED</strong><p>Review and simulation only. Mainnet signing is disabled.</p></div>}
     {backendPaused && <div className="builder-warning" role="status"><strong>BACKEND EXECUTION PAUSED</strong><p>Native revocation is pending until confirmed. Open positions may be unmanaged.</p></div>}
     {error && <div className="error-banner" role="alert">{error}</div>}
     {account ? <>
@@ -92,14 +92,14 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
         {"amountUsdcAtoms" in operation.request && <div><dt>Amount</dt><dd>{usdInput(operation.request.amountUsdcAtoms)} USDC</dd></div>}
         {operation.request.operation === "withdraw-usdc" && <div><dt>Withdrawal source</dt><dd>{operation.request.source}</dd></div>}
         {operation.withdrawalQuote && <><div><dt>Net owner-wallet credit</dt><dd>{usdInput(operation.withdrawalQuote.netUsdcAtoms)} USDC</dd></div><div><dt>Reviewed native withdrawal fee</dt><dd>{usdInput(operation.withdrawalQuote.feeUsdcAtoms)} USDC</dd></div><div><dt>Gross collateral debit</dt><dd>{usdInput(operation.withdrawalQuote.grossCollateralAtoms)} USDC</dd></div></>}
-        <div><dt>Network</dt><dd>{operation.cluster === "solana:localnet" ? "Local native simulator · fixture USDC" : "Solana mainnet · no submission"}</dd></div>
+        <div><dt>Network</dt><dd>{operation.cluster === "solana:localnet" ? "Native simulator · test USDC" : "Solana mainnet · no submission"}</dd></div>
         <div><dt>Estimated transaction fee</dt><dd>{operation.feeLamports} lamports (excludes account rent)</dd></div>
         <div><dt>Wallet USDC before</dt><dd>{usdInput(operation.before.usdcAtoms)} USDC</dd></div>
         <div><dt>Funding collateral before</dt><dd>{operation.before.funding === null ? "Not registered" : usdInput(operation.before.funding) + " quote collateral"}</dd></div>
         <div><dt>Finalized account slot</dt><dd>{operation.before.slot}</dd></div>
         {operation.transactionId && <div><dt>Transaction ID</dt><dd>{operation.transactionId}</dd></div>}
       </dl>
-      {localNativeSimulation && operation.cluster === "solana:localnet" && operation.signingEnabled && operation.status === "PREPARED" && <button className="primary-button" disabled={busy} onClick={() => void run(() => signLocal(operation))}>Sign & execute locally</button>}
+      {localNativeSimulation && operation.cluster === "solana:localnet" && operation.signingEnabled && operation.status === "PREPARED" && <button className="primary-button" disabled={busy} onClick={() => void run(() => signLocal(operation))}>Sign & run simulation</button>}
       {unresolved(operation) && <button className="secondary-button" disabled={busy} onClick={() => void run(() => request(`${path}/${operation.id}/confirm`, {}))}>Check finalized outcome</button>}
     </details>)}
   </div>;

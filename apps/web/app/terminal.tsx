@@ -5,7 +5,7 @@ import { usdMicros, thresholdInput, thresholdValue, leverageBps as parseLeverage
 import { PolicyReview } from "./policy-review";
 import { decimalLots, ExecutionHistory } from "./execution-history";
 import type { ExecutionHistoryItem } from "../../server/src/execution-history.ts";
-import { registerLocalDemoWallet } from "./local-wallet";
+import { demoWalletName, registerLocalDemoWallet } from "./local-wallet";
 import { OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
 import { ThresholdField } from "./threshold-field";
@@ -49,6 +49,7 @@ type Check = { id: string; label: string; status: string; detail: string };
 type Status = {
   executionEnabled: boolean;
   localNativeSimulation?: boolean;
+  hostedNativeSimulation?: boolean;
   mode?: "live" | "simulation";
   rpcConfigured: boolean;
   checks: Check[];
@@ -710,7 +711,7 @@ export default function Terminal() {
       setFeedError(null);
     } else
       setFeedError(
-        "The API is unavailable. Start the Eventual server and retry.",
+        s.reason instanceof Error ? s.reason.message : "Connection unavailable. Retry shortly.",
       );
     if (m.status === "fulfilled") {
       setMarkets(m.value.markets);
@@ -1074,7 +1075,6 @@ export default function Terminal() {
         <main id="main">
           <div className="page-heading">
             <div>
-              <div className="eyebrow">THESIS WORKSPACE</div>
               <h1>
                 {view === "Overview"
                   ? "Trade your thesis."
@@ -1110,9 +1110,9 @@ export default function Terminal() {
               {view === "Index lab" ? "Create index" : "Create thesis"}
             </button>
           </div>
-          {status?.localNativeSimulation && <div className="simulation-banner" role="status"><strong>LOCAL SIMULATION</strong><span>Test USDC · controlled signals · native fills</span></div>}
+          {status?.localNativeSimulation && <div className="simulation-banner" role="status"><strong>{status.hostedNativeSimulation ? 'NATIVE SIMULATION' : 'LOCAL SIMULATION'}</strong><span>Test USDC · controlled signals · native fills</span>{status.hostedNativeSimulation && <><span>Resets after 15 min without actions or on restart</span><button className="text-button" disabled={busy} onClick={()=>void run(async()=>{await request('/demo/reset',{});window.location.reload();})}>Reset demo</button></>}</div>}
           {(view === "Overview" || view === "Theses" && theses.length === 0) && <section className="journey-strip"><div><span className="eyebrow">PREDICTIONS → THESIS → POSITION</span><h2>{example?.name ?? "Trade the event behind the move."}</h2><p>{example?.description ?? "Combine prediction odds and Phoenix prices. Authorize once, then let your thesis execute."}</p><ol><li>Build a thesis</li><li>Approve limits</li><li>Fund USDC & delegate</li><li>Arm & observe</li></ol></div><button className="primary-button" disabled={busy || Boolean(owner && !example?.ready)} onClick={()=>{if(!owner){open("wallet");return;}void run(async()=>{const result=await request<{thesis:SavedThesis}>("/example",{});await refresh();setPolicyThesis(result.thesis);setView("Theses");open("policy");});}}>{owner?"Use example thesis":"Connect to start"}</button>{owner && example?.reason && <small>{example.reason}</small>}</section>}
-          {status?.localNativeSimulation && owner && <div className="demo-controls"><strong>Controlled signals</strong><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"entry"});await refresh();})}>Fire Now · entry signal</button><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"exit"});await refresh();})}>Fire Now · exit signal</button><button className="text-button" onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"stale"});await refresh();})}>Test stale data</button><button className="text-button" onClick={()=>void run(async()=>{for(const wallet of getWallets().get().filter(item=>item.name === "Eventual local native wallet")){const feature=wallet.features["standard:disconnect"];if(feature && typeof feature === 'object' && 'disconnect' in feature && typeof feature.disconnect === 'function')await feature.disconnect();}setNotice("Wallet signer disconnected. The authorized server worker continues.");})}>Disconnect signer</button></div>}
+          {status?.localNativeSimulation && owner && <div className="demo-controls"><strong>Controlled signals</strong><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"entry"});await refresh();})}>Fire Now · entry signal</button><button className="secondary-button" disabled={busy} onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"exit"});await refresh();})}>Fire Now · exit signal</button><button className="text-button" onClick={()=>void run(async()=>{await request("/demo/fire",{phase:"stale"});await refresh();})}>Test stale data</button><button className="text-button" onClick={()=>void run(async()=>{for(const wallet of getWallets().get().filter(item=>item.name === demoWalletName)){const feature=wallet.features["standard:disconnect"];if(feature && typeof feature === 'object' && 'disconnect' in feature && typeof feature.disconnect === 'function')await feature.disconnect();}setNotice("Wallet signer disconnected. The authorized server worker continues.");})}>Disconnect signer</button></div>}
           {notice && (
             <div className="notice" role="status">
               <span>{notice}</span>
@@ -2000,8 +2000,7 @@ export default function Terminal() {
                 />
               </label>
               <p>
-                Choose 2–4 active markets. Every constituent must have a valid,
-                fresh quote.
+                Choose 2–4 active markets with fresh quotes.
               </p>
               {constituents.map((c, i) => (
                 <fieldset className="index-constituent" key={i}>
@@ -2070,7 +2069,7 @@ export default function Terminal() {
                           )
                         }
                       />
-                      Invert · 10,000 − probability
+                      Use NO probability
                     </label>
                   </div>
                   {constituents.length > 2 && (
@@ -2120,11 +2119,7 @@ export default function Terminal() {
                   active market identities.
                 </p>
               )}
-              <p className="fine-print">
-                Integer arithmetic rounds the final score down. Saved versions
-                are immutable. Editing requires a new version; armed references
-                stay frozen.
-              </p>
+              <details className="fine-print"><summary>How the score works</summary><p>The weighted score rounds down. Editing creates a new version; armed theses keep their original version.</p></details>
             </div>
             <div className="dialog-footer">
               <span>Expectation score · 0–100</span>

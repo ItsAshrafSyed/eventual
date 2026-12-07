@@ -44,6 +44,16 @@ Policy review stopped at missing account-reservation configuration. Account insp
 
 The audit also reproduced unrelated discovery results for a nonsense query, raw audit JSON, missing form names and a favicon 404. A direct official Jupiter search returned unrelated events for the same nonsense query. The fix validates keywords against event and outcome titles before ingestion, retains the shared scheduler, and gives an empty search a clear message. Activity renders named events and useful details without raw payloads. Form controls now have names; branded favicon assets are included.
 
-Railway's existing Helius and Jupiter shared variables were attached to the API service with owner approval. The deployed status then reported RPC and owner operations configured, both collectors connected, account reservation unconfigured, and mainnet execution disabled. The observed Railway canvas has no persistent volume; persistence across a container replacement remains unverified. Do not treat successful browser reloads as durable storage evidence.
+Railway's existing Helius and Jupiter shared variables were attached to the API service with owner approval. A securely generated delegate master key enabled encrypted account reservations. The production database was backed up with SQLite's backup facility, restored to a 500 MB volume at `/data` and checked after two container replacements. The final check retained 24,778 observations (the migration snapshot contained 15,210), `quick_check=ok`, WAL and file mode `600`. A non-secret migration marker survived replacement. The API reported RPC and account reservations configured, with mainnet execution disabled. A healthcheck initially failed because its `PORT` did not match the explicit listener; setting `PORT=8787` restored the service.
 
 The fixes passed 287 tests in 22 files, strict type checking, ESLint, the production build and an independent focused review. BTC, ETH and SOL queries also match full asset names. No mainnet permission or submission path was enabled.
+
+
+## Isolated hosted demo preparation
+
+The separate demo dispatcher gives each browser a private LiteSVM, database, delegate encryption key and controlled observations. Production credentials are excluded. The production execution blocks are unchanged. Reset waits for active requests, including slow authentication bodies. A regression test reproduced and prevents a reset closing the store while a challenge is pending.
+
+The current application checks passed 301 tests in 24 files, strict TypeScript, lint and the production build. Both actual native smoke probes passed on macOS. Local HTTP checks verified initialization, capacity, reset and expired cookies. The Linux Dockerfile runs both native smoke gates before it can deploy. Public simulation deployment and its browser cookie flow are not yet verified.
+
+
+`node probes/hosted-policy.mts` passed against the actual Vercel production proxy with a disposable test owner. It verified Secure/HttpOnly/Strict cookies, challenge replay rejection, RPC-backed paired account reservation, independently recomputed canonical policy hashing, off-chain authorization, authorization replay rejection and disabled mainnet arming. The draft was cancelled and its session logged out. No blockchain transaction was signed or submitted. This is hosted API evidence, not a browser-wallet test; see `probes/fixtures/hosted-policy.json`.

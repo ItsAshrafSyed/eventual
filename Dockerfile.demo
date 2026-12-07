@@ -1,0 +1,18 @@
+FROM node:26.9.0-bookworm-slim
+WORKDIR /app
+RUN npm install --global pnpm@12.5.1
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/server/package.json apps/server/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/core/package.json packages/core/package.json
+RUN pnpm install --frozen-lockfile
+COPY apps/server apps/server
+COPY packages/core packages/core
+COPY probes probes
+COPY scripts/prepare-demo.mts scripts/prepare-demo.mts
+RUN SOLANA_RPC_URL=https://api.mainnet-beta.solana.com node scripts/prepare-demo.mts
+RUN node probes/run-local-demo.mjs --smoke
+RUN node probes/run-local-demo.mjs --hosted-smoke
+ENV NODE_ENV=production API_PORT=8787 PORT=8787
+EXPOSE 8787
+CMD ["node", "probes/run-local-demo.mjs", "--hosted"]

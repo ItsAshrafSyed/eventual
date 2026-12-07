@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-07T09:48:29.791Z",
+  "verification": "HOSTED_API_OFFCHAIN_POLICY",
+  "origin": "https://eventual.ashrafsyed.dev",
+  "disposableOwner": "HWwMJvdzHdzdwYQv4JsWg98X1vA3NsapHtv3rARbfzQU",
+  "thesisId": "9006bbd3-1ea2-4569-bbda-ce13ff37d21c",
+  "secureCookieRoundTrip": true,
+  "challengeReplayRejected": true,
+  "rpcBackedReservation": true,
+  "canonicalPolicyVerified": true,
+  "offchainAuthorization": true,
+  "authorizationReplayRejected": true,
+  "mainnetArmRejected": true,
+  "draftCancelled": true,
+  "externalTransactionsSubmitted": 0,
+  "browserInteraction": false
+}

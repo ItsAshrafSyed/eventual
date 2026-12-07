@@ -15,7 +15,7 @@ Open http://localhost:3000. Stop any other Eventual process using ports 3000 or 
 
 ## Show one thesis
 
-1. Select **Connect to start**, then **Eventual local native wallet**. The browser signs a domain-bound, expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
+1. Select **Connect to start**, then **Eventual demo wallet**. The browser signs a domain-bound, expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
 2. Select **Use example thesis**. Eventual creates a versioned index with real Jupiter market identities for Bitcoin touching $40k, $35k and $30k in 2026. Weights are 50%, 30% and 20%. The thesis shorts BTC when its index score is at least 30, the $40k probability is at least 45%, and the native Phoenix price is below the displayed limit.
 3. Review the suggested policy limits. The example assigns 2,000 test USDC of margin to a $300 entry. Margin, notional and maximum leverage remain separate. Review the canonical policy, then select **Sign immutable policy**. This signature does not grant native authority.
 4. In **USDC & owner setup**, prepare and sign **Register funding account**. Repeat for **Deposit USDC to funding account**, then **Create, fund & delegate pair**. Each operation must say **CONFIRMED**. The browser signs the owner-only setup; the backend stores its exact bytes before the local VM executes it.
