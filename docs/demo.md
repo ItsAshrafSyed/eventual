@@ -15,16 +15,22 @@ Open http://localhost:3000. Stop any other Eventual process using ports 3000 or 
 
 ## Show one thesis
 
-1. Select **Connect wallet**, then **Eventual demo wallet**. The browser signs an expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
-2. In **Indexes**, create a three-market index using the displayed real Bitcoin downside markets ($40k, $35k and $30k), with weights 50%, 30% and 20%. In **Theses**, create a BTC short with 2,000 test USDC collateral and $300 notional. Combine an index score at least 30, the $40k probability at least 45% and a BTC mark at most $101,000. Set an exit when that index falls to 20 or less. The local entry and exit controls supply matching controlled signals. The example endpoint remains available for scripted demonstrations, without a preset button in the UI.
-3. Review and sign the immutable policy. Use $300 per-order notional, $400 total notional and price bounds $99,000–$101,000 for this controlled demonstration. Margin, notional and maximum leverage remain separate. This off-chain signature does not grant native authority.
-4. In **USDC & owner setup**, prepare and sign **Register funding account**. Repeat for **Deposit USDC to funding account**, then **Create, fund & delegate pair**. Each operation must say **CONFIRMED**. The browser signs the owner-only setup; the backend stores its exact bytes before the local VM executes it.
+1. Select **Try Demo**, then **Connect demo wallet** and **Eventual demo wallet**. The browser signs an expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
+2. Select **Start native demo**. The example creates a BTC short with a three-market 50/30/20 downside index, 2,000 test USDC collateral and $300 notional in isolated simulation storage. Its entry requires index score at least 30, $40k probability at least 45% and BTC mark at most $101,000. Its exit responds when the index falls to 20 or BTC reaches $110,000. All signal values and execution are labelled as simulation.
+3. Expand **Thesis summary** and review the actual conditions and limits. Sign the immutable policy. Margin, notional and maximum leverage remain separate. This off-chain signature does not grant native authority.
+4. In the same Review step, prepare and sign **Register funding account**. Repeat for **Deposit USDC to funding account**, then **Create, fund & delegate pair**. Each operation must say **CONFIRMED**. The browser signs the owner-only setup; the backend stores its exact bytes before the local VM executes it.
 5. Close the dialog. Select **Arm simulation**, then **Disconnect signer**. No owner signature is available to the trading worker.
 6. Select **Fire Now · entry signal**. This changes only controlled simulation observations. It does not bypass conditions, policy, margin, delegation or transaction checks. Wait for **POSITION_OPEN**.
-7. Open **Activity**. Show the index score, probability and price that caused entry, actual filled quantity and price, and the native receipt. No public explorer link is shown for a local transaction.
+7. Open **Theses → History**. Show the index score, probability and price that caused entry, actual filled quantity and price, and the expandable native receipt. No public explorer link is shown for a local transaction.
 8. Select **Fire Now · exit signal**. The index falls below the authorized exit threshold. Observe the confirmed reduce-only close and **COMPLETED**, with zero position lots. Repeating the entry signal cannot rearm that thesis.
 
 The demonstrated BTC oracle in the pinned native fixture is $100,000. It is not a current live-market price. Prediction metadata is real; demo probabilities are controlled. Execution and fills come from the actual native programs, not fabricated receipt objects.
+
+## Build your own thesis
+
+Choose **Create Thesis**. Position selects any eligible Phoenix perpetual by name or symbol. Conditions combines prediction probabilities, indexes and mark prices; momentum and add/trim are advanced options. You can discover markets or create a percentage-weighted YES/NO index and return to the same draft. Limits separates USDC collateral, leverage and exposure from policy expiry, price protection and execution caps. Review saves one backend draft, shows the human-readable thesis and obtains the canonical signed policy before funding and explicit activation. Back navigation preserves unsaved fields; after a backend draft is saved, the Review step uses that stored definition.
+
+**Explore** groups prediction outcomes by their provider event and offers contextual signal selection. Its Perpetuals tab includes all supplied market metadata. A missing price remains unknown; no value is borrowed from another asset.
 
 ## Risk and recovery checks
 

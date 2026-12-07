@@ -1,8 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ZodError } from "zod";
-import { usdMicros, usdInput, leverageBps } from "./inputs";
+import { usdMicros, usdInput, leverageBps, thresholdInput, thresholdValue } from "./inputs";
+import { PolicyFields } from "./policy-fields";
+import { initialPolicyInputs } from "./builder-model";
+import type { ExecutionPolicy } from "../../../packages/core/src/index.ts";
 import { getWallets } from "@wallet-standard/app";
 import type { SolanaSignMessageFeature } from "@solana/wallet-standard-features";
 import { policySchema } from "../../../packages/core/src/index.ts";
@@ -33,52 +36,54 @@ export function PolicyReview({
   request,
   onSaved,
   markPriceUsdMicros,
+  initialPolicy,
 }: {
   thesis: { id: string; definition: ThesisDefinition };
   owner: string;
   request: <T>(path: string, body?: unknown) => Promise<T>;
-  onSaved: () => void;
+  onSaved: (policy: ExecutionPolicy) => void;
   markPriceUsdMicros?:string;
+  initialPolicy?: ExecutionPolicy;
 }) {
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [policyInput, setPolicyInput] = useState(() => initialPolicy ? {
+    total: usdInput(initialPolicy.totalNotionalUsdMicros), perOrder: usdInput(initialPolicy.perOrderNotionalUsdMicros),
+    leverage: String(initialPolicy.maxLeverageBps / 10000), margin: usdInput(initialPolicy.marginUsdMicros),
+    minimum: usdInput(initialPolicy.minEntryPriceUsdMicros), maximum: usdInput(initialPolicy.maxEntryPriceUsdMicros),
+    slippage: thresholdInput(String(initialPolicy.slippageBps), 2), frequency: String(initialPolicy.minTradeIntervalMs / 1000),
+    expiry: new Date(initialPolicy.expiresAt - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,16), exitsAfterExpiry: initialPolicy.exitsAfterExpiry,
+  } : {
+    ...initialPolicyInputs(), total: usdInput((BigInt(thesis.definition.notionalUsdMicros) + BigInt(thesis.definition.add?.notionalUsdMicros ?? "0")).toString()),
+    perOrder: usdInput([BigInt(thesis.definition.notionalUsdMicros), BigInt(thesis.definition.add?.notionalUsdMicros ?? "0")].reduce((a,b) => a > b ? a : b).toString()),
+    leverage: String(thesis.definition.leverageBps / 10000), margin: usdInput(thesis.definition.collateralUsdMicros),
+    minimum: markPriceUsdMicros ? usdInput((BigInt(markPriceUsdMicros) * 95n / 100n).toString()) : "",
+    maximum: markPriceUsdMicros ? usdInput((BigInt(markPriceUsdMicros) * 105n / 100n).toString()) : "",
+  });
+  const [initial] = useState(initialPolicy);
+  const preparePolicy = useCallback(async (policy: ExecutionPolicy) => {
+    setError(null); setBusy(true);
+    try { setReview(await request<Review>(`/theses/${thesis.id}/policy-review`, { policy })); }
+    catch (failure) { setError(failure instanceof Error ? failure.message : "Policy review failed."); }
+    finally { setBusy(false); }
+  }, [request, thesis.id]);
+  useEffect(() => { if (initial) void preparePolicy(initial); }, [initial, preparePolicy]);
   async function prepare(form: HTMLFormElement) {
-    setError(null);
-    setBusy(true);
     try {
       const data = new FormData(form);
-      const policy = policySchema.parse({
-        market: thesis.definition.market,
-        direction: thesis.definition.direction,
-        totalNotionalUsdMicros: micros(data.get("total")),
-        perOrderNotionalUsdMicros: micros(data.get("perOrder")),
-        maxLeverageBps: leverageBps(String(data.get("leverage"))),
-        marginUsdMicros: micros(data.get("margin")),
-        slippageBps: Number(data.get("slippage")),
-        minEntryPriceUsdMicros: micros(data.get("minimum")),
-        maxEntryPriceUsdMicros: micros(data.get("maximum")),
-        expiresAt: new Date(String(data.get("expiry"))).getTime(),
-        minTradeIntervalMs: Number(data.get("frequency")) * 1000,
+      const slippage = thresholdValue(String(data.get("slippage")), 2, false);
+      if (slippage === null) throw new Error("Slippage needs at most two decimal places.");
+      await preparePolicy(policySchema.parse({
+        market: thesis.definition.market, direction: thesis.definition.direction,
+        totalNotionalUsdMicros: micros(data.get("total")), perOrderNotionalUsdMicros: micros(data.get("perOrder")),
+        maxLeverageBps: leverageBps(String(data.get("leverage"))), marginUsdMicros: micros(data.get("margin")),
+        slippageBps: Number(slippage), minEntryPriceUsdMicros: micros(data.get("minimum")), maxEntryPriceUsdMicros: micros(data.get("maximum")),
+        expiresAt: new Date(String(data.get("expiry"))).getTime(), minTradeIntervalMs: Number(data.get("frequency")) * 1000,
         exitsAfterExpiry: data.get("exitsAfterExpiry") === "on",
-      });
-      setReview(
-        await request<Review>(`/theses/${thesis.id}/policy-review`, {
-          policy,
-        }),
-      );
-    } catch (failure) {
-      setError(
-        failure instanceof ZodError
-          ? failure.issues.map((issue) => issue.message).join(". ")
-          : failure instanceof Error
-            ? failure.message
-            : "Policy review failed.",
-      );
-    } finally {
-      setBusy(false);
-    }
+      }));
+    } catch (failure) { setError(failure instanceof ZodError ? failure.issues.map(issue => issue.message).join(". ") : failure instanceof Error ? failure.message : "Policy review failed."); }
   }
   async function sign() {
     if (!review) return;
@@ -120,7 +125,7 @@ export function PolicyReview({
         signature: btoa(String.fromCharCode(...signature)),
       });
       setSaved(true);
-      onSaved();
+      onSaved(review.document.policy);
     } catch (failure) {
       setError(
         failure instanceof Error ? failure.message : "Authorization failed.",
@@ -134,8 +139,7 @@ export function PolicyReview({
       <div className="builder-body">
         <h3>Off-chain policy recorded</h3>
         <p>
-          Account pair reserved. On-chain setup is still required. Live execution
-          remains disabled.
+          Your limits are authorized. Fund the account pair and delegate before activating the thesis.
         </p>
       </div>
     );
@@ -146,6 +150,7 @@ export function PolicyReview({
           {error}
         </div>
       )}
+      {initial && !review && <div className="builder-body"><p>{busy ? "Preparing your signed policy…" : "The policy could not be prepared."}</p>{!busy && <button className="secondary-button" onClick={() => void preparePolicy(initial)}>Retry policy review</button>}</div>}
       {review && (
         <div className="builder-body">
           <span className="outline-badge amber-text">
@@ -178,7 +183,7 @@ export function PolicyReview({
           <p className="fine-print">
             Native delegation permits parent trading and collateral transfers between your accounts. Eventual enforces the narrower policy.
           </p>
-          <div className="policy-hash">
+          <details className="policy-verification"><summary>Policy verification</summary><div className="policy-hash">
             <span>Canonical SHA-256</span>
             <code>{review.hash}</code>
           </div>
@@ -188,7 +193,7 @@ export function PolicyReview({
             aria-label="Full signed policy"
           >
             {review.message}
-          </pre></details>
+          </pre></details></details>
           <div className="button-row">
             <button
               className="primary-button"
@@ -197,128 +202,19 @@ export function PolicyReview({
             >
               {busy ? "Waiting for wallet…" : "Sign immutable policy"}
             </button>
-            <button
-              className="text-button"
-              disabled={busy}
-              onClick={() => setReview(null)}
-            >
-              Edit policy
-            </button>
+            {initial ? <button className="text-button" disabled={busy} onClick={() => void preparePolicy(initial)}>Refresh review</button> : <button className="text-button" disabled={busy} onClick={() => setReview(null)}>Edit limits</button>}
           </div>
         </div>
       )}
-        <form
-          hidden={review !== null}
+        <form noValidate
+          hidden={review !== null || initial !== undefined}
           onSubmit={(event) => {
             event.preventDefault();
             void prepare(event.currentTarget);
           }}
         >
           <div className="builder-body">
-            <p>
-              Set execution limits for <strong>{thesis.definition.name}</strong>.
-            </p>
-            <div className="form-grid">
-              <label>
-                Total notional cap · USD
-                <input
-                  name="total"
-                  inputMode="decimal"
-                  required
-                  defaultValue={usdInput((BigInt(thesis.definition.notionalUsdMicros) + BigInt(thesis.definition.add?.notionalUsdMicros ?? "0")).toString())}
-                />
-              </label>
-              <label>
-                Per-order notional cap · USD
-                <input
-                  name="perOrder"
-                  inputMode="decimal"
-                  required
-                  defaultValue={usdInput(thesis.definition.notionalUsdMicros)}
-                />
-              </label>
-              <label>
-                Maximum leverage · ×
-                <input
-                  name="leverage"
-                  type="number"
-                  min={1}
-                  max={100}
-                  step="0.01"
-                  required
-                  defaultValue={thesis.definition.leverageBps / 10000}
-                />
-              </label>
-              <label>
-                Assigned margin · USD
-                <input
-                  name="margin"
-                  inputMode="decimal"
-                  required
-                  defaultValue={usdInput(thesis.definition.collateralUsdMicros)}
-                />
-              </label>
-              <label>
-                Slippage limit · bps
-                <input
-                  name="slippage"
-                  type="number"
-                  min={0}
-                  max={10000}
-                  required
-                  defaultValue={50}
-                />
-              </label>
-              <label>
-                Minimum trade interval · seconds
-                <input
-                  name="frequency"
-                  type="number"
-                  min={0}
-                  step={1}
-                  required
-                  defaultValue={60}
-                />
-              </label>
-              <label>
-                Minimum entry price · USD
-                <input
-                  name="minimum"
-                  inputMode="decimal"
-                  required
-                  placeholder="Explicit lower bound"
-                  defaultValue={markPriceUsdMicros ? usdInput((BigInt(markPriceUsdMicros)*95n/100n).toString()):undefined}
-                />
-              </label>
-              <label>
-                Maximum entry price · USD
-                <input
-                  name="maximum"
-                  inputMode="decimal"
-                  required
-                  placeholder="Explicit upper bound"
-                  defaultValue={markPriceUsdMicros ? usdInput((BigInt(markPriceUsdMicros)*105n/100n).toString()):undefined}
-                />
-              </label>
-            </div>
-            <label>
-              Policy expiry · local time
-              <input name="expiry" type="datetime-local" required defaultValue={new Date(Date.now()+30*60000-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)} />
-            </label>
-            <label className="checkbox-label">
-              <input name="exitsAfterExpiry" type="checkbox" />
-              Allow previously authorized reduce-only exits after policy expiry
-              while delegated
-            </label>
-            <p className="fine-print">
-              Unchecked stops exits at expiry. Revocation can leave positions unmanaged.
-              Risk reduction is exempt from entry caps and frequency limits.
-            </p>
-            <div className="builder-warning">
-              <p>
-                Backend-enforced policy. Native delegation grants broader authority.
-              </p>
-            </div>
+            <PolicyFields values={policyInput} onChange={setPolicyInput} />
           </div>
           <div className="dialog-footer">
             <span>No on-chain permission granted</span>

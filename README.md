@@ -14,7 +14,7 @@ pnpm demo:prepare
 pnpm demo
 ```
 
-Open **http://localhost:3000**. Select **Eventual demo wallet**, then build an index and thesis. The BTC downside hedge example is available through `POST /api/example` for scripted demos. Review and sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Activity** explains each trigger and shows actual native fills.
+Open **http://localhost:3000** and select **Try Demo**. Connect the **Eventual demo wallet** to start the BTC downside example, or use **Create Thesis** to walk through Position, Conditions, Limits and Review. Sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Arm the simulation, disconnect the signer and use the controlled entry and exit signals. **Theses → History** explains each trigger and shows actual native fills.
 
 The demo runs the actual Phoenix, Ember and Hawkeye programs in LiteSVM. Its USDC and prediction signals are simulated. Its transaction identities have no public-chain explorer links. The browser creates a disposable signing key; Eventual never receives that private key. Keep the tab open through the journey. A reload creates a new disposable wallet. Each demo server launch creates a separate temporary database and native VM.
 
@@ -28,6 +28,8 @@ Preparation verifies pinned source and binary hashes. Missing binaries require a
 - Treat stale data as unknown and uncertain transactions as unresolved. Neither creates permission to trade again.
 
 The included **BTC downside hedge** uses real Jupiter markets for Bitcoin touching $40k, $35k and $30k in 2026, weighted 50/30/20. A short entry requires the risk score, the $40k market and the Phoenix BTC mark to agree. The live-data template requires fresh active quotes. The local demo deliberately controls those signals and labels them as simulation.
+
+Overview leads with the thesis and its signals. Theses contains Strategies, Indexes and History; Explore separates all supplied Phoenix perpetuals from prediction events. Index weights use percentages while policies and indexes retain exact integer arithmetic internally. On a live deployment, Try Demo is a read-only example preview; native execution remains available through the isolated local demo.
 
 ## Run with real market data
 
@@ -56,7 +58,7 @@ Policies are **backend-enforced**, not trustless. Native delegation permits more
 | Native four-action probe | Entry, add, trim and exit with actual delegate-only fills |
 | Native recovery probes | Lost acknowledgement, database reopen, duplicate prevention, stale data, revocation and uncertainty locks |
 | Read-only mainnet probes | Phoenix metadata, native positions, Hawkeye margin, USDC configuration and Jupiter discovery, quotes and books |
-| Mainnet Eventual transactions | **Not performed or enabled** |
+| Mainnet Eventual transactions | **Not performed; owner live verification pending** |
 
 ## Checks and production startup
 
