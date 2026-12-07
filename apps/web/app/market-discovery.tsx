@@ -28,7 +28,7 @@ export function PerpetualBrowser({ markets, selected, onSelect, selecting = fals
   const now = Date.now();
   const visible = sortPerpetuals(markets, now).filter(market => (!selecting || market.marketStatus === "active") && (category === "All" || perpetualCategory(market) === category) && `${market.symbol} ${market.name}`.toLowerCase().includes(query.toLowerCase().trim()));
   return <div className={selecting ? "perpetual-browser selecting" : "perpetual-browser"}>
-    <input type="search" aria-label="Search perpetual markets" placeholder="Search name or ticker" value={query} onChange={event => setQuery(event.target.value)} />
+    <input name="perpetual-search" type="search" aria-label="Search perpetual markets" placeholder="Search name or ticker" value={query} onChange={event => setQuery(event.target.value)} />
     <div className="category-tabs" aria-label="Perpetual categories">{["All", "Crypto", "Equities", "Commodities", "Forex"].map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div>
     <div className="perpetual-rows" role={selecting ? "radiogroup" : undefined} aria-label="Perpetual markets">
       {!selecting && <div className="perpetual-row row-head"><span>Market</span><span>Mark price</span><span>Max leverage</span><span>Availability</span><span /></div>}
@@ -56,7 +56,7 @@ export function PredictionBrowser({ markets, onSelect, loading = false }: { mark
   const current = Math.min(page, pages - 1);
   return <div className="prediction-browser">
     <div className="category-tabs" aria-label="Prediction categories">{["All", "Crypto", "Macro", "Politics", "Sports", "Culture", "Other"].map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => { setCategory(value); setPage(0); }}>{value}</button>)}</div>
-    <div className="discovery-tools"><label>Sort<select aria-label="Sort prediction events" value={sort} onChange={event => { setSort(event.target.value); setPage(0); }}><option value="relevant">Live signals first</option><option value="closing">Closing soon</option><option value="name">A–Z</option></select></label><label className="checkbox-label"><input type="checkbox" checked={includeClosed} onChange={event => { setIncludeClosed(event.target.checked); setPage(0); }} />Include closed</label></div>
+    <div className="discovery-tools"><label>Sort<select name="prediction-sort" aria-label="Sort prediction events" value={sort} onChange={event => { setSort(event.target.value); setPage(0); }}><option value="relevant">Live signals first</option><option value="closing">Closing soon</option><option value="name">A–Z</option></select></label><label className="checkbox-label"><input name="include-closed" type="checkbox" checked={includeClosed} onChange={event => { setIncludeClosed(event.target.checked); setPage(0); }} />Include closed</label></div>
     <div className="event-grid">{groups.slice(current * 6, current * 6 + 6).map(group => {
       const open = expanded.has(group.key);
       const outcomes = [...group.markets].sort((a, b) => Number(predictionIsFresh(b, now)) - Number(predictionIsFresh(a, now)));

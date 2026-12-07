@@ -1,5 +1,7 @@
 ## Submission polish, December 7
 
+Deployed revision `2a9a2ed` was visually verified on `eventual.ashrafsyed.dev` after both Vercel and Railway reported success. The live API returned 115/115 fresh perpetual marks and 115 source logo references. Native Chrome verified the public wallet-free demo through completed/flat, stale blocking and restoration, prediction category/expansion controls, cached asset imagery, forex quotes, and a mobile 390×741 draft with market search and nested signal selection. No wallet was connected to production and no financial transaction was submitted. Browser diagnostics identified missing form names on new discovery controls; those attributes were then added.
+
 - Live read-only Phoenix probe received fresh marks for all 115 eligible markets through the SDK `marketStatsV2` aggregate stream. A separate root run reproduced 115/115. The stored fixture records actual provider and receipt timestamps; repeated mark slots cannot renew freshness. No RPC transaction was submitted.
 - Cached all 115 official Phoenix logo assets. The shared asset icon appears in discovery, selectors, thesis positions and execution history. Prediction discovery retains source thumbnails, event grouping, closing dates and resolution text.
 - Wallet-free browser illustration completed entry and exit, stale blocking/restoration, and mobile add/trim replay. Its observations, positions, fills and history are explicitly illustrative, with no wallet, API or native transaction path.
