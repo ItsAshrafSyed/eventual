@@ -648,6 +648,53 @@ describe('shared Jupiter request budget', () => {
     expect(collector.snapshot().every(market => !market.valid)).toBe(true);
   });
 
+  it('persists invalid discovery quotes before throttled history can remain valid through subscription or restart', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const directory = mkdtempSync(join(tmpdir(), 'eventual-invalid-quote-')); directories.push(directory);
+    const path = join(directory, 'live.sqlite'), db = store(path);
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ data: [{ eventId: 'EVENT-FED', markets: [market('FED-A', Date.now() === now ? {} : { pricing: { sellYesPriceUsd: 700000, buyYesPriceUsd: 600000 } })] }] }));
+    const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    const initial = collector.discover(); await vi.advanceTimersByTimeAsync(0); await initial;
+    expect(db.observations('FED-A').at(-1)?.valid).toBe(true);
+    await vi.advanceTimersByTimeAsync(10000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
+    collector.subscribe('FED-A', 5);
+    expect(db.observations('FED-A').at(-1)).toMatchObject({ valid: false, receivedAt: now + 10000 });
+    const group = { operator: 'AND', conditions: [{ kind: 'probability', key: 'FED-A', measure: 'level', operator: 'gte', threshold: '0' }] } satisfies Parameters<typeof evaluateGroup>[0]['group'];
+    expect(evaluateGroup({ group, history: new Map([['FED-A', db.observations('FED-A')]]), now: Date.now() }).truth).toBe('unknown');
+    const reopened = store(path), restored = new JupiterCollector({ store: reopened, scheduler: scheduler() });
+    expect(restored.snapshot()[0]?.valid).toBe(false);
+    expect(evaluateGroup({ group, history: new Map([['FED-A', reopened.observations('FED-A')]]), now: Date.now() }).truth).toBe('unknown');
+  });
+
+  it('records the latest valid cached quote before a new subscription evaluates its conditions', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const db = store();
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ data: [{ markets: [market('FED-A', Date.now() === now ? {} : { pricing: { sellYesPriceUsd: 400000, buyYesPriceUsd: 410000 } })] }] }));
+    const collector = new JupiterCollector({ store: db, scheduler: scheduler({ fetcher }) });
+    const initial = collector.discover(); await vi.advanceTimersByTimeAsync(0); await initial;
+    await vi.advanceTimersByTimeAsync(10000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
+    expect(db.observations('FED-A').at(-1)?.value).toBe('6450');
+    collector.subscribe('FED-A', 5);
+    expect(db.observations('FED-A').at(-1)).toMatchObject({ value: '4050', valid: true, receivedAt: now + 10000 });
+    const group = { operator: 'AND', conditions: [{ kind: 'probability', key: 'FED-A', measure: 'level', operator: 'gte', threshold: '6000' }] } satisfies Parameters<typeof evaluateGroup>[0]['group'];
+    expect(evaluateGroup({ group, history: new Map([['FED-A', db.observations('FED-A')]]), now: Date.now() }).truth).toBe('false');
+    collector.subscribe('FED-A', 10);
+    expect(db.observations('FED-A')).toHaveLength(2);
+  });
+
+  it('an invalid response at the same receipt time supersedes a persisted valid quote', async () => {
+    vi.useFakeTimers(); vi.setSystemTime(now);
+    const db = store(), budget = scheduler({ fetcher: vi.fn<typeof fetch>().mockImplementation(async () => Response.json({ data: [{ markets: [market('FED-A')] }] })) });
+    const collector = new JupiterCollector({ store: db, scheduler: budget });
+    const initial = collector.discover(); await vi.advanceTimersByTimeAsync(0); await initial;
+    vi.spyOn(budget, 'request').mockResolvedValueOnce({ ok: true, body: {}, receivedAt: now });
+    await collector.refreshQuotes(['FED-A']);
+    expect(db.observations('FED-A')).toHaveLength(2);
+    expect(db.observations('FED-A').at(-1)).toMatchObject({ valid: false, receivedAt: now });
+    collector.watch('FED-A');
+    expect(db.observations('FED-A')).toHaveLength(2);
+  });
+
   it('coalesces watched event outcomes at the highest priority and keeps leased drafts recording actual quotes', async () => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const event = { eventId: 'EVENT-BTC', metadata: { title: 'Bitcoin outlook' }, markets: [market('BTC-A'), market('BTC-B'), market('BTC-C')] };

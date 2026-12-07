@@ -148,10 +148,10 @@ export class JupiterCollector {
     if (!market) return;
     this.leases.set(marketId, now + 60_000);
     this.subscribe(marketId, 1);
-    this.record(market);
   }
   private record(market: Market) {
-    if ((this.recordedAt.get(market.marketId) ?? -1) >= market.receivedAt) return;
+    const recordedAt = this.recordedAt.get(market.marketId) ?? -1;
+    if (recordedAt > market.receivedAt || recordedAt === market.receivedAt && (market.valid || !this.store.observations(market.marketId, 1).at(-1)?.valid)) return;
     this.store.addObservation({ source: 'jupiter', key: market.marketId, value: market.probabilityBps ?? '0', providerAt: market.providerAt, receivedAt: market.receivedAt, valid: market.valid, ...(market.reason ? { reason: market.reason } : {}) });
     this.recordedAt.set(market.marketId, market.receivedAt);
   }
@@ -189,6 +189,8 @@ export class JupiterCollector {
     }
     const existing = this.subscriptions.get(marketId);
     this.subscriptions.set(marketId, { priority: Math.max(priority, existing?.priority ?? 0), lastRequestedAt: existing?.lastRequestedAt ?? this.previousSubscriptions.get(marketId)?.lastRequestedAt ?? 0 });
+    const market = this.markets.get(marketId);
+    if (market) this.record(market);
   }
   async discover(query?: string) {
     const priority = query ? 2 : 0;
@@ -276,7 +278,7 @@ export class JupiterCollector {
     const quote: Market = { marketId: market.marketId, title: market.title, eventTitle: context.eventTitle ?? this.markets.get(market.marketId)?.eventTitle ?? null, eventId: context.eventId ?? this.markets.get(market.marketId)?.eventId ?? null, category: context.category ?? this.markets.get(market.marketId)?.category ?? null, eventImageUrl: context.eventImageUrl ?? previous?.eventImageUrl ?? null, resolutionDetails: market.rulesPrimary ?? previous?.resolutionDetails ?? null, status: market.status, closeTime: market.closeTime ?? null, probabilityBps: result.valid ? result.value : null, providerAt: null, receivedAt, valid: result.valid, reason: result.valid ? null : result.reason };
     this.markets.set(market.marketId, quote);
     this.store.db.prepare('INSERT INTO markets(market_id,metadata,received_at) VALUES (?,?,?) ON CONFLICT(market_id) DO UPDATE SET metadata=excluded.metadata,received_at=excluded.received_at').run(market.marketId, JSON.stringify(quote), receivedAt);
-    if (!previous || (this.subscriptions.get(market.marketId)?.priority ?? 0) > 0 || receivedAt - (this.recordedAt.get(market.marketId) ?? 0) >= 60_000) this.record(quote);
+    if (!quote.valid || !previous || (this.subscriptions.get(market.marketId)?.priority ?? 0) > 0 || receivedAt - (this.recordedAt.get(market.marketId) ?? 0) >= 60_000) this.record(quote);
     return market.marketId;
   }
   private invalidateMarket(marketId: string, receivedAt: number, reason: string) {
