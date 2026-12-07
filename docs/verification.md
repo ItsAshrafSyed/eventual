@@ -1,5 +1,15 @@
 # Current submission status
 
+## Final UI freeze, December 7, 2026
+
+The final polish retains the existing navigation and builder, adds a separate educational walkthrough, caches source event thumbnails and official provider marks, and keeps filled demo entry conditions completed. All 351 tests in 29 files, server/frontend type checking, ESLint and the production build passed. Independent source review approved the change without blocking findings.
+
+Chrome verified desktop and 390×741 responsive walkthrough navigation, both actions, illustrative add/trim playback, completed entry, stale blocking/restoration and flat completion. The customized draft retained its 50/30/20 index through disposable-wallet authentication and attached immutable version 1 to both entry and exit. After a signed policy and three confirmed native setup operations, the disconnected-signer worker entered and exited with actual VM fills. SQLite independently confirmed COMPLETED, zero position, two confirmed attempts, two fills and three confirmed owner operations. See [the sanitized browser journal](../probes/fixtures/submission-freeze-browser.json).
+
+The read-only upstream comparison checked all five Fed outcomes against Jupiter. Deployed outcome labels, event title, closing times and complete resolution text matched exactly. The actual collector converted one captured upstream payload into the expected integer midpoint probabilities. Separate deployed and upstream quote requests have different receipt times, so their changing prices are recorded without asserting equality. See [the sanitized source comparison](../probes/fixtures/submission-freeze-upstream.json).
+
+The reusable native wallet/runtime probe and autonomous four-action/restart probe passed again. An independent reviewer also passed 57 focused execution, account and history tests. These are isolated native VM results, not funded mainnet verification. No execution settings changed and no real-money transaction was submitted.
+
 This document retains dated verification notes from earlier milestones. Statements about disabled execution or a read-only public demo in those historical notes do not describe the current product. The existing configured mainnet product supports owner-signed setup and explicitly activated policy execution; funded Eventual mainnet trading remains unverified. The public interactive demo is an isolated browser illustration. Native execution evidence comes from the separate local Phoenix VM.
 
 The final submission pass updates product copy and the dedicated demo view, and batches Jupiter refreshes without changing execution enablement or the 20-second prediction freshness limit. Local validation passed 350 tests in 29 files, strict TypeScript, ESLint and the production Next.js webpack build. Independent review reproduced and cleared the sparse-history freshness regression. The public read-only coverage probe found 162 fresh open outcomes among 240 discovered outcomes; the remaining 78 were closed or resolved. The Fed event produced five actual observations during the probe. This snapshot is time-specific, not a guarantee that every future provider quote is valid.

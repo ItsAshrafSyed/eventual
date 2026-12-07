@@ -1,6 +1,6 @@
 # Deploy to Railway and Vercel
 
-Deploy the real-data application from `https://github.com/ItsAshrafSyed/eventual`. Mainnet signing, funding submission and trading remain disabled. The LiteSVM trading demo is tested locally. The separate hosted-demo deployment is stopped.
+Deploy the real-data application from `https://github.com/ItsAshrafSyed/eventual`. The existing production configuration supports owner-signed setup and explicitly activated, signed-policy execution. A funded Eventual mainnet journey remains unverified. The LiteSVM trading demo is verified locally. The separate hosted-demo deployment is stopped. This guide does not authorize a real-money test or a change to execution settings.
 
 ## Publish the code
 
@@ -29,7 +29,7 @@ Use your existing server credentials from `.env`. Do not put them in Git or Verc
 
 5. Set the healthcheck path to `/api/status`. Keep the container's default start command. Do not use `pnpm start`, which also launches the frontend.
 6. Generate a public Railway domain with target port `8787`. Record its HTTPS origin.
-7. Deploy. Confirm `/api/status` returns JSON with `executionEnabled: false`.
+7. Deploy. Confirm `/api/status` returns JSON and inspect its execution configuration and integration checks. Readiness checks describe verified capabilities; they do not establish a funded mainnet test.
 
 Free services have a 512 MB memory limit and a 500 MB volume. Monitor memory, storage and monthly credit use. Free services stop when credits run out. The deployment has not yet been measured against those limits.
 
@@ -46,7 +46,7 @@ The browser calls `/api` on the frontend origin. Next.js proxies to Railway. The
 
 ## Verify the deployment
 
-1. Open `https://YOUR-PROJECT.vercel.app/api/status`. Confirm that the proxy returns JSON and execution is disabled.
+1. Open `https://YOUR-PROJECT.vercel.app/api/status`. Confirm that the proxy returns JSON and execution settings match the intended configuration. Do not change enablement or submit real-money transactions without explicit approval.
 2. Authenticate with a wallet. Save an index and a draft thesis. Confirm mutation requests succeed and invalid origins reject.
 3. Restart the Railway backend. Confirm the authenticated session and saved records survive.
 4. Check discovery and mark freshness. Verify Jupiter and Solana access from the actual hosting region.

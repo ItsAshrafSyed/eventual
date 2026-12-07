@@ -1,0 +1,79 @@
+{
+  "checkedAt": "2026-12-07T15:37:43.431Z",
+  "verification": "LIVE_READ_ONLY_SOURCE_COMPARISON",
+  "source": "https://api.jup.ag/prediction/v1/events?filter=trending&includeMarkets=true&start=0&end=12",
+  "note": "Probabilities change between requests. Exact conversion checked against one upstream payload through the actual collector; deployed labels, close times and full resolution text compared exactly.",
+  "transactionsSubmitted": 0,
+  "comparisons": [
+    {
+      "marketId": "POLY-3215008",
+      "event": "Fed Decision in December?",
+      "title": "25 bps increase",
+      "bidMicroUsd": 972000,
+      "askMicroUsd": 973000,
+      "midpointBps": "9725",
+      "closeTime": 1796860740,
+      "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+      "upstreamImage": "https://polymarket-upload.s3.us-east-2.amazonaws.com/fed-decision-in-september-762-c4RyWuxRPo1L.jpg",
+      "metadataMatchesDeployed": true,
+      "deployedProbabilityBps": "9725",
+      "deployedReceivedAt": 1796657818532
+    },
+    {
+      "marketId": "POLY-3215007",
+      "event": "Fed Decision in December?",
+      "title": "No change",
+      "bidMicroUsd": 16000,
+      "askMicroUsd": 17000,
+      "midpointBps": "165",
+      "closeTime": 1796860740,
+      "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+      "upstreamImage": "https://polymarket-upload.s3.us-east-2.amazonaws.com/fed-decision-in-september-762-c4RyWuxRPo1L.jpg",
+      "metadataMatchesDeployed": true,
+      "deployedProbabilityBps": "165",
+      "deployedReceivedAt": 1796657818532
+    },
+    {
+      "marketId": "POLY-3215009",
+      "event": "Fed Decision in December?",
+      "title": "50+ bps increase",
+      "bidMicroUsd": 8000,
+      "askMicroUsd": 9000,
+      "midpointBps": "85",
+      "closeTime": 1796860740,
+      "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+      "upstreamImage": "https://polymarket-upload.s3.us-east-2.amazonaws.com/fed-decision-in-september-762-c4RyWuxRPo1L.jpg",
+      "metadataMatchesDeployed": true,
+      "deployedProbabilityBps": "85",
+      "deployedReceivedAt": 1796657818532
+    },
+    {
+      "marketId": "POLY-3215006",
+      "event": "Fed Decision in December?",
+      "title": "25 bps decrease",
+      "bidMicroUsd": 3000,
+      "askMicroUsd": 4000,
+      "midpointBps": "35",
+      "closeTime": 1796860740,
+      "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+      "upstreamImage": "https://polymarket-upload.s3.us-east-2.amazonaws.com/fed-decision-in-september-762-c4RyWuxRPo1L.jpg",
+      "metadataMatchesDeployed": true,
+      "deployedProbabilityBps": "35",
+      "deployedReceivedAt": 1796657818532
+    },
+    {
+      "marketId": "POLY-3215005",
+      "event": "Fed Decision in December?",
+      "title": "50+ bps decrease",
+      "bidMicroUsd": 1000,
+      "askMicroUsd": 2000,
+      "midpointBps": "15",
+      "closeTime": 1796860740,
+      "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
+      "upstreamImage": "https://polymarket-upload.s3.us-east-2.amazonaws.com/fed-decision-in-september-762-c4RyWuxRPo1L.jpg",
+      "metadataMatchesDeployed": true,
+      "deployedProbabilityBps": "15",
+      "deployedReceivedAt": 1796657818532
+    }
+  ]
+}
