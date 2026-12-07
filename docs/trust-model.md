@@ -12,7 +12,7 @@ An earlier shared-parent layout allowed permissionless sync to reset child autho
 
 USDC is the only user funding asset. Phoenix uses its internal accounting receipt mint through Ember. That path is verified separately from optional collateral swaps, which Eventual does not expose. Immediate withdrawals require native liquidity and cooldown checks. Queued withdrawals are unsupported.
 
-The native fee-bearing withdrawal instruction signs the net amount and reads the current protocol fee at execution. Review shows net credit, fee and gross debit. The fee is not bounded by an on-chain maximum in that instruction. A fee change after simulation can change the debit. Mainnet signing and submission remain disabled.
+The native fee-bearing withdrawal instruction signs the net amount and reads the current protocol fee at execution. Review shows net credit, fee and gross debit. The fee is not bounded by an on-chain maximum in that instruction. A fee change after simulation can change the debit. Configured mainnet owner operations require separate connected-wallet review and signatures.
 
 ## Authentication and policy
 
@@ -42,6 +42,6 @@ SQLite uses WAL, foreign keys, migrations and private file permissions. Run one 
 
 Live and simulation databases have distinct persisted mode identities. Live collectors reject simulation storage. The local native runtime has no RPC submission client and refuses live storage. It receives no server API keys or production master key. Disposable owner keys stay nonextractable in browser memory.
 
-Demo prediction signals and USDC are synthetic. Demo Phoenix marks, transactions, margin and fills come from the pinned native VM. Local transaction identities receive no public-chain explorer links. Fire Now changes simulation observations and still passes through ordinary policy and execution checks.
+The public browser illustration uses synthetic signals, prices, positions and fills. It calls no trading API and runs no blockchain VM. In the separate native simulation, prediction signals and USDC are synthetic; Phoenix marks, transactions, margin and fills come from the pinned native VM. Local transaction identities receive no public-chain explorer links. Fire Now changes simulation observations and still passes through ordinary policy and execution checks.
 
-Mainnet arming, owner transaction signing and submission are disabled. Native authority restrictions and explicit wallet, amount and test-scope approval are prerequisites to any real-money test. An environment flag cannot unlock trading. Read-only mainnet results and native VM results are distinguished in the [integration report](integration-validation.md).
+The existing configured mainnet product supports owner-signed setup and explicitly activated, policy-authorized execution. This polish pass does not change that enablement. A funded Eventual mainnet journey remains unverified. Native checks, owner setup, a signed policy and activation are required before trading. The agent has no authorization for a real-money test without a specific wallet, amounts and test scope. Read-only mainnet results and native VM results are distinguished in the [integration report](integration-validation.md).

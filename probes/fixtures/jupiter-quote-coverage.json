@@ -1,5 +1,5 @@
 {
-  "checkedAt": "2026-12-07T14:26:45.134Z",
+  "checkedAt": "2026-12-07T14:31:20.011Z",
   "runtime": "v26.9.0",
   "verification": "LIVE_READ_ONLY",
   "transactionsSubmitted": 0,
@@ -22,9 +22,9 @@
     "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
     "status": "open",
     "closeTime": 1796860740,
-    "probabilityBps": "9695",
+    "probabilityBps": "9715",
     "providerAt": null,
-    "receivedAt": 1796653599598,
+    "receivedAt": 1796653874457,
     "valid": true,
     "reason": null
   },
@@ -32,41 +32,41 @@
     {
       "source": "jupiter",
       "key": "POLY-3215008",
-      "value": "9695",
+      "value": "9715",
       "providerAt": null,
-      "receivedAt": 1796653581067,
+      "receivedAt": 1796653855919,
       "valid": true
     },
     {
       "source": "jupiter",
       "key": "POLY-3215008",
-      "value": "9695",
+      "value": "9715",
       "providerAt": null,
-      "receivedAt": 1796653582767,
+      "receivedAt": 1796653857787,
       "valid": true
     },
     {
       "source": "jupiter",
       "key": "POLY-3215008",
-      "value": "9695",
+      "value": "9715",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true
     },
     {
       "source": "jupiter",
       "key": "POLY-3215008",
-      "value": "9695",
+      "value": "9715",
       "providerAt": null,
-      "receivedAt": 1796653593741,
+      "receivedAt": 1796653868599,
       "valid": true
     },
     {
       "source": "jupiter",
       "key": "POLY-3215008",
-      "value": "9695",
+      "value": "9715",
       "providerAt": null,
-      "receivedAt": 1796653599598,
+      "receivedAt": 1796653874457,
       "valid": true
     }
   ],
@@ -81,9 +81,9 @@
       "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
       "status": "open",
       "closeTime": 1798779600,
-      "probabilityBps": "4620",
+      "probabilityBps": "4755",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -97,9 +97,9 @@
       "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
       "status": "open",
       "closeTime": 1798779600,
-      "probabilityBps": "2325",
+      "probabilityBps": "2385",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -115,7 +115,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "1350",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -129,9 +129,9 @@
       "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
       "status": "open",
       "closeTime": 1798779600,
-      "probabilityBps": "695",
+      "probabilityBps": "705",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -145,9 +145,9 @@
       "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"Low\" price equal to or lower than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Low\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.\n",
       "status": "open",
       "closeTime": 1798779600,
-      "probabilityBps": "375",
+      "probabilityBps": "385",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -163,7 +163,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "255",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -179,7 +179,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "190",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -195,7 +195,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "165",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -211,7 +211,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "140",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -227,7 +227,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "125",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -243,7 +243,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "70",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -259,7 +259,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "70",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -275,7 +275,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "50",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -291,7 +291,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "45",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -307,7 +307,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "35",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -323,39 +323,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "35",
       "providerAt": null,
-      "receivedAt": 1796653591978,
-      "valid": true,
-      "reason": null
-    },
-    {
-      "marketId": "POLY-701488",
-      "title": "↑ 180,000",
-      "eventTitle": "What price will Bitcoin hit in 2026?",
-      "eventId": "POLY-89502",
-      "category": "crypto",
-      "eventImageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
-      "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
-      "status": "open",
-      "closeTime": 1798779600,
-      "probabilityBps": "30",
-      "providerAt": null,
-      "receivedAt": 1796653591978,
-      "valid": true,
-      "reason": null
-    },
-    {
-      "marketId": "POLY-701489",
-      "title": "↑ 170,000",
-      "eventTitle": "What price will Bitcoin hit in 2026?",
-      "eventId": "POLY-89502",
-      "category": "crypto",
-      "eventImageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
-      "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
-      "status": "open",
-      "closeTime": 1798779600,
-      "probabilityBps": "30",
-      "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -371,7 +339,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "25",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -387,7 +355,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "25",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -403,7 +371,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "25",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -419,7 +387,39 @@
       "closeTime": 1798779600,
       "probabilityBps": "20",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
+      "valid": true,
+      "reason": null
+    },
+    {
+      "marketId": "POLY-701488",
+      "title": "↑ 180,000",
+      "eventTitle": "What price will Bitcoin hit in 2026?",
+      "eventId": "POLY-89502",
+      "category": "crypto",
+      "eventImageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "status": "open",
+      "closeTime": 1798779600,
+      "probabilityBps": "25",
+      "providerAt": null,
+      "receivedAt": 1796653866862,
+      "valid": true,
+      "reason": null
+    },
+    {
+      "marketId": "POLY-701489",
+      "title": "↑ 170,000",
+      "eventTitle": "What price will Bitcoin hit in 2026?",
+      "eventId": "POLY-89502",
+      "category": "crypto",
+      "eventImageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/BTC+fullsize.png",
+      "resolutionDetails": "This market will immediately resolve to \"Yes\" if any Binance 1 minute candle for Bitcoin (BTC/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final \"High\" price equal to or greater than the price specified in the title. Otherwise, this market will resolve to \"No.\"\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"High\" prices available at https://www.binance.com/en/trade/BTC_USDT, with the chart settings on \"1m\" for one-minute candles selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance BTC/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "status": "open",
+      "closeTime": 1798779600,
+      "probabilityBps": "25",
+      "providerAt": null,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -435,7 +435,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "10",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -451,7 +451,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -467,7 +467,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -483,7 +483,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -499,7 +499,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -515,7 +515,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -531,7 +531,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -547,7 +547,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -563,7 +563,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -579,7 +579,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -595,7 +595,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -611,7 +611,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -627,7 +627,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -643,7 +643,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -659,7 +659,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -675,7 +675,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -691,7 +691,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -707,7 +707,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -723,7 +723,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -739,7 +739,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -755,7 +755,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -771,7 +771,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -787,7 +787,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -803,7 +803,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -819,7 +819,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "1960",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -833,9 +833,9 @@
       "resolutionDetails": "This market will immediately resolve to “Yes” if any Binance 1-minute candle for Ethereum (ETH/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final “Low” price equal to or lower than the price specified in the title. Otherwise, this market will resolve to “No.”\n\nThe resolution source for this market is Binance, specifically the ETH/USDT “Low” prices available at:\nhttps://www.binance.com/en/trade/ETH_USDT\nwith the chart settings on “1m” (one-minute candles) selected on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance ETH/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
       "status": "open",
       "closeTime": 1798779600,
-      "probabilityBps": "835",
+      "probabilityBps": "885",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -851,7 +851,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "400",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -867,7 +867,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "180",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -883,7 +883,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "110",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -899,7 +899,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "115",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -915,7 +915,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "80",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -931,7 +931,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "60",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -947,7 +947,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "55",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -963,7 +963,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "45",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -979,7 +979,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "40",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -995,7 +995,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "45",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1011,23 +1011,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "40",
       "providerAt": null,
-      "receivedAt": 1796653591978,
-      "valid": true,
-      "reason": null
-    },
-    {
-      "marketId": "POLY-701540",
-      "title": "↑ 8,000",
-      "eventTitle": "What price will Ethereum hit in 2026?",
-      "eventId": "POLY-89519",
-      "category": "crypto",
-      "eventImageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/ETH+fullsize.jpg",
-      "resolutionDetails": "This market will immediately resolve to “Yes” if any Binance 1-minute candle for Ethereum (ETH/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final “High” price equal to or greater than the price specified in the title. Otherwise, this market will resolve to “No.”\n\nThe resolution source for this market is Binance, specifically the ETH/USDT “High” prices available at:\nhttps://www.binance.com/en/trade/ETH_USDT with the chart set to “1m” (one-minute candles) on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance ETH/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
-      "status": "open",
-      "closeTime": 1798779600,
-      "probabilityBps": "25",
-      "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1043,7 +1027,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "25",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1059,7 +1043,7 @@
       "closeTime": 1798779600,
       "probabilityBps": "25",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1075,7 +1059,23 @@
       "closeTime": 1798779600,
       "probabilityBps": "15",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
+      "valid": true,
+      "reason": null
+    },
+    {
+      "marketId": "POLY-701540",
+      "title": "↑ 8,000",
+      "eventTitle": "What price will Ethereum hit in 2026?",
+      "eventId": "POLY-89519",
+      "category": "crypto",
+      "eventImageUrl": "https://polymarket-upload.s3.us-east-2.amazonaws.com/ETH+fullsize.jpg",
+      "resolutionDetails": "This market will immediately resolve to “Yes” if any Binance 1-minute candle for Ethereum (ETH/USDT) between November 24, 2025, 14:00 and December 31, 2026, 23:59 in the ET timezone has a final “High” price equal to or greater than the price specified in the title. Otherwise, this market will resolve to “No.”\n\nThe resolution source for this market is Binance, specifically the ETH/USDT “High” prices available at:\nhttps://www.binance.com/en/trade/ETH_USDT with the chart set to “1m” (one-minute candles) on the top bar.\n\nPlease note that the outcome of this market depends solely on the price data from the Binance ETH/USDT trading pair. Prices from other exchanges, different trading pairs, or spot markets will not be considered for the resolution of this market.",
+      "status": "open",
+      "closeTime": 1798779600,
+      "probabilityBps": "15",
+      "providerAt": null,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1091,7 +1091,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1107,7 +1107,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1123,7 +1123,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1139,7 +1139,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1155,7 +1155,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1171,7 +1171,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1187,7 +1187,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1203,7 +1203,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1219,7 +1219,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1235,7 +1235,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1251,7 +1251,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1267,7 +1267,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1283,7 +1283,7 @@
       "closeTime": 1798779600,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -1299,7 +1299,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "3775",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1315,7 +1315,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "3465",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1331,7 +1331,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "1450",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1345,9 +1345,9 @@
       "resolutionDetails": "The next French presidential election is currently expected to be held around April 2027.  This market pertains to the outcome of the next French presidential election, regardless of whether it follows the scheduled end of the current term or is held earlier. \n\nThe President of France is elected via a two-round system; a candidate must secure over 50% of the vote to win outright in the first round. If no candidate achieves this, the top two contenders advance to a runoff.\n\nThis market will resolve according to the candidate who wins this election.\n\nThis market includes any potential second round. If, for any reason, the results of the election are not known by December 31, 2027, 11:59 PM ET, this market will resolve to \"Other\".\n\nThis market will resolve based on the result of the election as indicated by a consensus of credible reporting. If there is ambiguity, this market will resolve based solely on the official results as reported by the French Government, specifically the Ministry of the Interior (https://www.interieur.gouv.fr/).",
       "status": "open",
       "closeTime": 1808107140,
-      "probabilityBps": "465",
+      "probabilityBps": "470",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1363,7 +1363,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "195",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1379,7 +1379,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "170",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1395,7 +1395,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "140",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1411,7 +1411,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "115",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1427,7 +1427,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "70",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1443,7 +1443,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "65",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1459,7 +1459,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "25",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1475,7 +1475,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "15",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1491,7 +1491,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "15",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1507,7 +1507,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "15",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1523,7 +1523,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1539,7 +1539,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1555,7 +1555,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1571,7 +1571,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1587,7 +1587,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1603,7 +1603,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1619,7 +1619,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1635,7 +1635,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1651,7 +1651,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1667,7 +1667,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1683,7 +1683,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1699,7 +1699,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1715,7 +1715,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1731,7 +1731,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1747,7 +1747,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1763,7 +1763,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1779,7 +1779,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1795,7 +1795,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1811,7 +1811,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1827,7 +1827,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1843,7 +1843,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1859,7 +1859,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1875,7 +1875,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1891,7 +1891,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1907,7 +1907,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1923,7 +1923,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1939,7 +1939,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1955,7 +1955,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1971,7 +1971,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -1987,7 +1987,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2003,7 +2003,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2019,7 +2019,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2035,7 +2035,7 @@
       "closeTime": 1808107140,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2049,9 +2049,9 @@
       "resolutionDetails": "This market will resolve according to the final \"Close\" price of the Binance 1 minute candle for BTC/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other exchanges or trading pairs.",
       "status": "open",
       "closeTime": 1796662800,
-      "probabilityBps": "9775",
+      "probabilityBps": "9820",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2065,9 +2065,9 @@
       "resolutionDetails": "This market will resolve according to the final \"Close\" price of the Binance 1 minute candle for BTC/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other exchanges or trading pairs.",
       "status": "open",
       "closeTime": 1796662800,
-      "probabilityBps": "160",
+      "probabilityBps": "150",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2081,9 +2081,9 @@
       "resolutionDetails": "This market will resolve according to the final \"Close\" price of the Binance 1 minute candle for BTC/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nIf the reported value falls exactly between two brackets, then this market will resolve to the higher range bracket.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other exchanges or trading pairs.",
       "status": "open",
       "closeTime": 1796662800,
-      "probabilityBps": "50",
+      "probabilityBps": "35",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2099,7 +2099,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "20",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2115,7 +2115,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2131,7 +2131,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2147,7 +2147,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2163,7 +2163,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2179,7 +2179,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2195,7 +2195,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2211,7 +2211,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2227,7 +2227,7 @@
       "closeTime": 1830315540,
       "probabilityBps": "1650",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2243,7 +2243,7 @@
       "closeTime": 1814414340,
       "probabilityBps": "1150",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2259,7 +2259,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "445",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2275,7 +2275,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "3350",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2291,7 +2291,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "2050",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2307,7 +2307,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "1525",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2323,7 +2323,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "1350",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2339,7 +2339,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "1145",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2355,7 +2355,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "460",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2371,7 +2371,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "230",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2387,7 +2387,7 @@
       "closeTime": 1797310740,
       "probabilityBps": "220",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2403,7 +2403,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2419,7 +2419,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2435,7 +2435,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2451,7 +2451,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2467,7 +2467,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2483,7 +2483,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2499,7 +2499,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2515,7 +2515,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2531,7 +2531,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2547,7 +2547,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2563,7 +2563,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2579,7 +2579,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2595,7 +2595,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2611,7 +2611,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2627,7 +2627,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2643,7 +2643,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2659,7 +2659,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2675,7 +2675,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2691,7 +2691,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2707,7 +2707,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2723,7 +2723,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2739,7 +2739,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2755,7 +2755,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2771,7 +2771,7 @@
       "closeTime": 1797310740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -2785,9 +2785,9 @@
       "resolutionDetails": "This market will resolve according to the number of times Elon Musk (@elonmusk), posts on X from December 1 12:00 PM ET to December 8, 2026 12:00 PM ET.\n\nFor the purposes of this market, only main feed posts, quote posts and reposts will count.\n\nReplies will NOT count towards the total - however, replies on the main feed such as https://x.com/elonmusk/status/1786073478711353576 will be counted by the tracker.\n\nDeleted posts will count as long as they remain available long enough to be captured by the tracker (~5 minutes).\n\nCommunity reposts which are not counted by the tracker not count toward the total.\n\nThe resolution source for this market is the 'Post Counter' figure for posts found at https://xtracker.polymarket.com. Individual posts can be viewed by clicking \"Export Data\". If the tracker does not update correctly in accordance with the rules, X itself may be used as a secondary resolution source.",
       "status": "open",
       "closeTime": 1796749200,
-      "probabilityBps": "3550",
+      "probabilityBps": "3500",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2801,9 +2801,9 @@
       "resolutionDetails": "This market will resolve according to the number of times Elon Musk (@elonmusk), posts on X from December 1 12:00 PM ET to December 8, 2026 12:00 PM ET.\n\nFor the purposes of this market, only main feed posts, quote posts and reposts will count.\n\nReplies will NOT count towards the total - however, replies on the main feed such as https://x.com/elonmusk/status/1786073478711353576 will be counted by the tracker.\n\nDeleted posts will count as long as they remain available long enough to be captured by the tracker (~5 minutes).\n\nCommunity reposts which are not counted by the tracker not count toward the total.\n\nThe resolution source for this market is the 'Post Counter' figure for posts found at https://xtracker.polymarket.com. Individual posts can be viewed by clicking \"Export Data\". If the tracker does not update correctly in accordance with the rules, X itself may be used as a secondary resolution source.",
       "status": "open",
       "closeTime": 1796749200,
-      "probabilityBps": "3205",
+      "probabilityBps": "3215",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2817,9 +2817,9 @@
       "resolutionDetails": "This market will resolve according to the number of times Elon Musk (@elonmusk), posts on X from December 1 12:00 PM ET to December 8, 2026 12:00 PM ET.\n\nFor the purposes of this market, only main feed posts, quote posts and reposts will count.\n\nReplies will NOT count towards the total - however, replies on the main feed such as https://x.com/elonmusk/status/1786073478711353576 will be counted by the tracker.\n\nDeleted posts will count as long as they remain available long enough to be captured by the tracker (~5 minutes).\n\nCommunity reposts which are not counted by the tracker not count toward the total.\n\nThe resolution source for this market is the 'Post Counter' figure for posts found at https://xtracker.polymarket.com. Individual posts can be viewed by clicking \"Export Data\". If the tracker does not update correctly in accordance with the rules, X itself may be used as a secondary resolution source.",
       "status": "open",
       "closeTime": 1796749200,
-      "probabilityBps": "1455",
+      "probabilityBps": "1460",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2835,7 +2835,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "850",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2849,9 +2849,9 @@
       "resolutionDetails": "This market will resolve according to the number of times Elon Musk (@elonmusk), posts on X from December 1 12:00 PM ET to December 8, 2026 12:00 PM ET.\n\nFor the purposes of this market, only main feed posts, quote posts and reposts will count.\n\nReplies will NOT count towards the total - however, replies on the main feed such as https://x.com/elonmusk/status/1786073478711353576 will be counted by the tracker.\n\nDeleted posts will count as long as they remain available long enough to be captured by the tracker (~5 minutes).\n\nCommunity reposts which are not counted by the tracker not count toward the total.\n\nThe resolution source for this market is the 'Post Counter' figure for posts found at https://xtracker.polymarket.com. Individual posts can be viewed by clicking \"Export Data\". If the tracker does not update correctly in accordance with the rules, X itself may be used as a secondary resolution source.",
       "status": "open",
       "closeTime": 1796749200,
-      "probabilityBps": "540",
+      "probabilityBps": "535",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2867,7 +2867,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "215",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2883,7 +2883,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "85",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2897,9 +2897,9 @@
       "resolutionDetails": "This market will resolve according to the number of times Elon Musk (@elonmusk), posts on X from December 1 12:00 PM ET to December 8, 2026 12:00 PM ET.\n\nFor the purposes of this market, only main feed posts, quote posts and reposts will count.\n\nReplies will NOT count towards the total - however, replies on the main feed such as https://x.com/elonmusk/status/1786073478711353576 will be counted by the tracker.\n\nDeleted posts will count as long as they remain available long enough to be captured by the tracker (~5 minutes).\n\nCommunity reposts which are not counted by the tracker not count toward the total.\n\nThe resolution source for this market is the 'Post Counter' figure for posts found at https://xtracker.polymarket.com. Individual posts can be viewed by clicking \"Export Data\". If the tracker does not update correctly in accordance with the rules, X itself may be used as a secondary resolution source.",
       "status": "open",
       "closeTime": 1796749200,
-      "probabilityBps": "55",
+      "probabilityBps": "65",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2915,7 +2915,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "35",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2931,7 +2931,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "15",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2947,7 +2947,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2963,7 +2963,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2979,7 +2979,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -2995,7 +2995,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3011,7 +3011,7 @@
       "closeTime": 1796749200,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3027,7 +3027,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3043,7 +3043,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3059,7 +3059,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3075,7 +3075,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3091,7 +3091,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3107,7 +3107,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3123,7 +3123,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3139,7 +3139,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3155,7 +3155,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3171,7 +3171,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3187,7 +3187,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3203,7 +3203,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3219,7 +3219,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3235,7 +3235,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3251,7 +3251,7 @@
       "closeTime": 1796749200,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3267,7 +3267,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "6320",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3283,7 +3283,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "2150",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3299,7 +3299,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "885",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3315,7 +3315,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "215",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3331,7 +3331,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "180",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3345,9 +3345,9 @@
       "resolutionDetails": "This market will resolve according to the highest number of units of Grand Theft Auto VI sold that Take-Two Interactive (including Rockstar Games) officially reports between market creation and December 31, 2026, 11:59 PM ET.\n\n\"Units sold\" refers to units sold-in across all platforms, editions, and formats. Figures reported as units sold-in, or as units sold without specifying a different measure, will count. Figures for sell-through, players, pre-orders, revenue, net bookings, or the Grand Theft Auto franchise as a whole will not count.\n\nIf Take-Two Interactive (including Rockstar Games) does not publish a units sold figure for Grand Theft Auto VI by December 31, 2026, 11:59 PM ET, this market will resolve to the lowest bracket.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nFigures stated as a lower bound (e.g., \"over\", \"more than\", \"in excess of\" or \"surpassing\" a number) will be treated as that number. If no exact figure is available, figures stated as approximations (e.g., \"about\", \"approximately\", \"roughly\" or \"around\") will be taken at their stated value, while figures described as \"nearly\", \"almost\", \"close to\" or \"just under\" a value will be treated as just below that value.\n\nThe resolution source will be official reports from Take-Two Interactive (https://www.take2games.com/ir) or Rockstar Games (https://www.rockstargames.com/newswire); however, other official company sources or a consensus of credible reporting may also be used.",
       "status": "open",
       "closeTime": 1798779540,
-      "probabilityBps": "160",
+      "probabilityBps": "150",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3361,9 +3361,9 @@
       "resolutionDetails": "This market will resolve according to the highest number of units of Grand Theft Auto VI sold that Take-Two Interactive (including Rockstar Games) officially reports between market creation and December 31, 2026, 11:59 PM ET.\n\n\"Units sold\" refers to units sold-in across all platforms, editions, and formats. Figures reported as units sold-in, or as units sold without specifying a different measure, will count. Figures for sell-through, players, pre-orders, revenue, net bookings, or the Grand Theft Auto franchise as a whole will not count.\n\nIf Take-Two Interactive (including Rockstar Games) does not publish a units sold figure for Grand Theft Auto VI by December 31, 2026, 11:59 PM ET, this market will resolve to the lowest bracket.\n\nIf the reported value falls exactly between two brackets, this market will resolve to the higher range bracket.\n\nFigures stated as a lower bound (e.g., \"over\", \"more than\", \"in excess of\" or \"surpassing\" a number) will be treated as that number. If no exact figure is available, figures stated as approximations (e.g., \"about\", \"approximately\", \"roughly\" or \"around\") will be taken at their stated value, while figures described as \"nearly\", \"almost\", \"close to\" or \"just under\" a value will be treated as just below that value.\n\nThe resolution source will be official reports from Take-Two Interactive (https://www.take2games.com/ir) or Rockstar Games (https://www.rockstargames.com/newswire); however, other official company sources or a consensus of credible reporting may also be used.",
       "status": "open",
       "closeTime": 1798779540,
-      "probabilityBps": "145",
+      "probabilityBps": "120",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3379,7 +3379,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "110",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3395,7 +3395,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "80",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3411,7 +3411,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "90",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3427,7 +3427,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "40",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3443,7 +3443,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "35",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3459,7 +3459,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "35",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3475,7 +3475,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "35",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3491,7 +3491,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "15",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3505,9 +3505,9 @@
       "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
       "status": "open",
       "closeTime": 1796860740,
-      "probabilityBps": "9695",
+      "probabilityBps": "9715",
       "providerAt": null,
-      "receivedAt": 1796653599598,
+      "receivedAt": 1796653874457,
       "valid": true,
       "reason": null
     },
@@ -3521,9 +3521,9 @@
       "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
       "status": "open",
       "closeTime": 1796860740,
-      "probabilityBps": "145",
+      "probabilityBps": "150",
       "providerAt": null,
-      "receivedAt": 1796653599598,
+      "receivedAt": 1796653874457,
       "valid": true,
       "reason": null
     },
@@ -3537,9 +3537,9 @@
       "resolutionDetails": "The FED interest rates are defined in this market by the upper bound of the target federal funds range. The decisions on the target federal funds range are made by the Federal Open Market Committee (FOMC) meetings.\n\nThis market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.\n\nIf the target federal funds rate is changed to a level not expressed in the displayed options, the change will be rounded up to the nearest 25 and will resolve to the relevant bracket. (e.g. if there's a cut/increase of 12.5 bps it will be considered to be 25 bps)\n\nThe resolution source for this market is the FOMC’s statement after its meeting scheduled for December 8-9, 2026 according to the official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm.\n\nThe level and change of the target federal funds rate is also published at the official website of the Federal Reserve at https://www.federalreserve.gov/monetarypolicy/openmarket.htm.\n\nThis market may resolve as soon as the FOMC’s statement for their December meeting with relevant data is issued. If no statement is released by the end date of the next scheduled meeting, this market will resolve to the \"No change\" bracket.",
       "status": "open",
       "closeTime": 1796860740,
-      "probabilityBps": "105",
+      "probabilityBps": "95",
       "providerAt": null,
-      "receivedAt": 1796653599598,
+      "receivedAt": 1796653874457,
       "valid": true,
       "reason": null
     },
@@ -3555,7 +3555,7 @@
       "closeTime": 1796860740,
       "probabilityBps": "25",
       "providerAt": null,
-      "receivedAt": 1796653599598,
+      "receivedAt": 1796653874457,
       "valid": true,
       "reason": null
     },
@@ -3571,7 +3571,7 @@
       "closeTime": 1796860740,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653599598,
+      "receivedAt": 1796653874457,
       "valid": true,
       "reason": null
     },
@@ -3585,9 +3585,9 @@
       "resolutionDetails": "This market will resolve to \"Yes\" if the Binance 1 minute candle for BTC/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
       "status": "open",
       "closeTime": 1796662800,
-      "probabilityBps": "1325",
+      "probabilityBps": "885",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3601,9 +3601,9 @@
       "resolutionDetails": "This market will resolve to \"Yes\" if the Binance 1 minute candle for BTC/USDT closing at 12:00 in the ET timezone (noon) on the date specified in the title has a final \"Close\" price higher than the price specified in the title. Otherwise, this market will resolve to \"No\".\n\nThe resolution source for this market is Binance, specifically the BTC/USDT \"Close\" prices currently available at https://www.binance.com/en/trade/BTC_USDT with \"1m\" and \"Candles\" selected on the top bar.\n\nPlease note that this market is about the price according to Binance BTC/USDT, not according to other exchanges or trading pairs.\n\nPrice precision is determined by the number of decimal places in the source.",
       "status": "open",
       "closeTime": 1796662800,
-      "probabilityBps": "180",
+      "probabilityBps": "160",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3619,7 +3619,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "40",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3635,7 +3635,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "15",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3651,7 +3651,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "10",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3667,7 +3667,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3683,7 +3683,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3699,7 +3699,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3715,7 +3715,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3731,7 +3731,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3747,7 +3747,7 @@
       "closeTime": 1796662800,
       "probabilityBps": "5",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3763,7 +3763,7 @@
       "closeTime": 1830315540,
       "probabilityBps": "3500",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3777,9 +3777,9 @@
       "resolutionDetails": "This market will resolve to \"Yes\" if Russia takes a qualifying military action against an EU member state between market creation and the specified date, 11:59 PM ET. Otherwise, this market will resolve to \"No\".\n\nA qualifying military action refers to an air strike or a surface-to-surface missile strike, initiated by Russia, that directly impacts an EU member state. An air strike includes bombs, air-to-surface missiles, and air-launched drones. A surface-to-surface missile strike includes one-way attack drones and surface-to-surface missiles such as cruise or ballistic missiles.\n\nThe qualifying military action must be carried out by the armed forces of Russia. Actions carried out by private military contractors, mercenaries, proxy forces, or the armed forces of any other state, including Belarus, will not qualify.\n\nAn \"EU member state\" refers to any of the 27 member states of the European Union as of market creation: Austria, Belgium, Bulgaria, Croatia, Cyprus, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Netherlands, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, and Sweden.\n\nThe following actions do not constitute a qualifying military action:\nMunitions destroyed or intercepted before impact;\nSurface-to-air missile strikes;\nSmall-arms fire;\nGround incursions;\nCyber operations;\nNaval gunfire and artillery fire;\nHowitzers, artillery pieces, mortars, and rocket artillery (e.g. MLRS systems);\nMinor surface-to-surface strikes, including short range loitering munitions, FPV drones, and ATGM strikes;\nSabotage, arson, or other covert acts not carried out with the munitions described above;\nAny threat, authorization, or announcement of force that has not been executed.\n\nAny munition that is intercepted or destroyed before impact does not constitute a qualifying military action. Debris, fragments, or any wreckage from intercepted munitions that land on an EU member state do not constitute a military action regardless of any damage incurred.\n\nMunitions that enter the territory of an EU member state in the course of a Russian attack on a non-EU country, including Ukraine, will not qualify unless a consensus of information available from the resolution sources indicates that the munition was directed at a target within the EU member state. A strike on an EU member state that is claimed by the Russian government or military will qualify.\n\nThe territory of an EU member state refers to its terrestrial territory, including its internal waters. Maritime territory and airspace are not encompassed. Territories of member states to which the EU treaties do not apply, including Greenland, the Faroe Islands, and the overseas countries and territories associated with the EU, will not qualify. Where territorial borders are disputed, all territory claimed by and under the de facto control of the EU member state as of market creation will qualify.\n\nThe occurrence, attribution, and timing of a qualifying military action will be primarily determined based on a consensus of information available from the resolution sources. Where multiple sources conflict regarding the occurrence, attribution, or timing of a relevant military action, this market will remain open until the earlier of: i) the confirmation of the occurrence, attribution, and timing of the action based on a consensus of information available from the resolution sources or ii) 3 full calendar days (ET) from the date of the first credibly reported evidence of the action. If this period would extend past the end date, this market will remain open to allow for 3 full calendar days to pass. At the end of the third calendar day, if conflicting reports remain, the incident will be adjudicated based on the totality of information available from the resolution sources at that time. No single statement, denial, or presentation of evidence will govern where it is contradicted by the totality of information.\n\nThe resolution sources for this market will be official information from the governments and militaries of Russia and the relevant EU member state, official information from NATO and the European Union, and a consensus of credible reporting.",
       "status": "open",
       "closeTime": 1798779540,
-      "probabilityBps": "955",
+      "probabilityBps": "935",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3795,7 +3795,7 @@
       "closeTime": 1790827140,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3811,7 +3811,7 @@
       "closeTime": 1830315540,
       "probabilityBps": "3250",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3827,7 +3827,7 @@
       "closeTime": 1814414340,
       "probabilityBps": "1350",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3843,7 +3843,7 @@
       "closeTime": 1806551940,
       "probabilityBps": "1100",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3859,7 +3859,7 @@
       "closeTime": 1798779540,
       "probabilityBps": "265",
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": true,
       "reason": null
     },
@@ -3875,7 +3875,7 @@
       "closeTime": 1793483940,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3891,7 +3891,7 @@
       "closeTime": 1782856740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     },
@@ -3907,7 +3907,7 @@
       "closeTime": 1780264740,
       "probabilityBps": null,
       "providerAt": null,
-      "receivedAt": 1796653591978,
+      "receivedAt": 1796653866862,
       "valid": false,
       "reason": "Market is closed or resolved"
     }

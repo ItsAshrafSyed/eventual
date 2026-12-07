@@ -1,0 +1,206 @@
+{
+  "checkedAt": "2026-12-07T14:37:19.479Z",
+  "verification": "LOCAL_NATIVE_BROWSER_SIMULATION",
+  "externalTransactionsSubmitted": 0,
+  "journey": "Illustrative demo customization → inline weighted index → disposable wallet authentication → policy → USDC funding → native delegation → signer offline → entry → reduce-only exit",
+  "thesis": {
+    "id": "9f26a67c-86bd-4414-8d2d-2bea2664b750",
+    "state": "COMPLETED",
+    "definition": {
+      "name": "BTC downside hedge",
+      "market": "BTC",
+      "direction": "short",
+      "entry": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "kind": "index",
+            "key": "29cddade-5373-498c-b526-efdf20b20b1c:1",
+            "measure": "level",
+            "operator": "gte",
+            "threshold": "3000"
+          },
+          {
+            "kind": "probability",
+            "key": "POLY-1339768",
+            "measure": "level",
+            "operator": "gte",
+            "threshold": "4500"
+          },
+          {
+            "kind": "mark",
+            "key": "BTC",
+            "measure": "level",
+            "operator": "lte",
+            "threshold": "100000000000"
+          }
+        ]
+      },
+      "exit": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "kind": "index",
+            "key": "29cddade-5373-498c-b526-efdf20b20b1c:1",
+            "measure": "level",
+            "operator": "lte",
+            "threshold": "2000"
+          }
+        ]
+      },
+      "indexVersions": [
+        "29cddade-5373-498c-b526-efdf20b20b1c:1"
+      ],
+      "collateralUsdMicros": "2000000000",
+      "notionalUsdMicros": "300000000",
+      "leverageBps": 210000
+    }
+  },
+  "index": {
+    "id": "29cddade-5373-498c-b526-efdf20b20b1c",
+    "version": 1,
+    "definition": {
+      "name": "Bitcoin downside · 2026",
+      "constituents": [
+        {
+          "marketId": "POLY-1339768",
+          "weightBps": 5000,
+          "inverted": false
+        },
+        {
+          "marketId": "POLY-701503",
+          "weightBps": 3000,
+          "inverted": false
+        },
+        {
+          "marketId": "POLY-1339769",
+          "weightBps": 2000,
+          "inverted": false
+        }
+      ]
+    }
+  },
+  "attempts": [
+    {
+      "action": "entry",
+      "status": "CONFIRMED",
+      "transaction_id": "kpxQG5apQbVAT1WQ29w8D1uaPcWjSmNX7rj2uhgGj4cnDjYhsAKR4brapDrmqQkbn4dGmEAjeBEFe5gMp3bT4LP",
+      "expected_position_lots": "0",
+      "trigger_observations": [
+        {
+          "source": "phoenix",
+          "key": "BTC",
+          "value": "100000000000",
+          "providerAt": null,
+          "receivedAt": 1796654055902,
+          "valid": true,
+          "reason": "Local native VM price; not a live Phoenix quote"
+        },
+        {
+          "source": "index",
+          "key": "29cddade-5373-498c-b526-efdf20b20b1c:1",
+          "value": "6000",
+          "providerAt": null,
+          "receivedAt": 1796654055902,
+          "valid": true
+        },
+        {
+          "source": "jupiter",
+          "key": "POLY-1339768",
+          "value": "6000",
+          "providerAt": null,
+          "receivedAt": 1796654055902,
+          "valid": true
+        }
+      ],
+      "receipt": {
+        "kind": "finalized-success",
+        "transactionId": "kpxQG5apQbVAT1WQ29w8D1uaPcWjSmNX7rj2uhgGj4cnDjYhsAKR4brapDrmqQkbn4dGmEAjeBEFe5gMp3bT4LP",
+        "slot": "440208000",
+        "account": {
+          "account": "AnpjEpgZJeFyPeKnVbo5L1sT2fyCavE3AkRqjGdDp8XS",
+          "slot": "440208000",
+          "positionLots": "-30"
+        },
+        "fills": [
+          {
+            "eventIndex": 4,
+            "signedBaseLots": "-30",
+            "priceTicks": "99500"
+          }
+        ]
+      }
+    },
+    {
+      "action": "exit",
+      "status": "CONFIRMED",
+      "transaction_id": "36RSLLeT9apx6Rt6CtomKwEHc7UJChFh6c9AAxK8ynkvBhmvLZQVxS71mQJRPbhDvACceypyAjyAGTG9moVszrvK",
+      "expected_position_lots": "-30",
+      "trigger_observations": [
+        {
+          "source": "phoenix",
+          "key": "BTC",
+          "value": "100000000000",
+          "providerAt": null,
+          "receivedAt": 1796654069908,
+          "valid": true,
+          "reason": "Local native VM price; not a live Phoenix quote"
+        },
+        {
+          "source": "index",
+          "key": "29cddade-5373-498c-b526-efdf20b20b1c:1",
+          "value": "1000",
+          "providerAt": null,
+          "receivedAt": 1796654069908,
+          "valid": true
+        }
+      ],
+      "receipt": {
+        "kind": "finalized-success",
+        "transactionId": "36RSLLeT9apx6Rt6CtomKwEHc7UJChFh6c9AAxK8ynkvBhmvLZQVxS71mQJRPbhDvACceypyAjyAGTG9moVszrvK",
+        "slot": "440208000",
+        "account": {
+          "account": "AnpjEpgZJeFyPeKnVbo5L1sT2fyCavE3AkRqjGdDp8XS",
+          "slot": "440208000",
+          "positionLots": "0"
+        },
+        "fills": [
+          {
+            "eventIndex": 4,
+            "signedBaseLots": "30",
+            "priceTicks": "100500"
+          }
+        ]
+      }
+    }
+  ],
+  "fills": [
+    {
+      "transaction_id": "kpxQG5apQbVAT1WQ29w8D1uaPcWjSmNX7rj2uhgGj4cnDjYhsAKR4brapDrmqQkbn4dGmEAjeBEFe5gMp3bT4LP",
+      "base_lots": "-30",
+      "price_ticks": "99500"
+    },
+    {
+      "transaction_id": "36RSLLeT9apx6Rt6CtomKwEHc7UJChFh6c9AAxK8ynkvBhmvLZQVxS71mQJRPbhDvACceypyAjyAGTG9moVszrvK",
+      "base_lots": "30",
+      "price_ticks": "100500"
+    }
+  ],
+  "operations": [
+    {
+      "operation": "initialize-funding",
+      "status": "CONFIRMED",
+      "transaction_id": "2YX27HqYnQiifh5beTxDwa84up2pY2fFEtXU4SnsfZdeKvjhE56pNutbCdxujPFDPd1wd8UcB9wxAnzu9f32ksx3"
+    },
+    {
+      "operation": "deposit-usdc",
+      "status": "CONFIRMED",
+      "transaction_id": "3BFeF8CCdR2FGDYsU7CFYsAnVmNAHuAzRhfQzmEBbEZfyYLr1AwN6tpVbNLhNiiczjT6t8FxUjmUGQmKDSGivT56"
+    },
+    {
+      "operation": "initialize-thesis",
+      "status": "CONFIRMED",
+      "transaction_id": "5SecK3YEAJATNRWwv3xCPJ2dTdbDf1NR9QbS6KcXTEYjZnuA7hf45sSKhRpwFvKgEhPwQm7KKh777AuS25jsRWV1"
+    }
+  ]
+}

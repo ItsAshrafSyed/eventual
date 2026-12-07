@@ -1,6 +1,6 @@
 ## Wallet-free judging walkthrough
 
-1. Open Eventual and select **Try Demo**. The modal says **Illustrative simulation**.
+1. Open Eventual and select **Try interactive demo**. The dedicated demo view says **Illustrative simulation**.
 2. Select **Play demo**. Watch the weighted index reach entry conditions, the illustrative short open, the index fall, and the reduce-only exit complete.
 3. Read **Why each action happened** for exact simulated trigger values and outcomes.
 4. Reset and enable **Include add & trim**, or use **Test stale signals** to stop progression until signals are restored.
@@ -25,11 +25,11 @@ Open http://localhost:3000. Stop any other Eventual process using ports 3000 or 
 
 ## Show one thesis
 
-1. Select **Try Demo**, expand **Run native Phoenix simulation**, then **Connect demo wallet** and **Eventual demo wallet**. The browser signs an expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
+1. Select **Try interactive demo**, expand **Run native Phoenix simulation**, then **Connect demo wallet** and **Eventual demo wallet**. The browser signs an expiring authentication challenge. The native VM funds that disposable public key with 5,000 test USDC once.
 2. Select **Start native demo**. The example creates a BTC short with a three-market 50/30/20 downside index, 2,000 test USDC collateral and $300 notional in isolated simulation storage. Its entry requires index score at least 30, $40k probability at least 45% and BTC mark at most $101,000. Its exit responds when the index falls to 20 or BTC reaches $110,000. All signal values and execution are labelled as simulation.
 3. Expand **Thesis summary** and review the actual conditions and limits. Sign the immutable policy. Margin, notional and maximum leverage remain separate. This off-chain signature does not grant native authority.
 4. In the same Review step, prepare and sign **Register funding account**. Repeat for **Deposit USDC to funding account**, then **Create, fund & delegate pair**. Each operation must say **CONFIRMED**. The browser signs the owner-only setup; the backend stores its exact bytes before the local VM executes it.
-5. Close the dialog. Select **Arm simulation**, then **Disconnect signer**. No owner signature is available to the trading worker.
+5. Close the dialog. Select **Activate thesis**, then **Disconnect signer**. No owner signature is available to the trading worker.
 6. Select **Fire Now · entry signal**. This changes only controlled simulation observations. It does not bypass conditions, policy, margin, delegation or transaction checks. Wait for **POSITION_OPEN**.
 7. Open **Theses → History**. Show the index score, probability and price that caused entry, actual filled quantity and price, and the expandable native receipt. No public explorer link is shown for a local transaction.
 8. Select **Fire Now · exit signal**. The index falls below the authorized exit threshold. Observe the confirmed reduce-only close and **COMPLETED**, with zero position lots. Repeating the entry signal cannot rearm that thesis.
@@ -50,7 +50,7 @@ Owner withdrawals and dual revocation use the same reviewed owner-operation flow
 
 ## Real-data view
 
-Stop the demo and run `pnpm dev` with the server environment configured. The same builders use actual current Jupiter quotes and Phoenix streams. Freshness and unavailable data remain visible. With RPC and the delegate encryption key configured, mainnet owner operations can be reviewed, simulated, signed and submitted through the connected wallet. Fund the dedicated signer with SOL for network fees separately from USDC collateral, then arm the signed thesis. Every actual order requires native authority, fresh data, margin, policy and price protection. The owner will conduct the live test; implementation testing has submitted no mainnet transactions.
+Stop the demo and run `pnpm dev` with the server environment configured. The same builders use actual current Jupiter quotes and Phoenix streams. Freshness and unavailable data remain visible. With RPC and the delegate encryption key configured, mainnet owner operations can be reviewed, simulated, signed and submitted through the connected wallet. Fund the dedicated signer with SOL for network fees separately from USDC collateral, then activate the signed thesis. Every actual order requires native authority, fresh data, margin, policy and price protection. The owner will conduct the live test; implementation testing has submitted no mainnet transactions.
 
 ## Evidence
 

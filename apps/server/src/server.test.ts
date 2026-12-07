@@ -633,7 +633,6 @@ describe('shared Jupiter request budget', () => {
     expect(collector.snapshot()).toHaveLength(5);
     expect(collector.snapshot().every(market => market.valid && Date.now() - market.receivedAt <= 20000)).toBe(true);
     expect(collector.snapshot().find(market => market.marketId === 'FED-A')?.receivedAt).toBe(now + 30000);
-    // Discovery retains actual sparse history; cached snapshots do not fabricate momentum coverage.
     expect(db.observations('FED-A')).toHaveLength(1);
     const app = createApp({ store: db, collector, origin, now: Date.now });
     const listed = await app.request('/api/markets');

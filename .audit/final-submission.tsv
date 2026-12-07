@@ -1,0 +1,7 @@
+when	decision	evidence	result
+2026-12-07	Retain existing demo reducer and four-step draft owner; dedicate terminal view instead of new route	Live modal review and terminal/browser-demo source	Frontend isolated worker
+2026-12-07	Investigate batch quote refresh without increasing configured request budget	Deployed API snapshot shows only BTC freshness; Jupiter docs event batches include pricing	Server isolated worker
+2026-12-07	Keep latest actual quotes separate from sparse untracked history	Independent review reproduced old-valid DB observation after newer invalid batch	Immediate invalidation plus subscription flush regression tests pass
+2026-12-07	Throttle unchanged invalid history without delaying invalid transitions	Existing persistent volume and repeated closed discovery outcomes	One-minute untracked samples; watched actual history preserved
+2026-12-07	Verify customized thesis with actual native programs	Chrome disposable-wallet journey and sanitized SQLite journal	Index v1 attached to entry/exit; three owner operations confirmed; two fills; completed flat
+2026-12-07	Retain existing mainnet enablement while correcting outdated docs	Read-only deployed status and main.ts configuration	No execution settings changed; no financial transactions submitted

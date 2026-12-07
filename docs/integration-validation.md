@@ -393,3 +393,17 @@ Validation commands are `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`
 The final local check completed 313 tests in 25 files, strict server/frontend TypeScript, lint, a production Next.js build and the actual native smoke journey including owner SOL funding. No tests submitted public-chain transactions. Browser visual verification is a separate local check.
 
 The cleaned terminal was inspected in local Chrome at desktop width and a 390px mobile viewport. Wallet authentication with the disposable simulation wallet succeeded; builder layout and Escape dismissal worked. Redundant breadcrumbs, workspace labels, preset promotion, raw observation tables and repeated draft warnings were removed. This visual check used isolated simulation storage and submitted no mainnet transactions.
+
+## Final submission quote refresh follow-up, December 7
+
+The deployed baseline refreshed three individual prediction markets repeatedly but refreshed priced discovery only once per minute. With the unchanged 20-second freshness limit, most outcomes became unknown between discovery calls. A direct public Fed-event read returned narrow two-sided quotes, confirming this was a scheduling problem rather than missing macro pricing.
+
+The existing shared scheduler now refreshes priced trending batches every 10 seconds and groups watched outcomes by verified parent event. Open-position and activated-thesis priorities remain higher. The 2,200ms minimum request spacing, provider backoff and retry headers are unchanged. A caller's shorter quote TTL caps cached response age. Actual source timestamps remain null where Jupiter supplies none; local receipt time is retained.
+
+Supported paths are documented in [Jupiter Events & Markets](https://developers.jup.ag/docs/prediction/events-and-markets). `GET /events?filter=trending&includeMarkets=true` and `GET /events/{eventId}` return priced outcomes. No new provider or trading endpoint was introduced.
+
+Run `node probes/jupiter-quote-coverage.mts`. The root rerun returned 240 discovered outcomes, 162 fresh open outcomes and 78 closed/resolved outcomes, with five actual Fed observations. [Sanitized actual response evidence](../probes/fixtures/jupiter-quote-coverage.json) preserves prices, validity and receipt times. The probe is keyless, rate-limited and read-only. It creates no execution adapter.
+
+All cached batch quotes remain current in metadata. Untracked history samples at most once per minute. A new invalid quote or changed invalid reason records immediately; watched and builder-leased markets retain frequent actual history. Subscribing flushes the newest cached quote before index or thesis evaluation. Tests cover valid-to-invalid transitions, same-timestamp invalidation, valid threshold changes before subscription, restart and unchanged closed-quote sampling. No history is deleted or synthetic momentum coverage created.
+
+Capacity remains bounded by the shared request budget. Heavy high-priority subscriptions may delay discovery; delayed quotes become unknown rather than gaining a longer freshness allowance. Non-trending events refresh when selected or used by a thesis/index. Funded mainnet execution is still outside the verified test scope.
