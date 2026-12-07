@@ -1594,6 +1594,14 @@ legend {
 @media(max-width:650px){.execution-record header{align-items:flex-start;flex-direction:column}.trade-reason p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px 12px}.trade-reason p>span:first-child{grid-column:1/-1}.trade-reason p>span{min-width:0;overflow-wrap:anywhere}.execution-record footer{flex-wrap:wrap}}
 .simulation-banner {display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--amber);color:var(--amber);padding:14px 18px;margin-bottom:24px;font-size:12px}
 .journey-steps{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0 0 24px;color:var(--muted);font-size:13px}.journey-steps span{color:var(--lime)}
+.workspace-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:0 0 28px;overflow-x:auto}
+.workspace-tabs button{padding:12px 0;border-bottom:2px solid transparent;color:var(--muted);white-space:nowrap}
+.workspace-tabs button.active{color:var(--text);border-color:var(--violet)}
+.price-context{margin-top:28px;border-top:1px solid var(--line)}
+.price-context>summary{padding:18px 0;color:var(--muted);cursor:pointer;font-size:13px}
+.price-context .price-ticker{margin:10px 0 24px}
+.price-context .chart-readout{margin:24px 0 8px}
+.signal-tool{display:block;margin:0 0 14px;font-size:12px}
 .demo-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:24px;font-size:12px}.position-quantity{display:flex;justify-content:space-between;gap:12px;font-size:13px}.adjustment-builder{padding:16px 0}.adjustment-builder>label{display:flex;gap:12px;align-items:center;margin:15px 0}
 @media(max-width:650px){.simulation-banner{align-items:flex-start;flex-direction:column}.demo-controls{align-items:stretch}.demo-controls>strong{width:100%}}
 .owner-record{padding:18px 0;border-top:1px solid var(--line)}
