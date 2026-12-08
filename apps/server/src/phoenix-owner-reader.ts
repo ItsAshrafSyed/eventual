@@ -1,7 +1,7 @@
 import { solanaTransactionErrorSchema } from './solana-errors.ts';
 import { createHash } from 'node:crypto';
 import { base58 } from '@scure/base';
-import { address, blockhash, signature } from '@solana/kit';
+import { address, blockhash, isSolanaError, signature } from '@solana/kit';
 import { PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixGlobalVaultAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer, decodeMint, decodeTokenAccount, decodeWithdrawQueueHeader, getAssociatedTokenAccountAddress, getEmberStateAddress, getEmberVaultAddress, PHOENIX_LOG_AUTHORITY_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, USDC_MINT_ADDRESS, EMBER_PROGRAM_ADDRESS, TokenAccountState } from '@ellipsis-labs/rise';
 import type { OwnerOperationContext } from './phoenix-usdc-plan.ts';
 import type { GlobalTraderIndexArenaAddress, ActiveTraderBufferArenaAddress } from '@ellipsis-labs/rise';
@@ -129,36 +129,51 @@ export class PhoenixOwnerReader {
     const uint = z.bigint().nonnegative().max(0xffffffffffffffffn);
     const signatureSchema = z.string().max(88).refine(value => { try { return base58.decode(value).length === 64; } catch { return false; } });
     const blockSchema = z.object({ blockHeight: uint, blockhash: ownerSchema, parentSlot: uint, previousBlockhash: ownerSchema, signatures: z.array(signatureSchema).max(100000) });
+    let stage = 'input';
+    let blockCount = 0;
+    const inconclusive = (reason: string, error?: unknown): null => {
+      const code = isSolanaError(error) && [-32600, -32601, -32602, -32603, -32001, -32004, -32005, -32007, -32009, -32011, -32014, -32016, -32021].includes(error.context.__code) ? error.context.__code : null;
+      console.warn(JSON.stringify({ event: 'owner_expiry_inconclusive', stage, reason, blocksRead: blockCount, ...(code === null ? {} : { errorCode: code }) }));
+      return null;
+    };
+    const failed = (error: unknown) => inconclusive(abortSignal.aborted ? 'deadline' : error instanceof z.ZodError ? 'invalid_response' : isSolanaError(error) ? 'rpc_error' : 'transport_or_runtime_error', error);
     try {
       z.object({ lowerBoundSlot: uint, lastValidBlockHeight: uint, blockhash: ownerSchema, transactionId: signatureSchema }).parse(input);
-      if (await this.rpc.getGenesisHash().send({ abortSignal }) !== '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d') return null;
+      stage = 'genesis';
+      if (await this.rpc.getGenesisHash().send({ abortSignal }) !== '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d') return inconclusive('wrong_genesis');
+      stage = 'list';
       const slots = z.array(uint).min(1).max(256).parse(await this.rpc.getBlocksWithLimit(input.lowerBoundSlot, 256, { commitment: 'finalized' }).send({ abortSignal }));
-      if (slots[0] !== input.lowerBoundSlot || slots.some((slot, index) => index > 0 && slot <= (slots[index - 1] ?? slot))) return null;
+      if (slots[0] !== input.lowerBoundSlot || slots.some((slot, index) => index > 0 && slot <= (slots[index - 1] ?? slot))) return inconclusive('list_bounds');
       const evidence = createHash('sha256').update(JSON.stringify({ genesisHash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d', ...input, lowerBoundSlot: input.lowerBoundSlot.toString(), lastValidBlockHeight: input.lastValidBlockHeight.toString() }));
       let previous: { slot: bigint; blockHeight: bigint; blockhash: string } | null = null;
-      let blockCount = 0;
       let sawBlockhash = false;
+      stage = 'blocks';
       for (let offset = 0; offset < slots.length; offset += 2) {
         abortSignal.throwIfAborted();
         const batch = await Promise.allSettled(slots.slice(offset, offset + 2).map(async slot => ({ slot, block: blockSchema.parse(await this.rpc.getBlock(slot, { commitment: 'finalized', transactionDetails: 'signatures', rewards: false, maxSupportedTransactionVersion: 0 }).send({ abortSignal })) })));
-        if (batch.some(result => result.status === 'rejected')) return null;
+        const rejected = batch.find(result => result.status === 'rejected');
+        if (rejected?.status === 'rejected') return failed(rejected.reason);
         for (const result of batch) {
-          if (result.status !== 'fulfilled') return null;
+          if (result.status !== 'fulfilled') return inconclusive('invalid_batch');
           const { slot, block } = result.value;
-          if (block.parentSlot >= slot || block.previousBlockhash === '11111111111111111111111111111111' || new Set(block.signatures).size !== block.signatures.length || block.signatures.includes(input.transactionId)) return null;
-          if (previous && (block.parentSlot !== previous.slot || block.previousBlockhash !== previous.blockhash || block.blockHeight !== previous.blockHeight + 1n)) return null;
+          if (block.parentSlot >= slot) return inconclusive('invalid_parent');
+          if (block.previousBlockhash === '11111111111111111111111111111111') return inconclusive('pruned_parent');
+          if (new Set(block.signatures).size !== block.signatures.length) return inconclusive('duplicate_signatures');
+          if (block.signatures.includes(input.transactionId)) return inconclusive('signature_found');
+          if (previous && (block.parentSlot !== previous.slot || block.previousBlockhash !== previous.blockhash || block.blockHeight !== previous.blockHeight + 1n)) return inconclusive('chain_gap');
           if (block.blockhash === input.blockhash) {
             // Fail closed if Solana's 150-block processing age changes: https://solana.com/developers/cookbook/transactions/confirmation.
-            if (block.blockHeight + 150n !== input.lastValidBlockHeight) return null;
+            if (block.blockHeight + 150n !== input.lastValidBlockHeight) return inconclusive('expiry_mismatch');
             sawBlockhash = true;
           }
           evidence.update(JSON.stringify({ slot: slot.toString(), blockHeight: block.blockHeight.toString(), blockhash: block.blockhash, parentSlot: block.parentSlot.toString(), previousBlockhash: block.previousBlockhash, signatures: block.signatures }));
           blockCount++;
-          if (block.blockHeight > input.lastValidBlockHeight) return sawBlockhash ? { slot, blockHeight: block.blockHeight, blockCount, evidenceHash: evidence.digest('hex') } : null;
+          if (block.blockHeight > input.lastValidBlockHeight) return sawBlockhash ? { slot, blockHeight: block.blockHeight, blockCount, evidenceHash: evidence.digest('hex') } : inconclusive('blockhash_missing');
           previous = { slot, blockHeight: block.blockHeight, blockhash: block.blockhash };
         }
       }
-    } catch { /* Incomplete history cannot establish non-execution. */ }
-    return null;
+      stage = 'coverage';
+      return inconclusive('incomplete_coverage');
+    } catch (error) { return failed(error); }
   }
 }

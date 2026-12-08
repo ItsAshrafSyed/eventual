@@ -12,6 +12,7 @@ import * as snapshot from './phoenix-snapshot.ts';
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 function expiryHistory(variant = 'complete') {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const hash = (index: number) => { const bytes = Buffer.alloc(32); bytes.writeUInt32LE(index + 2); return base58.encode(bytes); };
   const target = base58.encode(Buffer.alloc(64, 7));
   const slots = Array.from({ length: variant === 'insufficient' ? 151 : 153 }, (_, index) => 1000 + index);
@@ -22,6 +23,8 @@ function expiryHistory(variant = 'complete') {
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
     const request = z.object({ id: z.string(), method: z.string(), params: z.array(z.unknown()).optional() }).parse(JSON.parse(String(options?.body)));
     calls.push({ method: request.method, params: request.params });
+    if (request.method === 'getBlock' && variant === 'rpc-error') return Response.json({ jsonrpc: '2.0', id: request.id, error: { code: -32004, message: `https://secret.example/?api-key=private ${target}`, data: { credential: 'do-not-log' } } });
+    if (request.method === 'getBlock' && variant === 'throw-error') throw new Error(`https://secret.example/?api-key=private ${target}`);
     if (variant === 'timeout' && request.method === 'getBlock') return new Promise<Response>((_resolve, reject) => { options?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true }); });
     if (request.method === 'getBlock') {
       inFlight++; peakInFlight = Math.max(peakInFlight, inFlight);
@@ -39,7 +42,7 @@ function expiryHistory(variant = 'complete') {
     return Response.json({ jsonrpc: '2.0', id: request.id, result });
   });
   vi.stubGlobal('fetch', fetcher);
-  return { reader: new PhoenixOwnerReader('https://rpc.example'), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, maximumConcurrent: () => peakInFlight };
+  return { reader: new PhoenixOwnerReader('https://rpc.example'), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, maximumConcurrent: () => peakInFlight, warning };
 }
 
 it('proves expired signature absence only over a complete finalized chain through the first post-expiry block', async () => {
@@ -54,6 +57,29 @@ it('proves expired signature absence only over a complete finalized chain throug
 it.each(['found', 'missing-slot', 'height-gap', 'hash-gap', 'missing-block', 'missing-blockhash', 'insufficient', 'wrong-genesis', 'invalid-signature', 'wrong-expiry'])('does not prove expiry with %s history', async variant => {
   const { reader, input } = expiryHistory(variant);
   expect(await reader.ownerExpiredTransaction(input)).toBeNull();
+});
+
+it.each([
+  ['wrong-genesis', 'genesis', 'wrong_genesis'],
+  ['height-gap', 'blocks', 'chain_gap'],
+  ['missing-block', 'blocks', 'invalid_response'],
+  ['found', 'blocks', 'signature_found'],
+  ['wrong-expiry', 'blocks', 'expiry_mismatch'],
+  ['throw-error', 'blocks', 'transport_or_runtime_error'],
+])('logs only safe proof diagnostics for %s', async (variant, stage, reason) => {
+  const { reader, input, warning } = expiryHistory(variant);
+  expect(await reader.ownerExpiredTransaction(input)).toBeNull();
+  expect(warning).toHaveBeenCalledTimes(1);
+  const logged = JSON.parse(String(warning.mock.calls[0]?.[0]));
+  expect(logged).toEqual({ event: 'owner_expiry_inconclusive', stage, reason, blocksRead: expect.any(Number) });
+  const text = JSON.stringify(warning.mock.calls);
+  for (const secret of [input.transactionId, input.blockhash, 'secret.example', 'rpc.example', 'api-key', 'private', 'do-not-log']) expect(text).not.toContain(secret);
+});
+
+it('logs an allowlisted RPC error code without provider messages or context', async () => {
+  const { reader, input, warning } = expiryHistory('rpc-error');
+  expect(await reader.ownerExpiredTransaction(input)).toBeNull();
+  expect(warning).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ event: 'owner_expiry_inconclusive', stage: 'blocks', reason: 'rpc_error', blocksRead: 0, errorCode: -32004 }));
 });
 
 it('bounds incomplete historical evidence by one 45-second deadline', async () => {
