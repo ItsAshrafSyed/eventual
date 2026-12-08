@@ -407,3 +407,13 @@ Run `node probes/jupiter-quote-coverage.mts`. The root rerun returned 240 discov
 All cached batch quotes remain current in metadata. Untracked history samples at most once per minute. A new invalid quote or changed invalid reason records immediately; watched and builder-leased markets retain frequent actual history. Subscribing flushes the newest cached quote before index or thesis evaluation. Tests cover valid-to-invalid transitions, same-timestamp invalidation, valid threshold changes before subscription, restart and unchanged closed-quote sampling. No history is deleted or synthetic momentum coverage created.
 
 Capacity remains bounded by the shared request budget. Heavy high-priority subscriptions may delay discovery; delayed quotes become unknown rather than gaining a longer freshness allowance. Non-trending events refresh when selected or used by a thesis/index. Funded mainnet execution is still outside the verified test scope.
+
+## December 8: small mainnet test preparation
+
+Read-only RPC verification passed all three native program pins. The selected owner's funding account already existed, was flat and owner-only, and held zero collateral. No new registration was necessary.
+
+An unsigned 1.20 USDC deposit simulation succeeded in Phoenix, but the shared RPC parser rejected decimal `uiAmount` display fields in the provider's pre/post token balances. The parser now discards these advisory numeric fields as `null`. Exact token amount strings, account bytes and canonical bigint validation remain unchanged. The corrected production reader accepted the same deposit simulation at slot 478833077, with a 746-byte unsigned transaction and a 5,000-lamport fee estimate. No transaction was signed or submitted by these probes.
+
+A separate unsigned pair-setup simulation, excluding collateral transfer, succeeded. It measured 8,371,840 lamports for the 1,520-byte parent and 2,072,640 lamports for the 280-byte child, plus a 5,000-lamport transaction fee. The resulting 10,449,480-lamport debit exceeds the initial 0.01 SOL budget before token-account rent and delegate fee funding. The owner approved a revised 0.015 SOL total budget. The collateral cap remains 1.20 USDC and the entry/exposure cap remains $0.65. The observed native withdrawal fee is 500,000 USDC atoms.
+
+Verification: `pnpm test` passed 352 tests in 29 files; `pnpm typecheck`, `pnpm lint` and `pnpm build` passed. An independent review reran 77 focused tests, including noncanonical slot and fractional-fee rejection. These results establish unsigned mainnet simulation only. A confirmed funded deposit, delegated mainnet trade and close remain unverified.

@@ -10,6 +10,29 @@ import * as snapshot from './phoenix-snapshot.ts';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
+it('simulates token transfers with advisory decimal balances while preserving exact RPC integers', async () => {
+  const requests: string[] = [];
+  let slot = '18446744073709551615';
+  let fee = '9007199254740993';
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
+    const request = z.object({ id: z.string(), method: z.string() }).parse(JSON.parse(String(options?.body)));
+    requests.push(request.method);
+    const value = request.method === 'getFeeForMessage' ? fee : `{"err":null,"preTokenBalances":[{"uiTokenAmount":{"amount":"1253745","decimals":6,"uiAmount":1.253745,"uiAmountString":"1.253745"}}],"postTokenBalances":[{"uiTokenAmount":{"amount":"53745","decimals":6,"uiAmount":0.053745,"uiAmountString":"0.053745"}},{"uiTokenAmount":{"amount":"0","decimals":6,"uiAmount":0.0,"uiAmountString":"0"}}]}`;
+    return new Response(`{"jsonrpc":"2.0","id":${JSON.stringify(request.id)},"result":{"context":{"slot":${slot}},"value":${value}}}`);
+  }));
+  const reader = new PhoenixOwnerReader('https://rpc.example');
+  const input = { transaction: 'AA==', message: 'AA==', minContextSlot: 100n };
+  expect(await reader.ownerSimulate(input)).toBe('9007199254740993');
+  expect(requests).toEqual(['simulateTransaction', 'getFeeForMessage']);
+  for (const invalidSlot of ['100.0', '100e0', '-0']) {
+    slot = invalidSlot;
+    await expect(reader.ownerSimulate(input)).rejects.toThrow('Invalid Solana RPC integer');
+  }
+  slot = '18446744073709551615';
+  fee = '5000.5';
+  await expect(reader.ownerSimulate(input)).rejects.toThrow('Invalid Solana RPC integer');
+});
+
 it('rejects oversized discovered owner arenas before deriving them or issuing the second account read', async () => {
   const fixture = z.object({ owner: z.string(), delegate: z.string(), addresses: z.object({ globalConfig: z.string(), globalTraderIndex: z.tuple([z.string()]), activeTraderBuffer: z.tuple([z.string()]) }), stages: z.array(z.object({ accounts: z.record(z.string(), z.object({ owner: z.string(), executable: z.boolean(), gzipBase64: z.string() })) })).nonempty() }).parse(JSON.parse(readFileSync(new URL('../../../probes/fixtures/phoenix-native-snapshot.json', import.meta.url), 'utf8')));
   const firstStage = fixture.stages[0]; if (!firstStage) throw new Error('Missing first native stage');

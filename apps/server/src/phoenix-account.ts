@@ -39,8 +39,10 @@ async function boundedRpcBody(response: Response, signal?: AbortSignal) {
     }
   } finally { await reader.cancel(); }
   // RPC integers can exceed Number.MAX_SAFE_INTEGER.
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'), (_key, value: unknown, context?: { source?: string }) => {
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'), (key, value: unknown, context?: { source?: string }) => {
     if (typeof value !== 'number') return value;
+    // Ignore advisory token display floats; execution uses exact amount strings and account bytes.
+    if (key === 'uiAmount') return null;
     if (!context?.source || !/^(0|-?[1-9]\d*)$/.test(context.source) || context.source.length > 21) throw new Error('Invalid Solana RPC integer');
     return BigInt(context.source);
   }) as unknown;
