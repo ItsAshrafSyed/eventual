@@ -1,5 +1,6 @@
 import { solanaTransactionErrorSchema } from './solana-errors.ts';
 import { createHash } from 'node:crypto';
+import { setTimeout as wait } from 'node:timers/promises';
 import { base58 } from '@scure/base';
 import { address, blockhash, isSolanaError, signature } from '@solana/kit';
 import { PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixGlobalVaultAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer, decodeMint, decodeTokenAccount, decodeWithdrawQueueHeader, getAssociatedTokenAccountAddress, getEmberStateAddress, getEmberVaultAddress, PHOENIX_LOG_AUTHORITY_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, USDC_MINT_ADDRESS, EMBER_PROGRAM_ADDRESS, TokenAccountState } from '@ellipsis-labs/rise';
@@ -147,9 +148,13 @@ export class PhoenixOwnerReader {
       const evidence = createHash('sha256').update(JSON.stringify({ genesisHash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d', ...input, lowerBoundSlot: input.lowerBoundSlot.toString(), lastValidBlockHeight: input.lastValidBlockHeight.toString() }));
       let previous: { slot: bigint; blockHeight: bigint; blockhash: string } | null = null;
       let sawBlockhash = false;
+      let nextBatchAt = 0;
       stage = 'blocks';
       for (let offset = 0; offset < slots.length; offset += 2) {
         abortSignal.throwIfAborted();
+        const delay = nextBatchAt - performance.now();
+        if (delay > 0) await wait(Math.ceil(delay), undefined, { signal: abortSignal });
+        nextBatchAt = performance.now() + 500;
         const batch = await Promise.allSettled(slots.slice(offset, offset + 2).map(async slot => ({ slot, block: blockSchema.parse(await this.rpc.getBlock(slot, { commitment: 'finalized', transactionDetails: 'signatures', rewards: false, maxSupportedTransactionVersion: 0 }).send({ abortSignal })) })));
         const rejected = batch.find(result => result.status === 'rejected');
         if (rejected?.status === 'rejected') return failed(rejected.reason);

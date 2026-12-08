@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { setTimeout as wait } from 'node:timers/promises';
 import { base58 } from '@scure/base';
 import { gunzipSync } from 'node:zlib';
 import { address, getAddressEncoder } from '@solana/kit';
@@ -9,7 +10,8 @@ import { PhoenixOwnerReader } from './phoenix-owner-reader.ts';
 import { phoenixAuthoritySchema } from './phoenix-thesis-accounts.ts';
 import * as snapshot from './phoenix-snapshot.ts';
 
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn(async () => {}) }));
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.mocked(wait).mockReset().mockImplementation(async () => {}); });
 
 function expiryHistory(variant = 'complete') {
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -18,6 +20,7 @@ function expiryHistory(variant = 'complete') {
   const slots = Array.from({ length: variant === 'insufficient' ? 151 : 153 }, (_, index) => 1000 + index);
   if (variant === 'missing-slot') slots.splice(1, 1);
   const calls: { method: string; params: unknown[] | undefined }[] = [];
+  const blockStarts: number[] = [];
   let inFlight = 0;
   let peakInFlight = 0;
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
@@ -27,6 +30,7 @@ function expiryHistory(variant = 'complete') {
     if (request.method === 'getBlock' && variant === 'throw-error') throw new Error(`https://secret.example/?api-key=private ${target}`);
     if (variant === 'timeout' && request.method === 'getBlock') return new Promise<Response>((_resolve, reject) => { options?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true }); });
     if (request.method === 'getBlock') {
+      blockStarts.push(performance.now());
       inFlight++; peakInFlight = Math.max(peakInFlight, inFlight);
       await new Promise(resolve => setTimeout(resolve, 0));
       inFlight--;
@@ -42,8 +46,31 @@ function expiryHistory(variant = 'complete') {
     return Response.json({ jsonrpc: '2.0', id: request.id, result });
   });
   vi.stubGlobal('fetch', fetcher);
-  return { reader: new PhoenixOwnerReader('https://rpc.example'), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, maximumConcurrent: () => peakInFlight, warning };
+  return { reader: new PhoenixOwnerReader('https://rpc.example'), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, blockStarts, maximumConcurrent: () => peakInFlight, warning };
 }
+
+it('paces two-block batches at least 500ms apart without delaying the first batch', async () => {
+  let clock = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => clock);
+  vi.mocked(wait).mockImplementation(async delay => { clock += delay ?? 0; });
+  const { reader, input, blockStarts, maximumConcurrent } = expiryHistory();
+  expect(await reader.ownerExpiredTransaction(input)).not.toBeNull();
+  expect(blockStarts.slice(0, 2)).toEqual([0, 0]);
+  expect(blockStarts.filter((_start, index) => index % 2 === 0).every((start, index) => start === index * 500)).toBe(true);
+  expect(maximumConcurrent()).toBe(2);
+  expect(vi.mocked(wait).mock.calls.every(([, , options]) => options?.signal instanceof AbortSignal)).toBe(true);
+});
+
+it('aborts pacing without starting another block batch', async () => {
+  const controller = new AbortController();
+  vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+  vi.mocked(wait).mockImplementation(async (...args) => { controller.abort(); args[2]?.signal?.throwIfAborted(); });
+  const { reader, input, calls, warning } = expiryHistory();
+  expect(await reader.ownerExpiredTransaction(input)).toBeNull();
+  expect(calls.filter(call => call.method === 'getBlock')).toHaveLength(2);
+  expect(vi.mocked(wait).mock.calls[0]?.[2]?.signal).toBe(controller.signal);
+  expect(JSON.parse(String(warning.mock.calls[0]?.[0]))).toMatchObject({ reason: 'deadline', blocksRead: 2 });
+});
 
 it('proves expired signature absence only over a complete finalized chain through the first post-expiry block', async () => {
   const { reader, input, calls, maximumConcurrent } = expiryHistory();
