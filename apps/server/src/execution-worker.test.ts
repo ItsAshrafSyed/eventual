@@ -30,7 +30,9 @@ import { base58 } from '@scure/base';
 import { getPhoenixSplineCollectionAddress, PHOENIX_PROGRAM_ADDRESS, PHOENIX_LOG_AUTHORITY_ADDRESS, PHOENIX_GLOBAL_CONFIGURATION_ADDRESS } from '@ellipsis-labs/rise';
 import type { ResolvedPlaceOrderContext } from '@ellipsis-labs/rise';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
-import { encryptDelegate, policyAuthorization } from './security.ts';
+import { encryptDelegate, hash, policyAuthorization } from './security.ts';
+import { AttemptJournal, attemptRowSchema } from './attempts.ts';
+import { executionHistory } from './execution-history.ts';
 import type { ExecutionEvidence, NativeExecutionPort } from './execution-worker.ts';
 import { authorizationSchema } from '../../../packages/core/src/index.ts';
 import type { ThesisDefinition, ThesisState } from '../../../packages/core/src/index.ts';
@@ -210,4 +212,120 @@ it('continues authorized legacy mainnet exits and a reconciled partial exit whil
     expect(await worker.tick(entering.thesis.id)).toMatchObject({ kind: 'blocked', reason: 'Create a new thesis using supported mainnet isolated accounts' });
     entering.noOrders();
   } finally { entering.store.close(); }
+});
+
+async function expiringAttempt(action: 'entry' | 'exit' | 'add' | 'trim' = 'exit') {
+  const t = await monitorFixture('live', action === 'entry' ? 'ARMED' : 'POSITION_OPEN');
+  const mapping = t.store.getAccountReservation({ owner: t.owner, thesisId: t.thesis.id })!;
+  const original = authorizationSchema.parse(JSON.parse(String(t.store.db.prepare('SELECT document FROM policies').get()?.document)));
+  const group = { operator: 'AND' as const, conditions: [{ kind: 'mark' as const, key: 'BTC', measure: 'level' as const, operator: 'gte' as const, threshold: '1' }] };
+  const definition = { ...original.thesis, ...(action === 'exit' ? { exit: group } : {}), ...(action === 'add' ? { add: { group, notionalUsdMicros: '1000000' } } : {}), ...(action === 'trim' ? { trim: { group, bps: 5000 } } : {}) };
+  const review = policyAuthorization({ ...original, thesis: definition, policy: { ...original.policy, totalNotionalUsdMicros: '101000000' } });
+  t.store.db.prepare('UPDATE theses SET definition=? WHERE id=?').run(JSON.stringify(definition), t.thesis.id);
+  t.store.db.prepare('UPDATE policies SET document=?,hash=?,signature=?').run(review.canonicalDocument, review.hash, Buffer.from(await signBytes(t.ownerKey.privateKey, Buffer.from(review.message))).toString('base64'));
+  t.store.db.prepare('INSERT INTO credentials VALUES(?,?)').run(t.thesis.id, encryptDelegate({ ...mapping, secret: Buffer.alloc(32,18), masterKey }));
+  t.store.addObservation({ source: 'phoenix', key: 'BTC', value: '1000000000', providerAt: null, receivedAt: t.now, valid: true });
+  const send = vi.fn(async (_bytes: Uint8Array, beforeSend?: () => void) => { beforeSend?.(); return String(t.store.db.prepare('SELECT transaction_id FROM attempts ORDER BY rowid DESC LIMIT 1').get()?.transaction_id); });
+  let leases = 0;
+  const recovery: { proof: import('./attempt-expiry.ts').TransactionExpiryProof | null; post: Partial<ExecutionEvidence>; duringProof: () => void } = { proof: { lowerBoundSlot: 10n, slot: 200n, blockHeight: 201n, blockCount: 152, evidenceHash: '0'.repeat(64) }, post: {}, duringProof: () => {} };
+  const expiredTransaction = vi.fn(async (input: Parameters<NonNullable<NativeExecutionPort['expiredTransaction']>>[0]) => { expect(input.anchors.length).toBeGreaterThan(0); recovery.duringProof(); return recovery.proof; });
+  const port: NativeExecutionPort = { ...t.port, scope: 'mainnet', inspect: async () => ({ ...t.f.evidence, slot: 200n, margin: { kind: 'available', slot: 200n, receivedAt: t.now, effectiveCollateralQuoteLots: '1000000000', healthy: true }, nativeMark: { kind: 'available', priceTicks: '1', slot: 200n, receivedAt: t.now }, ...recovery.post }), latestBlockhash: async () => ({ blockhash: (await import('@solana/kit')).blockhash(base58.encode(Buffer.alloc(32, 51 + leases++))), lastValidBlockHeight: 200n, contextSlot: 10n }), simulateExact: async () => ({ accepted: true, slot: 200n }), sendExact: send, finalizedTransaction: async () => null, expiredTransaction };
+  const worker = new ExecutionWorker(t.store, port, masterKey, () => t.now);
+  expect(await worker.tick(t.thesis.id)).toMatchObject({ kind: 'submitted' });
+  return { ...t, worker, port, recovery, send, expiredTransaction };
+}
+
+it('resolves a proven absent expired exit before allowing a bounded reduce-only continuation', async () => {
+  const t = await expiringAttempt();
+  try {
+    const original = attemptRowSchema.parse(t.store.db.prepare('SELECT * FROM attempts').get());
+    expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'expired' });
+    expect(t.store.db.prepare("SELECT status,receipt FROM attempts WHERE rule_id='exit'").get()).toEqual({ status: 'EXPIRED', receipt: null });
+    expect(t.store.db.prepare('SELECT count(*) AS count FROM rule_claims').get()).toEqual({ count: 1 });
+    expect(t.store.db.prepare('SELECT count(*) AS count FROM fills').get()).toEqual({ count: 0 });
+    expect(executionHistory(t.store, t.owner)).toMatchObject([{ status: 'EXPIRED', evidence: null, expiryEvidence: { source: 'solana-rpc-finalized-absence' }, explorerUrl: null, fills: [] }]);
+    const journal = new AttemptJournal(t.store);
+    expect(journal.expire({ attempt: original, proof: t.recovery.proof!, account: { account: original.account, slot: '200', positionLots: '10' }, credentialFingerprint: hash(String(t.store.db.prepare('SELECT ciphertext FROM credentials').get()?.ciphertext)), now: t.now })).toEqual({ status: 'EXPIRED' });
+    expect(t.store.db.prepare("SELECT count(*) AS count FROM audit WHERE kind='ORDER_EXPIRED'").get()).toEqual({ count: 1 });
+    expect(() => journal.reconcile({ id: original.id, mode: 'live', receipt: { kind: 'finalized-success', transactionId: original.transaction_id, slot: '201', account: { account: original.account, slot: '201', positionLots: '0' }, fills: [] }, evidence: { ...t.f.evidence.market, source: 'solana-rpc-finalized', genesisHash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d', transactionSlot: '201', snapshotSlot: '201', account: original.account, eventCount: 0, fillCount: 0, messageDigest: '0'.repeat(64) }, now: t.now })).toThrow('expiry conflicts');
+    const restarted = new ExecutionWorker(t.store, t.port, masterKey, () => t.now);
+    t.store.recover();
+    expect(await restarted.tick(t.thesis.id)).toMatchObject({ kind: 'submitted' });
+    expect(t.store.db.prepare("SELECT proposed_base_lots FROM attempts WHERE rule_id='exit:2'").get()).toEqual({ proposed_base_lots: '-10' });
+    expect(t.send).toHaveBeenCalledTimes(2);
+    expect(t.expiredTransaction).toHaveBeenCalledOnce();
+  } finally { t.store.close(); }
+});
+
+it('retains the account lock when finalized absence cannot be established', async () => {
+  const t = await expiringAttempt();
+  try {
+    t.recovery.proof = null;
+    expect(await t.worker.tick(t.thesis.id)).toEqual({ kind: 'pending' });
+    expect(t.store.db.prepare('SELECT status,expiry_evidence FROM attempts').get()).toEqual({ status: 'SUBMITTED', expiry_evidence: null });
+    expect(t.position()).toMatchObject({ state: 'EXIT_PENDING', actualPositionLots: '10' });
+    expect(t.send).toHaveBeenCalledOnce();
+  } finally { t.store.close(); }
+});
+
+it.each(['position','slot','identity','delegate','stale','pause','credential','lease','transaction identity','policy','reservation','height','short proof','proof span'] as const)('keeps uncertainty on an expiry recovery change to %s', async scenario => {
+  const t = await expiringAttempt();
+  try {
+    if (scenario === 'position') t.recovery.post = { actualPositionLots: '9' };
+    if (scenario === 'slot') t.recovery.post = { slot: 199n };
+    if (scenario === 'identity') t.recovery.post = { account: t.owner };
+    if (scenario === 'delegate') t.recovery.post = { delegate: t.owner };
+    if (scenario === 'stale') t.recovery.post = { receivedAt: t.now - 10001 };
+    if (scenario === 'pause') t.recovery.duringProof = () => { t.store.db.prepare('UPDATE accounts SET owner_execution_paused=1').run(); };
+    if (scenario === 'credential') t.recovery.duringProof = () => { t.store.db.prepare("UPDATE credentials SET ciphertext='changed'").run(); };
+    if (scenario === 'lease') t.store.db.prepare('UPDATE attempts SET blockhash=?').run(t.owner);
+    if (scenario === 'transaction identity') t.store.db.prepare('UPDATE attempts SET transaction_id=?').run(base58.encode(Buffer.alloc(64, 9)));
+    if (scenario === 'policy') t.recovery.duringProof = () => { t.store.db.prepare("UPDATE policies SET hash='changed'").run(); };
+    if (scenario === 'reservation') t.recovery.duringProof = () => { t.store.db.prepare('UPDATE accounts SET delegate_public_key=?').run(t.owner); };
+    if (scenario === 'height' && t.recovery.proof) t.recovery.proof = { ...t.recovery.proof, blockHeight: 200n };
+    if (scenario === 'short proof' && t.recovery.proof) t.recovery.proof = { ...t.recovery.proof, blockCount: 151 };
+    if (scenario === 'proof span' && t.recovery.proof) t.recovery.proof = { ...t.recovery.proof, lowerBoundSlot: 201n };
+    expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'blocked' });
+    expect(t.store.db.prepare('SELECT status,expiry_evidence FROM attempts').get()).toEqual({ status: 'SUBMITTED', expiry_evidence: null });
+    expect(t.store.db.prepare('SELECT count(*) AS count FROM rule_claims').get()).toEqual({ count: 1 });
+    expect(t.send).toHaveBeenCalledOnce();
+  } finally { t.store.close(); }
+});
+
+it('recovers an old attempt without a context slot only through its verified entry anchor', async () => {
+  const t = await expiringAttempt();
+  try {
+    t.store.db.prepare('UPDATE attempts SET blockhash_context_slot=NULL').run();
+    const account = t.f.evidence.account;
+    const receipt = { kind: 'finalized-success', transactionId: 'earlier-entry', slot: '5', account: { account, slot: '5', positionLots: '10' }, fills: [{ signedBaseLots: '10' }] };
+    const evidence = { ...t.f.evidence.market, source: 'solana-rpc-finalized', genesisHash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d', transactionSlot: '5', snapshotSlot: '5', account, eventCount: 1, fillCount: 1, messageDigest: '0'.repeat(64) };
+    t.store.db.prepare("INSERT INTO attempts(id,thesis_id,account,policy_version,rule_id,status,transaction_id,receipt,receipt_evidence,created_at,updated_at) VALUES('entry-anchor',?,?,1,'entry','CONFIRMED','earlier-entry',?,?,?,?)").run(t.thesis.id, account, JSON.stringify(receipt), JSON.stringify(evidence), t.now - 1, t.now - 1);
+    expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'expired' });
+    expect(t.expiredTransaction.mock.calls[0]?.[0].anchors).toEqual([5n]);
+    expect(t.send).toHaveBeenCalledOnce();
+  } finally { t.store.close(); }
+});
+
+it('stops for attention after three proven expired exit attempts', async () => {
+  const t = await expiringAttempt();
+  try {
+    for (let n = 1; n <= 3; n++) {
+      expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'expired' });
+      if (n < 3) expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'submitted' });
+    }
+    expect(t.position()).toMatchObject({ state: 'REQUIRES_ATTENTION', actualPositionLots: '10' });
+    expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'idle' });
+    expect(t.send).toHaveBeenCalledTimes(3);
+    expect(t.store.db.prepare('SELECT count(*) AS count FROM rule_claims').get()).toEqual({ count: 3 });
+  } finally { t.store.close(); }
+});
+
+it.each(['entry','add','trim'] as const)('does not automatically retry a proven expired %s', async action => {
+  const t = await expiringAttempt(action);
+  try {
+    expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'expired', state: 'REQUIRES_ATTENTION' });
+    expect(await t.worker.tick(t.thesis.id)).toMatchObject({ kind: 'idle' });
+    expect(t.send).toHaveBeenCalledOnce();
+    expect(t.store.db.prepare('SELECT count(*) AS count FROM rule_claims').get()).toEqual({ count: 1 });
+  } finally { t.store.close(); }
 });
