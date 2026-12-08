@@ -1838,6 +1838,30 @@ legend {
 .owner-record{padding:18px 0;border-top:1px solid var(--line)}
 .owner-record>summary{font-weight:600;cursor:pointer;line-height:1.6}
 .owner-record[open]>summary{margin-bottom:16px}
+.owner-setup { gap: 20px; }
+.owner-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.owner-steps button { display: flex; align-items: center; gap: 9px; padding: 12px; min-width: 0; border: 1px solid transparent; border-radius: 5px; background: #202027; color: #bfbacb; font-size: 12px; text-align: left; }
+.owner-steps button span { display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; background: #303039; font-size: 11px; }
+.owner-steps button[aria-current="step"] { border-color: #756394; background: #2a2536; color: #e2d8fc; }
+.owner-steps button[aria-current="step"] span { background: var(--violet); color: #19141f; }
+.owner-action-form { display: grid; gap: 16px; }
+.owner-action-heading h3 { margin: 0 0 7px; font-size: 18px; letter-spacing: -.4px; }
+.owner-action-heading p { margin: 0; color: #bfbacb; font-size: 12px; line-height: 1.6; }
+.owner-action-form > .primary-button { justify-self: start; }
+.owner-record > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+.owner-status { color: #c0b1e1; font-size: 11px; font-weight: 500; }
+.owner-record[data-status="CONFIRMED"] .owner-status { color: var(--lime); }
+.owner-record[data-status="EXPIRED"] .owner-status { color: var(--muted); }
+.owner-record-actions { margin: 14px 0; }
+.owner-transfer-summary { display: grid; gap: 6px; margin: 13px 0; }
+.owner-transfer-summary strong { font-size: 17px; }
+.owner-transfer-summary > span { font-size: 11px; color: #bfbacb; line-height: 1.5; }
+.owner-transaction-details > summary, .owner-access-details > summary, .owner-tools > summary, .owner-past-activity > summary { cursor: pointer; color: #bfbacb; font-size: 12px; }
+.owner-transaction-details > summary { padding: 10px 0; }
+.owner-tools .button-row { margin: 13px 0 0; }
+.owner-past-activity > .owner-record:first-of-type { margin-top: 12px; }
+.owner-setup .policy-scope dd { overflow-wrap: anywhere; }
+@media(max-width:500px){.owner-steps{gap:5px}.owner-steps button{flex-direction:column;align-items:flex-start;padding:10px 8px;gap:7px;font-size:11px}.owner-record-actions{align-items:stretch}.owner-record-actions>button{flex:1}.owner-action-form>.primary-button{justify-self:stretch}}
 .policy-review details>summary{cursor:pointer;color:var(--muted);padding:12px 0;font-size:13px}
 
 .policy-summary {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;margin:0}

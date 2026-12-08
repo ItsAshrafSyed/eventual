@@ -12,6 +12,8 @@ import type { OwnerOperationReader } from './owner-operations.ts';
 import { hash, policyAuthorization } from './security.ts';
 import { derivePhoenixThesisAccounts, phoenixAuthoritySchema } from './phoenix-thesis-accounts.ts';
 import { ownerOperationRequestSchema } from './phoenix-usdc-plan.ts';
+import { createApp } from './app.ts';
+import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
 import type { OwnerOperationContext } from './phoenix-usdc-plan.ts';
 import type { ThesisDefinition } from '../../../packages/core/src/index.ts';
 
@@ -19,6 +21,32 @@ const require = createRequire(import.meta.url);
 const sdk = JSON.parse(readFileSync(require.resolve('@ellipsis-labs/rise/test-fixtures/default-localnet.json'), 'utf8'));
 const now = 1800000000000;
 const thesis: ThesisDefinition = { name: 'Owner setup', market: 'SOL', direction: 'long', collateralUsdMicros: '100', notionalUsdMicros: '100', leverageBps: 10000, indexVersions: [], entry: { operator: 'AND', conditions: [{ kind: 'mark', key: 'SOL', measure: 'level', operator: 'gte', threshold: '1' }] }, exit: { operator: 'AND', conditions: [{ kind: 'mark', key: 'SOL', measure: 'level', operator: 'lte', threshold: '1' }] } };
+
+it('distinguishes rejected wallet bytes from a durable owner submission with an uncertain outcome', async () => {
+  const f = await fixture();
+  const scheduler = new JupiterScheduler();
+  try {
+    const origin = 'https://eventual.example';
+    const token = 'owner-operation-test-session';
+    f.db.db.prepare('INSERT INTO sessions(token_hash,owner,expires_at) VALUES (?,?,?)').run(hash(token), f.identity.owner, now + 10000);
+    let sends = 0;
+    const service = new OwnerOperations(f.db, f.reader, () => now, undefined, { kind: 'mainnet', verify: async () => {}, send: async () => { sends++; throw new Error('Provider https://secret.example/?api-key=private timed out'); } });
+    const app = createApp({ store: f.db, collector: new JupiterCollector({ store: f.db, scheduler }), ownerOperations: service, origin, now: () => now });
+    const operation = await service.prepare({ ...f.identity, request: { operation: 'initialize-funding' } });
+    const post = (signedTransaction: string) => app.request(`/api/theses/${f.identity.thesisId}/owner-operations/${operation.id}/sign`, { method: 'POST', headers: { origin, cookie: `eventual_session=${token}`, 'content-type': 'application/json' }, body: JSON.stringify({ signedTransaction }) });
+    expect(await (await post('AA==')).json()).toEqual({ error: 'Wallet approval could not be accepted. No transaction was submitted.' });
+    const rejected = await post(f.signed(operation.unsignedTransaction!, false, true));
+    expect(rejected.status).toBe(409);
+    expect(await rejected.json()).toEqual({ error: 'Signed transaction differs from prepared message. No transaction was submitted.' });
+    expect(f.db.db.prepare('SELECT status,signed_bytes,transaction_id FROM owner_operations WHERE id=?').get(operation.id)).toMatchObject({ status: 'PREPARED', signed_bytes: null, transaction_id: null });
+    expect(sends).toBe(0);
+    const uncertain = await post(f.signed(operation.unsignedTransaction!));
+    expect(uncertain.status).toBe(409);
+    expect(await uncertain.json()).toEqual({ error: 'Transaction outcome is unresolved. Check the recorded operation before continuing.' });
+    expect(service.list(f.identity)[0]?.status).toBe('UNCERTAIN');
+    expect(sends).toBe(1);
+  } finally { scheduler.stop(); f.db.close(); }
+});
 async function fixture(mode: Store['mode'] = 'live') {
   const db = new Store({ path: ':memory:', mode });
   const keys = generateKeyPairSync('ed25519');

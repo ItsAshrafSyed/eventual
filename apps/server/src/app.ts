@@ -214,7 +214,13 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
       const operation=ownerOperations.sign({...identity,...body});
       if(operation.status==='CONFIRMED') return c.json({operation});
       return c.json({ operation: await ownerOperations.submit(identity, localNative ? bytes => localNative.sendOwnerSigned(bytes, identity) : undefined) });
-    } catch {
+    } catch (error) {
+      const unsigned = store.db.prepare("SELECT 1 FROM owner_operations WHERE id=? AND owner=? AND thesis_id=? AND status='PREPARED' AND signed_bytes IS NULL AND transaction_id IS NULL").get(identity.id,identity.owner,identity.thesisId);
+      if (unsigned) {
+        const safeReasons = ['Invalid signed transaction bytes', 'Signed transaction differs from prepared message', 'Exactly the authenticated owner must sign', 'Invalid owner signature', 'Owner operation is no longer prepared', 'Native delegation setup is paused', 'A current signed policy is required'];
+        const reason = error instanceof Error && safeReasons.includes(error.message) ? error.message : 'Wallet approval could not be accepted';
+        return c.json({ error: `${reason}. No transaction was submitted.` },409);
+      }
       store.db.prepare("UPDATE owner_operations SET status='UNCERTAIN',updated_at=? WHERE id=? AND owner=? AND thesis_id=? AND status='SIGNED_REVIEW_ONLY'").run(now(),identity.id,identity.owner,identity.thesisId);
       return c.json({error:'Transaction outcome is unresolved. Check the recorded operation before continuing.'},409);
     }
