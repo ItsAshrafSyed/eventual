@@ -7,7 +7,7 @@ import { PolicyReview } from "./policy-review";
 import { decimalLots, ExecutionHistory } from "./execution-history";
 import type { ExecutionHistoryItem } from "../../server/src/execution-history.ts";
 import { demoWalletName, registerLocalDemoWallet } from "./local-wallet";
-import { OwnerOperations } from "./owner-operations";
+import { hasOpenEntry, OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
 import { BrowserDemo } from "./browser-demo";
 import { HowItWorks } from "./how-it-works";
@@ -84,6 +84,7 @@ type SavedThesis = {
   addStatus?: TruthStatus;
   trimStatus?: TruthStatus;
   actualPositionLots?: string;
+  entryFilled?: boolean;
   nativePosition?:{slot:string;receivedAt:number}|null;
   lastBlock?:{reason:string;at:number}|null;
   updatedAt?: number;
@@ -1783,7 +1784,7 @@ export default function Terminal() {
             }}
           />
         )}
-        {modal === "owner-operations" && policyThesis && owner && <OwnerOperations key={`${owner}:${policyThesis.id}`} thesisId={policyThesis.id} request={request} localNativeSimulation={status?.localNativeSimulation === true} collateralUsdcAtoms={policyThesis.definition.collateralUsdMicros} />}
+        {modal === "owner-operations" && policyThesis && owner && <OwnerOperations key={`${owner}:${policyThesis.id}`} thesisId={policyThesis.id} request={request} localNativeSimulation={status?.localNativeSimulation === true} legacyRiskReduction={hasOpenEntry(theses.find(thesis => thesis.id === policyThesis.id) ?? policyThesis)} collateralUsdcAtoms={policyThesis.definition.collateralUsdMicros} />}
         {modal === "wallet" && (
           <div className="wallet-content">
             <p>
@@ -1868,7 +1869,7 @@ export default function Terminal() {
               {wizardProgress.kind === "editing" && !wizardReview && <div className="error-banner" role="alert">Your limits are incomplete or have expired. <button className="text-button" onClick={() => { setError(null); setBuilderStep(2); }}>Review limits</button></div>}
               {wizardProgress.kind === "editing" && <p className="fine-print">Next, save the draft and review the immutable policy. Funding and delegation require separate wallet transactions.</p>}
               {wizardProgress.kind === "policy" && owner && <PolicyReview key={wizardProgress.thesis.id} thesis={wizardProgress.thesis} owner={owner} request={request} initialPolicy={wizardProgress.policy} onSaved={policy => { setWizardProgress({ kind: "funding", thesis: wizardProgress.thesis, policy }); void refresh(); }} />}
-              {wizardProgress.kind === "funding" && <><div className="setup-progress"><span className="complete">1 · Policy authorized</span><span>2 · Fund & delegate</span><span>3 · Activate</span></div><OwnerOperations thesisId={wizardProgress.thesis.id} request={request} localNativeSimulation={status?.localNativeSimulation === true} collateralUsdcAtoms={wizardProgress.thesis.definition.collateralUsdMicros} /><div className="activation-action"><p>Activation checks confirmed funding, native delegation, margin and your signed policy.</p><button className="primary-button" disabled={busy || !status?.executionEnabled} onClick={() => void run(async () => { await request(`/theses/${wizardProgress.thesis.id}/arm`, {}); setModal(null); setView("Theses"); setNotice(status?.localNativeSimulation ? "Simulation activated. Waiting for your conditions." : "Thesis activated. Waiting for your conditions."); await refresh(); })}>{status?.localNativeSimulation ? "Activate simulation" : "Activate thesis"}</button></div></>}
+              {wizardProgress.kind === "funding" && <><div className="setup-progress"><span className="complete">1 · Policy authorized</span><span>2 · Fund & delegate</span><span>3 · Activate</span></div><OwnerOperations thesisId={wizardProgress.thesis.id} request={request} localNativeSimulation={status?.localNativeSimulation === true} legacyRiskReduction={hasOpenEntry(theses.find(thesis => thesis.id === wizardProgress.thesis.id) ?? wizardProgress.thesis)} collateralUsdcAtoms={wizardProgress.thesis.definition.collateralUsdMicros} /><div className="activation-action"><p>Activation checks confirmed funding, native delegation, margin and your signed policy.</p><button className="primary-button" disabled={busy || !status?.executionEnabled} onClick={() => void run(async () => { await request(`/theses/${wizardProgress.thesis.id}/arm`, {}); setModal(null); setView("Theses"); setNotice(status?.localNativeSimulation ? "Simulation activated. Waiting for your conditions." : "Thesis activated. Waiting for your conditions."); await refresh(); })}>{status?.localNativeSimulation ? "Activate simulation" : "Activate thesis"}</button></div></>}
             </section>}
           </div>
           <div className="dialog-footer wizard-footer"><span>{wizardProgress.kind === "editing" ? "Draft · no execution authority yet" : "Saved draft · wallet approval required"}</span><div className="button-row">{builderStep > 0 && wizardProgress.kind === "editing" && <button className="secondary-button" disabled={busy} onClick={() => { setError(null); setBuilderStep(builderStep === 3 ? 2 : builderStep === 2 ? 1 : 0); }}>Back</button>}{builderStep < 3 ? <button className="primary-button" disabled={busy} onClick={nextBuilderStep}>Continue</button> : wizardProgress.kind === "editing" ? <button className="primary-button" disabled={busy || !wizardReview} onClick={() => void saveThesis()}>{busy ? "Saving…" : owner ? "Save & review policy" : "Connect wallet to continue"}</button> : <button className="text-button" onClick={() => { setModal(null); setView("Theses"); }}>Finish later</button>}</div></div>

@@ -42,6 +42,12 @@ export function ownerActivity<T extends Pick<PublicOwnerOperation, "status">>(op
 export function canFundOwnerAccount(account: Pick<AccountReservation, "pdaIndex">, localNativeSimulation: boolean) {
   return account.pdaIndex === 0 || localNativeSimulation;
 }
+export function hasOpenEntry(thesis: { entryFilled?: boolean; actualPositionLots?: string }) {
+  return thesis.entryFilled === true && BigInt(thesis.actualPositionLots ?? "0") !== 0n;
+}
+export function legacyOwnerActionAllowed(operation: Kind, legacyRiskReduction: boolean) {
+  return operation === "withdraw-usdc" || operation === "revoke" || operation === "fund-delegate" && legacyRiskReduction;
+}
 export function OwnerAccountScope({ account }: { account: AccountReservation }) {
   return <details className="owner-access-details"><summary>Accounts & permissions</summary><dl className="policy-scope">
     <div><dt>Owner funding account</dt><dd>{account.fundingAccount}</dd></div>
@@ -86,7 +92,7 @@ export function watchOwnerConfirmation<T extends Pick<PublicOwnerOperation, "sta
   void tick();
   return stop;
 }
-export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localNativeSimulation = false }: { thesisId: string; collateralUsdcAtoms?:string; localNativeSimulation?: boolean; request: <T>(path: string, body?: unknown, signal?: AbortSignal) => Promise<T> }) {
+export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localNativeSimulation = false, legacyRiskReduction = false }: { thesisId: string; collateralUsdcAtoms?:string; localNativeSimulation?: boolean; legacyRiskReduction?: boolean; request: <T>(path: string, body?: unknown, signal?: AbortSignal) => Promise<T> }) {
   const [operations, setOperations] = useState<PublicOwnerOperation[]>([]);
   const [backendPaused, setBackendPaused] = useState(false);
   const [account, setAccount] = useState<AccountReservation | null>(null);
@@ -105,7 +111,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   const busy = phase !== "idle";
   const pending = operations.find(unresolved);
   const legacyLive = account !== null && !canFundOwnerAccount(account, localNativeSimulation);
-  const fundingBlocked = legacyLive && kind !== "withdraw-usdc" && kind !== "revoke";
+  const fundingBlocked = legacyLive && !legacyOwnerActionAllowed(kind, legacyRiskReduction);
   const watchId = pending && (pending.status === "SIGNED_REVIEW_ONLY" || pending.status === "UNCERTAIN") ? pending.id : null;
   const phaseLabel = phase === "preparing" ? "Preparing transaction…" : phase === "wallet" ? "Waiting for wallet approval…" : "Checking confirmation…";
   const applyOperation = useCallback((operation: PublicOwnerOperation) => {
@@ -127,9 +133,9 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   }, [balanceState]);
   useEffect(() => {
     if (pending) return;
-    if (legacyLive) setKind(previous => previous === "withdraw-usdc" || previous === "revoke" ? previous : "withdraw-usdc");
+    if (legacyLive) setKind(previous => legacyOwnerActionAllowed(previous, legacyRiskReduction) ? previous : "withdraw-usdc");
     else if (balanceState.kind === "ready" && balanceState.balances.funding !== null) setKind(previous => previous === "initialize-funding" ? "deposit-usdc" : previous);
-  }, [balanceState, legacyLive, pending]);
+  }, [balanceState, legacyLive, legacyRiskReduction, pending]);
   useEffect(() => {
     let active = true;
     void Promise.all([request<{ account: AccountReservation | null }>(`/theses/${thesisId}/account`), request<{ operations: PublicOwnerOperation[]; backendPaused: boolean }>(path)]).then(([mapping, history]) => {
@@ -166,7 +172,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
     }
   }
   async function signOwner(operation: PublicOwnerOperation) {
-    if (legacyLive && operation.request.operation !== "withdraw-usdc" && operation.request.operation !== "revoke") throw new Error("Create a new thesis to use the supported Phoenix account layout.");
+    if (legacyLive && !legacyOwnerActionAllowed(operation.request.operation, legacyRiskReduction)) throw new Error("Create a new thesis to use the supported Phoenix account layout.");
     if (!operation.signingEnabled || !operation.unsignedTransaction || !account || (operation.cluster === "solana:localnet") !== localNativeSimulation) throw new Error("Wallet signing is unavailable for this network.");
     const wallet = getWallets().get().find(wallet => wallet.chains.includes(operation.cluster) && (localNativeSimulation ? wallet.name === demoWalletName : wallet.name !== demoWalletName && wallet.accounts.some(item => item.address === account.owner)));
     if(wallet && !wallet.accounts.length){const connect=wallet.features["standard:connect"];if(connect && typeof connect === "object" && "connect" in connect && typeof connect.connect === "function")await connect.connect();}
@@ -200,7 +206,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
       {checking && <p className="owner-processing" role="status"><span className="owner-spinner" aria-hidden="true" />Checking confirmation…</p>}
       {operation.id === watchId && pollState === "pending" && <p className="fine-print" role="status">Confirmation is still pending. Do not send this transaction again. Check its status below.</p>}
       {unresolved(operation) && <div className="button-row owner-record-actions">
-        {operation.signingEnabled && operation.status === "PREPARED" && <button className="primary-button" disabled={busy || legacyLive && operation.request.operation !== "withdraw-usdc" && operation.request.operation !== "revoke"} onClick={() => void run(() => signOwner(operation), "wallet")}>{localNativeSimulation ? "Sign & run simulation" : "Approve in wallet"}</button>}
+        {operation.signingEnabled && operation.status === "PREPARED" && <button className="primary-button" disabled={busy || legacyLive && !legacyOwnerActionAllowed(operation.request.operation, legacyRiskReduction)} onClick={() => void run(() => signOwner(operation), "wallet")}>{localNativeSimulation ? "Sign & run simulation" : "Approve in wallet"}</button>}
         <button className="secondary-button" disabled={busy || pollState === "checking"} onClick={() => void run(() => request(`${path}/${operation.id}/confirm`, {}))}>Check status</button>
       </div>}
       <details className="owner-transaction-details"><summary>Transaction details</summary><dl className="policy-scope">
@@ -223,11 +229,11 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
     {error && <div className="error-banner" role="alert">{error}</div>}
     {busy && <p className="owner-processing" role="status"><span className="owner-spinner" aria-hidden="true" />{phaseLabel}</p>}
     {account ? <>
-      {legacyLive && <p className="fine-print amber-text">Create a new thesis to fund and activate the supported account layout. Withdrawals, revocation and transaction history remain available here.</p>}
+      {legacyLive && <p className="fine-print amber-text">Create a new thesis for new collateral and activation. Recovery actions and transaction history remain available here.</p>}
       {!pending && <nav className="owner-steps" aria-label="Funding steps">
         <button type="button" aria-current={kind === "deposit-usdc" ? "step" : undefined} disabled={busy || legacyLive} onClick={() => setKind("deposit-usdc")}><span>1</span>Deposit USDC</button>
         <button type="button" aria-current={kind === "initialize-thesis" ? "step" : undefined} disabled={busy || legacyLive} onClick={() => setKind("initialize-thesis")}><span>2</span>Enable trading</button>
-        <button type="button" aria-current={kind === "fund-delegate" ? "step" : undefined} disabled={busy || legacyLive} onClick={() => setKind("fund-delegate")}><span>3</span>Fund fees</button>
+        <button type="button" aria-current={kind === "fund-delegate" ? "step" : undefined} disabled={busy || legacyLive && !legacyRiskReduction} onClick={() => setKind("fund-delegate")}><span>3</span>Fund fees</button>
       </nav>}
       <OwnerAccountScope account={account} />
       {(!pending || kind === "revoke") && <form className="owner-action-form" onSubmit={event => { event.preventDefault(); if (fundingBlocked) return; void run(async () => request(path, requiresAmount ? { operation: kind, amountUsdcAtoms: usdMicros(amount), ...(kind === "withdraw-usdc" ? { source } : {}) } : kind === "fund-delegate" ? { operation: kind, amountLamports: solLamports(feeSol) } : { operation: kind }), "preparing"); }}>

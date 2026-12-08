@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { canFundOwnerAccount, OwnerAccountScope, OwnerBalanceSummary, ownerActivity, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
+import { canFundOwnerAccount, hasOpenEntry, legacyOwnerActionAllowed, OwnerAccountScope, OwnerBalanceSummary, ownerActivity, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
 import type { OwnerBalances } from '../../server/src/owner-operations.ts';
 import type { AccountReservation } from '../../../packages/core/src/index.ts';
 
@@ -12,6 +12,18 @@ it('keeps legacy mainnet accounts recovery-only without blocking native simulati
   expect(canFundOwnerAccount({ pdaIndex: 1 }, false)).toBe(false);
   expect(canFundOwnerAccount({ pdaIndex: 100 }, false)).toBe(false);
   expect(canFundOwnerAccount({ pdaIndex: 1 }, true)).toBe(true);
+});
+
+it('preserves legacy gas funding for confirmed open positions without allowing new collateral or grants', () => {
+  expect(hasOpenEntry({ entryFilled: true, actualPositionLots: '-1' })).toBe(true);
+  expect(hasOpenEntry({ entryFilled: true, actualPositionLots: '1' })).toBe(true);
+  expect(hasOpenEntry({ entryFilled: true, actualPositionLots: '0' })).toBe(false);
+  expect(hasOpenEntry({ entryFilled: false, actualPositionLots: '1' })).toBe(false);
+  expect(hasOpenEntry({})).toBe(false);
+  expect(legacyOwnerActionAllowed('fund-delegate', true)).toBe(true);
+  expect(legacyOwnerActionAllowed('fund-delegate', false)).toBe(false);
+  for (const operation of ['deposit-usdc', 'initialize-thesis', 'initialize-funding'] as const) expect(legacyOwnerActionAllowed(operation, true)).toBe(false);
+  for (const operation of ['withdraw-usdc', 'revoke'] as const) expect(legacyOwnerActionAllowed(operation, false)).toBe(true);
 });
 
 it('describes child-only delegation without duplicating the owner-controlled funding account', () => {
