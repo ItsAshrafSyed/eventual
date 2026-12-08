@@ -46,7 +46,7 @@ function mockRpc({ discovery = wireStage(0), final = wireStage(1), transform = (
   }));
   return { reader: new PhoenixAccountReader('https://rpc.example/'), requests, marginRequests };
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('native paired finalized snapshots from actual local VM bytes', () => {
   it.each([0, 1] as const)('matches SDK harness hot/cold authoritative state and native positions for stage %s', async index => {
@@ -225,6 +225,77 @@ describe('production Hawkeye integration over replayed RPC responses', () => {
   }
   const simulationValue = (encoded: string) => ({ err: null, returnData: { programId: HAWKEYE_PROGRAM_ADDRESS, data: [encoded, 'base64'] } });
   const latest = { blockhash: '11111111111111111111111111111111', lastValidBlockHeight: 1000 };
+  it.each([1, 2])('retries %s lagging finalized asset-view responses without weakening its bank floor', async failures => {
+    let assetReads = 0;
+    const { reader, marginRequests } = mockRpc({ marginReply: request => {
+      if (request.method === 'getLatestBlockhash') return response(request, latest, 102);
+      const view = simulation(request);
+      if (view.assetView && assetReads++ < failures) return Response.json({ jsonrpc: '2.0', id: request.id, error: { code: -32016, message: 'Minimum context slot has not been reached', data: { contextSlot: 101 } } });
+      return response(request, simulationValue(view.assetView ? raw.asset.returnData : raw.after.returnData), 104);
+    } });
+    const result = await reader.snapshot({ ...identity, assetId: 0 });
+    expect(assetReads).toBe(failures + 1);
+    expect(result.snapshot.child.nativeAssetMargins[0]).toMatchObject({ kind: 'available', slot: '104', assetId: 0 });
+    const attempts = marginRequests.filter(({ request }) => request.method === 'simulateTransaction' && simulation(request).assetView);
+    expect(new Set(attempts.map(({ request }) => request.params[0])).size).toBe(1);
+    for (const { request, signal } of attempts) {
+      expect(signal).toBe(marginRequests[0]?.signal);
+      expect(z.object({ commitment: z.string().optional() }).parse(request.params[1]).commitment ?? 'finalized').toBe('finalized');
+      expect(request.params[1]).toMatchObject({ minContextSlot: 102, sigVerify: false, replaceRecentBlockhash: true });
+    }
+  });
+  it('caps lagging finalized view reads at three attempts and retains unavailable margin', async () => {
+    let assetReads = 0;
+    const { reader } = mockRpc({ marginReply: request => {
+      if (request.method === 'getLatestBlockhash') return response(request, latest, 102);
+      const view = simulation(request);
+      if (view.assetView) {
+        assetReads++;
+        return Response.json({ jsonrpc: '2.0', id: request.id, error: { code: -32016, message: 'Minimum context slot has not been reached', data: { contextSlot: 101 } } });
+      }
+      return response(request, simulationValue(raw.after.returnData), 104);
+    } });
+    const result = await reader.snapshot({ ...identity, assetId: 0 });
+    expect(assetReads).toBe(3);
+    expect(result.snapshot.child.nativeAssetMargins[0]).toMatchObject({ kind: 'unavailable' });
+  });
+  it.each(['HTTP 429', 'other RPC error', 'native failure', 'invalid return data'] as const)('does not retry %s as finalized bank lag', async variant => {
+    let assetReads = 0;
+    const { reader } = mockRpc({ marginReply: request => {
+      if (request.method === 'getLatestBlockhash') return response(request, latest, 102);
+      const view = simulation(request);
+      if (view.assetView) {
+        assetReads++;
+        if (variant === 'HTTP 429') return new Response('Rate limited', { status: 429 });
+        if (variant === 'other RPC error') return Response.json({ jsonrpc: '2.0', id: request.id, error: { code: -32005, message: 'Node is unhealthy' } });
+        if (variant === 'native failure') return response(request, { err: 'AccountNotFound' }, 104);
+        return response(request, simulationValue('AA=='), 104);
+      }
+      return response(request, simulationValue(raw.after.returnData), 104);
+    } });
+    const result = await reader.snapshot({ ...identity, assetId: 0 });
+    expect(assetReads).toBe(1);
+    expect(result.snapshot.child.nativeAssetMargins[0]).toMatchObject({ kind: 'unavailable' });
+  });
+  it('aborts a lag backoff using the original shared snapshot deadline', async () => {
+    const controller = new AbortController();
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+    let assetReads = 0;
+    const { reader, marginRequests } = mockRpc({ marginReply: request => {
+      if (request.method === 'getLatestBlockhash') return response(request, latest, 102);
+      const view = simulation(request);
+      if (view.assetView) {
+        assetReads++;
+        setTimeout(() => controller.abort(), 100);
+        return Response.json({ jsonrpc: '2.0', id: request.id, error: { code: -32016, message: 'Minimum context slot has not been reached', data: { contextSlot: 101 } } });
+      }
+      return response(request, simulationValue(raw.after.returnData), 104);
+    } });
+    const result = await reader.snapshot({ ...identity, assetId: 0 });
+    expect(assetReads).toBe(1);
+    expect(result.snapshot.child.nativeAssetMargins[0]).toMatchObject({ kind: 'unavailable' });
+    for (const { signal } of marginRequests) expect(signal).toBe(controller.signal);
+  });
   it('queries both portfolio scopes and the target asset using exact finalized floors and one deadline', async () => {
     const views: { account: string | undefined; assetView: boolean }[] = [];
     const { reader, marginRequests } = mockRpc({ marginReply: request => {
