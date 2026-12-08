@@ -10,6 +10,9 @@ import { demoWalletName, registerLocalDemoWallet } from "./local-wallet";
 import { hasOpenEntry, OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
 import { BrowserDemo } from "./browser-demo";
+import { ThesisTemplates } from "./thesis-templates";
+import { thesisTemplates } from "./thesis-templates-model";
+import type { ThesisTemplate } from "./thesis-templates-model";
 import { HowItWorks } from "./how-it-works";
 import { AssetIcon } from "./asset-icon";
 import { PerpetualBrowser, PredictionBrowser, priceLabel } from "./market-discovery";
@@ -27,7 +30,6 @@ import type { SolanaSignMessageFeature } from "@solana/wallet-standard-features"
 import {
   evaluateGroup,
   computeIndex,
-  freshnessMs,
   indexSchema,
   thesisSchema,
 } from "../../../packages/core/src/index.ts";
@@ -480,125 +482,6 @@ function WeightField({ value, onChange }: { value: number; onChange: (value: num
     try { onChange(percentWeight(event.target.value)); } catch { onChange(0); }
   }} />{invalid && <small className="amber-text">Use up to two decimal places, 0–100%.</small>}</label>;
 }
-function ObservationChart({ observations }: { observations: Observation[] }) {
-  const [selected, setSelected] = useState<number | null>(null);
-  const ordered = [...observations].sort((a, b) => a.receivedAt - b.receivedAt);
-  const data = ordered.filter((o) => o.valid);
-  if (data.length < 2)
-    return (
-      <Empty title="Collecting observations" icon="Markets">
-        <p>Waiting for recorded observations.</p>
-      </Empty>
-    );
-  const first = data[0]!;
-  const last = data.at(-1)!;
-  const low = Math.min(...data.map((o) => Number(o.value)));
-  const high = Math.max(...data.map((o) => Number(o.value)));
-  const range = Math.max(high - low, 100);
-  const span = Math.max(last.receivedAt - first.receivedAt, 1);
-  const points = data.map((o) => [
-    40 + ((o.receivedAt - first.receivedAt) / span) * 840,
-    190 - ((Number(o.value) - low) / range) * 150,
-  ]);
-  const active = selected === null ? last : (data[selected] ?? last);
-  const segments: number[][][] = [];
-  let current: number[][] = [];
-  let previous: Observation | undefined;
-  for (const observation of ordered) {
-    if (
-      !observation.valid ||
-      (previous &&
-        observation.receivedAt - previous.receivedAt >
-          freshnessMs[observation.source])
-    ) {
-      if (current.length) segments.push(current);
-      current = [];
-    }
-    if (observation.valid)
-      current.push([
-        40 + ((observation.receivedAt - first.receivedAt) / span) * 840,
-        190 - ((Number(observation.value) - low) / range) * 150,
-      ]);
-    previous = observation;
-  }
-  if (current.length) segments.push(current);
-  const divisor = first.source === "phoenix" ? 1_000_000 : 100;
-  const valueLabel =
-    first.source === "phoenix"
-      ? "USD mark price"
-      : first.source === "index"
-        ? "prediction index score"
-        : "YES probability";
-  return (
-    <div className="chart">
-      <div className="chart-readout">
-        <strong>
-          {first.source === "phoenix" ? "$" : ""}
-          {units(active.value, divisor)}
-          {first.source === "jupiter" ? "%" : ""}
-          <small> {valueLabel}</small>
-        </strong>
-        <span>
-          {new Date(active.receivedAt).toLocaleTimeString()}
-        </span>
-      </div>
-      <svg
-        viewBox="0 0 920 240"
-        role="img"
-        aria-label={`Actual observation series, ${data.length} points`}
-        onPointerMove={(e) => {
-          const ratio =
-            (e.clientX - e.currentTarget.getBoundingClientRect().left) /
-            e.currentTarget.getBoundingClientRect().width;
-          setSelected(
-            Math.min(
-              data.length - 1,
-              Math.max(0, Math.round(ratio * (data.length - 1))),
-            ),
-          );
-        }}
-        onPointerLeave={() => setSelected(null)}
-      >
-        {[40, 90, 140, 190].map((y) => (
-          <line
-            key={y}
-            x1="40"
-            x2="880"
-            y1={y}
-            y2={y}
-            stroke="#2a2b31"
-            strokeDasharray="3 5"
-          />
-        ))}
-        {segments.map((segment, i) => (
-          <polyline
-            key={i}
-            points={segment.map((p) => p.join(",")).join(" ")}
-            fill="none"
-            stroke="#b2a0fb"
-            strokeWidth="2.5"
-          />
-        ))}
-        {selected !== null && points[selected] && (
-          <circle
-            cx={points[selected]![0]}
-            cy={points[selected]![1]}
-            r="5"
-            fill="#e0d6ff"
-          />
-        )}
-        <text x="40" y="225" fill="#9a9ba7" fontSize="13">
-          {new Date(first.receivedAt).toLocaleTimeString()}
-        </text>
-        <text x="880" y="225" fill="#9a9ba7" fontSize="13" textAnchor="end">
-          {new Date(last.receivedAt).toLocaleTimeString()}
-        </text>
-      </svg>
-
-    </div>
-  );
-}
-
 export default function Terminal() {
   const [view, setView] = useState<View>("Overview");
   const [status, setStatus] = useState<Status | null>(null);
@@ -629,13 +512,12 @@ export default function Terminal() {
   const [policyInputs, setPolicyInputs] = useState<PolicyInputs>(initialPolicyInputs);
   const [exploreTab, setExploreTab] = useState<"perpetuals" | "predictions">("predictions");
   const [customizingExample, setCustomizingExample] = useState(false);
+  const [templateIndex, setTemplateIndex] = useState<IndexDefinition | null>(null);
   const [example, setExample] = useState<ExamplePreview | null>(null);
   const [walletReturn, setWalletReturn] = useState<"thesis" | "demo" | "index" | null>(null);
   const [wallets, setWallets] = useState<readonly Wallet[]>([]);
   const [query, setQuery] = useState("");
   const [searchIds, setSearchIds] = useState<string[] | null>(null);
-  const [selectedMarket, setSelectedMarket] = useState<Market | null>(null);
-  const [observations, setObservations] = useState<Observation[]>([]);
   const [policyThesis, setPolicyThesis] = useState<SavedThesis | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   useEffect(()=>{if(!notice)return;const timer=setTimeout(()=>setNotice(null),5000);return()=>clearTimeout(timer);},[notice]);
@@ -698,11 +580,7 @@ export default function Terminal() {
     ]);
     const [s, m, session, phoenix, exampleResult] = publicResults;
     if (exampleResult.status === "fulfilled") setExample(exampleResult.value);
-    if (phoenix.status === "fulfilled")
-      { setPhoenixMarkets(phoenix.value.markets);
-        const initial = phoenix.value.markets.find(market => market.valid) ?? phoenix.value.markets[0];
-        if (initial) setSelectedMarket(current => current ?? { marketId: initial.symbol, title: `${initial.symbol} · Mark price`, status: initial.marketStatus, probabilityBps: null, valid: initial.valid, receivedAt: initial.receivedAt, providerAt: null });
-      }
+    if (phoenix.status === "fulfilled") setPhoenixMarkets(phoenix.value.markets);
     if (s.status === "fulfilled") {
       if(s.value.localNativeSimulation) await registerLocalDemoWallet();
       setStatus(s.value);
@@ -769,27 +647,6 @@ export default function Terminal() {
       off2();
     };
   }, []);
-  useEffect(() => {
-    if (!selectedMarket) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    async function load() {
-      try {
-        const result = await request<{ observations: Observation[] }>(
-          `/observations?key=${encodeURIComponent(selectedMarket!.marketId)}`,
-        );
-        if (!stopped) setObservations(result.observations);
-      } catch {
-        if (!stopped) setObservations([]);
-      }
-      if (!stopped) timer = setTimeout(() => void load(), 5000);
-    }
-    void load();
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [selectedMarket]);
 
   useEffect(() => {
     const timer = setInterval(() => setTick(value => value + 1), 2000);
@@ -874,7 +731,7 @@ export default function Terminal() {
     setError(null);
     if (kind === "demo") { setModal(null); setView("Demo"); window.scrollTo({ top: 0 }); return; }
     if (kind === "thesis" && wizardProgress.kind !== "editing") {
-      setWizardProgress({ kind: "editing" }); setBuilderStep(0); setPolicyInputs(initialPolicyInputs());
+      setWizardProgress({ kind: "editing" }); setBuilderStep(0); setPolicyInputs(initialPolicyInputs()); setTemplateIndex(null); setCustomizingExample(false);
       setName(""); setMarket(""); setDirection("long"); setCollateral(""); setEntryNotional(""); setLeverage("2");
       setEntry(defaultGroup()); setExit({ operator: "OR", conditions: [{ kind: "probability", key: "", measure: "level", operator: "lte", threshold: "4500" }] });
       setAddEnabled(false); setTrimEnabled(false);
@@ -918,7 +775,8 @@ export default function Terminal() {
   function createSignalIndex(target: ConditionTarget) {
     open("index");
     setIndexCondition(target);
-    if (customizingExample && example) { setIndexName(example.indexName); setConstituents(example.constituents); }
+    if (templateIndex) { setIndexName(templateIndex.name); setConstituents(templateIndex.constituents); }
+    else if (customizingExample && example) { setIndexName(example.indexName); setConstituents(example.constituents); }
   }
   function chooseMarket(prediction: Market) {
     if (!predictionIsActive(prediction, Date.now())) {
@@ -1038,10 +896,19 @@ export default function Terminal() {
       await refresh();
     });
   }
+  function customizeTemplate(template: ThesisTemplate) {
+    if (template.unavailable) return;
+    if (name && wizardProgress.kind === "editing" && !window.confirm("Replace your current unsaved draft with this template?")) { open("thesis"); return; }
+    open("thesis"); setBuilderStep(0); setWizardProgress({ kind: "editing" });
+    setName(template.name); setMarket(template.symbol); setDirection(template.direction);
+    setEntry(template.entry); setExit(template.exit); setTemplateIndex(template.index); setCustomizingExample(Boolean(template.index));
+    setCollateral(""); setEntryNotional(""); setLeverage(String(Math.min(2, phoenixMarkets.find(asset => asset.symbol === template.symbol)?.maxLeverage ?? 1))); setPolicyInputs(initialPolicyInputs()); setAddEnabled(false); setTrimEnabled(false);
+    setNotice(template.index ? "Template loaded. Create its prefilled prediction index in Conditions." : "Template loaded. Review conditions and set your own risk limits.");
+  }
   function customizeExample() {
     setView("Overview");
     if (name && wizardProgress.kind === "editing") { open("thesis"); setNotice("Your existing draft is preserved."); return; }
-    open("thesis"); setBuilderStep(0); setCustomizingExample(true);
+    open("thesis"); setBuilderStep(0); setCustomizingExample(true); setTemplateIndex(null);
     setName(example?.name ?? "BTC downside hedge"); setMarket("BTC"); setDirection("short");
     const probability = example?.constituents[0]?.marketId ?? "";
     const price = example?.mark?.valid ? example.mark.value : "";
@@ -1080,7 +947,7 @@ export default function Terminal() {
         updateSignal(indexCondition, saved.index.versionId);
         if (customizingExample) {
           const bindIndex = (group: ConditionGroup): ConditionGroup => ({ ...group, conditions: group.conditions.map(condition => condition.kind === "index" && !condition.key ? { ...condition, key: saved.index.versionId } : condition) });
-          setEntry(bindIndex); setExit(bindIndex); setCustomizingExample(false);
+          setEntry(bindIndex); setExit(bindIndex); setCustomizingExample(false); setTemplateIndex(null);
         }
         setModal("thesis");
         setIndexCondition(null);
@@ -1103,8 +970,6 @@ export default function Terminal() {
       setFeedError(result.error);
     });
   }
-  const freshPhoenix = (m: PhoenixMarket) =>
-    m.valid && m.receivedAt !== null && now - m.receivedAt <= 10000;
   const freshIndex = (index: SavedIndex) =>
     index.value.valid &&
     index.value.receivedAt !== undefined &&
@@ -1118,11 +983,12 @@ export default function Terminal() {
     if (prediction.probabilityBps !== null && prediction.receivedAt !== null) exampleObservations.set(item.marketId, { source: "jupiter", key: item.marketId, value: prediction.probabilityBps, providerAt: prediction.providerAt, receivedAt: prediction.receivedAt, valid: predictionIsFresh(prediction, now) });
   }
   const exampleIndex = example ? computeIndex({ definition: { name: example.indexName, constituents: example.constituents }, observations: exampleObservations, now }) : null;
+  const templateSection = <ThesisTemplates templates={thesisTemplates(markets, phoenixMarkets, now)} assets={phoenixMarkets} now={now} onCustomize={customizeTemplate} />;
   const exampleCard = (<section className="example-thesis">
             <div className="example-copy"><span className="eyebrow">AN EVENT-DRIVEN THESIS</span><h2>{example?.name ?? "BTC downside hedge"}</h2><p>Short BTC only when prediction odds and price confirm downside risk.</p><div className="example-index"><strong>{exampleIndex?.valid ? units(exampleIndex.value) : "—"}</strong><span>/ 100 downside index<br />{exampleIndex?.valid ? status?.localNativeSimulation ? "Controlled prediction index score" : "Live prediction index score" : "Waiting for fresh signals"}</span></div><span className="simulation-label">Example strategy · {status?.localNativeSimulation ? "controlled signals" : "live signals where available"}</span></div>
             <div className="example-signals">{(example?.constituents ?? []).map(item => { const prediction = markets.find(market => market.marketId === item.marketId) ?? example?.markets.find(market => market.marketId === item.marketId); const fresh = prediction ? predictionIsFresh(prediction, Date.now()) : false; return <div key={item.marketId}><span>{prediction ? marketLabel(prediction) : "Prediction unavailable"}</span><strong>{fresh && prediction ? `${units(prediction.probabilityBps)}%` : "Unknown"}</strong><small>{item.weightBps / 100}% weight</small></div>; })}<div><span>BTC mark</span><strong>{example?.mark && now - example.mark.receivedAt <= 10000 && example.mark.valid ? `$${units(example.mark.value, 1000000)}` : "Unknown"}</strong><small>{status?.localNativeSimulation ? "Native simulator" : "Phoenix"}</small></div></div>
             <div className="example-rules"><div><strong>ENTRY · {exampleIndex?.valid ? BigInt(exampleIndex.value) >= 3000n ? "INDEX MET" : "WAITING" : "SIGNALS UNKNOWN"}</strong><p>Index ≥ 30 and $40k outcome ≥ 45%, with BTC inside your approved price range.</p></div><div><strong>EXIT · REDUCE ONLY</strong><p>Index ≤ 20. Close the confirmed position once; no automatic rearming.</p></div></div>
-            <button className="text-button" onClick={() => open("demo")}>See it in action →</button><p className="discovery-attribution provider-attribution"><span><img src="/assets/providers/jupiter.svg" width={20} height={20} alt="" />Prediction signals by Jupiter.</span><span><img src="/assets/providers/phoenix.png" width={20} height={20} alt="" />Perpetuals by Phoenix.</span></p>
+            <button className="text-button" onClick={() => open("demo")}>See it in action →</button>
           </section>);
   let wizardReview: { definition: ThesisDefinition; policy: ExecutionPolicy } | null = null;
   if (modal === "thesis" && builderStep === 3) {
@@ -1159,10 +1025,7 @@ export default function Terminal() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-guide"><button className={view === "How it works" ? "nav-item active" : "nav-item"} aria-current={view === "How it works" ? "page" : undefined} onClick={() => { setView("How it works"); window.scrollTo({ top: 0, behavior: "instant" }); }}><Icon name="How it works" /><span>How it works</span></button></div>
-      </aside>
-      <div className="main-shell">
-        <header className="topbar">
+        <header className="topbar sidebar-wallet">
           <div className="topbar-actions">
 
             <button
@@ -1186,6 +1049,9 @@ export default function Terminal() {
             </button>
           </div>
         </header>
+        <div className="sidebar-guide"><button className={view === "How it works" ? "nav-item active" : "nav-item"} aria-current={view === "How it works" ? "page" : undefined} onClick={() => { setView("How it works"); window.scrollTo({ top: 0, behavior: "instant" }); }}><Icon name="How it works" /><span>How it works</span></button></div>
+      </aside>
+      <div className="main-shell">
         <main id="main">
           {view !== "Demo" && view !== "How it works" && <div className="page-heading">
             <div>
@@ -1262,7 +1128,7 @@ export default function Terminal() {
             <BrowserDemo onCustomize={customizeExample} />
             {status?.localNativeSimulation && <details className="native-demo-option"><summary>Run native Phoenix simulation</summary><p className="fine-print">Separate isolated VM · test USDC · actual Phoenix program execution.</p><button className="secondary-button" disabled={busy || !example?.ready} onClick={() => void startNativeDemo()}>{owner ? "Start native demo" : "Connect demo wallet"}</button></details>}
           </section>}
-          {view === "Overview" && (!owner || theses.length === 0) && exampleCard}
+          {view === "Overview" && (!owner || theses.length === 0) && <>{exampleCard}{templateSection}</>}
           {(view === "Theses" || view === "Overview") && (
             <section className="workspace-section">
               <div className="section-heading">
@@ -1446,22 +1312,7 @@ export default function Terminal() {
               )}
             </section>
           )}
-          {view === "Overview" && owner && theses.length > 0 && exampleCard}
-          {view === "Overview" && <details className="price-context"><summary>Market prices</summary>
-                  <div className="price-ticker compact-ticker">
-                    {phoenixMarkets.filter(item => item.marketStatus === "active").map(m => (
-                      <button key={m.symbol} aria-pressed={selectedMarket?.marketId === m.symbol} onClick={() => {
-                        setObservations([]);
-                        setSelectedMarket({ marketId: m.symbol, title: `${m.symbol} · Mark price`, status: m.marketStatus, probabilityBps: null, valid: m.valid, receivedAt: m.receivedAt, providerAt: null });
-                      }}>
-                        <span>{m.symbol}<small>PERP</small></span>
-                        <strong>{m.markPriceUsdMicros ? `$${units(m.markPriceUsdMicros, 1000000)}` : "—"}</strong>
-                        <span className={freshPhoenix(m) ? "lime-text" : "amber-text"}>{freshPhoenix(m) ? "Fresh" : "Stale"} · {age(m.receivedAt)}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <ObservationChart key={selectedMarket?.marketId} observations={observations} />
-          </details>}
+          {view === "Overview" && owner && theses.length > 0 && <>{exampleCard}{templateSection}</>}
           {view === "Indexes" && (
             <section className="workspace-section">
               {indexes.length ? (
@@ -1728,6 +1579,7 @@ export default function Terminal() {
             </>
           )}
 
+          {view === "Overview" && <p className="discovery-attribution provider-attribution overview-attribution"><span><img src="/assets/providers/jupiter.svg" width={20} height={20} alt="" />Prediction signals by Jupiter.</span><span><img src="/assets/providers/phoenix.png" width={20} height={20} alt="" />Perpetuals by Phoenix.</span></p>}
         </main>
       </div>
       <dialog
