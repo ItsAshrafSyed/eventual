@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getAddressEncoder } from '@solana/kit';
 import { inspectPhoenixAccount, resolveSolanaRpcUrl, PhoenixAccountReader } from './phoenix-account.ts';
+import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
 afterEach(() => vi.unstubAllGlobals());
 
 const raw = z.object({ completed: z.literal(true), records: z.array(z.object({ label: z.string(), after: z.unknown() })) }).parse(JSON.parse(readFileSync(new URL('../../../probes/fixtures/phoenix-capabilities.json', import.meta.url), 'utf8')));
@@ -28,6 +30,24 @@ function input(label = 'owner-native-delegate') {
 }
 
 describe('Phoenix trader configuration from actual local VM account bytes', () => {
+  it('keeps isolated reduction permissions separate from deposit, withdrawal and increase permissions', async () => {
+    const pair = await derivePhoenixThesisAccounts({ owner: expected.owner, pdaIndex: 0, childIndex: 1 });
+    expect(pair.childAccount).toBe(expected.account);
+    const parent = native(safe.parent);
+    // Model capability changes in the pinned SDK's native header layout.
+    parent.bytes.set(getAddressEncoder().encode(pair.parentAccount), 24);
+    parent.bytes.set(getAddressEncoder().encode(expected.owner), 120);
+    parent.bytes[154] = 0;
+    for (const lostPermission of [1 << 3, 1 << 4, 1 << 5]) {
+      const child = input();
+      parent.bytes.writeUInt32LE(62 & ~lostPermission, 96);
+      child.bytes.writeUInt32LE(62 & ~lostPermission, 96);
+      expect(await inspectPhoenixAccount({ ...child, parent })).toMatchObject({ configurationVerified: true });
+    }
+    const child = input();
+    child.bytes.writeUInt32LE(62 & ~(1 << 2), 96);
+    expect(await inspectPhoenixAccount({ ...child, parent })).toMatchObject({ configurationVerified: false, checks: { dedicatedConfiguration: false } });
+  });
   it('verifies both accounts from actual sync-preserving native snapshots', async () => {
     for (const label of ['pair-after-setup', 'pair-after-public-sync']) {
       expect(await inspectPhoenixAccount(pairedInput(label))).toMatchObject({ configurationVerified: true, executionEnabled: false,

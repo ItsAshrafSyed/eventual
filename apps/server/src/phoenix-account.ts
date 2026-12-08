@@ -28,6 +28,7 @@ export class PhoenixActivationRequiredError extends Error {
   constructor() { super('Activate your Phoenix account at phoenix.trade, then create a new thesis. No transaction was submitted.'); }
 }
 export const PHOENIX_TRADING_CAPABILITIES = (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5);
+const PHOENIX_MARKET_ORDER_CAPABILITY = 1 << 2;
 const MAX_RPC_RESPONSE_BYTES = 32 * 1024 * 1024;
 async function boundedRpcBody(response: Response, signal?: AbortSignal) {
   if (!response.ok || !response.body) throw new Error('Solana RPC response failed', { cause: { kind: 'solana-rpc-http', status: response.status } });
@@ -101,12 +102,12 @@ export async function inspectPhoenixAccount(input: InspectionIdentity & NativeAc
   if (parent && (!pair || parent.key !== pair.parentAccount || parent.authority !== owner || parent.traderPdaIndex !== pair.pdaIndex || parent.traderSubaccountIndex !== 0)) throw new Error('Parent account owner or derived identity does not match');
   const checks = {
     identity: true,
-    dedicatedConfiguration: Boolean(pair) && trader.maxPositions === 1 && (pair?.pdaIndex !== 0 || (trader.state.flags & PHOENIX_TRADING_CAPABILITIES) === PHOENIX_TRADING_CAPABILITIES),
+    dedicatedConfiguration: Boolean(pair) && trader.maxPositions === 1 && (pair?.pdaIndex !== 0 || (trader.state.flags & PHOENIX_MARKET_ORDER_CAPABILITY) !== 0),
     collateralSweepDisabled: trader.disableCollateralSweep,
     delegateSwapDisabled: trader.disablePositionAuthoritySwap,
     preferencesKnown: !trader.traderPreferenceFlags.hasReservedBits,
     delegateMatches: expected.delegate ? trader.positionAuthority === expected.delegate && trader.positionAuthority !== owner : null,
-    parentConfiguration: parent ? (pair?.pdaIndex === 0 ? parent.maxPositions >= 32 && parent.maxPositions <= 128 && parent.positionAuthority === owner && hasReferralActivationCapabilities(parent.state.flags) && (parent.state.flags & PHOENIX_TRADING_CAPABILITIES) === PHOENIX_TRADING_CAPABILITIES : parent.maxPositions === 32 && parent.disableCollateralSweep && parent.disablePositionAuthoritySwap) && !parent.traderPreferenceFlags.hasReservedBits : input.parent === null ? false : null,
+    parentConfiguration: parent ? (pair?.pdaIndex === 0 ? parent.maxPositions >= 32 && parent.maxPositions <= 128 && parent.positionAuthority === owner : parent.maxPositions === 32 && parent.disableCollateralSweep && parent.disablePositionAuthoritySwap) && !parent.traderPreferenceFlags.hasReservedBits : input.parent === null ? false : null,
     parentDelegateMatches: parent && expected.delegate ? (pair?.pdaIndex === 0 ? parent.positionAuthority === owner : parent.positionAuthority === expected.delegate && parent.positionAuthority !== owner) : input.parent === null ? false : null,
   };
   return {
@@ -263,7 +264,7 @@ export class PhoenixAccountReader {
     abortSignal.throwIfAborted();
     const childState = effective(child);
     const parentState = parent ? effective(parent) : null;
-    if (inspection.pdaIndex === 0 && inspection.subaccountIndex > 0 && ((childState.stateFlags & PHOENIX_TRADING_CAPABILITIES) !== PHOENIX_TRADING_CAPABILITIES || !parentState || (parentState.stateFlags & PHOENIX_TRADING_CAPABILITIES) !== PHOENIX_TRADING_CAPABILITIES)) throw new Error('Phoenix parent and isolated child must be activated');
+    const configurationVerified = inspection.configurationVerified && (inspection.pdaIndex !== 0 || (childState.stateFlags & PHOENIX_MARKET_ORDER_CAPABILITY) !== 0);
     const unavailable = (account: string): NativeMarginUnavailable => ({ kind: 'unavailable', account, reason: 'Finalized Hawkeye margin view unavailable.' });
     // Portfolio and asset views run on finalized banks at or after this position snapshot, not in its atomic read.
     const latest = await (async () => {
@@ -302,7 +303,7 @@ export class PhoenixAccountReader {
     if (input.assetId !== undefined) assetIds.add(input.assetId);
     const [childSnapshot, parentSnapshot] = await Promise.all([marginState(childState, [...assetIds]), parentState ? marginState(parentState, []) : null]);
     const snapshot = { source: 'native-finalized' as const, commitment: inspection.commitment, slot: inspection.slot, receivedAt: inspection.receivedAt, quoteDecimals: config.quoteDecimals, canonicalTokenMintKey: config.canonicalTokenMintKey, globalVaultKey: config.globalVaultKey, exchange, markets, readAccounts, child: childSnapshot, parent: parentSnapshot };
-    return { ...inspection, snapshot };
+    return { ...inspection, configurationVerified, snapshot };
   }
 }
 
@@ -317,6 +318,7 @@ export function requireNativeExposureEvidence(input: {
   const { snapshot } = observation;
   const fresh = (receivedAt: number) => Number.isSafeInteger(now) && Number.isSafeInteger(receivedAt) && receivedAt >= snapshot.receivedAt && receivedAt <= now && now - receivedAt <= freshnessMs.phoenix;
   if (!observation.configurationVerified || !snapshot.parent || !fresh(snapshot.receivedAt)) throw new Error('Fresh paired native configuration required');
+  if (observation.pdaIndex === 0 && [snapshot.child, snapshot.parent].some(state => (state.stateFlags & PHOENIX_TRADING_CAPABILITIES) !== PHOENIX_TRADING_CAPABILITIES)) throw new Error('Activated Phoenix accounts are required to increase exposure');
   if (snapshot.canonicalTokenMintKey !== verifiedCanonicalTokenMintKey || snapshot.quoteDecimals !== 6) throw new Error('Verified USDC-backed quote mint required');
   if (snapshot.parent.positions.length) throw new Error('Parent position or orders require reconciliation');
   for (const state of [snapshot.child, snapshot.parent]) {

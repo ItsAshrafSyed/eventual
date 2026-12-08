@@ -293,6 +293,16 @@ describe('production Hawkeye integration over replayed RPC responses', () => {
     ]) expect(() => requireNativeExposureEvidence(changed)).toThrow();
     const snapshot = observation.snapshot;
     if (!snapshot.parent) throw new Error('Expected paired parent');
+    const isolated = { ...input, observation: { ...observation, pdaIndex: 0 } };
+    for (const state of [snapshot.child, snapshot.parent]) {
+      const flags = state.stateFlags;
+      for (const permission of [1 << 3, 1 << 4, 1 << 5]) {
+        state.stateFlags = flags & ~permission;
+        expect(() => requireNativeExposureEvidence(isolated)).toThrow('required to increase exposure');
+      }
+      state.stateFlags = flags;
+    }
+    expect(requireNativeExposureEvidence(isolated).market.symbol).toBe('BTC');
     const parentMargin = snapshot.parent.nativeMargin;
     if (parentMargin.kind !== 'available') throw new Error('Expected margin');
     for (const baseLots of ['1', '0']) {
