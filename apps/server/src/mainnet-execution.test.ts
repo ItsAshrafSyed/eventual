@@ -1,9 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { createHash } from 'node:crypto';
 import { address, appendTransactionMessageInstructions, blockhash, compileTransaction, createKeyPairFromPrivateKeyBytes, createTransactionMessage, getAddressEncoder, getAddressFromPublicKey, getSignatureFromTransaction, getTransactionEncoder, pipe, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash, signTransaction } from '@solana/kit';
 import { z } from 'zod';
 import { createMainnetExecutionPort } from './execution-worker.ts';
 import { createVerifiedSolanaRpc } from './phoenix-account.ts';
-import { createMainnetProgramVerifier, verifiedPrograms } from './mainnet-programs.ts';
+import { createMainnetProgramVerifier, lighthouseProgram, verifiedPrograms } from './mainnet-programs.ts';
 
 afterEach(() => {vi.unstubAllGlobals();vi.restoreAllMocks();});
 
@@ -83,4 +84,37 @@ it.each(['pointer','deployment','hash'] as const)('blocks a changed native progr
   });
   vi.stubGlobal('fetch',vi.fn<typeof fetch>().mockImplementation(async(_url,options)=>{const {id}=z.object({id:z.string()}).parse(JSON.parse(String(options?.body)));return Response.json({jsonrpc:'2.0',id,result:{context:{slot:500000000},value:values}});}));
   await expect(createMainnetProgramVerifier(createVerifiedSolanaRpc('https://rpc.example'))()).rejects.toThrow(mutation==='hash'?'does not match verified artifacts':'changed');
+});
+
+it.each([false, true])('requires Lighthouse immutability during full and cached program verification (cached=%s)', async cached => {
+  const originalHashes = verifiedPrograms.map(pin => pin.hash);
+  let reads = 0;
+  let mutable = !cached;
+  const values = verifiedPrograms.flatMap(pin => {
+    const program = Buffer.alloc(36); program.writeUInt32LE(2); Buffer.from(getAddressEncoder().encode(address(pin.data))).copy(program, 4);
+    const data = Buffer.alloc(45 + pin.bytes); data.writeUInt32LE(3); data.writeBigUInt64LE(pin.slot, 4);
+    Reflect.set(pin, 'hash', createHash('sha256').update(data.subarray(45)).digest('hex'));
+    return [
+      { owner: 'BPFLoaderUpgradeab1e11111111111111111111111', executable: true, bytes: program },
+      { owner: 'BPFLoaderUpgradeab1e11111111111111111111111', executable: false, bytes: data },
+    ];
+  });
+  try {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
+      const { id } = z.object({ id: z.string() }).parse(JSON.parse(String(options?.body)));
+      const value = values.map((account, index) => {
+        const bytes = Buffer.from(reads ? account.bytes.subarray(0, 45) : account.bytes);
+        if (mutable && index === verifiedPrograms.findIndex(pin => pin.program === lighthouseProgram) * 2 + 1) bytes[12] = 1;
+        return { owner: account.owner, executable: account.executable, data: [bytes.toString('base64'), 'base64'] };
+      });
+      reads++;
+      return Response.json({ jsonrpc: '2.0', id, result: { context: { slot: 500000000 }, value } });
+    }));
+    const verify = createMainnetProgramVerifier(createVerifiedSolanaRpc('https://rpc.example'));
+    if (cached) { await verify(); mutable = true; }
+    await expect(verify()).rejects.toThrow('must remain immutable');
+    expect(reads).toBe(cached ? 2 : 1);
+  } finally {
+    verifiedPrograms.forEach((pin, index) => Reflect.set(pin, 'hash', originalHashes[index]));
+  }
 });

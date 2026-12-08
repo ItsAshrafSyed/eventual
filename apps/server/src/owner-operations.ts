@@ -9,6 +9,7 @@ import { policyAuthorization, verifyOwnerSignature } from './security.ts';
 import type { AccountProvisioner } from './account-provisioner.ts';
 import type { PhoenixOwnerReader } from './phoenix-owner-reader.ts';
 import type { Store } from './store.ts';
+import { ownerWalletMessageMatches } from './owner-wallet-message.ts';
 
 const statuses = z.enum(['PREPARED', 'SIGNED_REVIEW_ONLY', 'UNCERTAIN', 'CONFIRMED', 'FAILED', 'EXPIRED']);
 const unresolved = ['PREPARED', 'SIGNED_REVIEW_ONLY', 'UNCERTAIN'];
@@ -38,7 +39,7 @@ export function validateSignedOwnerTransaction(input: { unsignedTransaction: str
   if (!signed.length || signed.length > 1232 || signed.toString('base64') !== input.signedTransaction) throw new Error('Invalid signed transaction bytes');
   const expected = getTransactionDecoder().decode(Buffer.from(input.unsignedTransaction, 'base64'));
   const tx = getTransactionDecoder().decode(signed);
-  if (!Buffer.from(getTransactionEncoder().encode(tx)).equals(signed) || !Buffer.from(tx.messageBytes).equals(Buffer.from(expected.messageBytes))) throw new Error('Signed transaction differs from prepared message');
+  if (!Buffer.from(getTransactionEncoder().encode(tx)).equals(signed) || !ownerWalletMessageMatches(expected.messageBytes, tx.messageBytes)) throw new Error('Signed transaction differs from prepared message');
   const owner = address(input.owner);
   const signature = tx.signatures[owner];
   if (Object.keys(tx.signatures).length !== 1 || !signature) throw new Error('Exactly the authenticated owner must sign');
