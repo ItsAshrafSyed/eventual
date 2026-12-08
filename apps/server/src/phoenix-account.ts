@@ -1,4 +1,5 @@
-import { address, blockhash, createSolanaRpcFromTransport } from '@solana/kit';
+import { address, blockhash, createSolanaRpcFromTransport, isSolanaError } from '@solana/kit';
+import { setTimeout as wait } from 'node:timers/promises';
 import type { RpcTransport } from '@solana/kit';
 import { decodeTrader, hasReferralActivationCapabilities, getPhoenixTraderSubaccountAddress, HAWKEYE_PROGRAM_ADDRESS, PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixLogAuthorityAddress, getPhoenixSplineCollectionAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer } from '@ellipsis-labs/rise';
 import type { HawkeyeBaseAccounts, GlobalTraderIndexArenaAddress, ActiveTraderBufferArenaAddress, LogAuthorityAddress } from '@ellipsis-labs/rise';
@@ -277,12 +278,20 @@ export class PhoenixAccountReader {
     })();
     const simulate = async (account: typeof childState.account, assetId?: number) => {
       if (!latest) throw new Error('Finalized blockhash unavailable');
-      abortSignal.throwIfAborted();
-      const response = await this.rpc.simulateTransaction(nativeMarginWire({ ...exchange, traderAccount: account }, latest.lifetime, assetId), {
-        commitment: 'finalized', minContextSlot: latest.minimum, encoding: 'base64', replaceRecentBlockhash: true, sigVerify: false,
-      }).send({ abortSignal });
-      abortSignal.throwIfAborted();
-      return { response, minimum: latest.minimum, receivedAt: Date.now(), account };
+      const wire = nativeMarginWire({ ...exchange, traderAccount: account }, latest.lifetime, assetId);
+      for (let attempt = 0; ; attempt++) {
+        abortSignal.throwIfAborted();
+        try {
+          const response = await this.rpc.simulateTransaction(wire, {
+            commitment: 'finalized', minContextSlot: latest.minimum, encoding: 'base64', replaceRecentBlockhash: true, sigVerify: false,
+          }).send({ abortSignal });
+          abortSignal.throwIfAborted();
+          return { response, minimum: latest.minimum, receivedAt: Date.now(), account };
+        } catch (error) {
+          if (attempt >= 2 || !isSolanaError(error) || error.context.__code !== -32016) throw error;
+          await wait(400 * (attempt + 1), undefined, { signal: abortSignal });
+        }
+      }
     };
     const marginState = async (state: typeof childState, assetIds: number[]) => {
       const portfolio = async (): Promise<NativeMargin> => {
