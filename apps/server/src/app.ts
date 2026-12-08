@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { z } from 'zod';
-import { accountInspectionSchema } from './phoenix-account.ts';
+import { accountInspectionSchema, PhoenixActivationRequiredError } from './phoenix-account.ts';
 import type { PhoenixAccountReader } from './phoenix-account.ts';
 import { ownerSignedSchema } from './owner-operations.ts';
 import { bitcoinExample, exampleReadiness } from './example.ts';
@@ -190,7 +190,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (!accountMode) return c.json({ error: 'Live account reservation is unavailable in simulation.' }, 409);
     if (!accountProvisioner) return c.json({ error: 'Server account reservation is not configured.' }, 503);
     try { const account = await accountProvisioner.reserve({ ...identity, now: now() }); if(localNative) await localNative.fundDelegate(account.delegatePublicKey); return c.json({ account, executionEnabled }); }
-    catch { return c.json({ error: 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
+    catch (error) { return c.json({ error: error instanceof PhoenixActivationRequiredError ? error.message : 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
   });
   app.get('/api/theses/:id/owner-operations', c => {
     const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
@@ -252,15 +252,16 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (!accountProvisioner) return c.json({ error: 'Server account reservation is not configured.' }, 503);
     let account;
     try { account = await accountProvisioner.reserve({ owner: fields.owner, thesisId: thesis.id, now: now() }); }
-    catch { return c.json({ error: 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
+    catch (error) { return c.json({ error: error instanceof PhoenixActivationRequiredError ? error.message : 'Account reservation failed. Check eligibility and server configuration. No transaction was submitted.' }, 409); }
+    if (!localSimulation && account.pdaIndex !== 0) return c.json({ error: 'This draft uses an unsupported mainnet account layout. Create a new thesis. Existing withdrawals and revocation remain available.' }, 409);
     if(localNative) await localNative.fundDelegate(account.delegatePublicKey);
     return store.transaction(() => {
       const current = store.listTheses(fields.owner).find(item => item.id === thesis.id);
       if (!current || !['DRAFT', 'PAUSED'].includes(current.state) || current.actualPositionLots !== '0' || current.entryFilled || JSON.stringify(current.definition) !== JSON.stringify(fields.thesis)) return c.json({ error: 'Thesis changed. Request a fresh review.' }, 409);
       if (fields.expiresAt <= now()) return c.json({ error: 'Policy has already expired' }, 400);
       const latest = z.object({ version: z.number().nullable() }).parse(store.db.prepare('SELECT max(version) AS version FROM policies WHERE thesis_id=?').get(thesis.id));
-      const nativeScope = { kind: 'phoenix-thesis-pair', parentAccount: account.parentAccount, fundingAccount: account.fundingAccount, pdaIndex: account.pdaIndex, childIndex: account.childIndex, delegatePublicKey: account.delegatePublicKey };
-      const document = authorizationSchema.parse({ ...fields, version: 3, account: account.account, nativeScope, policyVersion: (latest.version ?? 0) + 1 });
+      const nativeScope = { kind: account.pdaIndex === 0 ? 'phoenix-isolated-child' : 'phoenix-thesis-pair', parentAccount: account.parentAccount, fundingAccount: account.fundingAccount, pdaIndex: account.pdaIndex, childIndex: account.childIndex, delegatePublicKey: account.delegatePublicKey };
+      const document = authorizationSchema.parse({ ...fields, version: account.pdaIndex === 0 ? 4 : 3, account: account.account, nativeScope, policyVersion: (latest.version ?? 0) + 1 });
       if (!store.matchesAccountScope(document)) return c.json({ error: 'Account reservation changed. Request a fresh review.' }, 409);
       const review = policyAuthorization(document);
       const reviewId = randomUUID();

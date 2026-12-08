@@ -10,7 +10,8 @@ import { spawn } from 'node:child_process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
 const appRoot = process.env.EVENTUAL_APP_ROOT ?? root;
-const smoke = process.argv.includes('--smoke');
+const isolatedSmoke = process.argv.includes('--isolated-smoke');
+const smoke = process.argv.includes('--smoke') || isolatedSmoke;
 const hostedSmoke = process.argv.includes('--hosted-smoke');
 const hosted = hostedSmoke || process.argv.includes('--hosted');
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -89,6 +90,7 @@ await run(process.execPath, [join(dirname(require.resolve('vitest/package.json')
   cwd: appRoot,
   env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR,
     API_PORT: process.env.API_PORT ?? '8787', APP_ORIGIN: process.env.APP_ORIGIN ?? 'http://localhost:3000',
+    ...(isolatedSmoke ? { EVENTUAL_NATIVE_LAYOUT: 'isolated-child' } : {}),
     ...(hosted ? { EVENTUAL_DEMO_MAX_SESSIONS: process.env.EVENTUAL_DEMO_MAX_SESSIONS ?? '1' } : {}),
     EVENTUAL_LOCAL_DEMO_DB: join(source, 'demo.sqlite'), EVENTUAL_LOCAL_DEMO_RUNTIME: source,
     ...Object.fromEntries(programs.map(program => [program.env, program.path])), RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1' },

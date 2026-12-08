@@ -60,7 +60,7 @@ export class AttemptJournal {
       const ruleId = input.ruleId ?? input.action;
       let nativeMarket: NativeMarket | undefined;
       let triggerEvaluation: TriggerEvaluation | undefined;
-      if (document.version === 3) {
+      if ((document.version === 3 || document.version === 4)) {
         assertOwnerExecutionAllowed(this.store, thesis.id, mapping.owner);
         const credential = z.object({ ciphertext: z.string() }).parse(this.store.db.prepare('SELECT ciphertext FROM credentials WHERE thesis_id=?').get(thesis.id));
         if (input.credentialFingerprint !== hash(credential.ciphertext)) throw new Error('Delegate credential changed');
@@ -83,11 +83,11 @@ export class AttemptJournal {
       const identity = validateSignedPhoenixOrder({ bytes: input.signedBytes, instruction: input.order.instruction, delegate: address(mapping.delegate_public_key), blockhash: blockhash(input.blockhash) });
       const packet = getPlaceMarketOrderDecoder().decode(input.order.instruction.data);
       if ((packet.side === Side.Bid ? packet.numBaseLots : -packet.numBaseLots) !== quantity || (!isIncrease(input.action) && (packet.orderFlags & OrderFlags.ReduceOnly) !== OrderFlags.ReduceOnly)) throw new Error('Serialized order differs from permitted action');
-      if (document.version === 3 && isIncrease(input.action)) {
+      if ((document.version === 3 || document.version === 4) && isIncrease(input.action)) {
         const budget = input.action === 'entry' ? document.thesis.notionalUsdMicros : document.thesis.add?.notionalUsdMicros;
         if (!budget || packet.numQuoteLots !== BigInt(budget) || packet.orderFlags !== OrderFlags.None) throw new Error('Increase differs from signed rule notional');
       }
-      if (document.version === 3 && !isIncrease(input.action)) {
+      if ((document.version === 3 || document.version === 4) && !isIncrease(input.action)) {
         const expected = input.action === 'trim' ? (position < 0n ? -position : position) * BigInt(document.thesis.trim?.bps ?? 0) / 10000n : (position < 0n ? -position : position);
         if ((quantity < 0n ? -quantity : quantity) !== expected) throw new Error('Reduction quantity differs from signed rule');
       }

@@ -1,6 +1,6 @@
 import { address, blockhash, createSolanaRpcFromTransport } from '@solana/kit';
 import type { RpcTransport } from '@solana/kit';
-import { decodeTrader, getPhoenixTraderSubaccountAddress, HAWKEYE_PROGRAM_ADDRESS, PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixLogAuthorityAddress, getPhoenixSplineCollectionAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer } from '@ellipsis-labs/rise';
+import { decodeTrader, hasReferralActivationCapabilities, getPhoenixTraderSubaccountAddress, HAWKEYE_PROGRAM_ADDRESS, PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixLogAuthorityAddress, getPhoenixSplineCollectionAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer } from '@ellipsis-labs/rise';
 import type { HawkeyeBaseAccounts, GlobalTraderIndexArenaAddress, ActiveTraderBufferArenaAddress, LogAuthorityAddress } from '@ellipsis-labs/rise';
 import { z } from 'zod';
 import { freshnessMs } from '../../../packages/core/src/index.ts';
@@ -23,6 +23,11 @@ export const rpcContextSchema = z.object({ slot: z.bigint().nonnegative().max(0x
 const rpcAccountSchema = z.object({ context: rpcContextSchema, value: rpcNativeAccountSchema.nullable() });
 const rpcPairSchema = z.object({ context: rpcContextSchema, value: z.tuple([rpcNativeAccountSchema.nullable(), rpcNativeAccountSchema.nullable()]) });
 export const rpcSnapshotSchema = z.object({ context: rpcContextSchema, value: z.array(rpcGlobalAccountSchema.nullable()).max(100) });
+// Pinned native trader/capabilities.rs: market orders, risk increase, deposits and withdrawals.
+export class PhoenixActivationRequiredError extends Error {
+  constructor() { super('Activate your Phoenix account at phoenix.trade, then create a new thesis. No transaction was submitted.'); }
+}
+export const PHOENIX_TRADING_CAPABILITIES = (1 << 2) | (1 << 3) | (1 << 4) | (1 << 5);
 const MAX_RPC_RESPONSE_BYTES = 32 * 1024 * 1024;
 async function boundedRpcBody(response: Response, signal?: AbortSignal) {
   if (!response.ok || !response.body) throw new Error('Solana RPC response failed', { cause: { kind: 'solana-rpc-http', status: response.status } });
@@ -88,26 +93,26 @@ export async function inspectPhoenixAccount(input: InspectionIdentity & NativeAc
   const trader = decodeNativeTrader(input);
   if (trader.authority !== owner || trader.key !== expected.account) throw new Error('Account owner or embedded identity does not match');
   if (trader.traderPdaIndex < 0 || trader.traderPdaIndex > 255 || trader.traderSubaccountIndex < 0 || trader.traderSubaccountIndex > 100) throw new Error('Unsupported trader account indices');
-  const pair = trader.traderPdaIndex > 0 && trader.traderSubaccountIndex === 1
-    ? await derivePhoenixThesisAccounts({ owner, pdaIndex: trader.traderPdaIndex }) : null;
+  const pair = (trader.traderPdaIndex === 0 && trader.traderSubaccountIndex > 0 || trader.traderPdaIndex > 0 && trader.traderSubaccountIndex === 1)
+    ? await derivePhoenixThesisAccounts({ owner, pdaIndex: trader.traderPdaIndex, childIndex: trader.traderSubaccountIndex }) : null;
   const derived = pair?.childAccount ?? await getPhoenixTraderSubaccountAddress({ authority: trader.authority, traderPdaIndex: trader.traderPdaIndex, subaccountIndex: trader.traderSubaccountIndex, phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS });
   if (derived !== expected.account) throw new Error('Account does not match its derived Phoenix address');
   const parent = input.parent ? decodeNativeTrader(input.parent) : null;
   if (parent && (!pair || parent.key !== pair.parentAccount || parent.authority !== owner || parent.traderPdaIndex !== pair.pdaIndex || parent.traderSubaccountIndex !== 0)) throw new Error('Parent account owner or derived identity does not match');
   const checks = {
     identity: true,
-    dedicatedConfiguration: Boolean(pair) && trader.maxPositions === 1,
+    dedicatedConfiguration: Boolean(pair) && trader.maxPositions === 1 && (pair?.pdaIndex !== 0 || (trader.state.flags & PHOENIX_TRADING_CAPABILITIES) === PHOENIX_TRADING_CAPABILITIES),
     collateralSweepDisabled: trader.disableCollateralSweep,
     delegateSwapDisabled: trader.disablePositionAuthoritySwap,
     preferencesKnown: !trader.traderPreferenceFlags.hasReservedBits,
     delegateMatches: expected.delegate ? trader.positionAuthority === expected.delegate && trader.positionAuthority !== owner : null,
-    parentConfiguration: parent ? parent.maxPositions === 32 && parent.disableCollateralSweep && parent.disablePositionAuthoritySwap && !parent.traderPreferenceFlags.hasReservedBits : input.parent === null ? false : null,
-    parentDelegateMatches: parent && expected.delegate ? parent.positionAuthority === expected.delegate && parent.positionAuthority !== owner : input.parent === null ? false : null,
+    parentConfiguration: parent ? (pair?.pdaIndex === 0 ? parent.maxPositions >= 32 && parent.maxPositions <= 128 && parent.positionAuthority === owner && hasReferralActivationCapabilities(parent.state.flags) && (parent.state.flags & PHOENIX_TRADING_CAPABILITIES) === PHOENIX_TRADING_CAPABILITIES : parent.maxPositions === 32 && parent.disableCollateralSweep && parent.disablePositionAuthoritySwap) && !parent.traderPreferenceFlags.hasReservedBits : input.parent === null ? false : null,
+    parentDelegateMatches: parent && expected.delegate ? (pair?.pdaIndex === 0 ? parent.positionAuthority === owner : parent.positionAuthority === expected.delegate && parent.positionAuthority !== owner) : input.parent === null ? false : null,
   };
   return {
     account: expected.account, owner, positionAuthority: trader.positionAuthority,
     parentAccount: pair?.parentAccount ?? null, parentPositionAuthority: parent?.positionAuthority ?? null,
-    fundingAccount: pair?.fundingAccount ?? null, plannedDelegationScope: pair ? 'parent-and-child' as const : null,
+    fundingAccount: pair?.fundingAccount ?? null, plannedDelegationScope: pair ? pair.pdaIndex === 0 ? 'child-only' as const : 'parent-and-child' as const : null,
     pdaIndex: trader.traderPdaIndex, subaccountIndex: trader.traderSubaccountIndex,
     slot: input.slot.toString(), receivedAt: input.receivedAt, commitment: 'finalized' as const,
     checks, configurationVerified: Object.values(checks).every(value => value === true),
@@ -164,6 +169,23 @@ export class PhoenixAccountReader {
       if (available) return { ...available, availabilitySlot: previousSlot.toString(), receivedAt };
     }
     throw new Error('No unused Phoenix account namespace');
+  }
+  async findUnusedChild(owner: string, excludedIndices: ReadonlySet<number>) {
+    const abortSignal = AbortSignal.timeout(10000);
+    const candidates = await Promise.all(Array.from({ length: 100 }, (_, index) => index + 1).filter(childIndex => !excludedIndices.has(childIndex)).map(childIndex => derivePhoenixThesisAccounts({ owner, pdaIndex: 0, childIndex })));
+    const parentAccount = candidates[0]?.parentAccount;
+    if (!parentAccount) throw new Error('No unused isolated child account');
+    const parentResponse = rpcAccountSchema.parse(await this.rpc.getAccountInfo(address(parentAccount), { encoding: 'base64', commitment: 'finalized' }).send({ abortSignal }));
+    if (!parentResponse.value) throw new PhoenixActivationRequiredError();
+    const parent = decodeNativeTrader(nativeAccount(parentResponse.value));
+    if (parent.key !== parentAccount || parent.authority !== owner || parent.traderPdaIndex !== 0 || parent.traderSubaccountIndex !== 0 || parent.positionAuthority !== owner || parent.maxPositions < 32 || parent.maxPositions > 128 || parent.traderPreferenceFlags.hasReservedBits) throw new Error('An owner-controlled Phoenix parent is required');
+    if (!hasReferralActivationCapabilities(parent.state.flags) || (parent.state.flags & PHOENIX_TRADING_CAPABILITIES) !== PHOENIX_TRADING_CAPABILITIES) throw new PhoenixActivationRequiredError();
+    const keys = candidates.map(candidate => address(candidate.childAccount));
+    const result = z.object({ context: rpcContextSchema, value: z.array(z.union([z.null(), z.object({})])) }).parse(await this.rpc.getMultipleAccounts(keys, { encoding: 'base64', commitment: 'finalized', minContextSlot: parentResponse.context.slot, dataSlice: { offset: 0, length: 0 } }).send({ abortSignal }));
+    if (result.context.slot < parentResponse.context.slot || result.value.length !== keys.length) throw new Error('Invalid isolated account availability');
+    const available = candidates[result.value.findIndex(value => value === null)];
+    if (!available) throw new Error('No unused isolated child account');
+    return { ...available, availabilitySlot: result.context.slot.toString(), receivedAt: Date.now() };
   }
   async inspect(input: InspectionIdentity) {
     const expected = accountInspectionSchema.parse({ account: input.account, ...(input.delegate ? { delegate: input.delegate } : {}) });
@@ -241,6 +263,7 @@ export class PhoenixAccountReader {
     abortSignal.throwIfAborted();
     const childState = effective(child);
     const parentState = parent ? effective(parent) : null;
+    if (inspection.pdaIndex === 0 && inspection.subaccountIndex > 0 && ((childState.stateFlags & PHOENIX_TRADING_CAPABILITIES) !== PHOENIX_TRADING_CAPABILITIES || !parentState || (parentState.stateFlags & PHOENIX_TRADING_CAPABILITIES) !== PHOENIX_TRADING_CAPABILITIES)) throw new Error('Phoenix parent and isolated child must be activated');
     const unavailable = (account: string): NativeMarginUnavailable => ({ kind: 'unavailable', account, reason: 'Finalized Hawkeye margin view unavailable.' });
     // Portfolio and asset views run on finalized banks at or after this position snapshot, not in its atomic read.
     const latest = await (async () => {

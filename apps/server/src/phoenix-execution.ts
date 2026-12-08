@@ -13,7 +13,7 @@ export function productionExecutionPort(reader: PhoenixAccountReader, ownerReade
     const identity = { owner: reservation.owner, account: reservation.account, delegate: reservation.delegatePublicKey };
     const knownAsset = assets.get(symbol);
     let observation = await reader.snapshot({ ...identity, ...(knownAsset === undefined ? {} : { assetId: knownAsset }) });
-    const pair = await derivePhoenixThesisAccounts({owner: reservation.owner,pdaIndex: reservation.pdaIndex});
+    const pair = await derivePhoenixThesisAccounts({owner: reservation.owner,pdaIndex: reservation.pdaIndex,childIndex: reservation.childIndex});
     const discovered = observation.snapshot.markets.find(item => item.symbol === symbol);
     if (!discovered) throw new Error('Unknown native Phoenix market');
     if (!assets.has(symbol)) {
@@ -28,7 +28,7 @@ export function productionExecutionPort(reader: PhoenixAccountReader, ownerReade
     const margin = snapshot.child.nativeMargin;
     let verifiedMargin = false;
     try {
-      const ownerContext = await ownerReader.ownerOperationContext({ owner: reservation.owner, pdaIndex: reservation.pdaIndex, delegatePublicKey: reservation.delegatePublicKey });
+      const ownerContext = await ownerReader.ownerOperationContext({ owner: reservation.owner, pdaIndex: reservation.pdaIndex, childIndex: reservation.childIndex, delegatePublicKey: reservation.delegatePublicKey });
       requireNativeExposureEvidence({ observation, assetId: market.assetId, symbol, verifiedCanonicalTokenMintKey: ownerContext.exchange.canonicalMint, now: Date.now() });
       verifiedMargin = true;
     } catch { /* Reductions do not depend on available margin; increases fail the explicit margin gate. */ }

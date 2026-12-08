@@ -118,11 +118,11 @@ describe('owner-only Phoenix instruction plans', () => {
   it('rejects malformed and overriding requests before creating a plan', async () => {
     for (const invalid of [
       null, { ...thesis, operation: 'withdraw' }, { ...thesis, owner: 'invalid' }, { ...thesis, delegate: '0' },
-      { ...thesis, pdaIndex: -1 }, { ...thesis, pdaIndex: 0 }, { ...thesis, pdaIndex: 101 }, { ...thesis, pdaIndex: 255 }, { ...thesis, pdaIndex: 256 }, { ...thesis, pdaIndex: 1.5 },
+      { ...thesis, pdaIndex: -1 }, { ...thesis, pdaIndex: 101 }, { ...thesis, pdaIndex: 255 }, { ...thesis, pdaIndex: 256 }, { ...thesis, pdaIndex: 1.5 },
       { ...thesis, childIndex: 0 }, { ...thesis, childIndex: 2 }, { ...thesis, childIndex: '1' },
       { ...thesis, delegate: owner }, { ...thesis, parentAccount: owner }, { ...thesis, childAccount: owner }, { ...thesis, fundingAccount: owner },
       { ...thesis, phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS }, { ...thesis, permissionAddress: owner },
-      { operation: 'revoke', owner, pdaIndex: 0, childIndex: 1 }, { operation: 'revoke', owner, pdaIndex: 1, childIndex: 2 },
+      { operation: 'revoke', owner, pdaIndex: 1, childIndex: 2 },
       { operation: 'revoke', owner, pdaIndex: 256, childIndex: 1 }, { operation: 'revoke', owner, pdaIndex: 1, childIndex: 1, delegate },
       { operation: 'initialize-parent', owner, pdaIndex: 1 }, { operation: 'initialize-parent', owner, pdaIndex: 255 },
       { operation: 'initialize-parent', owner, pdaIndex: 0, collateralQuoteLots: '1' },

@@ -34,6 +34,7 @@ function fixture({ path = ':memory:', mode = 'live' }: { path?: string; mode?: S
   const draft = store.saveThesis({ owner, definition: thesis, now });
   const masterKey = randomBytes(32).toString('base64');
   const reader = new PhoenixAccountReader('https://rpc.example/');
+  vi.spyOn(reader, 'findUnusedChild').mockImplementation(async (owner, excluded) => { const legacy = await reader.findUnusedNamespace(owner, excluded); return { ...await derivePhoenixThesisAccounts({ owner, pdaIndex: 0, childIndex: legacy.pdaIndex }), availabilitySlot: legacy.availabilitySlot, receivedAt: legacy.receivedAt }; });
   const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => {
     const request = z.object({ id: z.string(), params: z.tuple([z.array(z.string()), z.unknown()]) }).parse(JSON.parse(String(init?.body)));
     return Response.json({ jsonrpc: '2.0', id: request.id, result: { context: { slot: 123 }, value: request.params[0].map(() => null) } });
@@ -49,8 +50,8 @@ describe('paired reservation and encrypted server key', () => {
     const path = join(directory, 'live.sqlite');
     const f = fixture({ path });
     const result = await f.provisioner.reserve(f.input);
-    const derived = await derivePhoenixThesisAccounts({ owner: f.owner, pdaIndex: 1 });
-    expect(result).toMatchObject({ owner: f.owner, thesisId: f.draft.id, account: derived.childAccount, parentAccount: derived.parentAccount, fundingAccount: derived.fundingAccount, childIndex: 1, pdaIndex: 1, availabilitySlot: '123', setupStatus: 'reserved', executionEnabled: false });
+    const derived = await derivePhoenixThesisAccounts({ owner: f.owner, pdaIndex: 0, childIndex: 1 });
+    expect(result).toMatchObject({ owner: f.owner, thesisId: f.draft.id, account: derived.childAccount, parentAccount: derived.parentAccount, fundingAccount: derived.fundingAccount, childIndex: 1, pdaIndex: 0, availabilitySlot: '123', setupStatus: 'reserved', executionEnabled: false });
     expect(result.reservedAt).toBeGreaterThan(0);
     const encrypted = credential(f.store, f.draft.id);
     const seed = decryptDelegate({ encrypted, masterKey: f.masterKey, ...result });
@@ -67,7 +68,7 @@ describe('paired reservation and encrypted server key', () => {
     expect(await new AccountProvisioner({ store: reopened, masterKey: f.masterKey, reader: f.reader }).reserve(f.input)).toEqual(result);
     expect(credential(reopened, f.draft.id)).toBe(encrypted);
     expect(f.fetcher).toHaveBeenCalledTimes(1);
-    expect(await new AccountProvisioner({ store: reopened, masterKey: f.masterKey, reader: f.reader }).reserve({ ...f.input, thesisId: reopened.saveThesis({ owner: f.owner, definition: thesis, now }).id })).toMatchObject({ pdaIndex: 2, fundingAccount: result.fundingAccount });
+    expect(await new AccountProvisioner({ store: reopened, masterKey: f.masterKey, reader: f.reader }).reserve({ ...f.input, thesisId: reopened.saveThesis({ owner: f.owner, definition: thesis, now }).id })).toMatchObject({ pdaIndex: 0, childIndex: 2, fundingAccount: result.fundingAccount });
   });
   it('rejects wrong master, missing ciphertext, altered delegate or stored pair, without key rotation', async () => {
     const f = fixture();
@@ -76,9 +77,9 @@ describe('paired reservation and encrypted server key', () => {
     await expect(new AccountProvisioner({ store: f.store, reader: f.reader, masterKey: randomBytes(32).toString('base64') }).reserve(f.input)).rejects.toThrow();
     f.store.db.prepare('UPDATE accounts SET delegate_public_key=? WHERE thesis_id=?').run(base58.encode(randomBytes(32)), f.draft.id);
     await expect(f.provisioner.reserve(f.input)).rejects.toThrow('delegate identity mismatch');
-    f.store.db.prepare('UPDATE accounts SET delegate_public_key=?, parent_account=? WHERE thesis_id=?').run(result.delegatePublicKey, base58.encode(randomBytes(32)), f.draft.id);
-    await expect(f.provisioner.reserve(f.input)).rejects.toThrow('reservation identity mismatch');
-    f.store.db.prepare('UPDATE accounts SET parent_account=? WHERE thesis_id=?').run(result.parentAccount, f.draft.id);
+    f.store.db.prepare('UPDATE accounts SET delegate_public_key=?, parent_account=?, funding_account=? WHERE thesis_id=?').run(result.delegatePublicKey, result.delegatePublicKey, result.delegatePublicKey, f.draft.id);
+    await expect(f.provisioner.reserve(f.input)).rejects.toThrow();
+    f.store.db.prepare('UPDATE accounts SET parent_account=?,funding_account=? WHERE thesis_id=?').run(result.parentAccount, result.fundingAccount, f.draft.id);
     f.store.db.prepare('UPDATE credentials SET ciphertext=? WHERE thesis_id=?').run('{}', f.draft.id);
     await expect(f.provisioner.reserve(f.input)).rejects.toThrow();
     f.store.db.prepare('DELETE FROM credentials WHERE thesis_id=?').run(f.draft.id);
@@ -103,14 +104,14 @@ describe('paired reservation and encrypted server key', () => {
     f.store.db.prepare('INSERT INTO attempts(id,thesis_id,account,policy_version,rule_id,status,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)').run('unresolved', f.draft.id, 'legacy', 1, 'entry', 'UNCERTAIN', now, now);
     await expect(f.provisioner.reserve(f.input)).rejects.toThrow('not eligible');
     f.store.db.exec("UPDATE attempts SET status='FAILED'");
-    const legacyAccount = (await derivePhoenixThesisAccounts({ owner: f.owner, pdaIndex: 1 })).parentAccount;
+    const legacyAccount = (await derivePhoenixThesisAccounts({ owner: f.owner, pdaIndex: 0, childIndex: 1 })).childAccount;
     f.store.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key) VALUES (?,?,?,?)').run(f.draft.id, f.owner, legacyAccount, base58.encode(randomBytes(32)));
     f.store.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES (?,?)').run(f.draft.id, 'legacy-encrypted');
     await expect(f.provisioner.reserve(f.input)).rejects.toThrow('Legacy');
     expect(credential(f.store, f.draft.id)).toBe('legacy-encrypted');
     expect(f.fetcher).not.toHaveBeenCalled();
     const another = f.store.saveThesis({ owner: f.owner, definition: thesis, now });
-    expect(await f.provisioner.reserve({ ...f.input, thesisId: another.id })).toMatchObject({ pdaIndex: 2 });
+    expect(await f.provisioner.reserve({ ...f.input, thesisId: another.id })).toMatchObject({ pdaIndex: 0, childIndex: 2 });
   });
   it('rolls back mapping, credential and audit together and releases the in-flight guard', async () => {
     const f = fixture();
@@ -122,7 +123,7 @@ describe('paired reservation and encrypted server key', () => {
     f.store.db.exec('DROP TRIGGER deny_audit');
     const pending = f.provisioner.reserve(f.input);
     await expect(f.provisioner.reserve(f.input)).rejects.toThrow('in progress');
-    expect(await pending).toMatchObject({ pdaIndex: 1 });
+    expect(await pending).toMatchObject({ pdaIndex: 0, childIndex: 1 });
     expect(accountCount(f.store)).toEqual({ count: 1 });
   });
   it('rechecks eligibility and DB uniqueness after asynchronous RPC and never auto-retries', async () => {

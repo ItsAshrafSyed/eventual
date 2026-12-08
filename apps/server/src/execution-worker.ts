@@ -103,7 +103,7 @@ export function projectedNativeExposure(input: { market: Pick<NativeMarket, 'tic
   return { current: abs(BigInt(exactInteger.parse(input.positionLots))) * price, proposed: abs(BigInt(exactInteger.parse(input.proposedLots))) * price };
 }
 
-function ruleRequest(document: Extract<Authorization, {version: 3}>, action: RuleAction, position: string) {
+function ruleRequest(document: Extract<Authorization, {version: 3 | 4}>, action: RuleAction, position: string) {
   if (action === 'entry') return { action, actualPositionLots: position, notionalUsdMicros: document.thesis.notionalUsdMicros };
   if (action === 'add' && document.thesis.add) return { action, actualPositionLots: position, notionalUsdMicros: document.thesis.add.notionalUsdMicros };
   if (action === 'trim' && document.thesis.trim) return { action, actualPositionLots: position, bps: document.thesis.trim.bps };
@@ -195,9 +195,10 @@ export class ExecutionWorker {
   async arm(thesisId: string) {
     if (!this.executionEnabled) throw new Error('Live arming is disabled');
     const { thesis, document } = executionPolicy(this.store, thesisId);
-    if (document.version !== 3 || document.expiresAt <= this.now()) throw new Error('Current unexpired format-3 owner authorization required');
+    if ((document.version !== 3 && document.version !== 4) || document.expiresAt <= this.now()) throw new Error('Current unexpired owner authorization required');
     const reservation = this.store.getAccountReservation(document);
     if (!reservation) throw new Error('Missing account reservation');
+    if (this.port.scope === 'mainnet' && (reservation.pdaIndex !== 0 || document.version !== 4)) throw new Error('Create a new thesis using supported mainnet isolated accounts');
     if (this.pending.has(reservation.account)) throw new Error('Execution in progress');
     this.pending.add(reservation.account);
     try {
@@ -255,7 +256,7 @@ export class ExecutionWorker {
       const masterKey = this.masterKey;
       if (!masterKey) throw new Error('Delegate master key unavailable');
       const { thesis, document } = executionPolicy(this.store, thesisId);
-      if (document.version !== 3) throw new Error('Current format-3 authorization required');
+      if ((document.version !== 3 && document.version !== 4)) throw new Error('Current owner authorization required');
       const evaluations = ruleEvaluations(this.store, thesis, this.now());
       const { entryStatus, exitStatus, addStatus, trimStatus } = evaluations;
       this.store.db.prepare('INSERT INTO rule_evaluations(thesis_id,detail,evaluated_at) VALUES (?,?,?) ON CONFLICT(thesis_id) DO UPDATE SET detail=excluded.detail,evaluated_at=excluded.evaluated_at').run(thesisId, JSON.stringify({ entryStatus, exitStatus, addStatus, trimStatus }), this.now());
@@ -264,6 +265,7 @@ export class ExecutionWorker {
         if (thesis.state === 'ARMED' ? entryStatus.truth === 'unknown' : exitStatus.truth === 'unknown') return this.blocked(row.owner, thesisId, 'Rule observations are stale or unavailable');
         return { kind: 'idle' as const };
       }
+      if (this.port.scope === 'mainnet' && document.version !== 4 && isIncrease(selected.action)) throw new Error('Create a new thesis using supported mainnet isolated accounts');
       assertOwnerExecutionAllowed(this.store, thesisId, row.owner);
       if (evidence.actualPositionLots !== thesis.actualPositionLots) throw new Error('Actual position changed during native check');
       const lifetime = await this.port.latestBlockhash().catch(() => { throw new Error('Native blockhash unavailable'); });

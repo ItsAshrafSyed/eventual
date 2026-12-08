@@ -18,7 +18,7 @@ export const ownerOperationRequestSchema = z.discriminatedUnion('operation', [
 export type OwnerOperationRequest = z.infer<typeof ownerOperationRequestSchema>;
 export const ownerReviewStateSchema = z.object({ slot: z.string(), funding: z.string().nullable(), child: z.string().nullable(), parent: z.string().nullable(),
   childAuthority: z.string().nullable(), parentAuthority: z.string().nullable(), usdcAtoms: z.string(), receiptAtoms: z.string(), configuredPair: z.boolean(),
-  fundingOwnerOnly: z.boolean(), fundingFlat: z.boolean(), pairFlat: z.boolean(), withdrawalCapacity: z.string(), withdrawalFeeAtoms: z.string(), queuedWithdrawalAtoms: z.string(), withdrawalRemainingBudgetAtoms: z.string(), fundingWithdrawalReady: z.boolean(), childWithdrawalReady: z.boolean(), parentWithdrawalReady: z.boolean(), delegateLamports: z.string().nullable().default(null), delegateBalanceSlot: z.string().nullable().default(null), delegateSystemAccount: z.boolean().default(false) });
+  fundingActivated: z.boolean().optional(), fundingOwnerOnly: z.boolean(), fundingFlat: z.boolean(), pairFlat: z.boolean(), withdrawalCapacity: z.string(), withdrawalFeeAtoms: z.string(), queuedWithdrawalAtoms: z.string(), withdrawalRemainingBudgetAtoms: z.string(), fundingWithdrawalReady: z.boolean(), childWithdrawalReady: z.boolean(), parentWithdrawalReady: z.boolean(), delegateLamports: z.string().nullable().default(null), delegateBalanceSlot: z.string().nullable().default(null), delegateSystemAccount: z.boolean().default(false) });
 export type OwnerReviewState = z.infer<typeof ownerReviewStateSchema>;
 export type OwnerOperationContext = { state: OwnerReviewState; exchange: BuildWithdrawIxsResolvedInput['exchange']; traderTokens: Pick<BuildDepositIxsResolvedInput['trader'], 'usdcTokenAccount' | 'phoenixTokenAccount'> };
 
@@ -28,7 +28,7 @@ export function withdrawalQuote(netUsdcAtoms: string, feeUsdcAtoms: string) {
 
 export async function buildOwnerOperation({ account, request, context, marginCap }: { account: AccountReservation; request: OwnerOperationRequest; context: OwnerOperationContext; marginCap: string | null }) {
   const { state, exchange, traderTokens } = context;
-  const pair = await derivePhoenixThesisAccounts({ owner: account.owner, pdaIndex: account.pdaIndex });
+  const pair = await derivePhoenixThesisAccounts({ owner: account.owner, pdaIndex: account.pdaIndex, childIndex: account.childIndex });
   const { owner, pdaIndex, childIndex, fundingAccount, childAccount, parentAccount } = pair;
   if (pair.childAccount !== account.account || pair.parentAccount !== account.parentAccount || pair.fundingAccount !== account.fundingAccount || String(exchange.usdcMint) === exchange.canonicalMint) throw new Error('Unsupported owner scope or USDC configuration');
   const amount = 'amountUsdcAtoms' in request ? BigInt(request.amountUsdcAtoms) : 0n;
@@ -44,16 +44,16 @@ export async function buildOwnerOperation({ account, request, context, marginCap
       return (await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-parent', owner, pdaIndex: 0 } })).instructions;
     }
     case 'initialize-thesis': {
-      if (state.child !== null || state.parent !== null || !state.fundingOwnerOnly || !state.fundingFlat || state.funding === null || BigInt(state.funding) < amount) throw new Error('A fresh account pair and sufficient owner-only funding collateral are required');
+      if (state.child !== null || (pdaIndex === 0 ? state.fundingActivated !== true : state.parent !== null) || !state.fundingOwnerOnly || !state.fundingFlat || state.funding === null || BigInt(state.funding) < amount) throw new Error('A fresh account pair and sufficient owner-only funding collateral are required');
       return (await buildPhoenixOwnerPlan({ exchange, request: { operation: 'initialize-thesis', owner, pdaIndex, childIndex, delegate: account.delegatePublicKey, collateralQuoteLots: request.amountUsdcAtoms } })).instructions;
     }
     case 'revoke': {
-      if (state.child === null || state.parent === null) throw new Error('Both mapped native accounts must exist for dual revocation');
+      if (state.child === null || (pdaIndex !== 0 && state.parent === null)) throw new Error('Both mapped native accounts must exist for dual revocation');
       return (await buildPhoenixOwnerPlan({ exchange, request: { operation: 'revoke', owner, pdaIndex, childIndex } })).instructions;
     }
     case 'deposit-usdc': {
       if (!state.fundingOwnerOnly || !state.fundingFlat || state.funding === null || BigInt(state.usdcAtoms) < amount || BigInt(state.funding) + amount > BigInt(marginCap ?? 0)) throw new Error('Insufficient wallet balance or signed margin capacity; funding account must be owner-only and flat');
-      if (state.parent !== null || state.child !== null) throw new Error('Initial funding is supported only before thesis creation');
+      if ((pdaIndex !== 0 && state.parent !== null) || state.child !== null || (pdaIndex === 0 && state.fundingActivated !== true)) throw new Error('Initial funding is supported only before thesis creation');
       return checked(buildDepositIxsResolved({ exchange, trader: { authority: owner, traderAccount: fundingAccount, ...traderTokens }, amount }).instructions, owner);
     }
     case 'withdraw-usdc': {

@@ -476,6 +476,7 @@ describe('HTTP boundaries', () => {
     });
     vi.stubGlobal('fetch', fetcher);
     const reader = new PhoenixAccountReader('https://rpc.example/');
+    vi.spyOn(reader, 'findUnusedChild').mockImplementation(async (owner, excluded) => { const legacy = await reader.findUnusedNamespace(owner, excluded); return { ...await derivePhoenixThesisAccounts({ owner, pdaIndex: 0, childIndex: legacy.pdaIndex }), availabilitySlot: legacy.availabilitySlot, receivedAt: legacy.receivedAt }; });
     const masterKey = randomBytes(32).toString('base64');
     const accountProvisioner = new AccountProvisioner({ store: db, reader, masterKey });
     let at = now;
@@ -488,9 +489,9 @@ describe('HTTP boundaries', () => {
     const saved = db.saveThesis({ owner: signer.owner, definition: thesis, now });
     const review = await app.request(`/api/theses/${saved.id}/policy-review`, { method: 'POST', headers, body: JSON.stringify(body) });
     expect(review.status).toBe(200);
-    const result = z.object({ reviewId: z.string(), message: z.string(), document: z.object({ version: z.literal(3) }), account: z.object({ parentAccount: z.string(), account: z.string(), delegatePublicKey: z.string(), setupStatus: z.literal('reserved'), executionEnabled: z.literal(false) }) }).parse(await review.json());
-    expect(result.message).toContain('The parent can trade 32 positions');
-    expect(result.account.parentAccount).toBe((await derivePhoenixThesisAccounts({ owner: signer.owner, pdaIndex: 1 })).parentAccount);
+    const result = z.object({ reviewId: z.string(), message: z.string(), document: z.object({ version: z.literal(4) }), account: z.object({ parentAccount: z.string(), account: z.string(), delegatePublicKey: z.string(), setupStatus: z.literal('reserved'), executionEnabled: z.literal(false) }) }).parse(await review.json());
+    expect(result.message).toContain('shared parent remains owner-controlled');
+    expect(result.account.parentAccount).toBe((await derivePhoenixThesisAccounts({ owner: signer.owner, pdaIndex: 0, childIndex: 1 })).parentAccount);
     const authorization = JSON.stringify({ reviewId: result.reviewId, signature: signer.signature(result.message) });
     const authorize = () => app.request(`/api/theses/${saved.id}/policy-authorize`, { method: 'POST', headers, body: authorization });
     db.db.prepare("UPDATE theses SET state='BLOCKED' WHERE id=?").run(saved.id);

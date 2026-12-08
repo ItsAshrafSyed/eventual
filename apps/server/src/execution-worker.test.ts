@@ -32,23 +32,24 @@ import type { ResolvedPlaceOrderContext } from '@ellipsis-labs/rise';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
 import { encryptDelegate, policyAuthorization } from './security.ts';
 import type { ExecutionEvidence, NativeExecutionPort } from './execution-worker.ts';
+import { authorizationSchema } from '../../../packages/core/src/index.ts';
 import type { ThesisDefinition, ThesisState } from '../../../packages/core/src/index.ts';
 
-async function monitorFixture(mode: Store['mode'], state: ThesisState = 'POSITION_OPEN') {
+async function monitorFixture(mode: Store['mode'], state: ThesisState = 'POSITION_OPEN', legacy = false) {
   const store = new Store({path:':memory:',mode});
   const ownerKey = await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32,17));
   const owner = await getAddressFromPublicKey(ownerKey.publicKey);
   const sampleAddress = (n:number) => address(base58.encode(new Uint8Array(32).fill(n)));
-  const delegate = await getAddressFromPublicKey((await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32,18))).publicKey), pair = await derivePhoenixThesisAccounts({owner,pdaIndex:1});
+  const delegate = await getAddressFromPublicKey((await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32,18))).publicKey), pair = await derivePhoenixThesisAccounts({owner,pdaIndex:mode === 'live' && !legacy ? 0 : 1,childIndex:1});
   const market = sampleAddress(19) as ResolvedPlaceOrderContext['market']['marketAddress'];
   const definition: ThesisDefinition = {name:'Position monitor',market:'BTC',direction:'long',collateralUsdMicros:'1000000000',notionalUsdMicros:'100000000',leverageBps:10000,indexVersions:[],entry:{operator:'AND',conditions:[{kind:'mark',key:'BTC',measure:'level',operator:'gte',threshold:'1000'}]},exit:{operator:'AND',conditions:[{kind:'mark',key:'BTC',measure:'level',operator:'lte',threshold:'1'}]}};
   const now=1_900_000_000_000;
   const thesis=store.saveThesis({owner,definition,now});
   const position=state==='ARMED'?'0':'10';
   store.db.prepare('UPDATE theses SET state=?,actual_position_lots=?,entry_filled=? WHERE id=?').run(state,position,state==='ARMED'?0:1,thesis.id);
-  store.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES(?,?,?,?,?,?,?,?,?,?)').run(thesis.id,owner,pair.childAccount,delegate,pair.parentAccount,pair.fundingAccount,1,1,now,'1');
+  store.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES(?,?,?,?,?,?,?,?,?,?)').run(thesis.id,owner,pair.childAccount,delegate,pair.parentAccount,pair.fundingAccount,pair.pdaIndex,1,now,'1');
   const expiresAt=now+60000;
-  const review=policyAuthorization({version:3,owner,account:pair.childAccount,thesisId:thesis.id,policyVersion:1,thesis:definition,nativeScope:{kind:'phoenix-thesis-pair',parentAccount:pair.parentAccount,fundingAccount:pair.fundingAccount,pdaIndex:1,childIndex:1,delegatePublicKey:delegate},nonce:'position-monitor-test',expiresAt,policy:{market:'BTC',direction:'long',totalNotionalUsdMicros:'100000000',perOrderNotionalUsdMicros:'100000000',maxLeverageBps:10000,marginUsdMicros:'1000000000',slippageBps:50,minEntryPriceUsdMicros:'1',maxEntryPriceUsdMicros:'10000000000',expiresAt,minTradeIntervalMs:0,exitsAfterExpiry:true}});
+  const review=policyAuthorization(authorizationSchema.parse({version:pair.pdaIndex === 0 ? 4 : 3,owner,account:pair.childAccount,thesisId:thesis.id,policyVersion:1,thesis:definition,nativeScope:{kind:pair.pdaIndex === 0 ? 'phoenix-isolated-child' : 'phoenix-thesis-pair',parentAccount:pair.parentAccount,fundingAccount:pair.fundingAccount,pdaIndex:pair.pdaIndex,childIndex:1,delegatePublicKey:delegate},nonce:'position-monitor-test',expiresAt,policy:{market:'BTC',direction:'long',totalNotionalUsdMicros:'100000000',perOrderNotionalUsdMicros:'100000000',maxLeverageBps:10000,marginUsdMicros:'1000000000',slippageBps:50,minEntryPriceUsdMicros:'1',maxEntryPriceUsdMicros:'10000000000',expiresAt,minTradeIntervalMs:0,exitsAfterExpiry:true}}));
   store.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES(?,?,?,?,?,?)').run(thesis.id,1,review.canonicalDocument,review.hash,Buffer.from(await signBytes(ownerKey.privateKey,Buffer.from(review.message))).toString('base64'),now);
   store.addObservation({source:'phoenix',key:'BTC',value:'100',receivedAt:now,providerAt:null,valid:true});
   // These validated addresses model the native reader boundary; no transaction is submitted in these unit cases.
@@ -57,7 +58,7 @@ async function monitorFixture(mode: Store['mode'], state: ThesisState = 'POSITIO
   const f={evidence,reads:0,signingCalls:0};
   const unexpected=async()=>{f.signingCalls++;throw new Error('Unexpected order or receipt call');};
   const port:NativeExecutionPort={scope:mode==='live'?'read-only':'local-native-simulation',inspect:async()=>{f.reads++;return f.evidence;},latestBlockhash:unexpected,simulateExact:unexpected,sendExact:unexpected,finalizedTransaction:unexpected};
-  return {store,owner,thesis,port,worker:new ExecutionWorker(store,port,mode==='live'?undefined:masterKey,()=>now),f,now,position:()=>store.listTheses(owner)[0],check:()=>store.db.prepare('SELECT verified_at,last_position_slot FROM accounts WHERE thesis_id=?').get(thesis.id),noOrders:()=>{expect(f.signingCalls).toBe(0);expect(store.db.prepare('SELECT count(*) AS count FROM attempts').get()).toEqual({count:0});expect(store.db.prepare('SELECT count(*) AS count FROM fills').get()).toEqual({count:0});}};
+  return {store,owner,ownerKey,thesis,port,worker:new ExecutionWorker(store,port,mode==='live'?undefined:masterKey,()=>now),f,now,position:()=>store.listTheses(owner)[0],check:()=>store.db.prepare('SELECT verified_at,last_position_slot FROM accounts WHERE thesis_id=?').get(thesis.id),noOrders:()=>{expect(f.signingCalls).toBe(0);expect(store.db.prepare('SELECT count(*) AS count FROM attempts').get()).toEqual({count:0});expect(store.db.prepare('SELECT count(*) AS count FROM fills').get()).toEqual({count:0});}};
 }
 
 describe('continuous native position monitoring without a firing rule',()=>{
@@ -176,4 +177,37 @@ it.each(['ready','paused','stale'] as const)('rechecks %s evidence after transpo
     expect(await worker.tick(t.thesis.id)).toMatchObject({kind:'blocked'});
     expect(send).toHaveBeenCalledOnce();
   } finally { t.store.close(); }
+});
+
+it('continues authorized legacy mainnet exits and a reconciled partial exit while rejecting new legacy increases', async () => {
+  const t = await monitorFixture('live', 'POSITION_OPEN', true);
+  try {
+    const mapping = t.store.getAccountReservation({ owner: t.owner, thesisId: t.thesis.id })!;
+    const original = authorizationSchema.parse(JSON.parse(String(t.store.db.prepare('SELECT document FROM policies').get()?.document)));
+    const definition = { ...original.thesis, exit: { operator: 'AND' as const, conditions: [{ kind: 'mark' as const, key: 'BTC', measure: 'level' as const, operator: 'lte' as const, threshold: '10000000000' }] } };
+    const review = policyAuthorization({ ...original, thesis: definition });
+    t.store.db.prepare('UPDATE theses SET definition=? WHERE id=?').run(JSON.stringify(definition), t.thesis.id);
+    t.store.db.prepare('UPDATE policies SET document=?,hash=?,signature=?').run(review.canonicalDocument, review.hash, Buffer.from(await signBytes(t.ownerKey.privateKey, Buffer.from(review.message))).toString('base64'));
+    t.store.db.prepare('INSERT INTO credentials VALUES(?,?)').run(t.thesis.id, encryptDelegate({ ...mapping, secret: Buffer.alloc(32,18), masterKey }));
+    t.store.addObservation({ source: 'phoenix', key: 'BTC', value: '1000000000', providerAt: null, receivedAt: t.now, valid: true });
+    let position = '10';
+    const send = vi.fn(async (_bytes: Uint8Array, beforeSend?: () => void) => { beforeSend?.(); return String(t.store.db.prepare('SELECT transaction_id FROM attempts ORDER BY rowid DESC LIMIT 1').get()?.transaction_id); });
+    const port: NativeExecutionPort = { ...t.port, scope: 'mainnet', inspect: async () => ({ ...t.f.evidence, actualPositionLots: position }), latestBlockhash: async () => ({ blockhash: (await import('@solana/kit')).blockhash(t.owner), lastValidBlockHeight: 200n }), simulateExact: async () => ({ accepted: true, slot: 10n }), sendExact: send };
+    const worker = new ExecutionWorker(t.store, port, masterKey, () => t.now);
+    expect(await worker.tick(t.thesis.id)).toMatchObject({ kind: 'submitted' });
+    expect(t.store.db.prepare('SELECT proposed_base_lots,rule_id FROM attempts').get()).toEqual({ proposed_base_lots: '-10', rule_id: 'exit' });
+    // This unit fixture represents a finalized partial receipt; native fill decoding has separate VM coverage.
+    t.store.db.prepare("UPDATE attempts SET status='CONFIRMED',receipt=?,receipt_evidence='{}'").run(JSON.stringify({ kind: 'finalized-success', account: { positionLots: '5' }, fills: [{ signedBaseLots: '-5' }] }));
+    t.store.db.prepare("UPDATE theses SET state='POSITION_OPEN',actual_position_lots='5'").run(); position = '5';
+    expect(await worker.tick(t.thesis.id)).toMatchObject({ kind: 'submitted' });
+    expect(t.store.db.prepare("SELECT proposed_base_lots FROM attempts WHERE rule_id='exit:2'").get()).toEqual({ proposed_base_lots: '-5' });
+    expect(send).toHaveBeenCalledTimes(2);
+  } finally { t.store.close(); }
+  const entering = await monitorFixture('live', 'ARMED', true);
+  try {
+    entering.store.addObservation({ source: 'phoenix', key: 'BTC', value: '1000000000', providerAt: null, receivedAt: entering.now, valid: true });
+    const worker = new ExecutionWorker(entering.store, { ...entering.port, scope: 'mainnet' }, masterKey, () => entering.now);
+    expect(await worker.tick(entering.thesis.id)).toMatchObject({ kind: 'blocked', reason: 'Create a new thesis using supported mainnet isolated accounts' });
+    entering.noOrders();
+  } finally { entering.store.close(); }
 });

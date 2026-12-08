@@ -217,10 +217,15 @@ const pairedScope = {
   parentAccount: solanaAddress, fundingAccount: solanaAddress, pdaIndex: z.number().int().min(1).max(100),
   childIndex: z.literal(1), delegatePublicKey: solanaAddress,
 };
-export const accountReservationSchema = z.object({
+const legacyAccountReservationSchema = z.object({
   owner: solanaAddress, thesisId: id, account: solanaAddress, ...pairedScope,
   reservedAt: timestamp, availabilitySlot: unsigned, setupStatus: z.literal('reserved'), executionEnabled: z.literal(false),
 }).strict().refine(value => new Set([value.owner, value.account, value.parentAccount, value.fundingAccount, value.delegatePublicKey]).size === 5, 'Account roles must be distinct');
+const isolatedScope = { parentAccount: solanaAddress, fundingAccount: solanaAddress, pdaIndex: z.literal(0), childIndex: z.number().int().min(1).max(100), delegatePublicKey: solanaAddress };
+const isolatedAccountReservationSchema = z.object({ owner: solanaAddress, thesisId: id, account: solanaAddress, ...isolatedScope,
+  reservedAt: timestamp, availabilitySlot: unsigned, setupStatus: z.literal('reserved'), executionEnabled: z.literal(false),
+}).strict().refine(value => value.parentAccount === value.fundingAccount && new Set([value.owner, value.account, value.parentAccount, value.delegatePublicKey]).size === 4, 'Isolated child requires an owner-controlled shared parent');
+export const accountReservationSchema = z.union([legacyAccountReservationSchema, isolatedAccountReservationSchema]);
 export type AccountReservation = z.infer<typeof accountReservationSchema>;
 
 const authorizationFields = {
@@ -233,11 +238,13 @@ export const authorizationSchema = z.discriminatedUnion('version', [
   z.object({ version: z.literal(1), ...authorizationFields }).strict(),
   z.object({ version: z.literal(2), ...authorizationFields, owner: solanaAddress, account: solanaAddress, nativeScope: nativeScopeSchema }).strict(),
   z.object({ version: z.literal(3), ...authorizationFields, thesis: thesisSchema, owner: solanaAddress, account: solanaAddress, nativeScope: nativeScopeSchema }).strict(),
+  z.object({ version: z.literal(4), ...authorizationFields, thesis: thesisSchema, owner: solanaAddress, account: solanaAddress, nativeScope: z.object({ kind: z.literal('phoenix-isolated-child'), ...isolatedScope }).strict() }).strict(),
 ]).superRefine((authorization, ctx) => {
   if (ctx.issues.length > 0) return;
-  if (authorization.version !== 1 && new Set([authorization.owner, authorization.account, authorization.nativeScope.parentAccount, authorization.nativeScope.fundingAccount, authorization.nativeScope.delegatePublicKey]).size !== 5) {
+  if (authorization.version !== 1 && authorization.version !== 4 && new Set([authorization.owner, authorization.account, authorization.nativeScope.parentAccount, authorization.nativeScope.fundingAccount, authorization.nativeScope.delegatePublicKey]).size !== 5) {
     ctx.addIssue({ code: 'custom', message: 'Account roles must be distinct' });
   }
+  if (authorization.version === 4 && (authorization.nativeScope.parentAccount !== authorization.nativeScope.fundingAccount || new Set([authorization.owner, authorization.account, authorization.nativeScope.parentAccount, authorization.nativeScope.delegatePublicKey]).size !== 4)) ctx.addIssue({ code: 'custom', message: 'Isolated child requires an owner-controlled shared parent' });
   if (authorization.thesis.market !== authorization.policy.market || authorization.thesis.direction !== authorization.policy.direction) {
     ctx.addIssue({ code: 'custom', message: 'Thesis and policy market or direction differ' });
   }
@@ -246,7 +253,7 @@ export const authorizationSchema = z.discriminatedUnion('version', [
     || authorization.thesis.leverageBps > authorization.policy.maxLeverageBps) {
     ctx.addIssue({ code: 'custom', message: 'Thesis exceeds policy limits' });
   }
-  if (authorization.version === 3) {
+  if (authorization.version === 3 || authorization.version === 4) {
     const entry = BigInt(authorization.thesis.notionalUsdMicros), add = BigInt(authorization.thesis.add?.notionalUsdMicros ?? '0');
     if (entry > BigInt(authorization.policy.perOrderNotionalUsdMicros) || add > BigInt(authorization.policy.perOrderNotionalUsdMicros) || entry + add > BigInt(authorization.policy.totalNotionalUsdMicros)) ctx.addIssue({ code: 'custom', message: 'Rule notionals exceed policy limits' });
   }

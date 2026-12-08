@@ -9,8 +9,12 @@ import { spawn } from 'node:child_process';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
-const fixture = join(root, 'probes/fixtures/phoenix-autonomous-vm.json');
-const provenance = join(root, 'probes/fixtures/phoenix-autonomous-vm-provenance.json');
+const authority = process.argv.includes('--isolated-authority');
+const isolated = process.argv.includes('--isolated-child') || authority;
+const fixtureName = authority ? 'phoenix-isolated-child-authority-vm' : `phoenix-${isolated ? 'isolated-child-' : ''}autonomous-vm`;
+const templateName = authority ? 'phoenix-isolated-child.test.ts.template' : 'phoenix-autonomous.test.ts.template';
+const fixture = join(root, `probes/fixtures/${fixtureName}.json`);
+const provenance = join(root, `probes/fixtures/${fixtureName}-provenance.json`);
 const digest = data => createHash('sha256').update(data).digest('hex');
 const commit = '84e95e5946aae60d4911ec509d43c1c27d5d3a62';
 const dir = '/tmp/eventual-phoenix-programs';
@@ -63,22 +67,28 @@ for (const from of [join(root, 'node_modules'), dirname(dirname(sdkRoot))]) {
     }
   }
 }
-const template = await readFile(join(root, 'probes/phoenix-autonomous.test.ts.template'), 'utf8');
+const template = await readFile(join(root, `probes/${templateName}`), 'utf8');
 await writeFile(join(source, 'ts/tests/eventual-autonomous.test.ts'), template.replaceAll('__EVENTUAL_SERVER_ROOT__', join(root, 'apps/server/src')).replaceAll('__EVENTUAL_CORE_ROOT__', join(root, 'packages/core/src')));
 await run(process.execPath, [join(dirname(require.resolve('vitest/package.json')), 'vitest.mjs'), 'run', '--root', join(source, 'ts'), '--config', join(source, 'ts/vitest.config.ts'), 'tests/eventual-autonomous.test.ts', '--reporter=verbose'], {
   cwd: root,
-  env: { PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, ...Object.fromEntries(programs.map(program => [program.env, program.path])), RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1', EVENTUAL_AUTONOMOUS_RESULT: resultPath },
+  env: { ...(isolated ? { EVENTUAL_NATIVE_LAYOUT: 'isolated-child' } : {}), PATH: process.env.PATH, HOME: process.env.HOME, TMPDIR: process.env.TMPDIR, ...Object.fromEntries(programs.map(program => [program.env, program.path])), RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: '1', EVENTUAL_AUTONOMOUS_RESULT: resultPath },
 });
 const resultBytes = await readFile(resultPath);
 const output = JSON.parse(resultBytes.toString('utf8'));
-assert(output.completed && output.verification === 'LOCAL_NATIVE_AUTONOMOUS_SIMULATION' && output.externalTransactionsSubmitted === 0, 'Autonomous native VM probe did not complete');
-assert.equal(output.counts.delegateSubmissions, 4);
-assert.equal(output.counts.rules, 4);
-assert(output.counts.fills >= 4 && output.stages.finalPosition === '0' && Object.values(output.checks).every(Boolean), 'Native autonomous execution proof missing');
-assert(output.marginViews.some(view => BigInt(view.positionLots) !== 0n && BigInt(view.initialMarginQuoteLots) > 0n), 'Native nonflat margin proof missing');
+assert(output.completed && output.externalTransactionsSubmitted === 0, 'Native VM probe did not complete');
+if (authority) {
+  assert.equal(output.verification, 'LOCAL_NATIVE_CHILD_ONLY_LAYOUT');
+  assert(output.records.length >= 23 && output.records.some(record => record.label === 'revoked-delegate-entry-rejected' && !record.accepted), 'Child-only authority proof missing');
+} else {
+  assert.equal(output.verification, 'LOCAL_NATIVE_AUTONOMOUS_SIMULATION');
+  assert.equal(output.counts.delegateSubmissions, 4);
+  assert.equal(output.counts.rules, 4);
+  assert(output.counts.fills >= 4 && output.stages.finalPosition === '0' && Object.values(output.checks).every(Boolean), 'Native autonomous execution proof missing');
+  assert(output.marginViews.some(view => BigInt(view.positionLots) !== 0n && BigInt(view.initialMarginQuoteLots) > 0n), 'Native nonflat margin proof missing');
+}
 const temporaryFixture = `${fixture}.${process.pid}.tmp`;
 const temporaryProvenance = `${provenance}.${process.pid}.tmp`;
 await writeFile(temporaryFixture, resultBytes);
-await save(temporaryProvenance, { completed: true, checkedAt: new Date().toISOString(), verification: 'LOCAL_NATIVE_AUTONOMOUS_SIMULATION', externalTransactionsSubmitted: 0, commit, sourceArchiveSha256: digest(archive), installedFixtureSha256: digest(installedFixture), testSha256: digest(await readFile(join(root, 'probes/phoenix-autonomous.test.ts.template'))), resultSha256: digest(resultBytes), runtime: process.version, binaries });
+await save(temporaryProvenance, { completed: true, checkedAt: new Date().toISOString(), verification: output.verification, externalTransactionsSubmitted: 0, commit, sourceArchiveSha256: digest(archive), installedFixtureSha256: digest(installedFixture), testSha256: digest(await readFile(join(root, `probes/${templateName}`))), resultSha256: digest(resultBytes), runtime: process.version, binaries });
 await rename(temporaryFixture, fixture);
 await rename(temporaryProvenance, provenance);

@@ -2,6 +2,9 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import { createKeyPairFromPrivateKeyBytes, getAddressFromPublicKey, signBytes, signTransaction, getTransactionEncoder, getTransactionDecoder, compileTransaction, pipe, createTransactionMessage, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash, appendTransactionMessageInstructions } from '@solana/kit';
 import { expect,test } from 'vitest';
 import { createLocalDemoRuntime } from './eventual-local-demo-runtime.ts';
+import { AccountProvisioner } from '__EVENTUAL_SERVER_ROOT__/account-provisioner.ts';
+import { derivePhoenixThesisAccounts } from '__EVENTUAL_SERVER_ROOT__/phoenix-thesis-accounts.ts';
+import { authorizationSchema } from '__EVENTUAL_CORE_ROOT__/index.ts';
 import { Store } from '__EVENTUAL_SERVER_ROOT__/store.ts';
 import { encryptDelegate, policyAuthorization } from '__EVENTUAL_SERVER_ROOT__/security.ts';
 import { buildOwnerOperation, type OwnerOperationRequest } from '__EVENTUAL_SERVER_ROOT__/phoenix-usdc-plan.ts';
@@ -18,7 +21,8 @@ test('arbitrary disposable browser-style owner and delegate execute through reus
     const market=await runtime.marketSnapshot();expect(market.symbol).toBe('BTC');expect(BigInt(market.priceTicks)).toBeGreaterThan(0n);
     const ownerKey=await createKeyPairFromPrivateKeyBytes(randomBytes(32)),owner=await getAddressFromPublicKey(ownerKey.publicKey),delegateSeed=randomBytes(32),delegateKey=await createKeyPairFromPrivateKeyBytes(delegateSeed),delegate=await getAddressFromPublicKey(delegateKey.publicKey);
     await runtime.fundWallet(owner);await runtime.fundWallet(owner);
-    const pair=await runtime.provisionerReader.findUnusedNamespace(owner,new Set());
+    const isolated=process.env.EVENTUAL_NATIVE_LAYOUT==='isolated-child';
+    const pair=isolated?{...await derivePhoenixThesisAccounts({owner,pdaIndex:0,childIndex:1}),receivedAt:Date.now(),availabilitySlot:'0'}:await runtime.provisionerReader.findUnusedNamespace(owner,new Set());
     const group=(key:string,operator:'gte'|'lte',threshold:string)=>({operator:'AND' as const,conditions:[{kind:'probability' as const,key,operator,threshold,measure:'level' as const}]});
     const definition:ThesisDefinition={name:'Local runtime proof',direction:'long',market:'BTC',entry:group('topic','gte','6000'),exit:group('topic','lte','3000'),collateralUsdMicros:'2000000000',notionalUsdMicros:'300000000',leverageBps:10000,indexVersions:[]};
     const thesis=store.saveThesis({owner,definition});
@@ -26,11 +30,12 @@ test('arbitrary disposable browser-style owner and delegate execute through reus
     store.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES(?,?,?,?,?,?,?,?,?,?)').run(thesis.id,owner,pair.childAccount,delegate,pair.parentAccount,pair.fundingAccount,pair.pdaIndex,pair.childIndex,pair.receivedAt,pair.availabilitySlot);
     const masterKey=randomBytes(32).toString('base64');store.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES(?,?)').run(thesis.id,encryptDelegate({secret:delegateSeed,masterKey,...reservation}));delegateSeed.fill(0);await runtime.fundDelegate(delegate);
     const expiresAt=Date.now()+600000;
-    const authorization=policyAuthorization({version:3,owner,account:reservation.account,thesisId:thesis.id,policyVersion:1,nonce:'local-runtime-proof',expiresAt,thesis:definition,nativeScope:{kind:'phoenix-thesis-pair',parentAccount:reservation.parentAccount,fundingAccount:reservation.fundingAccount,pdaIndex:reservation.pdaIndex,childIndex:1,delegatePublicKey:delegate},policy:{market:'BTC',direction:'long',totalNotionalUsdMicros:'400000000',perOrderNotionalUsdMicros:'300000000',maxLeverageBps:10000,marginUsdMicros:'2000000000',slippageBps:100,minEntryPriceUsdMicros:'99000000000',maxEntryPriceUsdMicros:'101000000000',expiresAt,minTradeIntervalMs:0,exitsAfterExpiry:true}});
+    const authorization=policyAuthorization(authorizationSchema.parse({version:isolated?4:3,owner,account:reservation.account,thesisId:thesis.id,policyVersion:1,nonce:'local-runtime-proof',expiresAt,thesis:definition,nativeScope:{kind:isolated?'phoenix-isolated-child':'phoenix-thesis-pair',parentAccount:reservation.parentAccount,fundingAccount:reservation.fundingAccount,pdaIndex:reservation.pdaIndex,childIndex:1,delegatePublicKey:delegate},policy:{market:'BTC',direction:'long',totalNotionalUsdMicros:'400000000',perOrderNotionalUsdMicros:'300000000',maxLeverageBps:10000,marginUsdMicros:'2000000000',slippageBps:100,minEntryPriceUsdMicros:'99000000000',maxEntryPriceUsdMicros:'101000000000',expiresAt,minTradeIntervalMs:0,exitsAfterExpiry:true}}));
     store.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES(?,?,?,?,?,?)').run(thesis.id,1,authorization.canonicalDocument,authorization.hash,Buffer.from(await signBytes(ownerKey.privateKey,Buffer.from(authorization.message))).toString('base64'),Date.now());
     const read=()=>runtime.ownerReader.ownerOperationContext(reservation);
     const before=await read();expect(before.state.usdcAtoms).toBe('5000000000');expect(before.state.funding).toBeNull();
     async function execute(request:OwnerOperationRequest){
+      if(isolated){ const prepared=await ownerService.prepare({...identity,request}); if(!prepared.unsignedTransaction)throw new Error('Missing current owner preparation');const signed=await signTransaction([ownerKey],getTransactionDecoder().decode(Buffer.from(prepared.unsignedTransaction,'base64')));const operationIdentity={...identity,id:prepared.id};ownerService.sign({...operationIdentity,signedTransaction:Buffer.from(getTransactionEncoder().encode(signed)).toString('base64')});expect((await ownerService.submit(operationIdentity,bytes=>runtime.sendOwnerSigned(bytes,operationIdentity))).status).toBe('CONFIRMED');return(await read()).state; }
       const context=await read(), instructions=await buildOwnerOperation({account:reservation,request,context,marginCap:'2000000000'});
       const lifetime=await runtime.ownerReader.ownerBlockhash();
       const tx=compileTransaction(pipe(createTransactionMessage({version:0}),m=>setTransactionMessageFeePayer(owner,m),m=>setTransactionMessageLifetimeUsingBlockhash(lifetime,m),m=>appendTransactionMessageInstructions(instructions,m)));
@@ -45,7 +50,8 @@ test('arbitrary disposable browser-style owner and delegate execute through reus
       store.db.prepare("UPDATE owner_operations SET status='CONFIRMED' WHERE id=?").run(id);
       return (await read()).state;
     }
-    const ownerService=new OwnerOperations(store,runtime.ownerReader,Date.now,undefined,{kind:'local-native-simulation'});
+    const provisioner=new AccountProvisioner({store,reader:runtime.provisionerReader,masterKey,localNativeSimulation:true});
+    const ownerService=new OwnerOperations(store,runtime.ownerReader,Date.now,provisioner,{kind:'local-native-simulation'});
     const identity={owner,thesisId:thesis.id};
     const feeBefore=(await read()).state.delegateLamports;
     const feeReview=await ownerService.prepare({...identity,request:{operation:'fund-delegate',amountLamports:'1000000'}});
@@ -83,7 +89,7 @@ test('arbitrary disposable browser-style owner and delegate execute through reus
     expect((await ownerService.confirm({...identity,id:staleId})).status).toBe('FAILED');
     expect((await read()).state).toMatchObject({funding:'0',fundingOwnerOnly:true});
     expect(await execute({operation:'deposit-usdc',amountUsdcAtoms:'2000000000'})).toMatchObject({funding:'2000000000',usdcAtoms:'3000000000'});
-    expect(await execute({operation:'initialize-thesis',amountUsdcAtoms:'2000000000'})).toMatchObject({funding:'0',child:'2000000000',parent:'0',configuredPair:true,childAuthority:delegate,parentAuthority:delegate});
+    expect(await execute({operation:'initialize-thesis',amountUsdcAtoms:'2000000000'})).toMatchObject({funding:'0',child:'2000000000',parent:'0',configuredPair:true,childAuthority:delegate,parentAuthority:isolated?owner:delegate});
     const initial=await runtime.port.inspect(reservation,'BTC');expect(initial).toMatchObject({configurationVerified:true,actualPositionLots:'0',margin:{kind:'available',healthy:true},nativeMark:{kind:'available'}});
     const worker=new ExecutionWorker(store,runtime.port,masterKey);await worker.arm(thesis.id);
     const observe=(value:string)=>{const now=Date.now();store.addObservation({source:'jupiter',key:'topic',value,providerAt:null,receivedAt:now,valid:true});store.addObservation({source:'phoenix',key:'BTC',value:'100000000000',providerAt:null,receivedAt:now,valid:true});};

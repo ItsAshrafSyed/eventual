@@ -35,13 +35,14 @@ export class Store {
     this.db.exec('BEGIN IMMEDIATE');
     try {
       this.db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at INTEGER NOT NULL)');
-      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql'], [5, '005-attempt-evidence.sql'], [6, '006-paired-accounts.sql'], [7, '007-owner-operations.sql'], [8, '008-execution.sql'], [9, '009-owner-emergency-revocation.sql'], [10, '010-native-position-check.sql']] satisfies [number, string][]) {
+      for (const [version, file] of [[1, '001-initial.sql'], [2, '002-challenge-origin.sql'], [3, '003-phoenix-markets.sql'], [4, '004-rule-evaluations.sql'], [5, '005-attempt-evidence.sql'], [6, '006-paired-accounts.sql'], [7, '007-owner-operations.sql'], [8, '008-execution.sql'], [9, '009-owner-emergency-revocation.sql'], [10, '010-native-position-check.sql'], [11, '011-isolated-child-accounts.sql']] satisfies [number, string][]) {
         if (this.db.prepare('SELECT version FROM schema_migrations WHERE version=?').get(version)) continue;
         this.db.exec(readFileSync(new URL(`../migrations/${file}`, import.meta.url), 'utf8'));
         this.db.prepare('INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)').run(version, Date.now());
       }
-      this.db.exec('COMMIT');
-    } catch (error) { this.db.exec('ROLLBACK'); throw error; }
+      if (this.db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('Migration violates foreign keys');
+      this.db.exec('PRAGMA defer_foreign_keys = OFF; COMMIT');
+    } catch (error) { this.db.exec('ROLLBACK'); this.db.close(); throw error; }
   }
   getAccountReservation({ owner, thesisId }: { owner: string; thesisId: string }): AccountReservation | null {
     const raw = this.db.prepare('SELECT owner, thesis_id AS thesisId, account, parent_account AS parentAccount, funding_account AS fundingAccount, pda_index AS pdaIndex, child_index AS childIndex, delegate_public_key AS delegatePublicKey, reserved_at AS reservedAt, availability_slot AS availabilitySlot FROM accounts WHERE owner=? AND thesis_id=?').get(owner, thesisId);

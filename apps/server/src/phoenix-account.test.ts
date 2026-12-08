@@ -47,8 +47,8 @@ describe('Phoenix trader configuration from actual local VM account bytes', () =
     await expect(inspectPhoenixAccount({ ...pairedInput(), parent: { ...native(safe.parent), programOwner: safe.owner } })).rejects.toThrow('not a Phoenix');
     await expect(inspectPhoenixAccount({ ...pairedInput(), parent: { ...native(safe.parent), bytes: new Uint8Array(1) } })).rejects.toThrow('size');
   });
-  it('does not approve a legacy child under the shared funding namespace', async () => {
-    expect(await inspectPhoenixAccount(input())).toMatchObject({ account: expected.account, owner: expected.owner, positionAuthority: expected.delegate, configurationVerified: false, executionEnabled: false, subaccountIndex: 1, checks: { identity: true, dedicatedConfiguration: false, collateralSweepDisabled: true, delegateSwapDisabled: true, delegateMatches: true } });
+  it('requires owner-controlled parent evidence for a delegated shared-namespace child', async () => {
+    expect(await inspectPhoenixAccount(input())).toMatchObject({ account: expected.account, owner: expected.owner, positionAuthority: expected.delegate, configurationVerified: false, executionEnabled: false, subaccountIndex: 1, checks: { identity: true, dedicatedConfiguration: true, collateralSweepDisabled: true, delegateSwapDisabled: true, delegateMatches: true } });
   });
   it('detects preference reset and owner revocation from real protocol snapshots', async () => {
     expect(await inspectPhoenixAccount(input('owner-sync-parent-capabilities'))).toMatchObject({ configurationVerified: false, checks: { collateralSweepDisabled: false } });
@@ -110,7 +110,7 @@ describe('server-only RPC configuration', () => {
   });
   it('reads through the actual Kit RPC method and verifies the runtime envelope', async () => {
     const rpcValue = { owner: input().programOwner, executable: false, data: [delegated.childAccount.dataBase64, 'base64'] };
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => Response.json({ jsonrpc: '2.0', id: JSON.parse(String(init?.body)).id, result: { context: { slot: 440208000 }, value: rpcValue } }));
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => Response.json({ jsonrpc: '2.0', id: JSON.parse(String(init?.body)).id, result: { context: { slot: 440208000 }, value: JSON.parse(String(init?.body)).method === 'getMultipleAccounts' ? [null, rpcValue] : rpcValue } }));
     vi.stubGlobal('fetch', fetcher);
     const reader = new PhoenixAccountReader('https://rpc.example/');
     expect(await reader.inspect(expected)).toMatchObject({ configurationVerified: false, executionEnabled: false });
@@ -145,12 +145,12 @@ describe('server-only RPC configuration', () => {
   });
   it('validates each of two simultaneous inspection responses against its own request ID', async () => {
     const rpcValue = { owner: input().programOwner, executable: false, data: [delegated.childAccount.dataBase64, 'base64'] };
-    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => Response.json({ jsonrpc: '2.0', id: JSON.parse(String(init?.body)).id, result: { context: { slot: 440208000 }, value: rpcValue } }));
+    const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, init) => Response.json({ jsonrpc: '2.0', id: JSON.parse(String(init?.body)).id, result: { context: { slot: 440208000 }, value: JSON.parse(String(init?.body)).method === 'getMultipleAccounts' ? [null, rpcValue] : rpcValue } }));
     vi.stubGlobal('fetch', fetcher);
     const reader = new PhoenixAccountReader('https://rpc.example/');
     const results = await Promise.all([reader.inspect(expected), reader.inspect(expected)]);
     expect(results.every(value => value.executionEnabled === false)).toBe(true);
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(4);
   });
   it('uses an explicit HTTPS RPC before a Helius key and has no automatic fallback', () => {
     expect(resolveSolanaRpcUrl({})).toBeNull();

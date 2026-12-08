@@ -12,17 +12,19 @@ import { policyAuthorization, encryptDelegate } from '__EVENTUAL_SERVER_ROOT__/s
 import { inspectPhoenixAccount } from '__EVENTUAL_SERVER_ROOT__/phoenix-account.ts';
 import { effectiveTraderSnapshot, nativeMarkets } from '__EVENTUAL_SERVER_ROOT__/phoenix-snapshot.ts';
 import { ExecutionWorker, type NativeExecutionPort } from '__EVENTUAL_SERVER_ROOT__/execution-worker.ts';
+import { authorizationSchema } from '__EVENTUAL_CORE_ROOT__/index.ts';
 import type { AccountReservation, Authorization, ThesisDefinition } from '__EVENTUAL_CORE_ROOT__/index.ts';
 
 // Every execution and reconciliation below is against a disposable official localnet VM. Synthetic market observations never leave its simulation store.
 test('Eventual autonomous disposable native entry, add, trim, exit and restart', async () => {
   const output = process.env.EVENTUAL_AUTONOMOUS_RESULT;
   if (!output) throw new Error('Missing isolated native result path');
+  const pdaIndex = process.env.EVENTUAL_NATIVE_LAYOUT === 'isolated-child' ? 0 : 1;
   const context = await createSdkLocalnetContext();
   expect(context.programPaths.hawkeye).toBeTruthy();
   const owner = context.getActor('taker0'), delegate = context.getActor('taker1');
   const original = buildSdkLocalnetPlaceOrderContext(context, { actorName: owner.name, symbol: 'BTC' });
-  const plan = await buildPhoenixOwnerPlan({ exchange: original.exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey, pdaIndex: 1, childIndex: 1, delegate: delegate.pubkey, collateralQuoteLots: '2000000000' } });
+  const plan = await buildPhoenixOwnerPlan({ exchange: original.exchange, request: { operation: 'initialize-thesis', owner: owner.pubkey, pdaIndex, childIndex: 1, delegate: delegate.pubkey, collateralQuoteLots: '2000000000' } });
   if (plan.operation !== 'initialize-thesis') throw new Error('Expected paired owner plan');
   const { childAccount, parentAccount, fundingAccount } = plan;
   const ownerTransactions: { signature: string; signer: string; operation: string }[] = [];
@@ -53,13 +55,13 @@ test('Eventual autonomous disposable native entry, add, trim, exit and restart',
       entry: { operator: 'AND', conditions: [...group('topic-a','gte','6000').conditions, { kind: 'index', key: index.versionId, measure: 'level', operator: 'gte', threshold: '6500' }, { kind: 'mark', key: 'BTC', measure: 'level', operator: 'gte', threshold: '100000000000' }] },
       add: { group: group('topic-b','gte','8000'), notionalUsdMicros: '200000000' }, trim: { group: group('topic-c','lte','4000'), bps: 5000 }, exit: group('topic-a','lte','3000') };
     const draft = db.saveThesis({ owner: owner.pubkey, definition, now });
-    const reservation: AccountReservation = { owner: owner.pubkey, thesisId: draft.id, account: childAccount, parentAccount, fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: delegate.pubkey, reservedAt: now, availabilitySlot: context.vm.getClock().slot.toString(), setupStatus: 'reserved', executionEnabled: false };
-    db.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES (?,?,?,?,?,?,?,?,?,?)').run(draft.id, owner.pubkey, childAccount, delegate.pubkey, parentAccount, fundingAccount, 1, 1, now, reservation.availabilitySlot);
+    const reservation: AccountReservation = { owner: owner.pubkey, thesisId: draft.id, account: childAccount, parentAccount, fundingAccount, pdaIndex, childIndex: 1, delegatePublicKey: delegate.pubkey, reservedAt: now, availabilitySlot: context.vm.getClock().slot.toString(), setupStatus: 'reserved', executionEnabled: false };
+    db.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES (?,?,?,?,?,?,?,?,?,?)').run(draft.id, owner.pubkey, childAccount, delegate.pubkey, parentAccount, fundingAccount, pdaIndex, 1, now, reservation.availabilitySlot);
     const delegateSeed = sdkLocalnetSeedBytes(delegate.seed,context.fixture);
     try { db.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES (?,?)').run(draft.id, encryptDelegate({ secret: delegateSeed, masterKey, ...reservation })); } finally { delegateSeed.fill(0); }
-    const document: Authorization = { version: 3, owner: owner.pubkey, account: childAccount, thesisId: draft.id, policyVersion: 1, nonce: 'eventual-disposable-native-rule-proof', expiresAt: now + 600000, thesis: definition,
-      nativeScope: { kind: 'phoenix-thesis-pair', parentAccount, fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: delegate.pubkey },
-      policy: { market: 'BTC', direction: 'long', totalNotionalUsdMicros: '600000000', perOrderNotionalUsdMicros: '300000000', maxLeverageBps: 10000, marginUsdMicros: '2000000000', slippageBps: 100, minEntryPriceUsdMicros: '99000000000', maxEntryPriceUsdMicros: '101000000000', expiresAt: now + 600000, minTradeIntervalMs: 0, exitsAfterExpiry: true } };
+    const document: Authorization = authorizationSchema.parse({ version: pdaIndex === 0 ? 4 : 3, owner: owner.pubkey, account: childAccount, thesisId: draft.id, policyVersion: 1, nonce: 'eventual-disposable-native-rule-proof', expiresAt: now + 600000, thesis: definition,
+      nativeScope: { kind: pdaIndex === 0 ? 'phoenix-isolated-child' : 'phoenix-thesis-pair', parentAccount, fundingAccount, pdaIndex, childIndex: 1, delegatePublicKey: delegate.pubkey },
+      policy: { market: 'BTC', direction: 'long', totalNotionalUsdMicros: '600000000', perOrderNotionalUsdMicros: '300000000', maxLeverageBps: 10000, marginUsdMicros: '2000000000', slippageBps: 100, minEntryPriceUsdMicros: '99000000000', maxEntryPriceUsdMicros: '101000000000', expiresAt: now + 600000, minTradeIntervalMs: 0, exitsAfterExpiry: true } });
     const authorization = policyAuthorization(document);
     db.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(draft.id, 1, authorization.canonicalDocument, authorization.hash, sign(null,Buffer.from(authorization.message),key).toString('base64'), now);
     return { draft, reservation, index, policyHash: authorization.hash };
@@ -203,13 +205,13 @@ test('Eventual autonomous disposable native entry, add, trim, exit and restart',
     // Independently re-arm a fresh simulation store while native authority is still in place, then revoke out of band.
     const revokedStore = new Store({ path: ':memory:',mode:'simulation' }); stores.push(revokedStore); const r=seedPolicy(revokedStore);
     const revokedWorker = new ExecutionWorker(revokedStore,port,masterKey,clock); await revokedWorker.arm(r.draft.id); observe(revokedStore,['7000','7000','6000']);
-    const revoke=await buildPhoenixOwnerPlan({exchange:original.exchange,request:{operation:'revoke',owner:owner.pubkey,pdaIndex:1,childIndex:1}});
+    const revoke=await buildPhoenixOwnerPlan({exchange:original.exchange,request:{operation:'revoke',owner:owner.pubkey,pdaIndex,childIndex:1}});
     await ownerOperation('revoke-pair',revoke.instructions);
     expect(await revokedWorker.tick(r.draft.id)).toMatchObject({kind:'blocked',reason:'Native delegation or configuration not verified'});
     revokedStore.db.prepare('UPDATE accounts SET owner_execution_paused=1 WHERE thesis_id=?').run(r.draft.id);
     expect(await revokedWorker.tick(r.draft.id)).toMatchObject({kind:'blocked',reason:'Owner paused execution'});
     expect(revokedStore.db.prepare('SELECT * FROM attempts').all()).toEqual([]); expect(submitted.size).toBe(4);
     const nativeAfter = await nativeInspection(f.reservation,'BTC'); expect(nativeAfter.actualPositionLots).toBe('0'); expect(nativeAfter.configurationVerified).toBe(false);
-    writeFileSync(output, JSON.stringify({ completed:true, verification:'LOCAL_NATIVE_AUTONOMOUS_SIMULATION', externalTransactionsSubmitted:0, policyVersion:3, policyHash:f.policyHash, owner:owner.pubkey, delegate:delegate.pubkey, account:childAccount, ownerTransactions, stages:{entryPosition:entryPosition.toString(),addedPosition:addedPosition.toString(),trimmedPosition:trimmedPosition.toString(),finalPosition:'0'}, counts:{rules:attempts.length,fills:fills.length,delegateSubmissions:submitted.size}, checks:{staleRejected:true,duplicateRejected:true,uncertaintyRecovered:true,receiptAbsenceLocked:true,nativeRevocationRejected:true,backendPauseRejected:true,manualExternalNativePositionDetected:true}, attempts:attempts.map(row=>({...row,receipt:JSON.parse(row.receipt),receipt_evidence:JSON.parse(row.receipt_evidence),trigger_evaluation:JSON.parse(row.trigger_evaluation)})), fills, marginViews, nativeAfter:{actualPositionLots:nativeAfter.actualPositionLots,configurationVerified:nativeAfter.configurationVerified} },(_key,value)=>typeof value==='bigint'?value.toString():value,2)+'\n');
+    writeFileSync(output, JSON.stringify({ completed:true, verification:'LOCAL_NATIVE_AUTONOMOUS_SIMULATION', externalTransactionsSubmitted:0, authorizationVersion:pdaIndex === 0 ? 4 : 3, policyVersion:1, policyHash:f.policyHash, owner:owner.pubkey, delegate:delegate.pubkey, account:childAccount, ownerTransactions, stages:{entryPosition:entryPosition.toString(),addedPosition:addedPosition.toString(),trimmedPosition:trimmedPosition.toString(),finalPosition:'0'}, counts:{rules:attempts.length,fills:fills.length,delegateSubmissions:submitted.size}, checks:{staleRejected:true,duplicateRejected:true,uncertaintyRecovered:true,receiptAbsenceLocked:true,nativeRevocationRejected:true,backendPauseRejected:true,manualExternalNativePositionDetected:true}, attempts:attempts.map(row=>({...row,receipt:JSON.parse(row.receipt),receipt_evidence:JSON.parse(row.receipt_evidence),trigger_evaluation:JSON.parse(row.trigger_evaluation)})), fills, marginViews, nativeAfter:{actualPositionLots:nativeAfter.actualPositionLots,configurationVerified:nativeAfter.configurationVerified} },(_key,value)=>typeof value==='bigint'?value.toString():value,2)+'\n');
   } finally { for (const db of stores) db.close(); ownerSeed.fill(0); }
 },120000);

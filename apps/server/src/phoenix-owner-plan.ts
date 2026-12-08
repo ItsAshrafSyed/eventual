@@ -1,13 +1,13 @@
 import { isSignerRole } from '@solana/kit';
 import {
   buildDelegateTraderIxResolved, buildRegisterTraderIxResolved, buildSyncParentToChildIxResolved,
-  buildTransferCollateralIxResolved, getPhoenixTraderSubaccountAddress, PHOENIX_PROGRAM_ADDRESS,
+  buildTransferCollateralIxResolved, buildUpdateTraderPreferenceBitsIx, TraderPreferenceToggleTarget, getPhoenixTraderSubaccountAddress, PHOENIX_PROGRAM_ADDRESS,
 } from '@ellipsis-labs/rise';
 import type { Authority, InstructionsWithAccountsAndData, ResolvedTransferCollateralIxInput } from '@ellipsis-labs/rise';
 import { z } from 'zod';
-import { derivePhoenixThesisAccounts, phoenixAuthoritySchema, phoenixThesisIdentitySchema } from './phoenix-thesis-accounts.ts';
+import { derivePhoenixThesisAccounts, phoenixAuthoritySchema } from './phoenix-thesis-accounts.ts';
 
-const thesisIdentity = { ...phoenixThesisIdentitySchema.shape, childIndex: z.literal(1) };
+const thesisIdentity = { owner: phoenixAuthoritySchema, pdaIndex: z.number().int().min(0).max(100), childIndex: z.number().int().min(1).max(100) };
 const positiveQuoteLots = z.string().regex(/^[1-9]\d{0,19}$/, { abort: true }).refine(value => value === BigInt(value).toString() && BigInt(value) <= (1n << 64n) - 1n, 'Quote lots must be canonical and fit in u64');
 
 export const phoenixOwnerRequestSchema = z.discriminatedUnion('operation', [
@@ -38,16 +38,23 @@ export async function buildPhoenixOwnerPlan(input: { exchange: ResolvedTransferC
       buildRegisterTraderIxResolved({ exchange, trader: { payer: owner, authority: owner, traderAccount: parentAccount }, maxPositions: 32n, traderPdaIndex: pdaIndex, traderSubaccountIndex: 0 }),
     ]) };
   }
-  const thesis = await derivePhoenixThesisAccounts({ owner, pdaIndex });
+  const thesis = await derivePhoenixThesisAccounts({ owner, pdaIndex, childIndex: request.childIndex });
   const { fundingAccount, parentAccount, childAccount, childIndex } = thesis;
   const parent = { authority: owner, traderAccount: parentAccount };
   const child = { authority: owner, traderAccount: childAccount };
   if (operation === 'revoke') {
     return { ...thesis, operation, positionAuthority: owner, instructions: ownerOnly(owner, [
-      buildDelegateTraderIxResolved({ exchange, trader: parent, newPositionAuthority: owner }),
+      ...(pdaIndex === 0 ? [] : [buildDelegateTraderIxResolved({ exchange, trader: parent, newPositionAuthority: owner })]),
       buildDelegateTraderIxResolved({ exchange, trader: child, newPositionAuthority: owner }),
     ]) };
   }
+  if (pdaIndex === 0) return { ...thesis, operation, positionAuthority: request.delegate, collateralQuoteLots: request.collateralQuoteLots, instructions: ownerOnly(owner, [
+    buildRegisterTraderIxResolved({ exchange, trader: { ...child, payer: owner }, maxPositions: 1n, traderPdaIndex: 0, traderSubaccountIndex: childIndex, disableCollateralSweep: true }),
+    buildSyncParentToChildIxResolved({ exchange, trader: { authority: owner, parentTraderAccount: parentAccount, childTraderAccount: childAccount } }),
+    buildUpdateTraderPreferenceBitsIx({ traderWallet: owner, traderAccount: childAccount, toggles: [{ target: TraderPreferenceToggleTarget.CollateralSweep, set: false }, { target: TraderPreferenceToggleTarget.PositionAuthoritySwap, set: false }] }),
+    buildTransferCollateralIxResolved({ exchange, trader: { authority: owner, srcTraderAccount: parentAccount, dstTraderAccount: childAccount }, amount: BigInt(request.collateralQuoteLots) }),
+    buildDelegateTraderIxResolved({ exchange, trader: child, newPositionAuthority: request.delegate }),
+  ]) };
   return { ...thesis, operation, positionAuthority: request.delegate, collateralQuoteLots: request.collateralQuoteLots, instructions: ownerOnly(owner, [
     buildRegisterTraderIxResolved({ exchange, trader: { ...parent, payer: owner }, maxPositions: 32n, traderPdaIndex: pdaIndex, traderSubaccountIndex: 0, disableCollateralSweep: true }),
     buildDelegateTraderIxResolved({ exchange, trader: parent, newPositionAuthority: request.delegate }),

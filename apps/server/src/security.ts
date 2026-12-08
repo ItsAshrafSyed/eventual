@@ -60,7 +60,9 @@ export function policyAuthorization(document: Authorization) {
   const parsed = authorizationSchema.parse(document);
   const canonicalDocument = canonical(parsed);
   const digest = hash(canonicalDocument);
-  const authorityWarning = parsed.version === 1
+  const authorityWarning = parsed.version === 4
+    ? 'Backend-enforced policy. Native Phoenix delegation covers this isolated child only. The shared parent remains owner-controlled. Native permissions allow transfers of child collateral to other accounts belonging to you. This signature does not initialize accounts, fund them, or grant delegation.'
+    : parsed.version === 1
     ? 'Backend-enforced policy. Phoenix delegation may permit actions beyond this policy.'
     : 'Backend-enforced policy. Native Phoenix grants cover both parent and child. The parent can trade 32 positions; child exposure is not the full native authority. Delegation may permit actions beyond this policy. This signature does not initialize accounts, fund them, or grant delegation.';
   return { document: parsed, canonicalDocument, hash: digest, message: `Eventual execution policy v${parsed.version}\nSHA-256: ${digest}\n\n${canonicalDocument}\n\n${authorityWarning} Exits after expiry: ${parsed.policy.exitsAfterExpiry ? 'continue while delegated' : 'stop'}.` };

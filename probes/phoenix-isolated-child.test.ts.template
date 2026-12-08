@@ -1,0 +1,78 @@
+import { address, getSignatureFromTransaction } from '@solana/kit';
+import { FailedTransactionMetadata } from 'litesvm';
+import { expect, test } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { buildRegisterTraderIxResolved, buildSyncParentToChildIxResolved, buildDelegateTraderIxResolved, buildTransferCollateralIxResolved, buildTransferCollateralChildToParentIxResolved, buildWithdrawFundsIxResolved, buildUpdateTraderPreferenceBitsIx, TraderPreferenceToggleTarget, getPhoenixTraderSubaccountAddress, buildPlaceMarketOrderIxResolved, buildMarketOrderPacketFromMarketParams, Side, OrderFlags, quoteLots, decodeGlobalConfiguration } from '../src';
+import { createSdkLocalnetContext, buildSdkLocalnetPlaceOrderContext, buildSdkLocalnetMarketParams, buildSdkLocalnetTransaction, readSdkLocalnetTrader, readSdkLocalnetEffectiveTraderState, readSdkLocalnetEffectiveTraderPosition, buildSdkLocalnetWithdrawInput, type SdkLocalnetInstruction } from './test-harness/litesvm';
+
+test('owner-only portfolio zero with two independently delegated isolated children', async () => {
+  const context = await createSdkLocalnetContext();
+  const owner = context.getActor('taker0'), delegate = context.getActor('taker1'), other = context.getActor('stopLossTaker');
+  const original = buildSdkLocalnetPlaceOrderContext(context, { actorName: owner.name, symbol: 'BTC' });
+  const { exchange, trader: { authority } } = original;
+  const parent = original.trader.traderAccount;
+  const children = await Promise.all([1,2].map(subaccountIndex => getPhoenixTraderSubaccountAddress({ authority, traderPdaIndex: 0, subaccountIndex, phoenixProgramAddress: exchange.phoenixProgramAddress })));
+  const [child, child2] = children;
+  const params = buildSdkLocalnetMarketParams(context,'BTC');
+  const records: object[] = [];
+  const summary = () => ({ parentAuthority: readSdkLocalnetTrader(context,parent).positionAuthority, parentMaxPositions:readSdkLocalnetTrader(context,parent).maxPositions, parentSweepDisabled:readSdkLocalnetTrader(context,parent).disableCollateralSweep, parentSwapDisabled:readSdkLocalnetTrader(context,parent).disablePositionAuthoritySwap, parentCollateral: readSdkLocalnetEffectiveTraderState(context,parent).state.quoteLotCollateral.toString(), children: children.map(account => { const raw = context.vm.getAccount(account); if(!('data' in raw)) return null; const t = readSdkLocalnetTrader(context,account); return { account, authority:t.positionAuthority, flags:t.state.flags.toString(), disableCollateralSweep:t.disableCollateralSweep, disablePositionAuthoritySwap:t.disablePositionAuthoritySwap, collateral:readSdkLocalnetEffectiveTraderState(context,account).state.quoteLotCollateral.toString(), position:readSdkLocalnetEffectiveTraderPosition(context,account,0)?.position.baseLotPosition.toString() ?? '0' }; }) });
+  async function send(label:string, instructions: readonly SdkLocalnetInstruction[], signer:typeof owner, accepted=true) {
+    const before = summary(); context.vm.expireBlockhash();
+    const transaction = await buildSdkLocalnetTransaction(context.vm,context.signers,instructions,{feePayerSeed:signer.seed});
+    expect(Object.keys(transaction.signatures)).toEqual([signer.pubkey]);
+    const result = context.vm.sendTransaction(transaction);
+    const success = !(result instanceof FailedTransactionMetadata);
+    const logs = (result instanceof FailedTransactionMetadata ? result.meta() : result).logs();
+    const error = result instanceof FailedTransactionMetadata ? result.err().toString() : null;
+    records.push({label,accepted:success,error,requiredSigners:Object.keys(transaction.signatures),signature:getSignatureFromTransaction(transaction),before,after:summary(),logs});
+    expect(success,`${label}: ${error}\n${logs.join('\n')}`).toBe(accepted);
+    if(!accepted) expect(summary()).toEqual(before);
+  }
+  expect(readSdkLocalnetTrader(context,parent).positionAuthority).toBe(owner.pubkey);
+  await send('owner-parent-preference-positive-control',[buildUpdateTraderPreferenceBitsIx({traderWallet:authority,traderAccount:parent,toggles:[{target:TraderPreferenceToggleTarget.CollateralSweep,set:true},{target:TraderPreferenceToggleTarget.PositionAuthoritySwap,set:true}]})],owner);
+  expect(readSdkLocalnetTrader(context,parent)).toMatchObject({disableCollateralSweep:false,disablePositionAuthoritySwap:false});
+  for (const [i,account] of children.entries()) {
+    const positionAuthority = i === 0 ? delegate.pubkey : other.pubkey;
+    await send(`owner-setup-child-${i+1}`, [
+      buildRegisterTraderIxResolved({exchange,trader:{payer:authority,authority,traderAccount:account},maxPositions:1n,traderPdaIndex:0,traderSubaccountIndex:i+1,disableCollateralSweep:true}),
+      buildSyncParentToChildIxResolved({exchange,trader:{authority,parentTraderAccount:parent,childTraderAccount:account}}),
+      buildUpdateTraderPreferenceBitsIx({traderWallet:authority,traderAccount:account,toggles:[{target:TraderPreferenceToggleTarget.CollateralSweep,set:false},{target:TraderPreferenceToggleTarget.PositionAuthoritySwap,set:false}]}),
+      buildTransferCollateralIxResolved({exchange,trader:{authority,srcTraderAccount:parent,dstTraderAccount:account},amount:2_000_000_000n}),
+      buildDelegateTraderIxResolved({exchange,trader:{authority,traderAccount:account},newPositionAuthority:positionAuthority}),
+    ],owner);
+    expect(readSdkLocalnetTrader(context,account)).toMatchObject({positionAuthority,disableCollateralSweep:true,disablePositionAuthoritySwap:true});
+  }
+  const order = (account:typeof child, signer:typeof owner, side:Side, size:string, reduceOnly:boolean) => buildPlaceMarketOrderIxResolved({...original,trader:{authority,traderAccount:account,positionAuthority:signer.pubkey},orderPacket:buildMarketOrderPacketFromMarketParams({side,baseUnits:size,minBaseUnitsToFill:size,minQuoteLotsToFill:quoteLots(0n),priceLimitUsd:side===Side.Bid?'101000':'99000',orderFlags:reduceOnly?OrderFlags.ReduceOnly:OrderFlags.None},params)});
+  await send('delegate-entry',[order(child,delegate,Side.Bid,'0.003',false)],delegate);
+  expect(readSdkLocalnetEffectiveTraderPosition(context,child,0)?.position.baseLotPosition).toBe(30n);
+  await send('delegate-add',[order(child,delegate,Side.Bid,'0.002',false)],delegate);
+  expect(readSdkLocalnetEffectiveTraderPosition(context,child,0)?.position.baseLotPosition).toBe(50n);
+  await send('other-delegate-child2-entry',[order(child2,other,Side.Bid,'0.001',false)],other);
+  await send('delegate-cannot-trade-other-child',[order(child2,delegate,Side.Bid,'0.001',false)],delegate,false);
+  await send('delegate-reduce-only-trim',[order(child,delegate,Side.Ask,'0.002',true)],delegate);
+  expect(readSdkLocalnetEffectiveTraderPosition(context,child,0)?.position.baseLotPosition).toBe(30n);
+  await send('delegate-reduce-only-close',[order(child,delegate,Side.Ask,'0.003',true)],delegate);
+  expect(readSdkLocalnetEffectiveTraderPosition(context,child,0)?.position.baseLotPosition ?? 0n).toBe(0n);
+  expect(readSdkLocalnetEffectiveTraderPosition(context,child2,0)?.position.baseLotPosition).toBe(10n);
+  const transfer = (src:typeof parent,dst:typeof child,amount=1_000_000n) => buildTransferCollateralIxResolved({exchange,trader:{authority,positionAuthority:delegate.pubkey,srcTraderAccount:src,dstTraderAccount:dst},amount});
+  await send('delegate-cannot-pull-owner-parent',[transfer(parent,child)],delegate,false);
+  await send('delegate-cannot-pull-other-child',[transfer(child2,child)],delegate,false);
+  await send('delegate-cannot-redelegate-other-child',[buildDelegateTraderIxResolved({exchange,trader:{authority:delegate.pubkey,traderAccount:child2},newPositionAuthority:delegate.pubkey})],delegate,false);
+  await send('delegate-cannot-change-own-preferences',[buildUpdateTraderPreferenceBitsIx({traderWallet:delegate.pubkey,traderAccount:child,toggles:[{target:TraderPreferenceToggleTarget.PositionAuthoritySwap,set:true}]})],delegate,false);
+  await send('delegate-cannot-change-other-child-preferences',[buildUpdateTraderPreferenceBitsIx({traderWallet:delegate.pubkey,traderAccount:child2,toggles:[{target:TraderPreferenceToggleTarget.PositionAuthoritySwap,set:true}]})],delegate,false);
+  const withdraw = buildSdkLocalnetWithdrawInput(context,{actorName:owner.name,amount:1n});
+  await send('delegate-cannot-withdraw-owner-destination',[buildWithdrawFundsIxResolved({...withdraw,trader:{authority:delegate.pubkey,traderAccount:child,destinationTokenAccount:withdraw.trader.phoenixTokenAccount},amount:1n})],delegate,false);
+  await send('delegate-cannot-sync-parent-to-child',[buildSyncParentToChildIxResolved({exchange,trader:{authority:delegate.pubkey,parentTraderAccount:parent,childTraderAccount:child}})],delegate,false);
+  await send('delegate-sweep-disabled',[buildTransferCollateralChildToParentIxResolved({exchange,trader:{authority:delegate.pubkey,childTraderAccount:child,parentTraderAccount:parent}})],delegate,false);
+  await send('delegate-own-collateral-to-parent',[transfer(child,parent)],delegate);
+  await send('owner-restore-collateral',[buildTransferCollateralIxResolved({exchange,trader:{authority,srcTraderAccount:parent,dstTraderAccount:child},amount:1_000_000n})],owner);
+  await send('delegate-own-collateral-to-other-child',[transfer(child,child2)],delegate);
+  await send('owner-revoke-child-only',[buildDelegateTraderIxResolved({exchange,trader:{authority,traderAccount:child},newPositionAuthority:authority})],owner);
+  await send('revoked-delegate-entry-rejected',[order(child,delegate,Side.Bid,'0.001',false)],delegate,false);
+  await send('other-delegate-still-reduce-only-close',[order(child2,other,Side.Ask,'0.001',true)],other);
+  expect(readSdkLocalnetTrader(context,parent)).toMatchObject({positionAuthority:owner.pubkey,disableCollateralSweep:false,disablePositionAuthoritySwap:false});
+  expect(readSdkLocalnetTrader(context,child2).positionAuthority).toBe(other.pubkey);
+  const globalRaw = context.vm.getAccount(exchange.globalConfigurationAddress); if(!('data' in globalRaw))throw new Error('No global');
+  const config = decodeGlobalConfiguration(globalRaw.data);
+  writeFileSync(process.env.EVENTUAL_AUTONOMOUS_RESULT!,JSON.stringify({completed:true,verification:'LOCAL_NATIVE_CHILD_ONLY_LAYOUT',externalTransactionsSubmitted:0,configurationFeatureSet:config.featureSet.toString(),final:summary(),records},null,2));
+},120000);

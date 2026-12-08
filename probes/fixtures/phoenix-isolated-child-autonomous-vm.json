@@ -1,0 +1,595 @@
+{
+  "completed": true,
+  "verification": "LOCAL_NATIVE_AUTONOMOUS_SIMULATION",
+  "externalTransactionsSubmitted": 0,
+  "authorizationVersion": 4,
+  "policyVersion": 1,
+  "policyHash": "560bc9144ad52d33949b99f2d19ff933bfc4a99a2548ef089ee708176160bd5f",
+  "owner": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+  "delegate": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
+  "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+  "ownerTransactions": [
+    {
+      "signature": "2YKUQEeCBFQbvM4uvuSNfzfbySh8LLRjZvqqSjLNeZB7G2cFrpQ9qWCPqbnmCCU2Zei54smKo7eXWSTTLXdJiMZ7",
+      "signer": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+      "operation": "setup-pair"
+    },
+    {
+      "signature": "5REbzNFU9hUYyeDDywf8UYAsci6hDHcuxSdYoz1tzvVwbnEyah99k8Zbv6rW6npGF5eKqDJovX3qJ6gnKbXFZiU1",
+      "signer": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+      "operation": "owner-manual-order-outside-journal"
+    },
+    {
+      "signature": "rD7XH35AQEB2wkecJyWoVfWsGN5sfZYxpKq3kgo7Hv2bRtitMD6Fz1CEorwFgVr25ibujn1ubLBHsfPc1a1H5px",
+      "signer": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+      "operation": "owner-manual-close-outside-journal"
+    },
+    {
+      "signature": "231kxMQNcaeCSAXsUZq8hcE4mszdsD4eDpCpQU3vZjaqKh3JLyP8yv2GtzDnyEoAx15MYQPWW98U1R5SbXvH8Rz6",
+      "signer": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+      "operation": "revoke-pair"
+    }
+  ],
+  "stages": {
+    "entryPosition": "29",
+    "addedPosition": "48",
+    "trimmedPosition": "24",
+    "finalPosition": "0"
+  },
+  "counts": {
+    "rules": 4,
+    "fills": 4,
+    "delegateSubmissions": 4
+  },
+  "checks": {
+    "staleRejected": true,
+    "duplicateRejected": true,
+    "uncertaintyRecovered": true,
+    "receiptAbsenceLocked": true,
+    "nativeRevocationRejected": true,
+    "backendPauseRejected": true,
+    "manualExternalNativePositionDetected": true
+  },
+  "attempts": [
+    {
+      "rule_id": "entry",
+      "status": "CONFIRMED",
+      "transaction_id": "LhJartksg9PqKQZvUV7wyijyLDPeDeF2G86wxZXZ7TjmDBPV5gC8iJz5kxHDFcTH2KmLjKoTAScpqZbTCHUFgc4",
+      "expected_position_lots": "0",
+      "proposed_base_lots": "29",
+      "receipt": {
+        "kind": "finalized-success",
+        "transactionId": "LhJartksg9PqKQZvUV7wyijyLDPeDeF2G86wxZXZ7TjmDBPV5gC8iJz5kxHDFcTH2KmLjKoTAScpqZbTCHUFgc4",
+        "slot": "440208000",
+        "account": {
+          "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "slot": "440208000",
+          "positionLots": "29"
+        },
+        "fills": [
+          {
+            "eventIndex": 4,
+            "signedBaseLots": "29",
+            "priceTicks": "100500"
+          }
+        ]
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "2196d211b39324dd5449f664f69200c64442740dba1290d4da80eceeff12107e"
+      },
+      "trigger_evaluation": {
+        "group": {
+          "operator": "AND",
+          "conditions": [
+            {
+              "kind": "probability",
+              "key": "topic-a",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "6000"
+            },
+            {
+              "kind": "index",
+              "key": "65e0a06f-27be-4972-a9b1-64cccf6d8be6:1",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "6500"
+            },
+            {
+              "kind": "mark",
+              "key": "BTC",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "100000000000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "7000"
+            },
+            {
+              "truth": "true",
+              "value": "6800"
+            },
+            {
+              "truth": "true",
+              "value": "100000000000"
+            }
+          ]
+        },
+        "evaluatedAt": 1796719135125,
+        "latched": false
+      }
+    },
+    {
+      "rule_id": "add",
+      "status": "CONFIRMED",
+      "transaction_id": "5eo1C2oxrm1RKWjdu1bmgxa333F9QknheJvZNZNwimJUdSX99WXksLTGfXEKT5hC5eS4WFTBxEePPdHEAnT9ATsb",
+      "expected_position_lots": "29",
+      "proposed_base_lots": "19",
+      "receipt": {
+        "kind": "finalized-success",
+        "transactionId": "5eo1C2oxrm1RKWjdu1bmgxa333F9QknheJvZNZNwimJUdSX99WXksLTGfXEKT5hC5eS4WFTBxEePPdHEAnT9ATsb",
+        "slot": "440208000",
+        "account": {
+          "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "slot": "440208000",
+          "positionLots": "48"
+        },
+        "fills": [
+          {
+            "eventIndex": 4,
+            "signedBaseLots": "19",
+            "priceTicks": "100500"
+          }
+        ]
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "445ac02ff6c05c93c18185fd4ddb41b69eca2b2c1705113a300b43f5b342edda"
+      },
+      "trigger_evaluation": {
+        "group": {
+          "operator": "AND",
+          "conditions": [
+            {
+              "kind": "probability",
+              "key": "topic-b",
+              "measure": "level",
+              "operator": "gte",
+              "threshold": "8000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "8500"
+            }
+          ]
+        },
+        "evaluatedAt": 1796719136125,
+        "latched": false
+      }
+    },
+    {
+      "rule_id": "trim",
+      "status": "CONFIRMED",
+      "transaction_id": "4UJDKHknxhXSBnKPdu1hmN5fVDUjqR2EdtMiqcFeGsRqT8bKf5wxYjhbGgJS8GTBKLCNagv3DW47y6dx2Cvr2VVd",
+      "expected_position_lots": "48",
+      "proposed_base_lots": "-24",
+      "receipt": {
+        "kind": "finalized-success",
+        "transactionId": "4UJDKHknxhXSBnKPdu1hmN5fVDUjqR2EdtMiqcFeGsRqT8bKf5wxYjhbGgJS8GTBKLCNagv3DW47y6dx2Cvr2VVd",
+        "slot": "440208000",
+        "account": {
+          "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "slot": "440208000",
+          "positionLots": "24"
+        },
+        "fills": [
+          {
+            "eventIndex": 4,
+            "signedBaseLots": "-24",
+            "priceTicks": "99500"
+          }
+        ]
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "2d73ec1a0fa6199b9e9a3885374fc408f4894cf4569de09ceb296d4e0c872049"
+      },
+      "trigger_evaluation": {
+        "group": {
+          "operator": "AND",
+          "conditions": [
+            {
+              "kind": "probability",
+              "key": "topic-c",
+              "measure": "level",
+              "operator": "lte",
+              "threshold": "4000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "3500"
+            }
+          ]
+        },
+        "evaluatedAt": 1796719137125,
+        "latched": false
+      }
+    },
+    {
+      "rule_id": "exit",
+      "status": "CONFIRMED",
+      "transaction_id": "3U7qa46AzzQ7zjjcRy7Ha61ZDyrG7DyBJqsVUUd7UtLhZe7U1HdQNwadUzSovBWdvm5qensHfgG7odEQGttA4PN8",
+      "expected_position_lots": "24",
+      "proposed_base_lots": "-24",
+      "receipt": {
+        "kind": "finalized-success",
+        "transactionId": "3U7qa46AzzQ7zjjcRy7Ha61ZDyrG7DyBJqsVUUd7UtLhZe7U1HdQNwadUzSovBWdvm5qensHfgG7odEQGttA4PN8",
+        "slot": "440208000",
+        "account": {
+          "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+          "slot": "440208000",
+          "positionLots": "0"
+        },
+        "fills": [
+          {
+            "eventIndex": 4,
+            "signedBaseLots": "-24",
+            "priceTicks": "99500"
+          }
+        ]
+      },
+      "receipt_evidence": {
+        "source": "local-native-simulation",
+        "genesisHash": null,
+        "transactionSlot": "440208000",
+        "snapshotSlot": "440208000",
+        "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+        "symbol": "BTC",
+        "assetId": 0,
+        "tickSize": "100",
+        "baseLotsDecimals": 4,
+        "eventCount": 9,
+        "fillCount": 1,
+        "messageDigest": "02568841ad13d615e9259acdd773466b1ffe06b6f5f6ff0ed5bc4af5d8ed0987"
+      },
+      "trigger_evaluation": {
+        "group": {
+          "operator": "AND",
+          "conditions": [
+            {
+              "kind": "probability",
+              "key": "topic-a",
+              "measure": "level",
+              "operator": "lte",
+              "threshold": "3000"
+            }
+          ]
+        },
+        "result": {
+          "truth": "true",
+          "conditions": [
+            {
+              "truth": "true",
+              "value": "2500"
+            }
+          ]
+        },
+        "evaluatedAt": 1796719138125,
+        "latched": false
+      }
+    }
+  ],
+  "fills": [
+    {
+      "transaction_id": "LhJartksg9PqKQZvUV7wyijyLDPeDeF2G86wxZXZ7TjmDBPV5gC8iJz5kxHDFcTH2KmLjKoTAScpqZbTCHUFgc4",
+      "event_index": 4,
+      "base_lots": "29",
+      "price_ticks": "100500"
+    },
+    {
+      "transaction_id": "5eo1C2oxrm1RKWjdu1bmgxa333F9QknheJvZNZNwimJUdSX99WXksLTGfXEKT5hC5eS4WFTBxEePPdHEAnT9ATsb",
+      "event_index": 4,
+      "base_lots": "19",
+      "price_ticks": "100500"
+    },
+    {
+      "transaction_id": "4UJDKHknxhXSBnKPdu1hmN5fVDUjqR2EdtMiqcFeGsRqT8bKf5wxYjhbGgJS8GTBKLCNagv3DW47y6dx2Cvr2VVd",
+      "event_index": 4,
+      "base_lots": "-24",
+      "price_ticks": "99500"
+    },
+    {
+      "transaction_id": "3U7qa46AzzQ7zjjcRy7Ha61ZDyrG7DyBJqsVUUd7UtLhZe7U1HdQNwadUzSovBWdvm5qensHfgG7odEQGttA4PN8",
+      "event_index": 4,
+      "base_lots": "-24",
+      "price_ticks": "99500"
+    }
+  ],
+  "marginViews": [
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "2000000000",
+      "effectiveCollateralQuoteLots": "2000000000",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "2000000000",
+      "effectiveCollateralQuoteLots": "2000000000",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "2000000000",
+      "effectiveCollateralQuoteLots": "2000000000",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "2000000000",
+      "effectiveCollateralQuoteLots": "2000000000",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "29",
+      "collateralQuoteLots": "1999897992",
+      "effectiveCollateralQuoteLots": "1998447992",
+      "initialMarginQuoteLots": "14500000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "29",
+      "collateralQuoteLots": "1999897992",
+      "effectiveCollateralQuoteLots": "1998447992",
+      "initialMarginQuoteLots": "14500000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "29",
+      "collateralQuoteLots": "1999897992",
+      "effectiveCollateralQuoteLots": "1998447992",
+      "initialMarginQuoteLots": "14500000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "48",
+      "collateralQuoteLots": "1999831159",
+      "effectiveCollateralQuoteLots": "1997431159",
+      "initialMarginQuoteLots": "24000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "48",
+      "collateralQuoteLots": "1999831159",
+      "effectiveCollateralQuoteLots": "1997431159",
+      "initialMarginQuoteLots": "24000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "48",
+      "collateralQuoteLots": "1999831159",
+      "effectiveCollateralQuoteLots": "1997431159",
+      "initialMarginQuoteLots": "24000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "48",
+      "collateralQuoteLots": "1999831159",
+      "effectiveCollateralQuoteLots": "1997431159",
+      "initialMarginQuoteLots": "24000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "24",
+      "collateralQuoteLots": "1997347579",
+      "effectiveCollateralQuoteLots": "1996147579",
+      "initialMarginQuoteLots": "12000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "24",
+      "collateralQuoteLots": "1997347579",
+      "effectiveCollateralQuoteLots": "1996147579",
+      "initialMarginQuoteLots": "12000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "24",
+      "collateralQuoteLots": "1997347579",
+      "effectiveCollateralQuoteLots": "1996147579",
+      "initialMarginQuoteLots": "12000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "24",
+      "collateralQuoteLots": "1997347579",
+      "effectiveCollateralQuoteLots": "1996147579",
+      "initialMarginQuoteLots": "12000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1994863999",
+      "effectiveCollateralQuoteLots": "1994863999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1994863999",
+      "effectiveCollateralQuoteLots": "1994863999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1994863999",
+      "effectiveCollateralQuoteLots": "1994863999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "10",
+      "collateralQuoteLots": "1994828824",
+      "effectiveCollateralQuoteLots": "1994328824",
+      "initialMarginQuoteLots": "5000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "10",
+      "collateralQuoteLots": "1994828824",
+      "effectiveCollateralQuoteLots": "1994328824",
+      "initialMarginQuoteLots": "5000000",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1993793999",
+      "effectiveCollateralQuoteLots": "1993793999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1993793999",
+      "effectiveCollateralQuoteLots": "1993793999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1993793999",
+      "effectiveCollateralQuoteLots": "1993793999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1993793999",
+      "effectiveCollateralQuoteLots": "1993793999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1993793999",
+      "effectiveCollateralQuoteLots": "1993793999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    },
+    {
+      "markPriceTicks": "100000",
+      "slot": "440208000",
+      "positionLots": "0",
+      "collateralQuoteLots": "1993793999",
+      "effectiveCollateralQuoteLots": "1993793999",
+      "initialMarginQuoteLots": "0",
+      "risk": "healthy"
+    }
+  ],
+  "nativeAfter": {
+    "actualPositionLots": "0",
+    "configurationVerified": false
+  }
+}

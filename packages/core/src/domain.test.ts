@@ -203,6 +203,18 @@ describe('format-3 immutable adjustment rules', () => {
     expect(authorizationSchema.safeParse({ ...paired, version: 3, thesis: { ...adjusted, add: { ...adjusted.add, notionalUsdMicros: '100000001' } } }).success).toBe(false);
     expect(authorizationSchema.safeParse({ ...paired, version: 3, thesis: { ...adjusted, trim: { ...adjusted.trim, bps: 10000 } } }).success).toBe(false);
   });
+
+  it('binds shared-parent child scopes in format 4 and enforces the same adjustment limits', () => {
+    const isolated = { ...paired, version: 4, thesis: adjusted, nativeScope: { kind: 'phoenix-isolated-child', parentAccount: fundingAccount, fundingAccount, delegatePublicKey, pdaIndex: 0, childIndex: 2 } };
+    expect(authorizationSchema.safeParse(isolated).success).toBe(true);
+    expect(authorizationSchema.safeParse({ ...isolated, version: 3 }).success).toBe(false);
+    expect(authorizationSchema.safeParse({ ...isolated, account: fundingAccount }).success).toBe(false);
+    expect(authorizationSchema.safeParse({ ...isolated, nativeScope: { ...isolated.nativeScope, parentAccount } }).success).toBe(false);
+    for (const childIndex of [0, 101, 1.5]) expect(authorizationSchema.safeParse({ ...isolated, nativeScope: { ...isolated.nativeScope, childIndex } }).success).toBe(false);
+    expect(authorizationSchema.safeParse({ ...isolated, thesis: { ...adjusted, add: { ...adjusted.add, notionalUsdMicros: '100000001' } } }).success).toBe(false);
+    const { kind: _kind, ...scope } = isolated.nativeScope; void _kind;
+    expect(accountReservationSchema.safeParse({ owner, account, ...scope, thesisId: 'thesis', reservedAt: now, availabilitySlot: '1', setupStatus: 'reserved', executionEnabled: false }).success).toBe(true);
+  });
   it('prioritizes exit then trim then add; only unclaimed adjustments fire', () => {
     const open = { state: 'POSITION_OPEN' as const, actualPositionLots: '100', entryFilled: true, entry: 'true' as const, add: 'true' as const, trim: 'true' as const };
     expect(chooseRule({ ...open, exit: 'true' })).toBe('exit');

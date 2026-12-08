@@ -3,28 +3,29 @@ import { createHash } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { base58 } from '@scure/base';
 import { address, blockhash, isSolanaError, signature } from '@solana/kit';
-import { PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixGlobalVaultAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer, decodeMint, decodeTokenAccount, decodeWithdrawQueueHeader, getAssociatedTokenAccountAddress, getEmberStateAddress, getEmberVaultAddress, PHOENIX_LOG_AUTHORITY_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, USDC_MINT_ADDRESS, EMBER_PROGRAM_ADDRESS, TokenAccountState } from '@ellipsis-labs/rise';
+import { PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixGlobalVaultAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer, decodeMint, decodeTokenAccount, decodeWithdrawQueueHeader, getAssociatedTokenAccountAddress, getEmberStateAddress, getEmberVaultAddress, PHOENIX_LOG_AUTHORITY_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, USDC_MINT_ADDRESS, EMBER_PROGRAM_ADDRESS, TokenAccountState, hasReferralActivationCapabilities } from '@ellipsis-labs/rise';
 import type { OwnerOperationContext } from './phoenix-usdc-plan.ts';
 import type { GlobalTraderIndexArenaAddress, ActiveTraderBufferArenaAddress } from '@ellipsis-labs/rise';
 import { z } from 'zod';
 import { ownerSchema } from './security.ts';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
 import { arenaAddresses, arenaCount, effectiveTraderSnapshot, nativeMarkets } from './phoenix-snapshot.ts';
-import { base64Data, createVerifiedSolanaRpc, decodeNativeTrader, inspectPhoenixAccount, nativeAccount, phoenixBytes, rpcContextSchema, rpcSnapshotSchema } from './phoenix-account.ts';
+import { base64Data, createVerifiedSolanaRpc, decodeNativeTrader, PHOENIX_TRADING_CAPABILITIES, inspectPhoenixAccount, nativeAccount, phoenixBytes, rpcContextSchema, rpcSnapshotSchema } from './phoenix-account.ts';
 
 export class PhoenixOwnerReader {
   private readonly rpc: ReturnType<typeof createVerifiedSolanaRpc>;
   constructor(url: string) { this.rpc = createVerifiedSolanaRpc(url); }
-  async ownerOperationContext(input: { owner: string; pdaIndex: number; delegatePublicKey: string }, minimumSlot?: bigint): Promise<OwnerOperationContext> {
+  async ownerOperationContext(input: { owner: string; pdaIndex: number; childIndex?: number; delegatePublicKey: string }, minimumSlot?: bigint): Promise<OwnerOperationContext> {
     const abortSignal = AbortSignal.timeout(10000);
     if (await this.rpc.getGenesisHash().send({ abortSignal }) !== '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d') throw new Error('Mainnet RPC required');
-    const pair = await derivePhoenixThesisAccounts({ owner: input.owner, pdaIndex: input.pdaIndex });
+    const pair = await derivePhoenixThesisAccounts({ owner: input.owner, pdaIndex: input.pdaIndex, ...(input.childIndex === undefined ? {} : { childIndex: input.childIndex }) });
     const configKey = await getPhoenixGlobalConfigurationAddress(PHOENIX_PROGRAM_ADDRESS);
     const [gtiKey] = await arenaAddresses('global_trader_index', 1);
     const [atbKey] = await arenaAddresses('active_trader_buffer', 1);
     if (!gtiKey || !atbKey) throw new Error('Missing arena identities');
-    const read = async (keys: string[], minimum?: bigint) => {
-      if (keys.length > 100 || new Set(keys).size !== keys.length) throw new Error('Too many or duplicate owner operation accounts');
+    const read = async (requestedKeys: string[], minimum?: bigint) => {
+      const keys = [...new Set(requestedKeys)];
+      if (keys.length > 100) throw new Error('Too many owner operation accounts');
       const result = rpcSnapshotSchema.parse(await this.rpc.getMultipleAccounts(keys.map(address), { commitment: 'finalized', encoding: 'base64', ...(minimum === undefined ? {} : { minContextSlot: minimum }) }).send({ abortSignal }));
       if (result.value.length !== keys.length || (minimum !== undefined && result.context.slot < minimum)) throw new Error('Invalid owner operation read context');
       const accounts = new Map(keys.map((key, i) => { const value = result.value[i]; return [key, value ? nativeAccount(value) : null] as const; }));
@@ -93,7 +94,7 @@ export class PhoenixOwnerReader {
       slot: final.slot.toString(), funding: funding?.effective.quoteCollateralLots ?? null, parent: parent?.effective.quoteCollateralLots ?? null, child: child?.effective.quoteCollateralLots ?? null,
       childAuthority: child?.decoded.positionAuthority ?? null, parentAuthority: parent?.decoded.positionAuthority ?? null,
       usdcAtoms: walletUsdc.toString(), receiptAtoms: walletReceipt.toString(), configuredPair: Boolean(inspection && inspection.checks.dedicatedConfiguration && inspection.checks.collateralSweepDisabled && inspection.checks.delegateSwapDisabled && inspection.checks.preferencesKnown && inspection.checks.parentConfiguration),
-      fundingOwnerOnly: funding?.decoded.positionAuthority === pair.owner && !funding.decoded.traderPreferenceFlags.hasReservedBits, fundingFlat: flat(funding?.effective), pairFlat: flat(child?.effective) && flat(parent?.effective), withdrawalCapacity: capacity.toString(), withdrawalFeeAtoms: queue.withdrawalFee.toString(), queuedWithdrawalAtoms: queue.totalQueuedAmount.toString(), withdrawalRemainingBudgetAtoms: queue.withdrawThrottle.remainingBudget.toString(), fundingWithdrawalReady: withdrawalReady(funding), childWithdrawalReady: withdrawalReady(child), parentWithdrawalReady: withdrawalReady(parent),
+      fundingActivated: Boolean(funding && hasReferralActivationCapabilities(funding.effective.stateFlags) && (funding.effective.stateFlags & PHOENIX_TRADING_CAPABILITIES) === PHOENIX_TRADING_CAPABILITIES), fundingOwnerOnly: funding?.decoded.positionAuthority === pair.owner && !funding.decoded.traderPreferenceFlags.hasReservedBits, fundingFlat: flat(funding?.effective), pairFlat: flat(child?.effective) && flat(parent?.effective), withdrawalCapacity: capacity.toString(), withdrawalFeeAtoms: queue.withdrawalFee.toString(), queuedWithdrawalAtoms: queue.totalQueuedAmount.toString(), withdrawalRemainingBudgetAtoms: queue.withdrawThrottle.remainingBudget.toString(), fundingWithdrawalReady: withdrawalReady(funding), childWithdrawalReady: withdrawalReady(child), parentWithdrawalReady: withdrawalReady(parent),
     } };
   }
   async ownerBlockhash() {

@@ -15,6 +15,7 @@ import { ownerOperationRequestSchema } from './phoenix-usdc-plan.ts';
 import { createApp } from './app.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
 import type { OwnerOperationContext } from './phoenix-usdc-plan.ts';
+import { authorizationSchema } from '../../../packages/core/src/index.ts';
 import type { ThesisDefinition } from '../../../packages/core/src/index.ts';
 
 const require = createRequire(import.meta.url);
@@ -47,15 +48,15 @@ it('distinguishes rejected wallet bytes from a durable owner submission with an 
     expect(sends).toBe(1);
   } finally { scheduler.stop(); f.db.close(); }
 });
-async function fixture(mode: Store['mode'] = 'live') {
+async function fixture(mode: Store['mode'] = 'live', isolated = false) {
   const db = new Store({ path: ':memory:', mode });
   const keys = generateKeyPairSync('ed25519');
   const owner = address(base58.encode(keys.publicKey.export({ format: 'der', type: 'spki' }).subarray(-32)));
   const delegate = phoenixAuthoritySchema.parse(sdk.actors[0].pubkey);
   const { id: thesisId } = db.saveThesis({ owner, definition: thesis, now });
-  const pair = await derivePhoenixThesisAccounts({ owner, pdaIndex: 1 });
-  db.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES (?,?,?,?,?,?,?,?,?,?)').run(thesisId, owner, pair.childAccount, delegate, pair.parentAccount, pair.fundingAccount, 1, 1, now, '10');
-  const doc = policyAuthorization({ version: 2, owner, thesisId, account: pair.childAccount, nativeScope: { kind: 'phoenix-thesis-pair', parentAccount: pair.parentAccount, fundingAccount: pair.fundingAccount, pdaIndex: 1, childIndex: 1, delegatePublicKey: delegate }, policyVersion: 1, thesis, nonce: '1234567890123456', expiresAt: now + 10000, policy: { market: 'SOL', direction: 'long', marginUsdMicros: '100', totalNotionalUsdMicros: '100', perOrderNotionalUsdMicros: '100', maxLeverageBps: 10000, slippageBps: 10, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '100', expiresAt: now + 10000, minTradeIntervalMs: 0, exitsAfterExpiry: false } });
+  const pair = await derivePhoenixThesisAccounts({ owner, pdaIndex: isolated ? 0 : 1, childIndex: 1 });
+  db.db.prepare('INSERT INTO accounts(thesis_id,owner,account,delegate_public_key,parent_account,funding_account,pda_index,child_index,reserved_at,availability_slot) VALUES (?,?,?,?,?,?,?,?,?,?)').run(thesisId, owner, pair.childAccount, delegate, pair.parentAccount, pair.fundingAccount, pair.pdaIndex, 1, now, '10');
+  const doc = policyAuthorization(authorizationSchema.parse({ version: isolated ? 4 : 2, owner, thesisId, account: pair.childAccount, nativeScope: { kind: isolated ? 'phoenix-isolated-child' : 'phoenix-thesis-pair', parentAccount: pair.parentAccount, fundingAccount: pair.fundingAccount, pdaIndex: pair.pdaIndex, childIndex: 1, delegatePublicKey: delegate }, policyVersion: 1, thesis, nonce: '1234567890123456', expiresAt: now + 10000, policy: { market: 'SOL', direction: 'long', marginUsdMicros: '100', totalNotionalUsdMicros: '100', perOrderNotionalUsdMicros: '100', maxLeverageBps: 10000, slippageBps: 10, minEntryPriceUsdMicros: '1', maxEntryPriceUsdMicros: '100', expiresAt: now + 10000, minTradeIntervalMs: 0, exitsAfterExpiry: false } }));
   db.db.prepare('INSERT INTO policies(thesis_id,version,document,hash,signature,created_at) VALUES (?,?,?,?,?,?)').run(thesisId, 1, doc.canonicalDocument, doc.hash, sign(null, Buffer.from(doc.message), keys.privateKey).toString('base64'), now);
   const exchange: OwnerOperationContext['exchange'] = { ...sdk.addresses, phoenixProgramAddress: PHOENIX_PROGRAM_ADDRESS, logAuthorityAddress: PHOENIX_LOG_AUTHORITY_ADDRESS, globalConfigurationAddress: PHOENIX_GLOBAL_CONFIGURATION_ADDRESS, usdcMint: sdk.mints[0].pubkey, canonicalMint: sdk.mints[1].pubkey };
   const state: OwnerOperationContext['state'] = { delegateLamports: '0', delegateBalanceSlot: '10', delegateSystemAccount: true, slot: '10', funding: null, parent: null, child: null, childAuthority: null, parentAuthority: null, usdcAtoms: '1000', receiptAtoms: '0', configuredPair: false, fundingOwnerOnly: false, fundingFlat: false, pairFlat: false, withdrawalCapacity: '1000', withdrawalFeeAtoms: '0', queuedWithdrawalAtoms: '0', withdrawalRemainingBudgetAtoms: '1000', fundingWithdrawalReady: false, childWithdrawalReady: false, parentWithdrawalReady: false };
@@ -259,7 +260,7 @@ it('coalesces signed expiry recovery after restart and retains the signed journa
     const signedTransaction = f.signed(prepared.unsignedTransaction!);
     const signed = f.service.sign({ ...identity, signedTransaction });
     f.setHeight(121n); f.setExpirySlot(20n);
-    Object.assign(f.context.state, { slot: '21', delegateBalanceSlot: '21' });
+    Object.assign(f.context.state, { slot: '21', delegateBalanceSlot: '21', fundingActivated: true });
     let scans = 0;
     let start: (() => void) | undefined;
     let release: (() => void) | undefined;
@@ -446,9 +447,9 @@ it('pauses delegated execution immediately even when program verification preven
 });
 
 it('rejects native delegation when the owner pauses during transport verification', async () => {
-  const f=await fixture();
+  const f=await fixture('live',true);
   try {
-    Object.assign(f.context.state,{funding:'100',fundingOwnerOnly:true,fundingFlat:true});
+    Object.assign(f.context.state,{funding:'100',parent:'100',fundingActivated:true,fundingOwnerOnly:true,fundingFlat:true});
     const account=f.db.getAccountReservation(f.identity);if(!account)throw new Error('Missing account');
     f.db.db.prepare('INSERT INTO credentials(thesis_id,ciphertext) VALUES(?,?)').run(f.identity.thesisId,'fixture');
     let broadcasts=0;
@@ -475,7 +476,57 @@ it('expires a historical unsigned review without treating newly observed delegat
     const before=JSON.parse(String(row?.before_state));delete before.delegateLamports;delete before.delegateBalanceSlot;delete before.delegateSystemAccount;
     f.db.db.prepare('UPDATE owner_operations SET before_state=? WHERE id=?').run(JSON.stringify(before),prepared.id);
     f.setHeight(121n);f.setExpirySlot(101n);
-    Object.assign(f.context.state,{slot:'101',delegateBalanceSlot:'102',delegateLamports:'1000000',delegateSystemAccount:true});
+    Object.assign(f.context.state,{slot:'101',delegateBalanceSlot:'102',delegateLamports:'1000000',delegateSystemAccount:true,fundingActivated:true});
     expect((await f.service.confirm({...f.identity,id:prepared.id})).status).toBe('EXPIRED');
   }finally{f.db.close();}
+});
+
+it('confirms child-only revocation without changing a drifted parent authority', async () => {
+  const f = await fixture('live', true);
+  try {
+    const account = f.db.getAccountReservation(f.identity)!;
+    const drifted = phoenixAuthoritySchema.parse(sdk.actors[1].pubkey);
+    Object.assign(f.context.state, { funding: '100', parent: '100', child: '0', parentAuthority: drifted, childAuthority: account.delegatePublicKey });
+    const prepared = await f.prepare({ operation: 'revoke' });
+    const signed = f.signed(prepared.unsignedTransaction!);
+    const identity = { ...f.identity, id: prepared.id };
+    f.service.sign({ ...identity, signedTransaction: signed });
+    f.setReceipt({ slot: 11n, transaction: [signed, 'base64'], meta: { err: null } });
+    Object.assign(f.context.state, { slot: '11', childAuthority: f.identity.owner });
+    expect((await f.service.confirm(identity)).status).toBe('CONFIRMED');
+    expect(f.context.state.parentAuthority).toBe(drifted);
+  } finally { f.db.close(); }
+});
+
+it('rejects new live funding into legacy layouts while retaining risk-reduction fee funding', async () => {
+  const f = await fixture();
+  try {
+    const service = new OwnerOperations(f.db, f.reader, () => now, undefined, { kind: 'mainnet', verify: async () => {}, send: async () => { throw new Error('No external send'); } });
+    for (const operation of ['deposit-usdc', 'initialize-thesis', 'fund-delegate'] as const) {
+      await expect(service.prepare({ ...f.identity, request: operation === 'fund-delegate' ? { operation, amountLamports: '10000' } : { operation, amountUsdcAtoms: '100' } })).rejects.toThrow('new thesis');
+    }
+    expect(service.list(f.identity)).toEqual([]);
+    f.db.db.prepare("UPDATE theses SET state='POSITION_OPEN',actual_position_lots='10',entry_filled=1 WHERE id=?").run(f.identity.thesisId);
+    expect((await service.prepare({ ...f.identity, request: { operation: 'fund-delegate', amountLamports: '10000' } })).status).toBe('PREPARED');
+  } finally { f.db.close(); }
+});
+
+it.each(['deposit-usdc', 'initialize-thesis'] as const)('rejects cached pre-upgrade legacy %s approvals at signing and submission', async operation => {
+  const f = await fixture();
+  try {
+    Object.assign(f.context.state, { funding: operation === 'deposit-usdc' ? '0' : '100', fundingOwnerOnly: true, fundingFlat: true });
+    const account = f.db.getAccountReservation(f.identity)!;
+    f.db.db.prepare('INSERT INTO credentials VALUES(?,?)').run(f.identity.thesisId, 'fixture');
+    const previous = new OwnerOperations(f.db, f.reader, () => now, { validateExisting: async () => ({ account, credentialFingerprint: hash('fixture') }) });
+    const prepared = await previous.prepare({ ...f.identity, request: { operation, amountUsdcAtoms: '100' } });
+    const identity = { ...f.identity, id: prepared.id };
+    const signedTransaction = f.signed(prepared.unsignedTransaction!);
+    let sends = 0;
+    const current = new OwnerOperations(f.db, f.reader, () => now, undefined, { kind: 'mainnet', verify: async () => {}, send: async () => { sends++; throw new Error('No external send'); } });
+    expect(() => current.sign({ ...identity, signedTransaction })).toThrow('new thesis');
+    previous.sign({ ...identity, signedTransaction });
+    await expect(current.submit(identity)).rejects.toThrow('new thesis');
+    expect(current.list(f.identity)[0]?.status).toBe('SIGNED_REVIEW_ONLY');
+    expect(sends).toBe(0);
+  } finally { f.db.close(); }
 });

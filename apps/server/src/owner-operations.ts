@@ -47,25 +47,25 @@ export function validateSignedOwnerTransaction(input: { unsignedTransaction: str
   return { signed, transactionId: getSignatureFromTransaction(tx) };
 }
 
-function effectMatches(request: OwnerOperationRequest, before: OwnerReviewState, after: OwnerReviewState, owner: string, delegate: string) {
+function effectMatches(request: OwnerOperationRequest, before: OwnerReviewState, after: OwnerReviewState, owner: string, delegate: string, isolated: boolean) {
   const amount = 'amountUsdcAtoms' in request ? BigInt(request.amountUsdcAtoms) : 0n;
   switch (request.operation) {
     case 'initialize-funding': return after.funding === '0' && after.fundingOwnerOnly && after.fundingFlat;
     case 'deposit-usdc': return before.funding !== null && after.funding !== null && BigInt(after.funding) - BigInt(before.funding) === amount && BigInt(before.usdcAtoms) - BigInt(after.usdcAtoms) === amount && before.receiptAtoms === after.receiptAtoms;
-    case 'initialize-thesis': return after.configuredPair && after.pairFlat && after.parent === '0' && after.child === request.amountUsdcAtoms && after.childAuthority === delegate && after.parentAuthority === delegate && before.funding !== null && after.funding !== null && BigInt(before.funding) - BigInt(after.funding) === amount;
+    case 'initialize-thesis': return after.configuredPair && after.pairFlat && (isolated ? after.parent === after.funding && after.parentAuthority === owner : after.parent === '0' && after.parentAuthority === delegate) && after.child === request.amountUsdcAtoms && after.childAuthority === delegate && before.funding !== null && after.funding !== null && BigInt(before.funding) - BigInt(after.funding) === amount;
     case 'withdraw-usdc': {
       const field = request.source === 'funding' ? 'funding' : request.source === 'thesis-parent' ? 'parent' : 'child';
       const previous = before[field], current = after[field];
       return previous !== null && current !== null && BigInt(previous) - BigInt(current) === amount + BigInt(before.withdrawalFeeAtoms) && BigInt(after.usdcAtoms) - BigInt(before.usdcAtoms) === amount && after.receiptAtoms === '0';
     }
     case 'fund-delegate': return before.delegateLamports !== null && after.delegateLamports !== null && after.delegateSystemAccount && BigInt(after.delegateLamports) - BigInt(before.delegateLamports) === BigInt(request.amountLamports);
-    case 'revoke': return after.childAuthority === owner && after.parentAuthority === owner;
+    case 'revoke': return after.childAuthority === owner && (isolated ? after.parentAuthority === before.parentAuthority : after.parentAuthority === owner);
   }
 }
 
 function unchangedOwnerState(request: OwnerOperationRequest, before: OwnerReviewState, after: OwnerReviewState) {
   // Shared liquidity, cooldowns and unrelated delegate fee balances can change without this operation.
-  return JSON.stringify({ ...before, slot: after.slot, delegateBalanceSlot: after.delegateBalanceSlot, ...(request.operation === 'fund-delegate' ? {} : { delegateLamports: after.delegateLamports, delegateSystemAccount: after.delegateSystemAccount }), withdrawalCapacity: after.withdrawalCapacity, withdrawalFeeAtoms: after.withdrawalFeeAtoms, queuedWithdrawalAtoms: after.queuedWithdrawalAtoms, withdrawalRemainingBudgetAtoms: after.withdrawalRemainingBudgetAtoms, fundingWithdrawalReady: after.fundingWithdrawalReady, childWithdrawalReady: after.childWithdrawalReady, parentWithdrawalReady: after.parentWithdrawalReady }) === JSON.stringify(ownerReviewStateSchema.parse(after));
+  return JSON.stringify(ownerReviewStateSchema.parse({ ...before, ...(after.fundingActivated === undefined ? {} : { fundingActivated: after.fundingActivated }), slot: after.slot, delegateBalanceSlot: after.delegateBalanceSlot, ...(request.operation === 'fund-delegate' ? {} : { delegateLamports: after.delegateLamports, delegateSystemAccount: after.delegateSystemAccount }), withdrawalCapacity: after.withdrawalCapacity, withdrawalFeeAtoms: after.withdrawalFeeAtoms, queuedWithdrawalAtoms: after.queuedWithdrawalAtoms, withdrawalRemainingBudgetAtoms: after.withdrawalRemainingBudgetAtoms, fundingWithdrawalReady: after.fundingWithdrawalReady, childWithdrawalReady: after.childWithdrawalReady, parentWithdrawalReady: after.parentWithdrawalReady })) === JSON.stringify(ownerReviewStateSchema.parse(after));
 }
 
 export class OwnerOperations {
@@ -130,11 +130,18 @@ export class OwnerOperations {
     this.verifyMode();
     return Boolean(this.store.db.prepare('SELECT thesis_id FROM accounts WHERE owner=? AND thesis_id=? AND owner_execution_paused=1').get(input.owner, input.thesisId));
   }
+  private assertSupportedMainnetOperation(input: Identity, request: OwnerOperationRequest) {
+    if (!this.submissionEnabled || !['deposit-usdc', 'initialize-thesis', 'fund-delegate'].includes(request.operation) || this.account(input).pdaIndex === 0) return;
+    const thesis = this.store.listTheses(input.owner).find(item => item.id === input.thesisId);
+    if (request.operation === 'fund-delegate' && thesis && thesis.actualPositionLots !== '0' && thesis.entryFilled) return;
+    throw new Error('Create a new thesis for supported mainnet isolated accounts. Existing funds can still be withdrawn and access revoked.');
+  }
   async prepare(input: Identity & { request: OwnerOperationRequest }) {
     const account = this.account(input);
     const request = ownerOperationRequestSchema.parse(input.request);
-    const thesis = this.store.listTheses(input.owner).find(item => item.id === input.thesisId);
+        const thesis = this.store.listTheses(input.owner).find(item => item.id === input.thesisId);
     if (!thesis || (request.operation !== 'revoke' && request.operation !== 'withdraw-usdc' && request.operation !== 'fund-delegate' && !['DRAFT','PAUSED'].includes(thesis.state))) throw new Error('Thesis is not eligible for owner operation');
+    this.assertSupportedMainnetOperation(input, request);
     // Revocation disables backend use even if native planning or signing later fails.
     if (request.operation === 'revoke') this.store.transaction(() => {
       this.store.db.prepare('UPDATE accounts SET owner_execution_paused=1 WHERE owner=? AND thesis_id=?').run(input.owner, input.thesisId);
@@ -189,6 +196,7 @@ export class OwnerOperations {
     return this.store.transaction(() => {
       const row = this.row(input);
       const request = ownerOperationRequestSchema.parse(JSON.parse(row.request));
+      this.assertSupportedMainnetOperation(input, request);
       if(request.operation === 'initialize-thesis') {if(this.backendPaused(input))throw new Error('Native delegation setup is paused');this.policyCap(input);}
       const validated = validateSignedOwnerTransaction({ ...body, unsignedTransaction: row.unsigned_transaction, owner: input.owner });
       if (row.status === 'SIGNED_REVIEW_ONLY' && row.transaction_id === validated.transactionId) return publicOperation(row, this.localNativeSimulation, this.submissionEnabled);
@@ -208,6 +216,7 @@ export class OwnerOperations {
       if (row.status !== 'SIGNED_REVIEW_ONLY') return null;
       if (!row.signed_bytes || !row.transaction_id) throw new Error('Signed owner transaction is missing');
       const request = ownerOperationRequestSchema.parse(JSON.parse(row.request));
+      this.assertSupportedMainnetOperation(input, request);
       if (request.operation === 'initialize-thesis') {
         if (this.backendPaused(input)) throw new Error('Native delegation setup is paused');
         this.policyCap(input);
@@ -221,6 +230,7 @@ export class OwnerOperations {
         const current = this.row(input);
         if (current.status !== 'UNCERTAIN' || current.transaction_id !== claimed.transactionId) throw new Error('Owner operation changed before submission');
         const request = ownerOperationRequestSchema.parse(JSON.parse(current.request));
+        this.assertSupportedMainnetOperation(input, request);
         if (request.operation === 'initialize-thesis' && this.backendPaused(input)) throw new Error('Native delegation setup is paused');
         if (!['revoke','withdraw-usdc','fund-delegate'].includes(request.operation)) this.policyCap(input);
       };
@@ -256,7 +266,7 @@ export class OwnerOperations {
           if(validateTransactionError(receipt.meta.err,message.instructions.length)!==null)status='FAILED';
           else {
             const context = await this.reader.ownerOperationContext(account);
-            status = BigInt(context.state.slot) >= receipt.slot && (request.operation !== 'fund-delegate' || context.state.delegateBalanceSlot !== null && BigInt(context.state.delegateBalanceSlot) >= receipt.slot) && effectMatches(request, before, context.state, account.owner, account.delegatePublicKey) ? 'CONFIRMED' : 'UNCERTAIN';
+            status = BigInt(context.state.slot) >= receipt.slot && (request.operation !== 'fund-delegate' || context.state.delegateBalanceSlot !== null && BigInt(context.state.delegateBalanceSlot) >= receipt.slot) && effectMatches(request, before, context.state, account.owner, account.delegatePublicKey, account.pdaIndex === 0) ? 'CONFIRMED' : 'UNCERTAIN';
           }
         }
       } else {
