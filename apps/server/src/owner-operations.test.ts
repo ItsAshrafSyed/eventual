@@ -77,6 +77,61 @@ async function fixture(mode: Store['mode'] = 'live') {
   return { db, service, reader, context, identity, prepare, signed, setReceipt: (value: typeof receipt) => { receipt = value; }, setHeight: (value: bigint) => { height = value; }, setExpirySlot: (value: bigint) => { expirySlot = value; } };
 }
 
+it('reads current balances privately for the authenticated owner without requiring an active policy or preparing an operation', async () => {
+  const f = await fixture();
+  const scheduler = new JupiterScheduler();
+  try {
+    const origin = 'https://eventual.example';
+    const token = 'balance-owner-session';
+    const otherToken = 'balance-other-session';
+    f.db.db.prepare('INSERT INTO sessions(token_hash,owner,expires_at) VALUES (?,?,?)').run(hash(token), f.identity.owner, now + 10000);
+    f.db.db.prepare('INSERT INTO sessions(token_hash,owner,expires_at) VALUES (?,?,?)').run(hash(otherToken), phoenixAuthoritySchema.parse(sdk.actors[0].pubkey), now + 10000);
+    f.db.db.prepare('DELETE FROM policies WHERE thesis_id=?').run(f.identity.thesisId);
+    f.db.db.prepare("UPDATE theses SET state='CANCELLED' WHERE id=?").run(f.identity.thesisId);
+    Object.assign(f.context.state, { funding: '1200000', parent: '0', child: null, usdcAtoms: '53745', withdrawalFeeAtoms: '500000', fundingFlat: true });
+    let reads = 0;
+    f.reader.ownerOperationContext = async input => {
+      expect(input).toMatchObject(f.db.getAccountReservation(f.identity)!);
+      reads++;
+      return f.context;
+    };
+    const app = createApp({ store: f.db, collector: new JupiterCollector({ store: f.db, scheduler }), ownerOperations: f.service, origin, now: () => now });
+    const path = `/api/theses/${f.identity.thesisId}/owner-balances`;
+    expect((await app.request(path)).status).toBe(401);
+    expect((await app.request(path, { headers: { cookie: `eventual_session=${otherToken}` } })).status).toBe(404);
+    expect(reads).toBe(0);
+    const response = await app.request(path, { headers: { cookie: `eventual_session=${token}` } });
+    expect(response.status).toBe(200);
+    expect(response.headers.get('cache-control')).toBe('private, no-store');
+    expect(await response.json()).toEqual({ balances: { slot: '10', receivedAt: now, funding: '1200000', parent: '0', child: null, walletUsdcAtoms: '53745', withdrawalFeeAtoms: '500000', fundingFlat: true, pairFlat: false } });
+    expect(reads).toBe(1);
+    expect(f.service.list(f.identity)).toEqual([]);
+    f.context.state.funding = '0'; f.context.state.usdcAtoms = '753745';
+    expect(await (await app.request(path, { headers: { cookie: `eventual_session=${token}` } })).json()).toMatchObject({ balances: { funding: '0', walletUsdcAtoms: '753745' } });
+    f.reader.ownerOperationContext = async () => { throw new Error('https://secret.example/?api-key=private'); };
+    const failed = await app.request(path, { headers: { cookie: `eventual_session=${token}` } });
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({ error: 'Could not refresh balances. Check the account and RPC connection.' });
+  } finally { scheduler.stop(); f.db.close(); }
+});
+
+it('coalesces simultaneous balance reads and preserves signed collateral and missing accounts', async () => {
+  const f = await fixture();
+  try {
+    let complete: (context: OwnerOperationContext) => void = () => { throw new Error('Balance read did not start'); };
+    let reads = 0;
+    f.reader.ownerOperationContext = () => { reads++; return new Promise(resolve => { complete = resolve; }); };
+    const first = f.service.balances(f.identity);
+    const second = f.service.balances(f.identity);
+    Object.assign(f.context.state, { funding: '-1500001', parent: null, child: '0' });
+    complete(f.context);
+    expect(await first).toMatchObject({ funding: '-1500001', parent: null, child: '0' });
+    expect(await second).toEqual(await first);
+    expect(reads).toBe(1);
+    expect(f.service.list(f.identity)).toEqual([]);
+  } finally { f.db.close(); }
+});
+
 it('simulates and preserves an explicit zero priority fee while rejecting a wallet-changed fee', async () => {
   const f = await fixture();
   try {

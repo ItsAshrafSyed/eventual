@@ -1,9 +1,52 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ownerActivity, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
+import { OwnerBalanceSummary, ownerActivity, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
+import type { OwnerBalances } from '../../server/src/owner-operations.ts';
 
 afterEach(() => vi.useRealTimers());
+
+const balances: OwnerBalances = { slot: '123', receivedAt: 100000, funding: '1200000', parent: '0', child: null, walletUsdcAtoms: '53745', withdrawalFeeAtoms: '500000', fundingFlat: true, pairFlat: true };
+function balanceMarkup(input: Partial<Parameters<typeof OwnerBalanceSummary>[0]> = {}) {
+  return renderToStaticMarkup(createElement(OwnerBalanceSummary, { state: { kind: 'ready', balances }, source: 'funding', now: 100000, refresh: () => {}, ...input }));
+}
+
+it('shows actual selected collateral, wallet balance and fee-adjusted receipt with integer precision', () => {
+  const markup = balanceMarkup();
+  expect(markup).toContain('1.2 USDC');
+  expect(markup).toContain('0.053745 USDC');
+  expect(markup).toContain('0.5 USDC');
+  expect(markup).toContain('0.7 USDC');
+  expect(markup).toContain('Final withdrawal eligibility and liquidity are checked at review');
+  expect(balanceMarkup({ state: { kind: 'ready', balances: { ...balances, funding: '9007199254740993000001', withdrawalFeeAtoms: '1' } } })).toContain('9007199254740993 USDC');
+});
+
+it('distinguishes missing, zero, fee-insufficient and non-flat accounts without inventing cash availability', () => {
+  expect(balanceMarkup({ source: 'thesis-child' })).toContain('Not created');
+  const zero = balanceMarkup({ source: 'thesis-parent' });
+  expect(zero).toContain('0 USDC');
+  expect(zero).not.toContain('Not created');
+  const small = balanceMarkup({ state: { kind: 'ready', balances: { ...balances, funding: '1' } } });
+  expect(small).toContain('0.000001 USDC');
+  expect(small).toContain('0 USDC');
+  const nonFlat = balanceMarkup({ state: { kind: 'ready', balances: { ...balances, funding: '-1500001', fundingFlat: false } } });
+  expect(nonFlat).toContain('-1.500001 USDC');
+  expect(nonFlat).toContain('Review required');
+  expect(nonFlat).not.toContain('0.7 USDC');
+});
+
+it('labels stale balances and suppresses their estimate while loading and errors never appear as zero', () => {
+  const stale = balanceMarkup({ now: 120000 });
+  expect(stale).toContain('Balances need refresh');
+  expect(stale).toContain('Refresh to calculate');
+  expect(stale).not.toContain('0.7 USDC');
+  for (const state of [{ kind: 'loading' }, { kind: 'error' }] as const) {
+    const markup = balanceMarkup({ state });
+    expect(markup).not.toContain('0 USDC');
+    expect(markup).not.toContain('0.7 USDC');
+  }
+  expect(balanceMarkup({ state: { kind: 'error' } })).toContain('Balances unavailable');
+});
 
 it('shows loading instead of a missing-policy instruction before account lookup completes', () => {
   const markup = renderToStaticMarkup(createElement(OwnerOperations, { thesisId: 'loading-account', request: () => Promise.reject(new Error('Effects do not run during server rendering')) }));

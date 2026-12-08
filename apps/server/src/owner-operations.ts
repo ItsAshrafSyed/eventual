@@ -29,6 +29,10 @@ function publicOperation(row: Row, localNativeSimulation: boolean, submissionEna
     cluster: localNativeSimulation ? 'solana:localnet' as const : 'solana:mainnet' as const, signingEnabled: localNativeSimulation || submissionEnabled, submissionEnabled, warning: localNativeSimulation ? 'Disposable local native simulation only. No mainnet transaction or real funds.' : submissionEnabled ? 'Solana mainnet. Signing authorizes the reviewed transaction.' : 'Review only. Submission is unavailable.' };
 }
 export type PublicOwnerOperation = ReturnType<typeof publicOperation>;
+function publicBalances(state: OwnerReviewState, receivedAt: number) {
+  return { slot: state.slot, receivedAt, funding: state.funding, parent: state.parent, child: state.child, walletUsdcAtoms: state.usdcAtoms, withdrawalFeeAtoms: state.withdrawalFeeAtoms, fundingFlat: state.fundingFlat, pairFlat: state.pairFlat };
+}
+export type OwnerBalances = ReturnType<typeof publicBalances>;
 export function validateSignedOwnerTransaction(input: { unsignedTransaction: string; signedTransaction: string; owner: string }) {
   const signed = Buffer.from(input.signedTransaction, 'base64');
   if (!signed.length || signed.length > 1232 || signed.toString('base64') !== input.signedTransaction) throw new Error('Invalid signed transaction bytes');
@@ -67,6 +71,7 @@ function unchangedOwnerState(request: OwnerOperationRequest, before: OwnerReview
 export class OwnerOperations {
   private readonly pending = new Set<string>();
   private readonly confirming = new Map<string, Promise<PublicOwnerOperation>>();
+  private readonly balanceReads = new Map<string, Promise<OwnerBalances>>();
   private readonly store: Store;
   private readonly reader: OwnerOperationReader;
   private readonly now: () => number;
@@ -107,6 +112,19 @@ export class OwnerOperations {
   list(input: Identity) {
     this.verifyMode();
     return z.array(rowSchema).parse(this.store.db.prepare('SELECT * FROM owner_operations WHERE owner=? AND thesis_id=? ORDER BY created_at DESC LIMIT 50').all(input.owner, input.thesisId)).map(row => publicOperation(row, this.localNativeSimulation, this.submissionEnabled));
+  }
+  async balances(input: Identity) {
+    const account = this.account(input);
+    const key = JSON.stringify([input.owner, input.thesisId]);
+    const pending = this.balanceReads.get(key);
+    if (pending) return pending;
+    const read = this.reader.ownerOperationContext(account).then(context => {
+      const state = ownerReviewStateSchema.parse(context.state);
+      return publicBalances(state, this.now());
+    });
+    this.balanceReads.set(key, read);
+    try { return await read; }
+    finally { this.balanceReads.delete(key); }
   }
   backendPaused(input: Identity) {
     this.verifyMode();

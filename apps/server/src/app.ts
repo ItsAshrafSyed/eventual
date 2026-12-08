@@ -198,6 +198,14 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (!ownerOperations || !accountMode) return c.json({ error: 'Owner operations are not configured.' }, 503);
     return c.json({ operations: ownerOperations.list(identity), backendPaused: ownerOperations.backendPaused(identity), submissionEnabled: localSimulation || ownerOperations.submissionEnabled });
   });
+  app.get('/api/theses/:id/owner-balances', async c => {
+    c.header('Cache-Control', 'private, no-store');
+    const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
+    if (!store.listTheses(identity.owner).some(thesis => thesis.id === identity.thesisId)) return c.json({ error: 'Thesis not found' }, 404);
+    if (!ownerOperations || !accountMode) return c.json({ error: 'Owner balances are not configured.' }, 503);
+    try { return c.json({ balances: await ownerOperations.balances(identity) }); }
+    catch { return c.json({ error: 'Could not refresh balances. Check the account and RPC connection.' }, 503); }
+  });
   app.post('/api/theses/:id/owner-operations', async c => {
     const identity = { owner: c.get('owner'), thesisId: c.req.param('id') };
     const request = ownerOperationRequestSchema.parse(await c.req.json());

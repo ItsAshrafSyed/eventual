@@ -4,9 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { getWallets } from "@wallet-standard/app";
 import type { SolanaSignTransactionFeature } from "@solana/wallet-standard-features";
 import { approveLocalDemoTransaction, demoWalletName } from "./local-wallet";
-import type { PublicOwnerOperation } from "../../server/src/owner-operations";
+import type { OwnerBalances, PublicOwnerOperation } from "../../server/src/owner-operations";
 import type { AccountReservation } from "../../../packages/core/src/index.ts";
-import { usdInput, usdMicros } from "./inputs";
+import { thresholdInput, usdInput, usdMicros } from "./inputs";
 
 const labels = {
   "initialize-funding": "Create funding account",
@@ -17,6 +17,8 @@ const labels = {
   "revoke": "Revoke trading access",
 };
 type Kind = keyof typeof labels;
+type WithdrawalSource = "funding" | "thesis-parent" | "thesis-child";
+type BalanceState = { kind: "loading" } | { kind: "error" } | { kind: "ready"; balances: OwnerBalances };
 const reviewLabels = {
   "initialize-funding": "Review account setup",
   "deposit-usdc": "Review deposit",
@@ -36,6 +38,22 @@ const statusLabels = {
 } satisfies Record<PublicOwnerOperation["status"], string>;
 export function ownerActivity<T extends Pick<PublicOwnerOperation, "status">>(operations: readonly T[]) {
   return { current: operations.filter(operation => operation.status !== "EXPIRED") };
+}
+export function OwnerBalanceSummary({ state, source, now, refresh }: { state: BalanceState; source: WithdrawalSource; now: number; refresh: () => void }) {
+  const balances = state.kind === "ready" ? state.balances : null;
+  const stale = balances !== null && (now - balances.receivedAt >= 20_000 || now < balances.receivedAt);
+  const collateral = balances ? source === "funding" ? balances.funding : source === "thesis-parent" ? balances.parent : balances.child : null;
+  const flat = balances && (source === "funding" ? balances.fundingFlat : balances.pairFlat);
+  const estimate = !balances || stale || collateral === null || !flat ? null : BigInt(collateral) > BigInt(balances.withdrawalFeeAtoms) ? (BigInt(collateral) - BigInt(balances.withdrawalFeeAtoms)).toString() : "0";
+  return <section className="owner-balances" aria-label="USDC balances" aria-busy={state.kind === "loading"}>
+    <div className="owner-balance-heading"><span>{state.kind === "loading" ? "Loading balances…" : state.kind === "error" ? "Balances unavailable" : stale ? "Balances need refresh" : "Current balances"}</span><button type="button" className="text-button" aria-label="Refresh balances" disabled={state.kind === "loading"} onClick={refresh}>{state.kind === "loading" ? <span className="owner-spinner" aria-hidden="true" /> : "Refresh"}</button></div>
+    {balances ? <><dl>
+      <div><dt>Account collateral</dt><dd>{collateral === null ? "Not created" : `${thresholdInput(collateral, 6)} USDC`}</dd></div>
+      <div><dt>Wallet balance</dt><dd>{usdInput(balances.walletUsdcAtoms)} USDC</dd></div>
+      <div><dt>Protocol fee</dt><dd>{usdInput(balances.withdrawalFeeAtoms)} USDC</dd></div>
+      <div><dt>After fee · estimate</dt><dd>{stale ? "Refresh to calculate" : collateral === null ? "Not available" : !flat ? "Review required" : `${usdInput(estimate ?? "0")} USDC`}</dd></div>
+    </dl><p className="fine-print">{stale ? "These balances may have changed. " : ""}Final withdrawal eligibility and liquidity are checked at review.</p></> : <p className="fine-print" role="status">{state.kind === "error" ? "Refresh to check your account. No balance is assumed." : "Reading your account and wallet from Phoenix."}</p>}
+  </section>;
 }
 export function watchOwnerConfirmation<T extends Pick<PublicOwnerOperation, "status">>({ check, onResult, onFinish }: { check: (signal: AbortSignal) => Promise<T>; onResult: (operation: T) => void; onFinish: (result: "settled" | "pending") => void }) {
   const controller = new AbortController();
@@ -60,7 +78,10 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   const [backendPaused, setBackendPaused] = useState(false);
   const [account, setAccount] = useState<AccountReservation | null>(null);
   const [kind, setKind] = useState<Kind>("initialize-funding");
-  const [source, setSource] = useState<"funding" | "thesis-parent" | "thesis-child">("thesis-child");
+  const [source, setSource] = useState<WithdrawalSource>("thesis-child");
+  const [balanceState, setBalanceState] = useState<BalanceState>({ kind: "loading" });
+  const [balanceRevision, setBalanceRevision] = useState(0);
+  const [balanceNow, setBalanceNow] = useState(Date.now);
   const [amount, setAmount] = useState(collateralUsdcAtoms ? usdInput(collateralUsdcAtoms) : "");
   const [feeSol, setFeeSol] = useState("0.001");
   const [phase, setPhase] = useState<"idle" | "preparing" | "wallet" | "confirming">("idle");
@@ -74,8 +95,21 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   const phaseLabel = phase === "preparing" ? "Preparing transaction…" : phase === "wallet" ? "Waiting for wallet approval…" : "Checking confirmation…";
   const applyOperation = useCallback((operation: PublicOwnerOperation) => {
     setOperations(previous => [operation, ...previous.filter(item => item.id !== operation.id)]);
-    if(operation.status === "CONFIRMED") {if(operation.request.operation === "initialize-funding")setKind("deposit-usdc");if(operation.request.operation === "deposit-usdc")setKind("initialize-thesis");if(operation.request.operation === "initialize-thesis" && !localNativeSimulation)setKind("fund-delegate");}
+    if(operation.status === "CONFIRMED") {setBalanceState({ kind: "loading" });setBalanceRevision(previous => previous + 1);if(operation.request.operation === "initialize-funding")setKind("deposit-usdc");if(operation.request.operation === "deposit-usdc")setKind("initialize-thesis");if(operation.request.operation === "initialize-thesis" && !localNativeSimulation)setKind("fund-delegate");}
   }, [localNativeSimulation]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setBalanceState({ kind: "loading" });
+    void request<{ balances: OwnerBalances }>(`/theses/${thesisId}/owner-balances`, undefined, controller.signal).then(({ balances }) => {
+      if (!controller.signal.aborted) { setBalanceNow(Date.now()); setBalanceState({ kind: "ready", balances }); }
+    }).catch(() => { if (!controller.signal.aborted) setBalanceState({ kind: "error" }); });
+    return () => controller.abort();
+  }, [request, thesisId, balanceRevision]);
+  useEffect(() => {
+    if (balanceState.kind !== "ready") return;
+    const expiry = setTimeout(() => setBalanceNow(Date.now()), Math.max(0, balanceState.balances.receivedAt + 20_000 - Date.now()));
+    return () => clearTimeout(expiry);
+  }, [balanceState]);
   useEffect(() => {
     let active = true;
     void Promise.all([request<{ account: AccountReservation | null }>(`/theses/${thesisId}/account`), request<{ operations: PublicOwnerOperation[]; backendPaused: boolean }>(path)]).then(([mapping, history]) => {
@@ -190,6 +224,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
           {kind === "revoke" && <p>Pauses execution immediately. Native access is revoked only after confirmation.</p>}
         </div>
         {kind === "withdraw-usdc" && <label>Withdraw from<select name="withdraw-source" value={source} onChange={event => { const value = event.target.value; if (value === "funding" || value === "thesis-parent" || value === "thesis-child") setSource(value); }}><option value="thesis-child">Thesis child</option><option value="thesis-parent">Thesis parent</option><option value="funding">Owner funding account</option></select></label>}
+        {kind === "withdraw-usdc" && <OwnerBalanceSummary state={balanceState} source={source} now={balanceNow} refresh={() => setBalanceRevision(previous => previous + 1)} />}
         {requiresAmount && <label>{kind === "withdraw-usdc" ? "Amount to receive · USDC" : "Amount · USDC"}<input name="usdc-amount" inputMode="decimal" required value={amount} placeholder="0.00" onChange={event => setAmount(event.target.value)} /></label>}
         {kind === "fund-delegate" && <label>Network fees · SOL<input name="delegate-sol" inputMode="decimal" required value={feeSol} onChange={event => setFeeSol(event.target.value)} /></label>}
         <button className="primary-button" disabled={busy || Boolean(pending && kind !== "revoke")}>{busy ? <><span className="owner-spinner" aria-hidden="true" />{phaseLabel}</> : reviewLabels[kind]}</button>
