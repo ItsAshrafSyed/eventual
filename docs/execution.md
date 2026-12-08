@@ -40,4 +40,4 @@ The local VM's explicit validity lease rotates the actual native blockhash befor
 
 ## Evidence
 
-Run `node probes/run-phoenix-autonomous-vm.mjs`, `node probes/run-phoenix-owner-usdc-vm.mjs` and `pnpm demo:verify`. These commands submit only inside LiteSVM. Separately, the owner-approved mainnet test verified a delegate-only SOL entry. Its expired exit is under recovery; a completed mainnet round trip remains unverified. The [integration report](integration-validation.md) lists exact results and limitations.
+Run `node probes/run-phoenix-autonomous-vm.mjs`, `node probes/run-phoenix-owner-usdc-vm.mjs` and `pnpm demo:verify`. These commands submit only inside LiteSVM. Separately, the owner-approved mainnet test verified a delegate-only SOL entry, reduce-only close, restart recovery of a dropped exit, owner revocation and withdrawal of all USDC collateral. Post-revocation delegate rejection was checked by unsigned mainnet simulation. The [integration report](integration-validation.md) lists exact results and limitations.

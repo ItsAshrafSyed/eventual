@@ -48,6 +48,11 @@ export function hasOpenEntry(thesis: { entryFilled?: boolean; actualPositionLots
 export function legacyOwnerActionAllowed(operation: Kind, legacyRiskReduction: boolean) {
   return operation === "withdraw-usdc" || operation === "revoke" || operation === "fund-delegate" && legacyRiskReduction;
 }
+export function OwnerExecutionStatus({ backendPaused, operations }: { backendPaused: boolean; operations: readonly Pick<PublicOwnerOperation, "request" | "status">[] }) {
+  if (!backendPaused) return null;
+  const revoked = operations.find(operation => operation.request.operation === "revoke")?.status === "CONFIRMED";
+  return <div className="builder-warning" role="status"><strong>BACKEND EXECUTION PAUSED</strong><p>{revoked ? "Trading access revoked. Withdrawals remain owner-controlled." : "Native revocation is pending until confirmed. Open positions may be unmanaged."}</p></div>;
+}
 export function OwnerAccountScope({ account }: { account: AccountReservation }) {
   return <details className="owner-access-details"><summary>Accounts & permissions</summary><dl className="policy-scope">
     <div><dt>Owner funding account</dt><dd>{account.fundingAccount}</dd></div>
@@ -225,7 +230,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   }
   return <div className="builder-body owner-setup">
     {localNativeSimulation ? <div className="builder-warning"><strong>NATIVE SIMULATION</strong><p>Test USDC. Transactions run only in an isolated Phoenix VM.</p></div> : <p className="fine-print">Solana mainnet · wallet approval required for each funding or authority change.</p>}
-    {backendPaused && <div className="builder-warning" role="status"><strong>BACKEND EXECUTION PAUSED</strong><p>Native revocation is pending until confirmed. Open positions may be unmanaged.</p></div>}
+    <OwnerExecutionStatus backendPaused={backendPaused} operations={operations} />
     {error && <div className="error-banner" role="alert">{error}</div>}
     {busy && <p className="owner-processing" role="status"><span className="owner-spinner" aria-hidden="true" />{phaseLabel}</p>}
     {account ? <>

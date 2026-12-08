@@ -1,0 +1,81 @@
+{
+  "evidence": "BOUNDED_OWNER_APPROVED_MAINNET_SOL_ROUND_TRIP",
+  "finalCheckedAt": "2026-12-08T11:46:37.086Z",
+  "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d",
+  "scope": {
+    "collateralUsdcAtoms": "700000",
+    "maximumNotionalUsdMicros": "650000",
+    "market": "SOL",
+    "direction": "long",
+    "liveAddTrimTested": false
+  },
+  "entry": {
+    "transactionId": "55R8NBzvnRkMT9AAcNAEeqxi6AuDAkA9tBcjvDA36pnWosRPfGGqwR7hFB3ZAHgQ8krCfwZzbJzfVEiySKQKNW1g",
+    "finalizedSlot": "478959049",
+    "baseUnits": "0.01",
+    "priceUsdMicros": "59890000",
+    "delegateOnlySigner": true,
+    "networkFeeLamports": "5000"
+  },
+  "droppedExit": {
+    "transactionId": "4AXmwk2bB713z7VfsJz8oXLvrerFi8xFPTnTztTw5JhPN7QF6WzG5XfDhYGurpzpuWjmsaPtM53w1tmgcZyJRHoJ",
+    "lastValidBlockHeight": "456967983",
+    "independentAbsenceCheck": {
+      "blockCount": 152,
+      "throughSlot": "478959239",
+      "throughBlockHeight": "456967984",
+      "evidenceHash": "7c0589855b13c9a23d4c37bcd6b3881792d5f2e86291584c0222db56fe98224f",
+      "transactionsSubmitted": 0
+    },
+    "workerStatusAfterRestart": "EXPIRED",
+    "recoveryDeployment": "673b3f0"
+  },
+  "exit": {
+    "transactionId": "4nhuHzNS7UkF1WZ5WDDYB94X4MajzV6RgfhWxMSGi2FsyqPorW3BK6Rir5v9ijssFnxe84XcKhh4vHDa5Rh31bvc",
+    "finalizedSlot": "478973020",
+    "ruleId": "exit:2",
+    "baseUnits": "-0.01",
+    "priceUsdMicros": "60360000",
+    "nativeReduceOnly": true,
+    "delegateOnlySigner": true,
+    "networkFeeLamports": "5000"
+  },
+  "revocation": {
+    "transactionId": "2eDCfuU8u5664fJqqB9ANuJyWR2Qbn22hwpQwf9gHhuBUcU9KF5XnS8qwxgiNywMo15dxx39VVdUWXLSSawHE9W",
+    "finalizedSlot": "478975844",
+    "networkFeeLamports": "9200",
+    "parentAndChildAuthoritiesOwnerControlled": true,
+    "postRevocationControl": {
+      "evidence": "UNSIGNED_MAINNET_SIMULATION",
+      "slot": "478977144",
+      "error": { "InstructionError": [0, "IncorrectAuthority"] },
+      "transactionsSubmitted": 0
+    }
+  },
+  "withdrawal": {
+    "transactionId": "cFbm69ud1LXM2jLeacHQ5g3XNgqBamfbSMxMsN3c9aEz1TF5j5CGi2cuTnpquoTnsjm7wjD6uygp3HvgAyj4Pqt",
+    "finalizedSlot": "478979055",
+    "walletCreditUsdcAtoms": "204270",
+    "protocolFeeUsdcAtoms": "500000",
+    "collateralDebitUsdcAtoms": "704270",
+    "networkFeeLamports": "9200"
+  },
+  "finalSnapshot": {
+    "slot": "478980054",
+    "thesisState": "COMPLETED",
+    "pairFlat": true,
+    "childCollateralAtoms": "0",
+    "parentCollateralAtoms": "0",
+    "fundingCollateralAtoms": "0",
+    "walletUsdcAtoms": "258015",
+    "receiptAtoms": "0",
+    "delegateFeeLamportsRemaining": "990000",
+    "accountRentReturned": false,
+    "delegateFeeRefundSupportedByCurrentUI": false
+  },
+  "limitations": [
+    "The configured RPC is trusted; absence evidence is not an independent consensus proof.",
+    "Post-revocation rejection was simulated, not broadcast.",
+    "Live add/trim, every market and sustained production reliability remain unverified."
+  ]
+}
