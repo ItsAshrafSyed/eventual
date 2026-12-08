@@ -62,7 +62,7 @@ test('owner-only portfolio zero with two independently delegated isolated childr
   await send('delegate-cannot-change-other-child-preferences',[buildUpdateTraderPreferenceBitsIx({traderWallet:delegate.pubkey,traderAccount:child2,toggles:[{target:TraderPreferenceToggleTarget.PositionAuthoritySwap,set:true}]})],delegate,false);
   const withdraw = buildSdkLocalnetWithdrawInput(context,{actorName:owner.name,amount:1n});
   await send('delegate-cannot-withdraw-owner-destination',[buildWithdrawFundsIxResolved({...withdraw,trader:{authority:delegate.pubkey,traderAccount:child,destinationTokenAccount:withdraw.trader.phoenixTokenAccount},amount:1n})],delegate,false);
-  await send('delegate-cannot-sync-parent-to-child',[buildSyncParentToChildIxResolved({exchange,trader:{authority:delegate.pubkey,parentTraderAccount:parent,childTraderAccount:child}})],delegate,false);
+  await send('sync-with-wrong-owner-rejected',[buildSyncParentToChildIxResolved({exchange,trader:{authority:delegate.pubkey,parentTraderAccount:parent,childTraderAccount:child}})],delegate,false);
   await send('delegate-sweep-disabled',[buildTransferCollateralChildToParentIxResolved({exchange,trader:{authority:delegate.pubkey,childTraderAccount:child,parentTraderAccount:parent}})],delegate,false);
   await send('delegate-own-collateral-to-parent',[transfer(child,parent)],delegate);
   await send('owner-restore-collateral',[buildTransferCollateralIxResolved({exchange,trader:{authority,srcTraderAccount:parent,dstTraderAccount:child},amount:1_000_000n})],owner);
@@ -72,6 +72,9 @@ test('owner-only portfolio zero with two independently delegated isolated childr
   await send('other-delegate-still-reduce-only-close',[order(child2,other,Side.Ask,'0.001',true)],other);
   expect(readSdkLocalnetTrader(context,parent)).toMatchObject({positionAuthority:owner.pubkey,disableCollateralSweep:false,disablePositionAuthoritySwap:false});
   expect(readSdkLocalnetTrader(context,child2).positionAuthority).toBe(other.pubkey);
+  await send('public-canonical-sync-resets-child-delegation',[buildSyncParentToChildIxResolved({exchange,trader:{authority,parentTraderAccount:parent,childTraderAccount:child2}})],delegate);
+  expect(readSdkLocalnetTrader(context,child2)).toMatchObject({positionAuthority:owner.pubkey,disableCollateralSweep:false,disablePositionAuthoritySwap:false});
+  await send('old-delegate-rejected-after-public-sync',[order(child2,other,Side.Bid,'0.001',false)],other,false);
   const globalRaw = context.vm.getAccount(exchange.globalConfigurationAddress); if(!('data' in globalRaw))throw new Error('No global');
   const config = decodeGlobalConfiguration(globalRaw.data);
   writeFileSync(process.env.EVENTUAL_AUTONOMOUS_RESULT!,JSON.stringify({completed:true,verification:'LOCAL_NATIVE_CHILD_ONLY_LAYOUT',externalTransactionsSubmitted:0,configurationFeatureSet:config.featureSet.toString(),final:summary(),records},null,2));

@@ -21,10 +21,10 @@
       },
       {
         "account": "8GuHDTCzjCZZLentndTdaF7MSyTZDNHNTmtkhvufbRdH",
-        "authority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+        "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
         "flags": "62",
-        "disableCollateralSweep": true,
-        "disablePositionAuthoritySwap": true,
+        "disableCollateralSweep": false,
+        "disablePositionAuthoritySwap": false,
         "collateral": "1999930000",
         "position": "0"
       }
@@ -1222,7 +1222,7 @@
       ]
     },
     {
-      "label": "delegate-cannot-sync-parent-to-child",
+      "label": "sync-with-wrong-owner-rejected",
       "accepted": false,
       "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
       "requiredSigners": [
@@ -1829,6 +1829,158 @@
         "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 37681 of 200000 compute units",
         "Program return: EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgAAAAAAAADXt+0FAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
         "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "public-canonical-sync-resets-child-delegation",
+      "accepted": true,
+      "error": null,
+      "requiredSigners": [
+        "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR"
+      ],
+      "signature": "2AwtNUgm4gPNAeWaivkArj5MTQ3A7KKuaqWcBj5m5ihZff4xrHUFCk8qXBBVUwm9CxF7ZZXug9RrBgrMhwkqiix3",
+      "before": {
+        "parentAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+        "parentMaxPositions": 128,
+        "parentSweepDisabled": false,
+        "parentSwapDisabled": false,
+        "parentCollateral": "9996000000000",
+        "children": [
+          {
+            "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+            "flags": "62",
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true,
+            "collateral": "1993650000",
+            "position": "0"
+          },
+          {
+            "account": "8GuHDTCzjCZZLentndTdaF7MSyTZDNHNTmtkhvufbRdH",
+            "authority": "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go",
+            "flags": "62",
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true,
+            "collateral": "1999930000",
+            "position": "0"
+          }
+        ]
+      },
+      "after": {
+        "parentAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+        "parentMaxPositions": 128,
+        "parentSweepDisabled": false,
+        "parentSwapDisabled": false,
+        "parentCollateral": "9996000000000",
+        "children": [
+          {
+            "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+            "flags": "62",
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true,
+            "collateral": "1993650000",
+            "position": "0"
+          },
+          {
+            "account": "8GuHDTCzjCZZLentndTdaF7MSyTZDNHNTmtkhvufbRdH",
+            "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+            "flags": "62",
+            "disableCollateralSweep": false,
+            "disablePositionAuthoritySwap": false,
+            "collateral": "1999930000",
+            "position": "0"
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Synced fee tier for child trader",
+        "Program log: Synced position authority for child trader",
+        "Program log: Synced trader preference bits for child trader",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 193454 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 191828 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 8769 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+      ]
+    },
+    {
+      "label": "old-delegate-rejected-after-public-sync",
+      "accepted": false,
+      "error": "TransactionErrorInstructionError { index: 0, error: IncorrectAuthority }",
+      "requiredSigners": [
+        "5N3txRuFnHLDom1YUvzuJBngxFUPMPfwkeGoUdtER7go"
+      ],
+      "signature": "3C6a61ukuzuty7S2xaBBrYVkiJ6yacx581zCkqVXF3A3WLHHupEai6VeorHC3B2yCWfni568nPM6joZeQKkAGGPo",
+      "before": {
+        "parentAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+        "parentMaxPositions": 128,
+        "parentSweepDisabled": false,
+        "parentSwapDisabled": false,
+        "parentCollateral": "9996000000000",
+        "children": [
+          {
+            "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+            "flags": "62",
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true,
+            "collateral": "1993650000",
+            "position": "0"
+          },
+          {
+            "account": "8GuHDTCzjCZZLentndTdaF7MSyTZDNHNTmtkhvufbRdH",
+            "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+            "flags": "62",
+            "disableCollateralSweep": false,
+            "disablePositionAuthoritySwap": false,
+            "collateral": "1999930000",
+            "position": "0"
+          }
+        ]
+      },
+      "after": {
+        "parentAuthority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+        "parentMaxPositions": 128,
+        "parentSweepDisabled": false,
+        "parentSwapDisabled": false,
+        "parentCollateral": "9996000000000",
+        "children": [
+          {
+            "account": "6LaAFvr2TxYNc31VQHpGYqM5jvXqWf4rAzQSPhrWqmkZ",
+            "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+            "flags": "62",
+            "disableCollateralSweep": true,
+            "disablePositionAuthoritySwap": true,
+            "collateral": "1993650000",
+            "position": "0"
+          },
+          {
+            "account": "8GuHDTCzjCZZLentndTdaF7MSyTZDNHNTmtkhvufbRdH",
+            "authority": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
+            "flags": "62",
+            "disableCollateralSweep": false,
+            "disablePositionAuthoritySwap": false,
+            "collateral": "1999930000",
+            "position": "0"
+          }
+        ]
+      },
+      "logs": [
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+        "Program log: Phoenix Eternal: Place Market Order",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 194770 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 193144 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 7464 of 200000 compute units",
+        "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
       ]
     }
   ]

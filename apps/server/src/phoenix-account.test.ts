@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getAddressEncoder } from '@solana/kit';
+import { address, getAddressEncoder } from '@solana/kit';
 import { inspectPhoenixAccount, resolveSolanaRpcUrl, PhoenixAccountReader } from './phoenix-account.ts';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
 afterEach(() => vi.unstubAllGlobals());
@@ -36,7 +36,7 @@ describe('Phoenix trader configuration from actual local VM account bytes', () =
     const parent = native(safe.parent);
     // Model capability changes in the pinned SDK's native header layout.
     parent.bytes.set(getAddressEncoder().encode(pair.parentAccount), 24);
-    parent.bytes.set(getAddressEncoder().encode(expected.owner), 120);
+    parent.bytes.set(getAddressEncoder().encode(address(expected.owner)), 120);
     parent.bytes[154] = 0;
     for (const lostPermission of [1 << 3, 1 << 4, 1 << 5]) {
       const child = input();
