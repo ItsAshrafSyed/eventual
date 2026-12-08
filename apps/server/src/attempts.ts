@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { address, blockhash, getSignatureFromTransaction, getTransactionDecoder } from '@solana/kit';
+import { address, blockhash, decompileTransactionMessage, getCompiledTransactionMessageDecoder, getSignatureFromTransaction, getTransactionDecoder } from '@solana/kit';
 import { z } from 'zod';
 import { getPlaceMarketOrderDecoder, OrderFlags, Side } from '@ellipsis-labs/rise';
 import { isIncrease, observationSchema, transition } from '../../../packages/core/src/index.ts';
@@ -13,16 +13,19 @@ import type { NativeMarket } from './phoenix-events.ts';
 import { validateSignedPhoenixOrder } from './phoenix-orders.ts';
 import type { buildProtectedPhoenixOrder } from './phoenix-orders.ts';
 import type { Store } from './store.ts';
+import { expiryEvidenceSchema } from './attempt-expiry.ts';
+import type { TransactionExpiryProof } from './attempt-expiry.ts';
 
 const unsigned = z.string().regex(/^(0|[1-9]\d{0,38})$/);
 const integer = z.string().regex(/^-?(0|[1-9]\d{0,38})$/);
 const timestamp = z.number().int().nonnegative().safe();
-const status = z.enum(['PREPARED', 'SUBMITTED', 'UNCERTAIN', 'RECONCILING', 'CONFIRMED', 'FAILED']);
+const status = z.enum(['PREPARED', 'SUBMITTED', 'UNCERTAIN', 'RECONCILING', 'CONFIRMED', 'FAILED', 'EXPIRED']);
 const rowSchema = z.object({
   id: z.string(), thesis_id: z.string(), account: z.string(), policy_version: z.number(), rule_id: z.string(), status,
   action: z.enum(['entry', 'exit']), expected_position_lots: integer, proposed_base_lots: integer,
   signed_bytes: z.instanceof(Uint8Array), transaction_id: z.string(), blockhash: z.string(), last_valid_block_height: unsigned,
   receipt: z.string().nullable(), native_market: z.string().nullable(), receipt_evidence: z.string().nullable(),
+  blockhash_context_slot: unsigned.nullable(), expiry_evidence: z.string().nullable(),
 });
 const accountEvidence = z.object({ account: z.string(), slot: unsigned, positionLots: integer });
 const fillSchema = z.object({ eventIndex: z.number().int().nonnegative(), signedBaseLots: integer.refine(value => BigInt(value) !== 0n), priceTicks: unsigned.refine(value => BigInt(value) > 0n) }).strict();
@@ -45,7 +48,7 @@ export class AttemptJournal {
     mode: Store['mode']; thesisId: string; policyVersion: number;
     action: RuleAction; expectedPositionLots: string; ruleId?: string; nativeMarket?: NativeMarket; credentialFingerprint?: string; triggerEvaluation?: TriggerEvaluation;
     order: Pick<ReturnType<typeof buildProtectedPhoenixOrder>, 'instruction' | 'signedBaseLots'>; signedBytes: Uint8Array;
-    blockhash: string; lastValidBlockHeight: string; observations: Observation[]; now: number;
+    blockhash: string; lastValidBlockHeight: string; blockhashContextSlot?: string; observations: Observation[]; now: number;
   }) {
     if (input.mode !== this.store.mode) throw new Error('Attempt mode mismatch');
     const now = timestamp.parse(input.now);
@@ -95,9 +98,46 @@ export class AttemptJournal {
       if (!this.store.claimRule({ thesisId: thesis.id, policyVersion: input.policyVersion, ruleId, now })) throw new Error('Rule already claimed');
       const id = randomUUID();
       this.store.db.prepare('INSERT INTO attempts(id,thesis_id,account,policy_version,rule_id,status,signed_bytes,transaction_id,blockhash,last_valid_block_height,created_at,updated_at,action,expected_position_lots,proposed_base_lots,trigger_observations,native_market,trigger_evaluation) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id, thesis.id, mapping.account, input.policyVersion, ruleId, 'PREPARED', input.signedBytes, identity.transactionId, identity.blockhash, height, now, now, isIncrease(input.action) ? 'entry' : 'exit', expectedPosition, proposed, JSON.stringify(observations), nativeMarket ? JSON.stringify(nativeMarket) : null, triggerEvaluation ? JSON.stringify(triggerEvaluation) : null);
+      if (input.blockhashContextSlot !== undefined) this.store.db.prepare('UPDATE attempts SET blockhash_context_slot=? WHERE id=?').run(unsigned.parse(input.blockhashContextSlot), id);
       this.store.db.prepare('UPDATE theses SET state=?,updated_at=? WHERE id=?').run(nextState, now, thesis.id);
       this.store.audit({ owner: mapping.owner, thesisId: thesis.id, kind: 'ORDER_PREPARED', detail: { attemptId: id, transactionId: identity.transactionId, action: input.action, mode: this.store.mode }, now });
       return { id, transactionId: identity.transactionId, status: 'PREPARED' as const };
+    });
+  }
+
+  expire(input: { attempt: z.infer<typeof rowSchema>; proof: TransactionExpiryProof; account: { account: string; slot: string; positionLots: string }; credentialFingerprint: string; now: number }) {
+    timestamp.parse(input.now);
+    return this.store.transaction(() => {
+      const attempt = rowSchema.parse(this.store.db.prepare('SELECT * FROM attempts WHERE id=?').get(input.attempt.id));
+      if (attempt.status === 'EXPIRED') {
+        const recorded = expiryEvidenceSchema.parse(JSON.parse(attempt.expiry_evidence ?? 'null'));
+        if (recorded.transactionId !== input.attempt.transaction_id || recorded.evidenceHash !== input.proof.evidenceHash) throw new Error('Conflicting expiry evidence');
+        return { status: 'EXPIRED' as const };
+      }
+      if (!['PREPARED','SUBMITTED','UNCERTAIN','RECONCILING'].includes(attempt.status) || JSON.stringify(attempt) !== JSON.stringify(input.attempt) || attempt.receipt || !attempt.native_market) throw new Error('Attempt changed during expiry recovery');
+      const { mapping, thesis } = executionPolicy(this.store, attempt.thesis_id, attempt.policy_version);
+      assertOwnerExecutionAllowed(this.store, thesis.id, mapping.owner);
+      const credential = z.object({ ciphertext: z.string() }).parse(this.store.db.prepare('SELECT ciphertext FROM credentials WHERE thesis_id=?').get(thesis.id));
+      if (hash(credential.ciphertext) !== input.credentialFingerprint || mapping.account !== attempt.account || input.account.account !== attempt.account || thesis.actualPositionLots !== attempt.expected_position_lots || input.account.positionLots !== attempt.expected_position_lots) throw new Error('Expiry account or credential changed');
+      const transaction = getTransactionDecoder().decode(attempt.signed_bytes);
+      const message = getCompiledTransactionMessageDecoder().decode(transaction.messageBytes);
+      if (message.version !== 0 || message.lifetimeToken !== attempt.blockhash) throw new Error('Attempt lease differs from signed message');
+      const instruction = decompileTransactionMessage(message).instructions[0];
+      if (!instruction || !instruction.data || instruction.accounts?.[3]?.address !== mapping.delegate_public_key || instruction.accounts?.[4]?.address !== mapping.account) throw new Error('Attempt scope differs from mapping');
+      const identity = validateSignedPhoenixOrder({ bytes: attempt.signed_bytes, instruction, delegate: address(mapping.delegate_public_key), blockhash: blockhash(attempt.blockhash) });
+      if (identity.transactionId !== attempt.transaction_id || getSignatureFromTransaction(transaction) !== attempt.transaction_id) throw new Error('Attempt transaction identity changed');
+      const packet = getPlaceMarketOrderDecoder().decode(instruction.data);
+      if ((packet.side === Side.Bid ? packet.numBaseLots : -packet.numBaseLots).toString() !== attempt.proposed_base_lots || (attempt.action === 'exit' && (packet.orderFlags & OrderFlags.ReduceOnly) !== OrderFlags.ReduceOnly)) throw new Error('Attempt quantity or reduce-only restriction changed');
+      const market = nativeMarketSchema.parse(JSON.parse(attempt.native_market));
+      const evidence = expiryEvidenceSchema.parse({ ...market, source: 'solana-rpc-finalized-absence', genesisHash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d', transactionId: attempt.transaction_id, account: attempt.account, blockhash: attempt.blockhash, lastValidBlockHeight: attempt.last_valid_block_height, lowerBoundSlot: input.proof.lowerBoundSlot.toString(), slot: input.proof.slot.toString(), blockHeight: input.proof.blockHeight.toString(), blockCount: input.proof.blockCount, evidenceHash: input.proof.evidenceHash, messageDigest: createHash('sha256').update(Buffer.from(transaction.messageBytes)).digest('hex'), snapshotSlot: input.account.slot, positionLots: input.account.positionLots });
+      if (BigInt(evidence.blockHeight) <= BigInt(attempt.last_valid_block_height) || BigInt(evidence.slot) < BigInt(evidence.lowerBoundSlot) || BigInt(evidence.snapshotSlot) < BigInt(evidence.slot)) throw new Error('Expiry proof or post-position predates finalized expiry');
+      const exit = attempt.rule_id === 'exit' || /^exit:[23]$/.test(attempt.rule_id);
+      const number = attempt.rule_id === 'exit' ? 1 : Number(attempt.rule_id.split(':')[1]);
+      const state = exit && thesis.entryFilled && thesis.actualPositionLots !== '0' && number < MAX_EXIT_ATTEMPTS ? 'POSITION_OPEN' : 'REQUIRES_ATTENTION';
+      this.store.db.prepare("UPDATE attempts SET status='EXPIRED',expiry_evidence=?,updated_at=? WHERE id=?").run(JSON.stringify(evidence), input.now, attempt.id);
+      this.store.db.prepare('UPDATE theses SET state=?,updated_at=? WHERE id=?').run(state, input.now, thesis.id);
+      this.store.audit({ owner: mapping.owner, thesisId: thesis.id, kind: 'ORDER_EXPIRED', detail: { attemptId: attempt.id, transactionId: attempt.transaction_id, state, evidence }, now: input.now });
+      return { status: 'EXPIRED' as const, state };
     });
   }
 
@@ -121,6 +161,7 @@ export class AttemptJournal {
     if (this.store.mode === 'live' && !evidence) throw new Error('Verified RPC receipt evidence required');
     return this.store.transaction(() => {
       const attempt = rowSchema.parse(this.store.db.prepare('SELECT * FROM attempts WHERE id=?').get(id));
+      if (attempt.status === 'EXPIRED') throw new Error('Finalized expiry conflicts with a transaction receipt');
       if (receipt.transactionId !== attempt.transaction_id || receipt.account.account !== attempt.account) throw new Error('Receipt identity mismatch');
       if (BigInt(receipt.account.slot) < BigInt(receipt.slot)) throw new Error('Account snapshot predates transaction');
       if (evidence && (evidence.source !== (mode === 'live' ? 'solana-rpc-finalized' : 'local-native-simulation') || evidence.genesisHash !== (mode === 'live' ? '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d' : null) || evidence.eventCount < evidence.fillCount || evidence.account !== receipt.account.account || evidence.transactionSlot !== receipt.slot || evidence.snapshotSlot !== receipt.account.slot || evidence.fillCount !== (receipt.kind === 'finalized-success' ? receipt.fills.length : 0))) throw new Error('Receipt provenance mismatch');

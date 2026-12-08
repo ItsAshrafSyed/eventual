@@ -9,7 +9,7 @@ import type { PhoenixOwnerReader } from './phoenix-owner-reader.ts';
 export function productionExecutionPort(reader: PhoenixAccountReader, ownerReader: PhoenixOwnerReader, rpcUrl: string, enabled = false, verifyPrograms?: () => Promise<void>): NativeExecutionPort {
   const rpc = createVerifiedSolanaRpc(rpcUrl);
   const assets = new Map<string, number>();
-  return createMainnetExecutionPort(rpc, async (reservation, symbol) => {
+  const port = createMainnetExecutionPort(rpc, async (reservation, symbol) => {
     const identity = { owner: reservation.owner, account: reservation.account, delegate: reservation.delegatePublicKey };
     const knownAsset = assets.get(symbol);
     let observation = await reader.snapshot({ ...identity, ...(knownAsset === undefined ? {} : { assetId: knownAsset }) });
@@ -46,4 +46,14 @@ export function productionExecutionPort(reader: PhoenixAccountReader, ownerReade
       margin: verifiedMargin && margin.kind === 'available' ? { kind: 'available', slot: BigInt(margin.slot), receivedAt: margin.receivedAt, effectiveCollateralQuoteLots: margin.totals.effectiveCollateralQuoteLots, healthy: true } : { kind: 'unavailable', reason: 'Native USDC margin verification failed' },
     };
   }, enabled, verifyPrograms);
+  return { ...port, expiredTransaction: async input => {
+    if ((await ownerReader.ownerFinalizedBlock()).blockHeight <= input.lastValidBlockHeight) return null;
+    for (const anchorSlot of [...new Set(input.anchors)]) {
+      const lowerBoundSlot = await ownerReader.ownerBlockhashSlot({ anchorSlot, blockhash: input.blockhash, lastValidBlockHeight: input.lastValidBlockHeight });
+      if (lowerBoundSlot === null) continue;
+      const proof = await ownerReader.ownerExpiredTransaction({ lowerBoundSlot, blockhash: input.blockhash, lastValidBlockHeight: input.lastValidBlockHeight, transactionId: input.transactionId });
+      return proof ? { ...proof, lowerBoundSlot } : null;
+    }
+    return null;
+  } };
 }

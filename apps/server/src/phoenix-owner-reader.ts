@@ -126,6 +126,27 @@ export class PhoenixOwnerReader {
     const result = z.object({ absoluteSlot: z.bigint().nonnegative(), blockHeight: z.bigint().nonnegative() }).parse(await this.rpc.getEpochInfo({ commitment: 'finalized' }).send({ abortSignal: AbortSignal.timeout(10000) }));
     return { slot: result.absoluteSlot, blockHeight: result.blockHeight };
   }
+  async ownerBlockhashSlot(input: { anchorSlot: bigint; blockhash: string; lastValidBlockHeight: bigint }): Promise<bigint | null> {
+    const uint = z.bigint().nonnegative().max(0xffffffffffffffffn);
+    const block = z.object({ blockHeight: uint, blockhash: ownerSchema }).nullable();
+    const abortSignal = AbortSignal.timeout(10000);
+    try {
+      z.object({ anchorSlot: uint, blockhash: ownerSchema, lastValidBlockHeight: uint.min(150n) }).parse(input);
+      const read = async (slot: bigint) => block.parse(await this.rpc.getBlock(slot, { commitment: 'finalized', transactionDetails: 'none', rewards: false, maxSupportedTransactionVersion: 0 }).send({ abortSignal }));
+      const first = await read(input.anchorSlot);
+      if (!first) return null;
+      const target = input.lastValidBlockHeight - 150n;
+      if (first.blockHeight === target) return first.blockhash === input.blockhash ? input.anchorSlot : null;
+      const distance = target - first.blockHeight;
+      if (distance < 0n || distance >= 256n) return null;
+      const slots = z.array(uint).min(1).max(256).parse(await this.rpc.getBlocksWithLimit(input.anchorSlot, 256, { commitment: 'finalized' }).send({ abortSignal }));
+      if (slots[0] !== input.anchorSlot || slots.some((slot, index) => index > 0 && slot <= (slots[index - 1] ?? slot))) return null;
+      const slot = slots[Number(distance)];
+      if (slot === undefined) return null;
+      const candidate = await read(slot);
+      return candidate?.blockHeight === target && candidate.blockhash === input.blockhash ? slot : null;
+    } catch { return null; }
+  }
   async ownerExpiredTransaction(input: { lowerBoundSlot: bigint; lastValidBlockHeight: bigint; blockhash: string; transactionId: string }): Promise<{ slot: bigint; blockHeight: bigint; blockCount: number; evidenceHash: string } | null> {
     const abortSignal = AbortSignal.timeout(45000);
     const uint = z.bigint().nonnegative().max(0xffffffffffffffffn);

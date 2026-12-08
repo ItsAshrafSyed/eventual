@@ -53,8 +53,20 @@ function expiryHistory(variant = 'complete') {
     return Response.json({ jsonrpc: '2.0', id: request.id, result });
   });
   vi.stubGlobal('fetch', fetcher);
-  return { reader: new PhoenixOwnerReader(`https://rpc.example/expiry-${fixtureId++}`), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, blockStarts, maximumConcurrent: () => peakInFlight, warning };
+  return { reader: new PhoenixOwnerReader(`https://rpc.example/expiry-${fixtureId++}`), hash, input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, blockStarts, maximumConcurrent: () => peakInFlight, warning };
 }
+
+it.each([0, 58])('locates an exact lease block from a finalized anchor %s blocks earlier', async distance => {
+  const t = expiryHistory();
+  expect(await t.reader.ownerBlockhashSlot({ anchorSlot: 1000n, blockhash: t.hash(distance), lastValidBlockHeight: BigInt(250 + distance) })).toBe(BigInt(1000 + distance));
+  for (const call of t.calls.filter(call => call.method === 'getBlock')) expect(call.params?.[1]).toMatchObject({ transactionDetails: 'none', rewards: false, maxSupportedTransactionVersion: 0 });
+});
+
+it.each(['height-gap','missing-block','rpc-error','throw-error','wrong hash','anchor newer','incomplete list'] as const)('rejects an unverified lease block with %s', async variant => {
+  const t = expiryHistory(variant === 'incomplete list' ? 'insufficient' : variant);
+  const distance = variant === 'incomplete list' ? 200 : variant === 'anchor newer' ? -1 : 1;
+  expect(await t.reader.ownerBlockhashSlot({ anchorSlot: 1000n, blockhash: t.hash(variant === 'wrong hash' ? 99 : distance), lastValidBlockHeight: BigInt(250 + distance) })).toBeNull();
+});
 
 it('combines the shared RPC budget with bounded two-block recovery batches', async () => {
   let clock = 0;

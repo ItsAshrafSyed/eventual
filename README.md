@@ -46,7 +46,7 @@ Set `JUPITER_API_KEY`, and optionally `HELIUS_API_KEY` or an explicit `SOLANA_RP
 
 **Mainnet execution requires RPC, the delegate encryption key and an activated Phoenix account.** New wallets must first complete Phoenix onboarding at [phoenix.trade](https://phoenix.trade). Authenticate your wallet, sign an immutable policy, deposit USDC, create a dedicated isolated trading account and fund its separate signer with SOL for network fees. Each setup transaction needs wallet approval. Activate the thesis to authorize autonomous execution within the signed policy. The worker verifies native authority, fresh data, margin, limits and price protection before each order. Missing configuration keeps execution unavailable.
 
-The native programs are pinned to independently checked artifacts. An upgrade blocks execution until revalidated. Owner deposit and withdrawal are mainnet-verified. Child-only setup passed unsigned mainnet simulation, but an Eventual mainnet entry/exit has **not** been verified. Native execution evidence remains separate from the owner's real-money test.
+The native programs are pinned to independently checked artifacts. An upgrade blocks execution until revalidated. Owner deposit, withdrawal, isolated-child setup and a delegate-only SOL entry are mainnet-verified. The first exit expired without landing; its complete finalized-chain absence proof passed, and autonomous recovery is under repair. A completed mainnet round trip and revocation remain unverified. [Exact transaction evidence](docs/integration-validation.md)
 
 ## Architecture and trust
 
@@ -58,11 +58,11 @@ Policies are **backend-enforced**, not trustless. New theses delegate only an is
 
 | Evidence | Result |
 | --- | --- |
-| Authenticated desktop browser journey | Policy, owner-signed test-USDC funding, native delegation, disconnected-wallet autonomous entry and exit, flat completion and explained history |
+| Authenticated desktop browser journey · native VM | Policy, owner-signed test-USDC funding, native delegation, disconnected-wallet autonomous entry and exit, flat completion and explained history |
 | Native four-action probe | Entry, add, trim and exit with actual delegate-only fills |
 | Native recovery probes | Lost acknowledgement, database reopen, duplicate prevention, stale data, revocation and uncertainty locks |
 | Read-only mainnet probes | Phoenix metadata, native positions, Hawkeye margin, USDC configuration and Jupiter discovery, quotes and books |
-| Mainnet Eventual transactions | **Not performed; owner live verification pending** |
+| Bounded owner-approved mainnet test | USDC deposit/withdrawal, isolated-child setup, delegate fee funding and 0.01 SOL entry verified; exit recovery and revocation pending |
 
 ## Checks and production startup
 

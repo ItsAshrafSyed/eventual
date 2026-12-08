@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { Store } from './store.ts';
 
-it('upgrades a populated v10 database without altering legacy keys, policies, financial journals or foreign keys', () => {
+it.each([10, 11])('upgrades a populated v%s database without altering legacy keys, policies, financial journals or foreign keys', version => {
   const directory = mkdtempSync(join(tmpdir(), 'eventual-v10-upgrade-'));
   const path = join(directory, 'live.sqlite');
   const old = new DatabaseSync(path);
@@ -13,7 +13,7 @@ it('upgrades a populated v10 database without altering legacy keys, policies, fi
   let store: Store | undefined;
   try {
     old.exec('PRAGMA foreign_keys=ON');
-    for (const name of readdirSync(new URL('../migrations/', import.meta.url)).filter(name => Number(name.slice(0, 3)) <= 10).sort()) {
+    for (const name of readdirSync(new URL('../migrations/', import.meta.url)).filter(name => Number(name.slice(0, 3)) <= version).sort()) {
       old.exec(readFileSync(new URL(`../migrations/${name}`, import.meta.url), 'utf8'));
       old.prepare('INSERT INTO schema_migrations VALUES (?,?)').run(Number(name.slice(0, 3)), 1);
     }
@@ -30,7 +30,7 @@ it('upgrades a populated v10 database without altering legacy keys, policies, fi
     const before = Object.fromEntries(tables.map(table => [table, old.prepare(`SELECT * FROM ${table}`).all()]));
     old.close();
     store = new Store({ path });
-    for (const table of tables) expect(store.db.prepare(`SELECT * FROM ${table}`).all(), table).toEqual(before[table]);
+    for (const table of tables) expect(store.db.prepare(`SELECT * FROM ${table}`).all(), table).toEqual(table === 'attempts' ? before[table]?.map(row => ({ ...row, blockhash_context_slot: null, expiry_evidence: null })) : before[table]);
     expect(store.db.prepare('PRAGMA foreign_keys').get()).toEqual({ foreign_keys: 1 });
     expect(store.db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     expect(() => store!.db.prepare('INSERT INTO credentials VALUES(?,?)').run('missing', 'orphan')).toThrow('FOREIGN KEY');

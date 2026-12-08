@@ -1,7 +1,7 @@
 import {
   address, appendTransactionMessageInstructions, compileTransaction, createKeyPairFromPrivateKeyBytes,
   createTransactionMessage, getAddressFromPublicKey, getBase64EncodedWireTransaction, getTransactionDecoder,
-  getTransactionEncoder, pipe, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
+  getTransactionEncoder, getCompiledTransactionMessageDecoder, getSignatureFromTransaction, pipe, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
   signTransaction, signature, isSolanaError,
 } from '@solana/kit';
 import type { Blockhash, createSolanaRpcFromTransport } from '@solana/kit';
@@ -10,7 +10,8 @@ import type { ResolvedPlaceOrderContext } from '@ellipsis-labs/rise';
 import { z } from 'zod';
 import { checkExecution, isFresh, isIncrease, transition } from '../../../packages/core/src/index.ts';
 import type { AccountReservation, Authorization, RuleAction } from '../../../packages/core/src/index.ts';
-import { AttemptJournal, attemptRowSchema } from './attempts.ts';
+import { AttemptJournal, attemptRowSchema, receiptEvidenceSchema } from './attempts.ts';
+import type { TransactionExpiryProof } from './attempt-expiry.ts';
 import { assertOwnerExecutionAllowed, executionPolicy } from './execution-auth.ts';
 import { ruleEvaluations, selectRule } from './execution-rules.ts';
 import { decodeFinalizedOrder, nativeMarketSchema } from './phoenix-events.ts';
@@ -32,10 +33,11 @@ export type ExecutionEvidence = {
 export type NativeExecutionPort = {
   scope: 'read-only' | 'mainnet' | 'local-native-simulation';
   inspect(reservation: AccountReservation, market: string): Promise<ExecutionEvidence>;
-  latestBlockhash(): Promise<{ blockhash: Blockhash; lastValidBlockHeight: bigint }>;
+  latestBlockhash(): Promise<{ blockhash: Blockhash; lastValidBlockHeight: bigint; contextSlot?: bigint }>;
   simulateExact(bytes: Uint8Array, minSlot: bigint): Promise<{ slot: bigint; accepted: boolean }>;
   sendExact(bytes: Uint8Array, beforeSend?: () => void, maxRetries?: 0n | 2n): Promise<string>;
   finalizedTransaction(transactionId: string): Promise<unknown>;
+  expiredTransaction?(input: { transactionId: string; blockhash: string; lastValidBlockHeight: bigint; anchors: bigint[] }): Promise<TransactionExpiryProof | null>;
 };
 
 type Rpc = Pick<ReturnType<typeof createSolanaRpcFromTransport>, 'getTransaction' | 'getLatestBlockhash' | 'simulateTransaction' | 'getGenesisHash' | 'sendTransaction' | 'getMultipleAccounts'>;
@@ -43,7 +45,7 @@ export function createMainnetExecutionPort(rpc: Rpc, inspect: NativeExecutionPor
   const verifyMainnet = async () => { if (await rpc.getGenesisHash().send({ abortSignal: AbortSignal.timeout(10000) }) !== '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d') throw new Error('RPC is not Solana mainnet'); };
   return {
     scope: enabled ? 'mainnet' : 'read-only', async inspect(reservation, market) { await verifyMainnet(); if (enabled) await verifyPrograms(); return inspect(reservation, market); },
-    latestBlockhash: async () => (await rpc.getLatestBlockhash({ commitment: 'finalized' }).send({ abortSignal: AbortSignal.timeout(10000) })).value,
+    latestBlockhash: async () => { const result = await rpc.getLatestBlockhash({ commitment: 'finalized' }).send({ abortSignal: AbortSignal.timeout(10000) }); return { ...result.value, contextSlot: result.context.slot }; },
     simulateExact: async (bytes, minSlot) => {
       const result = await rpc.simulateTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', commitment: 'finalized', sigVerify: true, replaceRecentBlockhash: false, minContextSlot: minSlot }).send({ abortSignal: AbortSignal.timeout(10000) });
       return { slot: result.context.slot, accepted: result.value.err === null };
@@ -73,6 +75,7 @@ export function createMainnetExecutionPort(rpc: Rpc, inspect: NativeExecutionPor
 const abs = (value: bigint) => value < 0n ? -value : value;
 const ceil = (value: bigint, divisor: bigint) => (value + divisor - 1n) / divisor;
 const exactInteger = z.string().regex(/^-?(0|[1-9]\d{0,38})$/);
+const unsignedSlot = z.string().regex(/^(0|[1-9]\d{0,19})$/);
 const fresh = (at: number, now: number) => Number.isSafeInteger(at) && at >= 0 && at <= now && now - at <= 10_000;
 const unresolved = "status IN ('PREPARED','SUBMITTED','UNCERTAIN','RECONCILING')";
 const monitoredStates = ['ARMED','POSITION_OPEN','PAUSED','BLOCKED','REQUIRES_ATTENTION'];
@@ -233,7 +236,35 @@ export class ExecutionWorker {
         if (!attempt.native_market) return this.blocked(row.owner, thesisId, 'Legacy attempt has no verified native market evidence');
         const market = nativeMarketSchema.parse(JSON.parse(attempt.native_market));
         const finalized = decodeFinalizedOrder({ raw: await this.port.finalizedTransaction(attempt.transaction_id).catch(() => { throw new Error('Finalized transaction evidence unavailable'); }), signedBytes: attempt.signed_bytes, transactionId: attempt.transaction_id, account: reservation.account, delegate: reservation.delegatePublicKey, market, expectedPositionLots: attempt.expected_position_lots });
-        if (!finalized) return { kind: 'pending' as const };
+        if (!finalized) {
+          if (!this.port.expiredTransaction) return { kind: 'pending' as const };
+          const transaction = getTransactionDecoder().decode(attempt.signed_bytes);
+          const message = getCompiledTransactionMessageDecoder().decode(transaction.messageBytes);
+          if (message.version !== 0 || message.lifetimeToken !== attempt.blockhash || getSignatureFromTransaction(transaction) !== attempt.transaction_id) throw new Error('Attempt lease or identity changed');
+          executionPolicy(this.store, thesisId, attempt.policy_version);
+          assertOwnerExecutionAllowed(this.store, thesisId, row.owner);
+          const credential = z.object({ ciphertext: z.string() }).parse(this.store.db.prepare('SELECT ciphertext FROM credentials WHERE thesis_id=?').get(thesisId));
+          const credentialFingerprint = hash(credential.ciphertext);
+          const anchors: bigint[] = attempt.blockhash_context_slot === null ? [] : [BigInt(attempt.blockhash_context_slot)];
+          const entry = z.object({ receipt: z.string(), receipt_evidence: z.string() }).safeParse(this.store.db.prepare("SELECT receipt,receipt_evidence FROM attempts WHERE thesis_id=? AND policy_version=? AND rule_id='entry' AND status='CONFIRMED'").get(thesisId, attempt.policy_version));
+          if (entry.success) {
+            const receipt = z.object({ kind: z.literal('finalized-success'), slot: unsignedSlot, account: z.object({ account: z.string() }), fills: z.array(z.unknown()).min(1) }).parse(JSON.parse(entry.data.receipt));
+            const evidence = receiptEvidenceSchema.parse(JSON.parse(entry.data.receipt_evidence));
+            if (receipt.account.account !== reservation.account || evidence.account !== reservation.account || evidence.transactionSlot !== receipt.slot || evidence.source !== 'solana-rpc-finalized' || evidence.genesisHash !== '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d') throw new Error('Entry anchor provenance differs');
+            anchors.push(BigInt(receipt.slot));
+          }
+          if (!anchors.length) return this.blocked(row.owner, thesisId, 'Expired transaction recovery needs a verified blockhash anchor');
+          const proof = await this.port.expiredTransaction({ transactionId: attempt.transaction_id, blockhash: attempt.blockhash, lastValidBlockHeight: BigInt(attempt.last_valid_block_height), anchors });
+          if (!proof) return { kind: 'pending' as const };
+          const post = await this.port.inspect(reservation, market.symbol);
+          await assertTradingEvidence(post, reservation, market.symbol, this.now());
+          if (post.slot < proof.slot || post.actualPositionLots !== attempt.expected_position_lots || JSON.stringify(nativeMarketSchema.parse(post.market)) !== JSON.stringify(market)) throw new Error('Expired transaction position changed or predates proof');
+          const result = this.store.transaction(() => {
+            this.recordNativeCheck(reservation, post);
+            return this.journal.expire({ attempt, proof, account: { account: reservation.account, slot: post.slot.toString(), positionLots: post.actualPositionLots }, credentialFingerprint, now: this.now() });
+          });
+          return { kind: 'expired' as const, ...result };
+        }
         const post = await this.port.inspect(reservation, market.symbol).catch(() => { throw new Error('Post-transaction native account inspection unavailable'); });
         assertIdentity(post, reservation, market.symbol);
         if (JSON.stringify(nativeMarketSchema.parse(post.market)) !== JSON.stringify(market) || post.slot < finalized.slot || !fresh(post.receivedAt, this.now())) return this.blocked(row.owner, thesisId, 'Post-transaction native position evidence is stale or mismatched');
@@ -332,7 +363,7 @@ export class ExecutionWorker {
           assertCurrentAuthority();
           const final = preflight();
           if (!Buffer.from(final.order.instruction.data).equals(Buffer.from(initial.order.instruction.data)) || JSON.stringify(final.order.instruction.accounts) !== JSON.stringify(initial.order.instruction.accounts)) throw new Error('Approved order changed before submission');
-          prepared = this.journal.prepare({ mode: this.store.mode, thesisId, policyVersion: document.policyVersion, action: selected.action, ruleId: selected.ruleId, expectedPositionLots: evidence.actualPositionLots, order: final.order, signedBytes: bytes, blockhash: lifetime.blockhash, lastValidBlockHeight: lifetime.lastValidBlockHeight.toString(), observations: final.rule.observations, triggerEvaluation: final.rule.triggerEvaluation, nativeMarket: evidence.market, credentialFingerprint, now: final.at });
+          prepared = this.journal.prepare({ mode: this.store.mode, thesisId, policyVersion: document.policyVersion, action: selected.action, ruleId: selected.ruleId, expectedPositionLots: evidence.actualPositionLots, order: final.order, signedBytes: bytes, blockhash: lifetime.blockhash, lastValidBlockHeight: lifetime.lastValidBlockHeight.toString(), ...(lifetime.contextSlot === undefined ? {} : { blockhashContextSlot: lifetime.contextSlot.toString() }), observations: final.rule.observations, triggerEvaluation: final.rule.triggerEvaluation, nativeMarket: evidence.market, credentialFingerprint, now: final.at });
         });
         if (!prepared || signature !== prepared.transactionId) throw new Error('Submission identity mismatch');
         this.journal.recordSubmission({ id: prepared.id, outcome: 'accepted', now: this.now() });

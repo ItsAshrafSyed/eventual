@@ -2,6 +2,8 @@ import { allConditions, chooseRule, computeIndex, conditionGroupSchema, evaluate
 import type { Observation, RuleAction } from '../../../packages/core/src/index.ts';
 import { z } from 'zod';
 import type { Store, StoredThesis } from './store.ts';
+import { expiryEvidenceSchema } from './attempt-expiry.ts';
+import { nativeMarketSchema } from './phoenix-events.ts';
 
 export function conditionHistory(store: Store, thesis: StoredThesis, now: number): Map<string, Observation[]> {
   const history = new Map<string, Observation[]>();
@@ -70,6 +72,13 @@ export function selectRule(store: Store, thesis: StoredThesis, version: number, 
       const ruleId = `exit:${n}`;
       if (!claimed(ruleId)) {
         const previous = n === 2 ? 'exit' : `exit:${n-1}`;
+        const expired = z.object({ account: z.string(), transaction_id: z.string(), blockhash: z.string(), last_valid_block_height: z.string(), expected_position_lots: z.string(), native_market: z.string(), expiry_evidence: z.string() }).safeParse(store.db.prepare("SELECT account,transaction_id,blockhash,last_valid_block_height,expected_position_lots,native_market,expiry_evidence FROM attempts WHERE thesis_id=? AND policy_version=? AND rule_id=? AND status='EXPIRED'").get(thesis.id, version, previous));
+        if (expired.success) {
+          const proof = expiryEvidenceSchema.safeParse(JSON.parse(expired.data.expiry_evidence));
+          const market = nativeMarketSchema.parse(JSON.parse(expired.data.native_market));
+          if (!proof.success || proof.data.account !== expired.data.account || proof.data.transactionId !== expired.data.transaction_id || proof.data.blockhash !== expired.data.blockhash || proof.data.lastValidBlockHeight !== expired.data.last_valid_block_height || proof.data.positionLots !== expired.data.expected_position_lots || proof.data.positionLots !== thesis.actualPositionLots || BigInt(proof.data.blockHeight) <= BigInt(proof.data.lastValidBlockHeight) || BigInt(proof.data.snapshotSlot) < BigInt(proof.data.slot) || JSON.stringify({ symbol: proof.data.symbol, assetId: proof.data.assetId, tickSize: proof.data.tickSize, baseLotsDecimals: proof.data.baseLotsDecimals }) !== JSON.stringify(market)) return null;
+          return selected('exit', ruleId, true);
+        }
         const prior = z.object({ expected_position_lots: z.string().regex(/^-?\d+$/), receipt: z.string(), receipt_evidence: z.string() }).safeParse(store.db.prepare("SELECT expected_position_lots,receipt,receipt_evidence FROM attempts WHERE thesis_id=? AND policy_version=? AND rule_id=? AND status='CONFIRMED' AND native_market IS NOT NULL").get(thesis.id, version, previous));
         if (!prior.success) return null;
         const receipt = z.object({ kind: z.literal('finalized-success'), account: z.object({ positionLots: z.string().regex(/^-?\d+$/) }), fills: z.array(z.object({ signedBaseLots: z.string().regex(/^-?\d+$/) })).min(1) }).safeParse(JSON.parse(prior.data.receipt));
