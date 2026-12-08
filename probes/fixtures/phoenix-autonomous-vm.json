@@ -3,7 +3,7 @@
   "verification": "LOCAL_NATIVE_AUTONOMOUS_SIMULATION",
   "externalTransactionsSubmitted": 0,
   "policyVersion": 3,
-  "policyHash": "668a9a1f017277993e0f19fd04ca62e24fb2afaeedc1b65307065279edeffdef",
+  "policyHash": "6ad3d0225614301781651fb91073463d602748336552fabd2184f0d487e36fe7",
   "owner": "7isfNVgkf2Wz22DRuB1Yipdk7pLz3wVG8vroJCCQpVKX",
   "delegate": "4aGbsgmMxptuj4tKZLReZjh1obsH4fGaayLYa93qa9aR",
   "account": "Dzswc3CX81P9EMiwSJGoLtzAPurekGEX4Tu1RCCHDqcn",
@@ -100,7 +100,7 @@
             },
             {
               "kind": "index",
-              "key": "7438474c-546b-4212-9d05-b70370826100:1",
+              "key": "c061d1f7-12db-4ecd-a302-5afa4233688e:1",
               "measure": "level",
               "operator": "gte",
               "threshold": "6500"
@@ -131,7 +131,7 @@
             }
           ]
         },
-        "evaluatedAt": 1796657905565,
+        "evaluatedAt": 1796716916200,
         "latched": false
       }
     },
@@ -194,7 +194,7 @@
             }
           ]
         },
-        "evaluatedAt": 1796657906565,
+        "evaluatedAt": 1796716917200,
         "latched": false
       }
     },
@@ -257,7 +257,7 @@
             }
           ]
         },
-        "evaluatedAt": 1796657907565,
+        "evaluatedAt": 1796716918200,
         "latched": false
       }
     },
@@ -320,7 +320,7 @@
             }
           ]
         },
-        "evaluatedAt": 1796657908565,
+        "evaluatedAt": 1796716919200,
         "latched": false
       }
     }
