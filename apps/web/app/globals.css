@@ -1848,6 +1848,11 @@ legend {
 .owner-action-heading h3 { margin: 0 0 7px; font-size: 18px; letter-spacing: -.4px; }
 .owner-action-heading p { margin: 0; color: #bfbacb; font-size: 12px; line-height: 1.6; }
 .owner-action-form > .primary-button { justify-self: start; }
+.owner-processing { display: flex; align-items: center; gap: 9px; color: #d8d0e9; font-size: 12px; }
+.owner-spinner { display: inline-block; width: 14px; height: 14px; flex: 0 0 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: owner-spin .8s linear infinite; vertical-align: middle; }
+.owner-action-form > .primary-button .owner-spinner { margin-right: 8px; }
+@keyframes owner-spin { to { transform: rotate(360deg); } }
+@media(prefers-reduced-motion:reduce){.owner-spinner{animation:none;border-right-color:currentColor;opacity:.65}}
 .owner-record > summary { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 13px; }
 .owner-status { color: #c0b1e1; font-size: 11px; font-weight: 500; }
 .owner-record[data-status="CONFIRMED"] .owner-status { color: var(--lime); }

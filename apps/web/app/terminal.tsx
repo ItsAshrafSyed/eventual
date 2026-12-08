@@ -115,10 +115,11 @@ type History = {
 };
 type Wallet = ReturnType<ReturnType<typeof getWallets>["get"]>[number];
 
-async function request<T>(path: string, body?: unknown): Promise<T> {
+async function request<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const timeout = AbortSignal.timeout(path === "/search" ? 60000 : 15000);
   const response = await fetch(`/api${path}`, {
     credentials: "same-origin",
-    signal: AbortSignal.timeout(path === "/search" ? 60000 : 15000),
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     ...(body === undefined
       ? {}
       : {
