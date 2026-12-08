@@ -1,0 +1,31 @@
+{
+  "checkedAt": "2026-12-08T03:41:33.966Z",
+  "evidence": "MAINNET_FINALIZED_OWNER_USDC_DEPOSIT_ONLY",
+  "receiptSlot": "478840916",
+  "receiptError": null,
+  "observationSlot": "478843712",
+  "fundingUsdcAtoms": "1200000",
+  "ownerOnly": true,
+  "parentExists": false,
+  "childExists": false,
+  "delegationEstablished": false,
+  "perpetualOrdersSubmitted": 0,
+  "pairSimulation": {
+    "slot": "478841429",
+    "instructionErrorIndex": 4,
+    "customError": 16385,
+    "capabilityFlags": 6,
+    "denied": "DepositCollateral"
+  },
+  "fundBeforeDelegationControl": {
+    "slot": "478843140",
+    "instructionErrorIndex": 3,
+    "customError": 16385,
+    "capabilityFlags": 6,
+    "denied": "DepositCollateral"
+  },
+  "blocker": "Phoenix gating permits activation only for portfolio index zero; current dedicated pair uses portfolio index one",
+  "rpc": "[configured RPC redacted]",
+  "transactionIdentitySha256": "9f87d59fd55c4b1f8190d3dd0727da1d9fe7c36d9e667a0acc7a8ff57a6bce3f",
+  "transactionIdentity": "[owner transaction kept in private runtime evidence]"
+}
