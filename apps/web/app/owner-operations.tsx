@@ -35,7 +35,7 @@ const statusLabels = {
   EXPIRED: "Expired · no confirmed transfer",
 } satisfies Record<PublicOwnerOperation["status"], string>;
 export function ownerActivity<T extends Pick<PublicOwnerOperation, "status">>(operations: readonly T[]) {
-  return { current: operations.filter(operation => operation.status !== "EXPIRED"), expired: operations.filter(operation => operation.status === "EXPIRED") };
+  return { current: operations.filter(operation => operation.status !== "EXPIRED") };
 }
 export function watchOwnerConfirmation<T extends Pick<PublicOwnerOperation, "status">>({ check, onResult, onFinish }: { check: (signal: AbortSignal) => Promise<T>; onResult: (operation: T) => void; onFinish: (result: "settled" | "pending") => void }) {
   const controller = new AbortController();
@@ -135,7 +135,6 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
     return <details className="owner-record" key={operation.id} open={unresolved(operation)} data-status={operation.status}>
       <summary><span>{labels[operation.request.operation]}</span><span className="owner-status">{checking ? "Checking confirmation" : statusLabels[operation.status]}</span></summary>
       {operation.status === "PREPARED" && <p className="fine-print">Approve promptly in your wallet. Transactions expire if left unsigned.</p>}
-      {operation.status === "EXPIRED" && <p className="fine-print">This attempt has expired. Prepare a fresh transaction before requesting another signature.</p>}
       <div className="owner-transfer-summary">
         {"amountUsdcAtoms" in operation.request && <strong>{usdInput(operation.request.amountUsdcAtoms)} USDC</strong>}
         {"amountLamports" in operation.request && <strong>{formatSol(operation.request.amountLamports)} SOL</strong>}
@@ -204,7 +203,6 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
     </> : loading ? <p className="owner-processing" role="status"><span className="owner-spinner" aria-hidden="true" />Loading account…</p> : !error && <p>Review and sign the off-chain execution policy to reserve an account pair first.</p>}
     {activity.current.filter(unresolved).map(operationRecord)}
     {activity.current.some(operation => !unresolved(operation)) && <details className="owner-past-activity"><summary>Previous transactions</summary>{activity.current.filter(operation => !unresolved(operation)).map(operationRecord)}</details>}
-    {activity.expired.length > 0 && <details className="owner-past-activity"><summary>Expired attempts · {activity.expired.length}</summary>{activity.expired.map(operationRecord)}</details>}
     {operations.some(operation => operation.status === "CONFIRMED" && operation.request.operation === (localNativeSimulation ? "initialize-thesis" : "fund-delegate")) && <p className="fine-print">When setup is confirmed, close this panel to activate your thesis.</p>}
   </div>;
 }

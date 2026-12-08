@@ -11,7 +11,7 @@ it('shows loading instead of a missing-policy instruction before account lookup 
   expect(markup).not.toContain('reserve an account pair first');
 });
 
-it('keeps every unresolved transaction visible while collapsing only expired attempts', () => {
+it('keeps unresolved and settled transactions visible while hiding expired attempts', () => {
   const attempts = [
     { id: 'unsigned', status: 'PREPARED' },
     { id: 'signed', status: 'SIGNED_REVIEW_ONLY' },
@@ -22,7 +22,6 @@ it('keeps every unresolved transaction visible while collapsing only expired att
   ] as const;
   const activity = ownerActivity(attempts);
   expect(activity.current.map(attempt => attempt.id)).toEqual(['unsigned', 'signed', 'uncertain', 'confirmed', 'failed']);
-  expect(activity.expired.map(attempt => attempt.id)).toEqual(['expired']);
   expect(attempts).toHaveLength(6);
 });
 
