@@ -1,6 +1,6 @@
 import { validateTransactionError } from './solana-errors.ts';
 import { createPublicKey, randomUUID, verify } from 'node:crypto';
-import { address, appendTransactionMessageInstructions, compileTransaction, createTransactionMessage, getCompiledTransactionMessageDecoder, getAddressEncoder, getSignatureFromTransaction, getTransactionDecoder, getTransactionEncoder, pipe, setTransactionMessageComputeUnitPrice, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash } from '@solana/kit';
+import { address, appendTransactionMessageInstructions, compileTransaction, createTransactionMessage, getCompiledTransactionMessageDecoder, getAddressEncoder, getSignatureFromTransaction, getTransactionDecoder, getTransactionEncoder, pipe, setTransactionMessageComputeUnitLimit, setTransactionMessageComputeUnitPrice, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash } from '@solana/kit';
 import { z } from 'zod';
 import { authorizationSchema } from '../../../packages/core/src/index.ts';
 import { buildOwnerOperation, ownerOperationRequestSchema, ownerReviewStateSchema, withdrawalQuote } from './phoenix-usdc-plan.ts';
@@ -146,7 +146,7 @@ export class OwnerOperations {
       if (lifetime.slot < BigInt(context.state.slot)) throw new Error('Blockhash observation predates account context');
       const owner = address(input.owner);
       // Explicit pricing prevents wallets from injecting a fee instruction after simulation.
-      const transaction = compileTransaction(pipe(createTransactionMessage({ version: 0 }), message => setTransactionMessageFeePayer(owner, message), message => setTransactionMessageLifetimeUsingBlockhash(lifetime, message), message => appendTransactionMessageInstructions(instructions, message), message => setTransactionMessageComputeUnitPrice(0n, message)));
+      const transaction = compileTransaction(pipe(createTransactionMessage({ version: 0 }), message => setTransactionMessageFeePayer(owner, message), message => setTransactionMessageLifetimeUsingBlockhash(lifetime, message), message => appendTransactionMessageInstructions(instructions, message), message => setTransactionMessageComputeUnitPrice(this.submissionEnabled ? 3000n : 0n, message), message => this.submissionEnabled ? setTransactionMessageComputeUnitLimit(1_400_000, message) : message));
       const bytes = Buffer.from(getTransactionEncoder().encode(transaction));
       if (bytes.length > 1232 || Object.keys(transaction.signatures).length !== 1 || !(owner in transaction.signatures)) throw new Error('Owner operation cannot fit a single owner-only transaction');
       const unsignedTransaction = bytes.toString('base64');

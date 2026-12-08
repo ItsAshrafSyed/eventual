@@ -44,7 +44,7 @@ const executionEnabled = Boolean(accountProvisioner);
 const verifyPrograms = rpcUrl ? createMainnetProgramVerifier(createVerifiedSolanaRpc(rpcUrl)) : undefined;
 const port = rpcUrl && accountReader && ownerReader ? productionExecutionPort(accountReader, ownerReader, rpcUrl, executionEnabled, verifyPrograms) : null;
 const execution = port ? new ExecutionWorker(store, port, env.DELEGATE_MASTER_KEY) : null;
-const ownerOperations = ownerReader ? new OwnerOperations(store, ownerReader, Date.now, accountProvisioner ?? undefined, executionEnabled && port && verifyPrograms ? { kind: 'mainnet', send: (bytes, beforeSend) => port.sendExact(bytes, beforeSend), verify: verifyPrograms } : undefined) : null;
+const ownerOperations = ownerReader ? new OwnerOperations(store, ownerReader, Date.now, accountProvisioner ?? undefined, executionEnabled && port && verifyPrograms ? { kind: 'mainnet', send: (bytes, beforeSend) => port.sendExact(bytes, beforeSend, 2n), verify: verifyPrograms } : undefined) : null;
 const app = createApp({ store, collector, phoenix, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), ...(execution ? { execution } : {}), origin: env.APP_ORIGIN });
 const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT });
 let evaluating = false;

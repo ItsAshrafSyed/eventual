@@ -7,7 +7,7 @@ import { createMainnetProgramVerifier, verifiedPrograms } from './mainnet-progra
 
 afterEach(() => {vi.unstubAllGlobals();vi.restoreAllMocks();});
 
-it('submits exact signed bytes with preflight and no RPC retries only after mainnet and program verification', async () => {
+it.each([{ maxRetries: 0n }, { maxRetries: 2n }] satisfies { maxRetries: 0n | 2n }[])('submits exact signed bytes with bounded RPC retries $maxRetries only after mainnet and program verification', async ({ maxRetries }) => {
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
   const acknowledged = vi.spyOn(console, 'info').mockImplementation(() => {});
   const key = await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32,34));
@@ -26,10 +26,10 @@ it('submits exact signed bytes with preflight and no RPC retries only after main
   const rpc=createVerifiedSolanaRpc('https://rpc.example');
   const verify=vi.fn(async()=>{});
   const port=createMainnetExecutionPort(rpc,async()=>{throw new Error('No inspect');},true,verify);
-  expect(await port.sendExact(bytes)).toBe(identity);
+  expect(await (maxRetries === 0n ? port.sendExact(bytes) : port.sendExact(bytes, undefined, maxRetries))).toBe(identity);
   expect(acknowledged).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ event: 'mainnet_submission_acknowledged' }));
   expect(verify).toHaveBeenCalledOnce();
-  expect(calls[1]).toMatchObject({method:'sendTransaction',params:[Buffer.from(bytes).toString('base64'),{encoding:'base64',skipPreflight:false,maxRetries:0}]});
+  expect(calls[1]).toMatchObject({method:'sendTransaction',params:[Buffer.from(bytes).toString('base64'),{encoding:'base64',skipPreflight:false,maxRetries:Number(maxRetries)}]});
   mainnet=false;
   await expect(port.sendExact(bytes)).rejects.toThrow('not Solana mainnet');
   expect(calls).toHaveLength(3);

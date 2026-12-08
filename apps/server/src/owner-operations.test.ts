@@ -1,7 +1,7 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { address, blockhash, compileTransaction, decompileTransactionMessage, getCompiledTransactionMessageDecoder, getTransactionDecoder, getTransactionEncoder, getTransactionMessageComputeUnitPrice, setTransactionMessageComputeUnitPrice } from '@solana/kit';
+import { address, blockhash, compileTransaction, decompileTransactionMessage, getCompiledTransactionMessageDecoder, getTransactionDecoder, getTransactionEncoder, getTransactionMessageComputeUnitLimit, getTransactionMessageComputeUnitPrice, setTransactionMessageComputeUnitPrice } from '@solana/kit';
 import { PHOENIX_PROGRAM_ADDRESS, PHOENIX_LOG_AUTHORITY_ADDRESS, PHOENIX_GLOBAL_CONFIGURATION_ADDRESS, getAssociatedTokenAccountAddress } from '@ellipsis-labs/rise';
 import { base58 } from '@scure/base';
 import { expect, it } from 'vitest';
@@ -87,6 +87,7 @@ it('simulates and preserves an explicit zero priority fee while rejecting a wall
     const message = decompileTransactionMessage(getCompiledTransactionMessageDecoder().decode(getTransactionDecoder().decode(Buffer.from(unsigned, 'base64')).messageBytes));
     if (message.version !== 0) throw new Error('Expected a v0 owner transaction');
     expect(getTransactionMessageComputeUnitPrice(message)).toBe(0n);
+    expect(getTransactionMessageComputeUnitLimit(message)).toBeUndefined();
     expect(simulated).toEqual([unsigned]);
     expect(Buffer.from(unsigned, 'base64').length).toBeLessThanOrEqual(1232);
     const changed = compileTransaction(setTransactionMessageComputeUnitPrice(1n, message));
@@ -95,6 +96,30 @@ it('simulates and preserves an explicit zero priority fee while rejecting a wall
     expect(() => f.service.sign({ ...identity, signedTransaction: changedSigned })).toThrow('differs from prepared');
     const signedTransaction = f.signed(unsigned);
     expect(f.service.sign({ ...identity, signedTransaction }).status).toBe('SIGNED_REVIEW_ONLY');
+    expect(f.db.db.prepare('SELECT signed_bytes FROM owner_operations WHERE id=?').get(operation.id)?.signed_bytes).toEqual(Uint8Array.from(Buffer.from(signedTransaction, 'base64')));
+  } finally { f.db.close(); }
+});
+
+it('reviews a capped mainnet-owner priority fee in the exact simulated bytes and rejects wallet fee changes', async () => {
+  const f = await fixture();
+  try {
+    const simulated: string[] = [];
+    f.reader.ownerSimulate = async input => { simulated.push(input.transaction); return '9200'; };
+    const service = new OwnerOperations(f.db, f.reader, () => now, undefined, { kind: 'mainnet', verify: async () => {}, send: async () => { throw new Error('No submission in this test'); } });
+    const operation = await service.prepare({ ...f.identity, request: { operation: 'initialize-funding' } });
+    const unsigned = operation.unsignedTransaction!;
+    const message = decompileTransactionMessage(getCompiledTransactionMessageDecoder().decode(getTransactionDecoder().decode(Buffer.from(unsigned, 'base64')).messageBytes));
+    if (message.version !== 0) throw new Error('Expected a v0 owner transaction');
+    expect(getTransactionMessageComputeUnitLimit(message)).toBe(1_400_000);
+    expect(getTransactionMessageComputeUnitPrice(message)).toBe(3000n);
+    expect(operation.feeLamports).toBe('9200');
+    expect(simulated).toEqual([unsigned]);
+    expect(Buffer.from(unsigned, 'base64').length).toBeLessThanOrEqual(1232);
+    const changed = compileTransaction(setTransactionMessageComputeUnitPrice(3001n, message));
+    const identity = { ...f.identity, id: operation.id };
+    expect(() => service.sign({ ...identity, signedTransaction: f.signed(Buffer.from(getTransactionEncoder().encode(changed)).toString('base64')) })).toThrow('differs from prepared');
+    const signedTransaction = f.signed(unsigned);
+    expect(service.sign({ ...identity, signedTransaction }).status).toBe('SIGNED_REVIEW_ONLY');
     expect(f.db.db.prepare('SELECT signed_bytes FROM owner_operations WHERE id=?').get(operation.id)?.signed_bytes).toEqual(Uint8Array.from(Buffer.from(signedTransaction, 'base64')));
   } finally { f.db.close(); }
 });

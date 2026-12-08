@@ -34,7 +34,7 @@ export type NativeExecutionPort = {
   inspect(reservation: AccountReservation, market: string): Promise<ExecutionEvidence>;
   latestBlockhash(): Promise<{ blockhash: Blockhash; lastValidBlockHeight: bigint }>;
   simulateExact(bytes: Uint8Array, minSlot: bigint): Promise<{ slot: bigint; accepted: boolean }>;
-  sendExact(bytes: Uint8Array, beforeSend?: () => void): Promise<string>;
+  sendExact(bytes: Uint8Array, beforeSend?: () => void, maxRetries?: 0n | 2n): Promise<string>;
   finalizedTransaction(transactionId: string): Promise<unknown>;
 };
 
@@ -48,14 +48,14 @@ export function createMainnetExecutionPort(rpc: Rpc, inspect: NativeExecutionPor
       const result = await rpc.simulateTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', commitment: 'finalized', sigVerify: true, replaceRecentBlockhash: false, minContextSlot: minSlot }).send({ abortSignal: AbortSignal.timeout(10000) });
       return { slot: result.context.slot, accepted: result.value.err === null };
     },
-    async sendExact(bytes, beforeSend) {
+    async sendExact(bytes, beforeSend, maxRetries: 0n | 2n = 0n) {
       if (!enabled) throw new Error('Mainnet execution is disabled');
       let stage = 'verify_mainnet';
       try {
         await verifyMainnet(); stage = 'verify_programs'; await verifyPrograms();
         stage = 'before_send'; beforeSend?.();
         stage = 'rpc_send';
-        const transactionId = await rpc.sendTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', skipPreflight: false, preflightCommitment: 'finalized', maxRetries: 0n }).send({ abortSignal: AbortSignal.timeout(20000) });
+        const transactionId = await rpc.sendTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', skipPreflight: false, preflightCommitment: 'finalized', maxRetries }).send({ abortSignal: AbortSignal.timeout(20000) });
         console.info(JSON.stringify({ event: 'mainnet_submission_acknowledged' }));
         return transactionId;
       } catch (error) {
