@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest';
-import { ownerActivity } from './owner-operations.tsx';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { ownerActivity, OwnerOperations } from './owner-operations.tsx';
+
+it('shows loading instead of a missing-policy instruction before account lookup completes', () => {
+  const markup = renderToStaticMarkup(createElement(OwnerOperations, { thesisId: 'loading-account', request: () => Promise.reject(new Error('Effects do not run during server rendering')) }));
+  expect(markup).toContain('Loading account');
+  expect(markup).not.toContain('reserve an account pair first');
+});
 
 it('keeps every unresolved transaction visible while collapsing only expired attempts', () => {
   const attempts = [

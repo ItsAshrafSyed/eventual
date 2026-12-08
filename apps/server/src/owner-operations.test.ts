@@ -1,7 +1,7 @@
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { address, blockhash, getTransactionDecoder, getTransactionEncoder } from '@solana/kit';
+import { address, blockhash, compileTransaction, decompileTransactionMessage, getCompiledTransactionMessageDecoder, getTransactionDecoder, getTransactionEncoder, getTransactionMessageComputeUnitPrice, setTransactionMessageComputeUnitPrice } from '@solana/kit';
 import { PHOENIX_PROGRAM_ADDRESS, PHOENIX_LOG_AUTHORITY_ADDRESS, PHOENIX_GLOBAL_CONFIGURATION_ADDRESS, getAssociatedTokenAccountAddress } from '@ellipsis-labs/rise';
 import { base58 } from '@scure/base';
 import { expect, it } from 'vitest';
@@ -76,6 +76,28 @@ async function fixture(mode: Store['mode'] = 'live') {
   };
   return { db, service, reader, context, identity, prepare, signed, setReceipt: (value: typeof receipt) => { receipt = value; }, setHeight: (value: bigint) => { height = value; }, setExpirySlot: (value: bigint) => { expirySlot = value; } };
 }
+
+it('simulates and preserves an explicit zero priority fee while rejecting a wallet-changed fee', async () => {
+  const f = await fixture();
+  try {
+    const simulated: string[] = [];
+    f.reader.ownerSimulate = async input => { simulated.push(input.transaction); return '5000'; };
+    const operation = await f.prepare({ operation: 'initialize-funding' });
+    const unsigned = operation.unsignedTransaction!;
+    const message = decompileTransactionMessage(getCompiledTransactionMessageDecoder().decode(getTransactionDecoder().decode(Buffer.from(unsigned, 'base64')).messageBytes));
+    if (message.version !== 0) throw new Error('Expected a v0 owner transaction');
+    expect(getTransactionMessageComputeUnitPrice(message)).toBe(0n);
+    expect(simulated).toEqual([unsigned]);
+    expect(Buffer.from(unsigned, 'base64').length).toBeLessThanOrEqual(1232);
+    const changed = compileTransaction(setTransactionMessageComputeUnitPrice(1n, message));
+    const changedSigned = f.signed(Buffer.from(getTransactionEncoder().encode(changed)).toString('base64'));
+    const identity = { ...f.identity, id: operation.id };
+    expect(() => f.service.sign({ ...identity, signedTransaction: changedSigned })).toThrow('differs from prepared');
+    const signedTransaction = f.signed(unsigned);
+    expect(f.service.sign({ ...identity, signedTransaction }).status).toBe('SIGNED_REVIEW_ONLY');
+    expect(f.db.db.prepare('SELECT signed_bytes FROM owner_operations WHERE id=?').get(operation.id)?.signed_bytes).toEqual(Uint8Array.from(Buffer.from(signedTransaction, 'base64')));
+  } finally { f.db.close(); }
+});
 
 it('rejects zero and excessive funding, wrong wallets and message tampering; persists exact signed bytes and resolves only matching finalized effects', async () => {
   const f = await fixture();

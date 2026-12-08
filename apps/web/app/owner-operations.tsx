@@ -38,13 +38,14 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
   const [amount, setAmount] = useState(collateralUsdcAtoms ? usdInput(collateralUsdcAtoms) : "");
   const [feeSol, setFeeSol] = useState("0.001");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const path = `/theses/${thesisId}/owner-operations`;
   useEffect(() => {
     let active = true;
     void Promise.all([request<{ account: AccountReservation | null }>(`/theses/${thesisId}/account`), request<{ operations: PublicOwnerOperation[]; backendPaused: boolean }>(path)]).then(([mapping, history]) => {
       if (active) { setAccount(mapping.account); setOperations(history.operations); setBackendPaused(history.backendPaused); }
-    }).catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : "Could not load owner operations."); });
+    }).catch((failure: unknown) => { if (active) setError(failure instanceof Error ? failure.message : "Could not load owner operations."); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [path, request, thesisId]);
   async function run(action: () => Promise<{ operation: PublicOwnerOperation }>) {
@@ -145,7 +146,7 @@ export function OwnerOperations({ thesisId, request, collateralUsdcAtoms, localN
         <button type="button" className="secondary-button" disabled={busy} onClick={() => setKind("withdraw-usdc")}>Withdraw USDC</button>
         <button type="button" className="secondary-button" disabled={busy} onClick={() => setKind("revoke")}>Revoke access</button>
       </div></details>
-    </> : <p>Review and sign the off-chain execution policy to reserve an account pair first.</p>}
+    </> : loading ? <p role="status">Loading account…</p> : !error && <p>Review and sign the off-chain execution policy to reserve an account pair first.</p>}
     {activity.current.map(operationRecord)}
     {activity.expired.length > 0 && <details className="owner-past-activity"><summary>Expired attempts · {activity.expired.length}</summary>{activity.expired.map(operationRecord)}</details>}
     {operations.some(operation => operation.status === "CONFIRMED" && operation.request.operation === (localNativeSimulation ? "initialize-thesis" : "fund-delegate")) && <p className="fine-print">When setup is confirmed, close this panel to activate your thesis.</p>}

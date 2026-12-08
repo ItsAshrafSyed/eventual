@@ -1841,7 +1841,7 @@ legend {
 .owner-setup { gap: 20px; }
 .owner-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .owner-steps button { display: flex; align-items: center; gap: 9px; padding: 12px; min-width: 0; border: 1px solid transparent; border-radius: 5px; background: #202027; color: #bfbacb; font-size: 12px; text-align: left; }
-.owner-steps button span { display: grid; place-items: center; flex: 0 0 22px; height: 22px; border-radius: 50%; background: #303039; font-size: 11px; }
+.owner-steps button span { display: grid; place-items: center; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #303039; font-size: 11px; }
 .owner-steps button[aria-current="step"] { border-color: #756394; background: #2a2536; color: #e2d8fc; }
 .owner-steps button[aria-current="step"] span { background: var(--violet); color: #19141f; }
 .owner-action-form { display: grid; gap: 16px; }
