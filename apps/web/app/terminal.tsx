@@ -259,6 +259,7 @@ function ConditionEditor({
   now,
   onFindMarket,
   onCreateIndex,
+  templateIndexName,
 }: {
   label: string;
   group: ConditionGroup;
@@ -270,6 +271,7 @@ function ConditionEditor({
   now: number;
   onFindMarket: (index: number) => void;
   onCreateIndex: (index: number) => void;
+  templateIndexName?: string;
 }) {
   const [rowIds, setRowIds] = useState(() => group.conditions.map(() => crypto.randomUUID()));
   function update(index: number, patch: Partial<Condition>) {
@@ -325,10 +327,10 @@ function ConditionEditor({
                 {condition.kind === "mark"
                   ? "Market"
                   : "Source"}
-                {condition.kind === "probability" ? <button type="button" className="source-choice" aria-label={condition.key ? `Prediction: ${marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" })}` : "Choose a prediction"} onClick={() => onFindMarket(i)}>{condition.key ? marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" }) : "Choose a prediction"}<span aria-hidden="true">⌕</span></button> : <SearchableSelect label={condition.kind === "mark" ? "Perpetual market" : "Prediction index"} value={condition.key} onChange={key => update(i, { key })} options={condition.kind === "mark" ? sortPerpetuals(phoenixMarkets.filter(market => market.marketStatus === "active" || market.symbol === condition.key), now).map(market => ({ value: market.symbol, label: `${market.symbol} · ${market.name}`, detail: `${perpetualCategory(market)} · ${priceLabel(market, now)} · ${market.maxLeverage}×`, symbol: market.symbol, category: perpetualCategory(market), imageUrl: market.imageUrl })) : indexes.map(index => ({ value: index.versionId, label: `${index.definition.name} · v${index.version}` }))} />}
+                {condition.kind === "index" && !condition.key && templateIndexName ? <button type="button" className="source-choice template-index-source" aria-label={`Review template index: ${templateIndexName}`} onClick={() => onCreateIndex(i)}><span>{templateIndexName}<small>Unsaved index draft</small></span><span>Review template index</span></button> : condition.kind === "probability" ? <button type="button" className="source-choice" aria-label={condition.key ? `Prediction: ${marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" })}` : "Choose a prediction"} onClick={() => onFindMarket(i)}>{condition.key ? marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" }) : "Choose a prediction"}<span aria-hidden="true">⌕</span></button> : <SearchableSelect label={condition.kind === "mark" ? "Perpetual market" : "Prediction index"} value={condition.key} onChange={key => update(i, { key })} options={condition.kind === "mark" ? sortPerpetuals(phoenixMarkets.filter(market => market.marketStatus === "active" || market.symbol === condition.key), now).map(market => ({ value: market.symbol, label: `${market.symbol} · ${market.name}`, detail: `${perpetualCategory(market)} · ${priceLabel(market, now)} · ${market.maxLeverage}×`, symbol: market.symbol, category: perpetualCategory(market), imageUrl: market.imageUrl })) : indexes.map(index => ({ value: index.versionId, label: `${index.definition.name} · v${index.version}` }))} />}
               </label>
             </div>
-            {condition.kind === "index" && <button type="button" className="text-button signal-tool" onClick={() => onCreateIndex(i)}>Create index</button>}
+            {condition.kind === "index" && !condition.key && templateIndexName ? indexes.length > 0 && <details className="template-existing-index"><summary>Use a saved index instead</summary><SearchableSelect label="Prediction index" value={condition.key} onChange={key => update(i, { key })} options={indexes.map(index => ({ value: index.versionId, label: `${index.definition.name} · v${index.version}` }))} /></details> : condition.kind === "index" && <button type="button" className="text-button signal-tool" onClick={() => onCreateIndex(i)}>Create index</button>}
             <div className="condition-values">
               <label>
                 Comparison
@@ -409,7 +411,7 @@ function ConditionEditor({
               }
             >
               <strong>{status.conditions[i]?.value !== undefined ? `${thresholdInput(status.conditions[i]?.value ?? "", condition.kind === "mark" && condition.measure === "level" ? 6 : 2)}${condition.kind === "mark" && condition.measure === "level" ? " USD" : condition.kind === "index" ? " pts" : condition.measure === "change" ? " pp" : "%"}` : "Unknown"}</strong> · {status.conditions[i]?.truth === "true" ? "Met" : status.conditions[i]?.truth === "false" ? "Not met" : "Unknown"} ·{" "}
-              {!condition.key ? "Choose a source" : !condition.threshold ? "Set a threshold" : status.conditions[i]?.reason ??
+              {!condition.key ? condition.kind === "index" && templateIndexName ? "Review and save the template index to evaluate this condition" : "Choose a source" : !condition.threshold ? "Set a threshold" : status.conditions[i]?.reason ??
                 (status.conditions[i]?.truth === "true"
                   ? "Condition is satisfied"
                   : status.conditions[i]?.truth === "false"
@@ -983,7 +985,7 @@ export default function Terminal() {
     if (prediction.probabilityBps !== null && prediction.receivedAt !== null) exampleObservations.set(item.marketId, { source: "jupiter", key: item.marketId, value: prediction.probabilityBps, providerAt: prediction.providerAt, receivedAt: prediction.receivedAt, valid: predictionIsFresh(prediction, now) });
   }
   const exampleIndex = example ? computeIndex({ definition: { name: example.indexName, constituents: example.constituents }, observations: exampleObservations, now }) : null;
-  const templateSection = <ThesisTemplates templates={thesisTemplates(markets, phoenixMarkets, now)} assets={phoenixMarkets} now={now} onCustomize={customizeTemplate} />;
+  const templateSection = <ThesisTemplates templates={thesisTemplates(markets, phoenixMarkets, now)} assets={phoenixMarkets} now={now} loading={loading} onCustomize={customizeTemplate} />;
   const exampleCard = (<section className="example-thesis">
             <div className="example-copy"><span className="eyebrow">AN EVENT-DRIVEN THESIS</span><h2>{example?.name ?? "BTC downside hedge"}</h2><p>Short BTC only when prediction odds and price confirm downside risk.</p><div className="example-index"><strong>{exampleIndex?.valid ? units(exampleIndex.value) : "—"}</strong><span>/ 100 downside index<br />{exampleIndex?.valid ? status?.localNativeSimulation ? "Controlled prediction index score" : "Live prediction index score" : "Waiting for fresh signals"}</span></div><span className="simulation-label">Example strategy · {status?.localNativeSimulation ? "controlled signals" : "live signals where available"}</span></div>
             <div className="example-signals">{(example?.constituents ?? []).map(item => { const prediction = markets.find(market => market.marketId === item.marketId) ?? example?.markets.find(market => market.marketId === item.marketId); const fresh = prediction ? predictionIsFresh(prediction, Date.now()) : false; return <div key={item.marketId}><span>{prediction ? marketLabel(prediction) : "Prediction unavailable"}</span><strong>{fresh && prediction ? `${units(prediction.probabilityBps)}%` : "Unknown"}</strong><small>{item.weightBps / 100}% weight</small></div>; })}<div><span>BTC mark</span><strong>{example?.mark && now - example.mark.receivedAt <= 10000 && example.mark.valid ? `$${units(example.mark.value, 1000000)}` : "Unknown"}</strong><small>{status?.localNativeSimulation ? "Native simulator" : "Phoenix"}</small></div></div>
@@ -1687,6 +1689,7 @@ export default function Terminal() {
                 group={entry}
                 onFindMarket={index => findMarket({ kind: "condition", condition: { group: "entry", index } })}
                 onCreateIndex={index => createSignalIndex({ group: "entry", index })}
+                templateIndexName={templateIndex?.name}
                 onChange={setEntry}
                 markets={markets}
                 indexes={indexes}
@@ -1699,6 +1702,7 @@ export default function Terminal() {
                 group={exit}
                 onFindMarket={index => findMarket({ kind: "condition", condition: { group: "exit", index } })}
                 onCreateIndex={index => createSignalIndex({ group: "exit", index })}
+                templateIndexName={templateIndex?.name}
                 onChange={setExit}
                 markets={markets}
                 indexes={indexes}

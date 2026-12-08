@@ -2011,3 +2011,24 @@ legend {
 @media (max-width: 760px) {
   .sidebar-wallet.topbar { position: fixed; top: 12px; right: 16px; height: 34px; padding: 0; border: 0; z-index: 11; background: transparent; }
 }
+
+.template-disclaimer { color: var(--muted); font-size: 11px; line-height: 1.6; }
+.template-index-score { display: grid; gap: 5px; margin-bottom: 18px; }
+.template-index-score > span, .template-index-score > small { color: var(--muted); font-size: 10px; }
+.template-index-score > strong { color: var(--violet); font-size: 30px; line-height: 1.15; font-weight: 500; letter-spacing: -.8px; }
+.template-index-score strong small { color: var(--muted); font-size: 12px; letter-spacing: 0; }
+.template-rules { display: grid; gap: 12px; margin: 0 0 18px; font-size: 11px; line-height: 1.6; }
+.template-rules > div > strong { color: var(--muted); font-size: 10px; font-weight: 500; }
+.template-rules ul { list-style: none; padding: 0; margin: 5px 0 0; }
+.template-rules li { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.template-logic { color: var(--violet); font-size: 9px; letter-spacing: .08em; margin: 3px 0; }
+.template-skeleton { min-height: 250px; gap: 20px; }
+.template-skeleton span { height: 14px; width: 85%; border-radius: 4px; background: #292731; }
+.template-skeleton span:first-child { width: 60%; height: 24px; }
+.template-skeleton span:last-child { width: 40%; margin-top: auto; }
+.template-index-source { flex-wrap: wrap; text-align: left; gap: 10px; }
+.template-index-source > span:first-child { display: grid; gap: 4px; }
+.template-index-source small { color: var(--muted); font-size: 10px; }
+.template-index-source > span:last-child { color: var(--violet); font-size: 11px; }
+.template-existing-index { margin: 0 0 16px; font-size: 11px; color: var(--muted); }
+.template-existing-index summary { cursor: pointer; margin-bottom: 8px; }
