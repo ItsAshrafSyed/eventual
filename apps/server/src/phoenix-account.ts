@@ -8,6 +8,7 @@ import { ownerSchema } from './security.ts';
 import { derivePhoenixThesisAccounts } from './phoenix-thesis-accounts.ts';
 import { arenaAddresses, arenaCount, effectiveTraderSnapshot, nativeMarkets } from './phoenix-snapshot.ts';
 import { decodeNativeAsset, decodeNativePortfolio, nativeMarginBlockhashSchema, nativeMarginWire } from './phoenix-margin.ts';
+import { solanaTransactionErrorSchema } from './solana-errors.ts';
 import type { NativeAssetMargin, NativeMargin, NativeMarginUnavailable } from './phoenix-margin.ts';
 
 export const accountInspectionSchema = z.object({ account: ownerSchema, delegate: ownerSchema.optional() }).strict();
@@ -24,7 +25,7 @@ const rpcPairSchema = z.object({ context: rpcContextSchema, value: z.tuple([rpcN
 export const rpcSnapshotSchema = z.object({ context: rpcContextSchema, value: z.array(rpcGlobalAccountSchema.nullable()).max(100) });
 const MAX_RPC_RESPONSE_BYTES = 32 * 1024 * 1024;
 async function boundedRpcBody(response: Response, signal?: AbortSignal) {
-  if (!response.ok || !response.body) throw new Error('Solana RPC response failed');
+  if (!response.ok || !response.body) throw new Error('Solana RPC response failed', { cause: { kind: 'solana-rpc-http', status: response.status } });
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let length = 0;
@@ -128,6 +129,10 @@ export function createVerifiedSolanaRpc(url: string) {
     });
     const response = await boundedRpcBody(await fetch(validated, { method: 'POST', headers: { 'content-type': 'application/json' }, body, redirect: 'error', ...(request.signal ? { signal: request.signal } : {}) }), request.signal);
     if (envelopeSchema.parse(response).id !== expected.id) throw new Error('Invalid Solana RPC response');
+    if (z.object({ method: z.literal('sendTransaction') }).safeParse(request.payload).success) {
+      const preflight = z.object({ error: z.object({ code: z.literal(-32002n), data: z.object({ err: solanaTransactionErrorSchema }) }) }).safeParse(response);
+      if (preflight.success && preflight.data.error.data.err !== null) console.warn(JSON.stringify({ event: 'solana_rpc_preflight_rejected', errorCode: -32002, transactionError: preflight.data.error.data.err }, (_key, value: unknown) => typeof value === 'bigint' ? value.toString() : value));
+    }
     return response as TResponse;
   };
   return createSolanaRpcFromTransport(transport);

@@ -8,6 +8,8 @@ import { createMainnetProgramVerifier, verifiedPrograms } from './mainnet-progra
 afterEach(() => {vi.unstubAllGlobals();vi.restoreAllMocks();});
 
 it('submits exact signed bytes with preflight and no RPC retries only after mainnet and program verification', async () => {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const acknowledged = vi.spyOn(console, 'info').mockImplementation(() => {});
   const key = await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32,34));
   const owner = await getAddressFromPublicKey(key.publicKey);
   const tx = await signTransaction([key],compileTransaction(pipe(createTransactionMessage({version:0}),m=>setTransactionMessageFeePayer(owner,m),m=>setTransactionMessageLifetimeUsingBlockhash({blockhash:blockhash(owner),lastValidBlockHeight:100n},m),m=>appendTransactionMessageInstructions([],m))));
@@ -25,6 +27,7 @@ it('submits exact signed bytes with preflight and no RPC retries only after main
   const verify=vi.fn(async()=>{});
   const port=createMainnetExecutionPort(rpc,async()=>{throw new Error('No inspect');},true,verify);
   expect(await port.sendExact(bytes)).toBe(identity);
+  expect(acknowledged).toHaveBeenCalledExactlyOnceWith(JSON.stringify({ event: 'mainnet_submission_acknowledged' }));
   expect(verify).toHaveBeenCalledOnce();
   expect(calls[1]).toMatchObject({method:'sendTransaction',params:[Buffer.from(bytes).toString('base64'),{encoding:'base64',skipPreflight:false,maxRetries:0}]});
   mainnet=false;
@@ -35,6 +38,40 @@ it('submits exact signed bytes with preflight and no RPC retries only after main
   expect(calls).toHaveLength(4);
   await expect(port.sendExact(bytes,()=>{throw new Error('Owner paused');})).rejects.toThrow('Owner paused');
   expect(calls).toHaveLength(5);
+  expect(warning.mock.calls.map(([message]) => JSON.parse(String(message)).stage)).toEqual(['verify_mainnet', 'verify_programs', 'before_send']);
+  expect(acknowledged).toHaveBeenCalledTimes(1);
+});
+
+it.each(['http429', 'blockhash', 'native', 'malformed'])('logs only safe submission diagnostics for %s', async failure => {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const acknowledged = vi.spyOn(console, 'info').mockImplementation(() => {});
+  const key = await createKeyPairFromPrivateKeyBytes(Buffer.alloc(32, 35));
+  const owner = await getAddressFromPublicKey(key.publicKey);
+  const tx = await signTransaction([key], compileTransaction(pipe(createTransactionMessage({ version: 0 }), message => setTransactionMessageFeePayer(owner, message), message => setTransactionMessageLifetimeUsingBlockhash({ blockhash: blockhash(owner), lastValidBlockHeight: 100n }, message), message => appendTransactionMessageInstructions([{ programAddress: address('11111111111111111111111111111111'), accounts: [], data: new Uint8Array([1]) }], message))));
+  const bytes = Uint8Array.from(getTransactionEncoder().encode(tx));
+  const identity = getSignatureFromTransaction(tx);
+  const methods: string[] = [];
+  vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
+    const request = z.object({ id: z.string(), method: z.string() }).parse(JSON.parse(String(options?.body)));
+    methods.push(request.method);
+    if (request.method === 'getGenesisHash') return Response.json({ jsonrpc: '2.0', id: request.id, result: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d' });
+    if (failure === 'http429') return new Response('private provider response body', { status: 429 });
+    const err = failure === 'native' ? { InstructionError: [0, { Custom: 6001 }] } : failure === 'malformed' ? { provider: 'private credential' } : 'BlockhashNotFound';
+    return Response.json({ jsonrpc: '2.0', id: request.id, error: { code: -32002, message: `https://secret.example/?api-key=private ${identity}`, data: { err, logs: ['private provider logs'], sensitive: owner } } });
+  }));
+  const port = createMainnetExecutionPort(createVerifiedSolanaRpc('https://rpc.example/?api-key=private'), async () => { throw new Error('Unused inspect'); }, true, async () => {});
+  await expect(port.sendExact(bytes)).rejects.toThrow();
+  expect(acknowledged).not.toHaveBeenCalled();
+  expect(methods).toEqual(['getGenesisHash', 'sendTransaction']);
+  const logs = warning.mock.calls.map(([message]) => JSON.parse(String(message)));
+  if (failure === 'http429') expect(logs).toEqual([{ event: 'solana_submission_failed', stage: 'rpc_send', reason: 'http_error', httpStatus: 429 }]);
+  else if (failure === 'malformed') expect(logs).toEqual([expect.objectContaining({ event: 'solana_submission_failed', stage: 'rpc_send' })]);
+  else expect(logs).toEqual([
+    { event: 'solana_rpc_preflight_rejected', errorCode: -32002, transactionError: failure === 'native' ? { InstructionError: [0, { Custom: '6001' }] } : 'BlockhashNotFound' },
+    { event: 'solana_submission_failed', stage: 'rpc_send', reason: 'rpc_error', errorCode: -32002 },
+  ]);
+  const text = JSON.stringify(logs);
+  for (const secret of [owner, identity, 'private', 'provider', 'rpc.example', 'secret.example', 'api-key', 'https']) expect(text).not.toContain(secret);
 });
 
 it.each(['pointer','deployment','hash'] as const)('blocks a changed native program %s before enabling execution',async mutation=>{

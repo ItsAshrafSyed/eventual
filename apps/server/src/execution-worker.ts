@@ -2,7 +2,7 @@ import {
   address, appendTransactionMessageInstructions, compileTransaction, createKeyPairFromPrivateKeyBytes,
   createTransactionMessage, getAddressFromPublicKey, getBase64EncodedWireTransaction, getTransactionDecoder,
   getTransactionEncoder, pipe, setTransactionMessageFeePayer, setTransactionMessageLifetimeUsingBlockhash,
-  signTransaction, signature,
+  signTransaction, signature, isSolanaError,
 } from '@solana/kit';
 import type { Blockhash, createSolanaRpcFromTransport } from '@solana/kit';
 import { getPhoenixLogAuthorityAddress, getPhoenixSplineCollectionAddress, PHOENIX_PROGRAM_ADDRESS } from '@ellipsis-labs/rise';
@@ -50,9 +50,21 @@ export function createMainnetExecutionPort(rpc: Rpc, inspect: NativeExecutionPor
     },
     async sendExact(bytes, beforeSend) {
       if (!enabled) throw new Error('Mainnet execution is disabled');
-      await verifyMainnet(); await verifyPrograms();
-      beforeSend?.();
-      return rpc.sendTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', skipPreflight: false, preflightCommitment: 'finalized', maxRetries: 0n }).send({ abortSignal: AbortSignal.timeout(20000) });
+      let stage = 'verify_mainnet';
+      try {
+        await verifyMainnet(); stage = 'verify_programs'; await verifyPrograms();
+        stage = 'before_send'; beforeSend?.();
+        stage = 'rpc_send';
+        const transactionId = await rpc.sendTransaction(getBase64EncodedWireTransaction(getTransactionDecoder().decode(bytes)), { encoding: 'base64', skipPreflight: false, preflightCommitment: 'finalized', maxRetries: 0n }).send({ abortSignal: AbortSignal.timeout(20000) });
+        console.info(JSON.stringify({ event: 'mainnet_submission_acknowledged' }));
+        return transactionId;
+      } catch (error) {
+        const code = isSolanaError(error) && [-32600, -32601, -32602, -32603, -32001, -32002, -32004, -32005, -32007, -32009, -32011, -32014, -32016, -32021].includes(error.context.__code) ? error.context.__code : null;
+        const http = z.object({ kind: z.literal('solana-rpc-http'), status: z.number().int().min(100).max(599) }).safeParse(error instanceof Error ? error.cause : null);
+        const reason = http.success ? 'http_error' : code !== null ? 'rpc_error' : error instanceof Error && ['AbortError', 'TimeoutError'].includes(error.name) ? 'timeout' : 'guard_or_transport_error';
+        console.warn(JSON.stringify({ event: 'solana_submission_failed', stage, reason, ...(code === null ? {} : { errorCode: code }), ...(http.success ? { httpStatus: http.data.status } : {}) }));
+        throw error;
+      }
     },
     finalizedTransaction: async transactionId => { await verifyMainnet(); return rpc.getTransaction(signature(transactionId), { commitment: 'finalized', encoding: 'base64', maxSupportedTransactionVersion: 0 }).send({ abortSignal: AbortSignal.timeout(10000) }); },
   };
