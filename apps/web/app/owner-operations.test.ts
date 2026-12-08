@@ -1,10 +1,32 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { OwnerBalanceSummary, ownerActivity, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
+import { canFundOwnerAccount, OwnerAccountScope, OwnerBalanceSummary, ownerActivity, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
 import type { OwnerBalances } from '../../server/src/owner-operations.ts';
+import type { AccountReservation } from '../../../packages/core/src/index.ts';
 
 afterEach(() => vi.useRealTimers());
+
+it('keeps legacy mainnet accounts recovery-only without blocking native simulation or isolated funding', () => {
+  expect(canFundOwnerAccount({ pdaIndex: 0 }, false)).toBe(true);
+  expect(canFundOwnerAccount({ pdaIndex: 1 }, false)).toBe(false);
+  expect(canFundOwnerAccount({ pdaIndex: 100 }, false)).toBe(false);
+  expect(canFundOwnerAccount({ pdaIndex: 1 }, true)).toBe(true);
+});
+
+it('describes child-only delegation without duplicating the owner-controlled funding account', () => {
+  const account = { owner: 'owner', thesisId: 'test', account: 'isolated-account', parentAccount: 'funding-account', fundingAccount: 'funding-account', pdaIndex: 0, childIndex: 1, delegatePublicKey: 'delegate', reservedAt: 1, availabilitySlot: '1', setupStatus: 'reserved', executionEnabled: false } satisfies AccountReservation;
+  const isolated = renderToStaticMarkup(createElement(OwnerAccountScope, { account }));
+  expect(isolated.match(/funding-account/g)).toHaveLength(1);
+  expect(isolated).toContain('Delegation applies only to this isolated trading account');
+  expect(isolated).toContain('withdrawals remain owner-controlled');
+  expect(isolated).not.toContain('32 positions');
+  expect(isolated).not.toContain('Dual revocation');
+  const legacy = renderToStaticMarkup(createElement(OwnerAccountScope, { account: { ...account, pdaIndex: 1, parentAccount: 'parent-account' } }));
+  expect(legacy).toContain('Thesis parent');
+  expect(legacy).toContain('32 positions');
+  expect(legacy).toContain('Dual revocation');
+});
 
 const balances: OwnerBalances = { slot: '123', receivedAt: 100000, funding: '1200000', parent: '0', child: null, walletUsdcAtoms: '53745', withdrawalFeeAtoms: '500000', fundingFlat: true, pairFlat: true };
 function balanceMarkup(input: Partial<Parameters<typeof OwnerBalanceSummary>[0]> = {}) {

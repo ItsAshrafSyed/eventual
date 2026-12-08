@@ -139,7 +139,7 @@ export function PolicyReview({
       <div className="builder-body">
         <h3>Off-chain policy recorded</h3>
         <p>
-          Your limits are authorized. Fund the account pair and delegate before activating the thesis.
+          Your limits are authorized. Fund the trading account and delegate before activating the thesis.
         </p>
       </div>
     );
@@ -165,13 +165,13 @@ export function PolicyReview({
             <div><dt>Expires</dt><dd>{new Date(review.document.expiresAt).toLocaleString()}</dd></div>
             <div><dt>Exits after expiry</dt><dd>{review.document.policy.exitsAfterExpiry?'Continue while delegated':'Stop'}</dd></div>
           </dl>
-          <details><summary>Account pair & delegate</summary><dl className="policy-scope">
+          <details><summary>{review.account.pdaIndex === 0 ? "Trading account & delegate" : "Account pair & delegate"}</summary><dl className="policy-scope">
             <div>
-              <dt>Trading child</dt>
+              <dt>Isolated trading account</dt>
               <dd>{review.account.account}</dd>
             </div>
             <div>
-              <dt>Parent · 32-position capacity</dt>
+              <dt>{review.account.pdaIndex === 0 ? "Owner-controlled funding account" : "Parent · 32-position capacity"}</dt>
               <dd>{review.account.parentAccount}</dd>
             </div>
             <div>
@@ -181,7 +181,9 @@ export function PolicyReview({
           </dl>
           </details><p className="fine-print">Off-chain approval. Native setup follows separately.</p>
           <p className="fine-print">
-            Native delegation permits parent trading and collateral transfers between your accounts. Eventual enforces the narrower policy.
+            {review.account.pdaIndex === 0
+              ? "Only the isolated account is delegated; funding and withdrawals stay owner-controlled. Native permissions allow collateral transfers to your other accounts. Eventual’s execution limits are backend-enforced."
+              : "Native delegation permits parent trading and collateral transfers between your accounts. Eventual enforces the narrower policy."}
           </p>
           <details className="policy-verification"><summary>Policy verification</summary><div className="policy-hash">
             <span>Canonical SHA-256</span>

@@ -35,8 +35,8 @@ export function AccountInspection({ authenticated, configured, inspect }: {
     delegateSwapDisabled: "Swap restriction flag",
     preferencesKnown: "Known preferences",
     delegateMatches: "Expected delegate",
-    parentConfiguration: "Parent configuration",
-    parentDelegateMatches: "Parent delegate",
+    parentConfiguration: result?.pdaIndex === 0 ? "Funding account configuration" : "Parent configuration",
+    parentDelegateMatches: result?.pdaIndex === 0 ? "Funding account owner control" : "Parent delegate",
   };
   return (
     <section className="account-inspection workspace-section">
@@ -62,12 +62,12 @@ export function AccountInspection({ authenticated, configured, inspect }: {
       {error && <p role="alert" className="error-banner">{error}</p>}
       {result && <div aria-live="polite">
         <div className="inspection-checks">{Object.entries(result.checks).map(([key, value]) => <div key={key}><span>{labels[key as keyof Inspection['checks']]}</span><strong className={configurationFresh && value === true ? "lime-text" : "amber-text"}>{!configurationFresh ? "Stale · refresh" : value === null ? "Not checked" : value ? "Verified" : "Blocked"}</strong></div>)}</div>
-        {result.parentAccount && <details className="delegation-scope"><summary>Required setup scope · two accounts</summary><dl><dt>Parent</dt><dd>{result.parentAccount}</dd><dt>Child</dt><dd>{result.account}</dd></dl><p className="fine-print">When delegated, the signer can also trade the 32-position parent. Revocation must clear both accounts.</p></details>}
+        {result.parentAccount && <details className="delegation-scope"><summary>{result.pdaIndex === 0 ? "Delegation scope · isolated account" : "Required setup scope · two accounts"}</summary><dl><dt>{result.pdaIndex === 0 ? "Owner-controlled funding account" : "Parent"}</dt><dd>{result.parentAccount}</dd><dt>Isolated trading account</dt><dd>{result.account}</dd></dl><p className="fine-print">{result.pdaIndex === 0 ? "Only this isolated account is delegated. Revocation clears its delegate without changing the owner-controlled funding account." : "When delegated, the signer can also trade the 32-position parent. Revocation must clear both accounts."}</p></details>}
         <p className="fine-print">Finalized slot {result.slot} · {new Date(result.receivedAt).toLocaleTimeString()}</p>
         {snapshot && <div className="trader-snapshot">
           <div className="section-heading"><h3>Account state</h3><span className="outline-badge">{configurationFresh ? "FINALIZED" : "STALE · REFRESH"}</span></div>
           {accounts.map((native, index) => <div key={native.account} className="native-account-state">
-            <div className="section-heading"><h4>{index === 0 ? "Trading account" : "Parent account"}</h4></div>
+            <div className="section-heading"><h4>{index === 0 ? "Trading account" : result.pdaIndex === 0 ? "Funding account" : "Parent account"}</h4></div>
             <div className="inspection-checks">
               <div><span>Quote collateral</span><strong>${thresholdInput(native.quoteCollateralLots, 6)}</strong></div>
               <div><span>Initial margin</span><strong>{native.nativeMargin.kind === "available" ? `$${thresholdInput(native.nativeMargin.totals.initialMarginQuoteLots, 6)}` : "Unavailable"}</strong></div>
