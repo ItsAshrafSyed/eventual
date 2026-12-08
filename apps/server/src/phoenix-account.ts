@@ -122,21 +122,30 @@ export async function inspectPhoenixAccount(input: InspectionIdentity & NativeAc
   };
 }
 
+const nextRpcReadAt = new Map<string, number>();
 export function createVerifiedSolanaRpc(url: string) {
   const validated = resolveSolanaRpcUrl({ SOLANA_RPC_URL: url });
   if (!validated) throw new Error('Solana RPC is not configured');
   const envelopeSchema = z.object({ jsonrpc: z.literal('2.0'), id: z.string() });
   const transport: RpcTransport = async <TResponse>(request: Parameters<RpcTransport>[0]) => {
     const expected = envelopeSchema.parse(request.payload);
+    const submission = z.object({ method: z.literal('sendTransaction') }).safeParse(request.payload).success;
     const body = JSON.stringify(request.payload, (_key, value: unknown) => {
       if (typeof value !== 'bigint') return value;
       const number = Number(value);
       if (!Number.isSafeInteger(number)) throw new Error('Invalid Solana RPC request integer');
       return number;
     });
+    request.signal?.throwIfAborted();
+    while (!submission) {
+      const now = performance.now(), next = nextRpcReadAt.get(validated) ?? 0;
+      if (now >= next) { nextRpcReadAt.set(validated, now + 200); break; }
+      await wait(Math.ceil(next - now), undefined, { signal: request.signal });
+      request.signal?.throwIfAborted();
+    }
     const response = await boundedRpcBody(await fetch(validated, { method: 'POST', headers: { 'content-type': 'application/json' }, body, redirect: 'error', ...(request.signal ? { signal: request.signal } : {}) }), request.signal);
     if (envelopeSchema.parse(response).id !== expected.id) throw new Error('Invalid Solana RPC response');
-    if (z.object({ method: z.literal('sendTransaction') }).safeParse(request.payload).success) {
+    if (submission) {
       const preflight = z.object({ error: z.object({ code: z.literal(-32002n), data: z.object({ err: solanaTransactionErrorSchema }) }) }).safeParse(response);
       if (preflight.success && preflight.data.error.data.err !== null) console.warn(JSON.stringify({ event: 'solana_rpc_preflight_rejected', errorCode: -32002, transactionError: preflight.data.error.data.err }, (_key, value: unknown) => typeof value === 'bigint' ? value.toString() : value));
     }

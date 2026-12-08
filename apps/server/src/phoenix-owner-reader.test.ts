@@ -4,13 +4,20 @@ import { base58 } from '@scure/base';
 import { gunzipSync } from 'node:zlib';
 import { address, getAddressEncoder } from '@solana/kit';
 import { ACCOUNT_DISCRIMINANTS, decodeGlobalConfiguration, getAssociatedTokenAccountAddress, getTokenAccountEncoder, PHOENIX_PROGRAM_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, TokenAccountState, USDC_MINT_ADDRESS } from '@ellipsis-labs/rise';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { PhoenixOwnerReader } from './phoenix-owner-reader.ts';
 import { phoenixAuthoritySchema } from './phoenix-thesis-accounts.ts';
 import * as snapshot from './phoenix-snapshot.ts';
 
 vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn(async () => {}) }));
+let monotonic = 0;
+let fixtureId = 0;
+beforeEach(() => {
+  monotonic = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => monotonic);
+  vi.mocked(wait).mockImplementation(async (delay, _value, options) => { options?.signal?.throwIfAborted(); monotonic += delay ?? 0; });
+});
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.mocked(wait).mockReset().mockImplementation(async () => {}); });
 
 function expiryHistory(variant = 'complete') {
@@ -46,17 +53,18 @@ function expiryHistory(variant = 'complete') {
     return Response.json({ jsonrpc: '2.0', id: request.id, result });
   });
   vi.stubGlobal('fetch', fetcher);
-  return { reader: new PhoenixOwnerReader('https://rpc.example'), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, blockStarts, maximumConcurrent: () => peakInFlight, warning };
+  return { reader: new PhoenixOwnerReader(`https://rpc.example/expiry-${fixtureId++}`), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, blockStarts, maximumConcurrent: () => peakInFlight, warning };
 }
 
-it('paces two-block batches at least 500ms apart without delaying the first batch', async () => {
+it('combines the shared RPC budget with bounded two-block recovery batches', async () => {
   let clock = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
   vi.mocked(wait).mockImplementation(async delay => { clock += delay ?? 0; });
   const { reader, input, blockStarts, maximumConcurrent } = expiryHistory();
   expect(await reader.ownerExpiredTransaction(input)).not.toBeNull();
-  expect(blockStarts.slice(0, 2)).toEqual([0, 0]);
-  expect(blockStarts.filter((_start, index) => index % 2 === 0).every((start, index) => start === index * 500)).toBe(true);
+  expect(blockStarts.slice(0, 2)).toEqual([400, 600]);
+  expect(blockStarts.every((start, index) => index === 0 || start - (blockStarts[index - 1] ?? 0) >= 200)).toBe(true);
+  expect(blockStarts.at(-1)).toBeGreaterThanOrEqual(75 * 500);
   expect(maximumConcurrent()).toBe(2);
   expect(vi.mocked(wait).mock.calls.every(([, , options]) => options?.signal instanceof AbortSignal)).toBe(true);
 });
@@ -64,8 +72,11 @@ it('paces two-block batches at least 500ms apart without delaying the first batc
 it('aborts pacing without starting another block batch', async () => {
   const controller = new AbortController();
   vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
-  vi.mocked(wait).mockImplementation(async (...args) => { controller.abort(); args[2]?.signal?.throwIfAborted(); });
   const { reader, input, calls, warning } = expiryHistory();
+  vi.mocked(wait).mockImplementation(async (delay, _value, options) => {
+    if (calls.filter(call => call.method === 'getBlock').length >= 2) controller.abort();
+    options?.signal?.throwIfAborted(); monotonic += delay ?? 0;
+  });
   expect(await reader.ownerExpiredTransaction(input)).toBeNull();
   expect(calls.filter(call => call.method === 'getBlock')).toHaveLength(2);
   expect(vi.mocked(wait).mock.calls[0]?.[2]?.signal).toBe(controller.signal);
