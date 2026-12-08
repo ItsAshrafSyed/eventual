@@ -64,6 +64,7 @@ test('disposable owner prepares, signs, persists and executes the exact Eventual
   }
   let receipt: Awaited<ReturnType<OwnerOperationReader['ownerReceipt']>> = null;
   const adapter: OwnerOperationReader = {
+    ownerExpiredTransaction: async () => null,
     ownerOperationContext: async () => snapshot(), ownerBlockhash: async () => ({ blockhash: vm.latestBlockhash(), slot, lastValidBlockHeight: slot+100n }), ownerFinalizedBlock: async () => ({ slot, blockHeight: slot }),
     ownerSimulate: async ({ transaction }) => { const result = vm.simulateTransaction(getTransactionDecoder().decode(Buffer.from(signedTransaction(transaction), 'base64'))); if (result instanceof FailedTransactionMetadata) throw new Error(result.meta().logs().join('\n')); return '5000'; }, ownerReceipt: async () => receipt,
   };

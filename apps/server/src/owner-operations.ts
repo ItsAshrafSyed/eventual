@@ -17,7 +17,8 @@ const rowSchema = z.object({ id: z.string(), thesis_id: z.string(), owner: z.str
 type Row = z.infer<typeof rowSchema>;
 type Identity = { owner: string; thesisId: string };
 type OperationIdentity = Identity & { id: string };
-export type OwnerOperationReader = Pick<PhoenixOwnerReader, 'ownerOperationContext' | 'ownerBlockhash' | 'ownerSimulate' | 'ownerReceipt' | 'ownerFinalizedBlock'>;
+export type OwnerOperationReader = Pick<PhoenixOwnerReader, 'ownerOperationContext' | 'ownerBlockhash' | 'ownerSimulate' | 'ownerReceipt' | 'ownerFinalizedBlock' | 'ownerExpiredTransaction'>;
+const expiryProofSchema = z.object({ slot: z.bigint().nonnegative(), blockHeight: z.bigint().nonnegative(), blockCount: z.number().int().min(1).max(256), evidenceHash: z.string().regex(/^[a-f0-9]{64}$/) });
 
 function publicOperation(row: Row, localNativeSimulation: boolean, submissionEnabled = false) {
   const request = ownerOperationRequestSchema.parse(JSON.parse(row.request));
@@ -58,8 +59,14 @@ function effectMatches(request: OwnerOperationRequest, before: OwnerReviewState,
   }
 }
 
+function unchangedOwnerState(request: OwnerOperationRequest, before: OwnerReviewState, after: OwnerReviewState) {
+  // Shared liquidity, cooldowns and unrelated delegate fee balances can change without this operation.
+  return JSON.stringify({ ...before, slot: after.slot, delegateBalanceSlot: after.delegateBalanceSlot, ...(request.operation === 'fund-delegate' ? {} : { delegateLamports: after.delegateLamports, delegateSystemAccount: after.delegateSystemAccount }), withdrawalCapacity: after.withdrawalCapacity, withdrawalFeeAtoms: after.withdrawalFeeAtoms, queuedWithdrawalAtoms: after.queuedWithdrawalAtoms, withdrawalRemainingBudgetAtoms: after.withdrawalRemainingBudgetAtoms, fundingWithdrawalReady: after.fundingWithdrawalReady, childWithdrawalReady: after.childWithdrawalReady, parentWithdrawalReady: after.parentWithdrawalReady }) === JSON.stringify(ownerReviewStateSchema.parse(after));
+}
+
 export class OwnerOperations {
   private readonly pending = new Set<string>();
+  private readonly confirming = new Map<string, Promise<PublicOwnerOperation>>();
   private readonly store: Store;
   private readonly reader: OwnerOperationReader;
   private readonly now: () => number;
@@ -205,13 +212,22 @@ export class OwnerOperations {
     }
     return this.confirm(input);
   }
-  async confirm(input: OperationIdentity) {
+  confirm(input: OperationIdentity): Promise<PublicOwnerOperation> {
+    const key = JSON.stringify([input.owner, input.thesisId, input.id]);
+    const pending = this.confirming.get(key);
+    if (pending) return pending;
+    const confirmation = this.confirmCurrent(input).finally(() => this.confirming.delete(key));
+    this.confirming.set(key, confirmation);
+    return confirmation;
+  }
+  private async confirmCurrent(input: OperationIdentity) {
     const account = this.account(input);
     const row = this.row(input);
     if (!unresolved.includes(row.status)) return publicOperation(row, this.localNativeSimulation, this.submissionEnabled);
     const before = ownerReviewStateSchema.parse(JSON.parse(row.before_state));
     const request = ownerOperationRequestSchema.parse(JSON.parse(row.request));
     let status: Row['status'] = row.status;
+    let expiryProof: z.infer<typeof expiryProofSchema> | null = null;
     if (row.transaction_id && row.signed_bytes) {
       const receipt = await this.reader.ownerReceipt(row.transaction_id);
       if (receipt) {
@@ -225,22 +241,37 @@ export class OwnerOperations {
             status = BigInt(context.state.slot) >= receipt.slot && (request.operation !== 'fund-delegate' || context.state.delegateBalanceSlot !== null && BigInt(context.state.delegateBalanceSlot) >= receipt.slot) && effectMatches(request, before, context.state, account.owner, account.delegatePublicKey) ? 'CONFIRMED' : 'UNCERTAIN';
           }
         }
-      } else if ((await this.reader.ownerFinalizedBlock()).blockHeight > BigInt(row.last_valid_block_height)) status = 'UNCERTAIN';
+      } else {
+        const expiry = await this.reader.ownerFinalizedBlock();
+        status = 'UNCERTAIN';
+        if (expiry.blockHeight > BigInt(row.last_valid_block_height)) {
+          const validated = validateSignedOwnerTransaction({ unsignedTransaction: row.unsigned_transaction, signedTransaction: Buffer.from(row.signed_bytes).toString('base64'), owner: input.owner });
+          const message = getCompiledTransactionMessageDecoder().decode(getTransactionDecoder().decode(validated.signed).messageBytes);
+          if (validated.transactionId !== row.transaction_id || message.version !== 0 || message.lifetimeToken !== row.blockhash) throw new Error('Stored owner transaction identity changed');
+          const proof = expiryProofSchema.nullable().parse(await this.reader.ownerExpiredTransaction({ lowerBoundSlot: BigInt(before.slot), lastValidBlockHeight: BigInt(row.last_valid_block_height), blockhash: row.blockhash, transactionId: row.transaction_id }));
+          if (proof && proof.slot >= BigInt(before.slot) && proof.blockHeight > BigInt(row.last_valid_block_height)) {
+            const requiredSlot = proof.slot > expiry.slot ? proof.slot : expiry.slot;
+            const after = (await this.reader.ownerOperationContext(account, requiredSlot)).state;
+            if (BigInt(after.slot) >= requiredSlot && unchangedOwnerState(request, before, after)) { status = 'EXPIRED'; expiryProof = proof; }
+          }
+        }
+      }
     } else if (row.status === 'PREPARED') {
       const expiry = await this.reader.ownerFinalizedBlock();
       if (expiry.blockHeight > BigInt(row.last_valid_block_height)) {
         const requiredSlot = expiry.slot > BigInt(before.slot) ? expiry.slot : BigInt(before.slot);
         const after = (await this.reader.ownerOperationContext(account, requiredSlot)).state;
-        if (BigInt(after.slot) >= requiredSlot) status = JSON.stringify({ ...before, slot: after.slot, delegateBalanceSlot: after.delegateBalanceSlot, ...(request.operation === 'fund-delegate' ? {} : { delegateLamports: after.delegateLamports, delegateSystemAccount: after.delegateSystemAccount }), withdrawalCapacity: after.withdrawalCapacity, withdrawalFeeAtoms: after.withdrawalFeeAtoms, queuedWithdrawalAtoms: after.queuedWithdrawalAtoms, withdrawalRemainingBudgetAtoms: after.withdrawalRemainingBudgetAtoms, fundingWithdrawalReady: after.fundingWithdrawalReady, childWithdrawalReady: after.childWithdrawalReady, parentWithdrawalReady: after.parentWithdrawalReady }) === JSON.stringify(ownerReviewStateSchema.parse(after)) ? 'EXPIRED' : 'UNCERTAIN';
+        if (BigInt(after.slot) >= requiredSlot) status = unchangedOwnerState(request, before, after) ? 'EXPIRED' : 'UNCERTAIN';
       }
     }
     return this.store.transaction(() => {
       const current = this.row(input);
       if (current.status !== row.status || current.transaction_id !== row.transaction_id) return publicOperation(current, this.localNativeSimulation, this.submissionEnabled);
+      if (expiryProof && (current.unsigned_transaction !== row.unsigned_transaction || current.before_state !== row.before_state || current.blockhash !== row.blockhash || current.last_valid_block_height !== row.last_valid_block_height || !Buffer.from(current.signed_bytes ?? []).equals(Buffer.from(row.signed_bytes ?? [])) || JSON.stringify(this.account(input)) !== JSON.stringify(account))) return publicOperation(current, this.localNativeSimulation, this.submissionEnabled);
       if (status !== row.status) {
         const now = this.now();
         this.store.db.prepare('UPDATE owner_operations SET status=?,updated_at=? WHERE id=?').run(status, now, row.id);
-        this.store.audit({ ...input, kind: `OWNER_OPERATION_${status}`, detail: { id: row.id, transactionId: row.transaction_id }, now });
+        this.store.audit({ ...input, kind: `OWNER_OPERATION_${status}`, detail: { id: row.id, transactionId: row.transaction_id, ...(expiryProof ? { expiryProof: { slot: expiryProof.slot.toString(), blockHeight: expiryProof.blockHeight.toString(), blockCount: expiryProof.blockCount, evidenceHash: expiryProof.evidenceHash, lowerBoundSlot: before.slot, lastValidBlockHeight: row.last_valid_block_height, blockhash: row.blockhash } } : {}) }, now });
       }
       return publicOperation(this.row(input), this.localNativeSimulation, this.submissionEnabled);
     });

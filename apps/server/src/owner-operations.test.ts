@@ -63,7 +63,7 @@ async function fixture(mode: Store['mode'] = 'live') {
   let receipt: Awaited<ReturnType<OwnerOperationReader['ownerReceipt']>> = null;
   let height = 100n;
   let expirySlot = 10n;
-  const reader: OwnerOperationReader = { ownerOperationContext: async () => context, ownerBlockhash: async () => ({ slot: BigInt(state.slot), blockhash: blockhash(owner), lastValidBlockHeight: 120n }), ownerSimulate: async () => '5000', ownerReceipt: async () => receipt, ownerFinalizedBlock: async () => ({ slot: expirySlot, blockHeight: height }) };
+  const reader: OwnerOperationReader = { ownerExpiredTransaction: async () => null, ownerOperationContext: async () => context, ownerBlockhash: async () => ({ slot: BigInt(state.slot), blockhash: blockhash(owner), lastValidBlockHeight: 120n }), ownerSimulate: async () => '5000', ownerReceipt: async () => receipt, ownerFinalizedBlock: async () => ({ slot: expirySlot, blockHeight: height }) };
   const service = new OwnerOperations(db, reader, () => now, undefined, mode === 'simulation' ? { kind: 'local-native-simulation' } : undefined);
   const identity = { owner, thesisId };
   const prepare = (request: unknown) => service.prepare({ ...identity, request: ownerOperationRequestSchema.parse(request) });
@@ -168,6 +168,69 @@ it('unsigned expiry never unlocks from an account observation older than the fin
     await expect(f.prepare({ operation: 'initialize-funding' })).rejects.toThrow('unresolved');
     Object.assign(f.context.state, { slot: '101', delegateBalanceSlot: '101' });
     expect((await f.service.confirm(identity)).status).toBe('EXPIRED');
+  } finally { f.db.close(); }
+});
+
+it('coalesces signed expiry recovery after restart and retains the signed journal and proof', async () => {
+  const f = await fixture();
+  try {
+    const prepared = await f.prepare({ operation: 'initialize-funding' });
+    const identity = { ...f.identity, id: prepared.id };
+    const signedTransaction = f.signed(prepared.unsignedTransaction!);
+    const signed = f.service.sign({ ...identity, signedTransaction });
+    f.setHeight(121n); f.setExpirySlot(20n);
+    Object.assign(f.context.state, { slot: '21', delegateBalanceSlot: '21' });
+    let scans = 0;
+    let start: (() => void) | undefined;
+    let release: (() => void) | undefined;
+    const started = new Promise<void>(resolve => { start = resolve; });
+    const waiting = new Promise<void>(resolve => { release = resolve; });
+    f.reader.ownerExpiredTransaction = async input => {
+      scans++;
+      expect(input).toEqual({ lowerBoundSlot: 10n, lastValidBlockHeight: 120n, blockhash: f.identity.owner, transactionId: signed.transactionId });
+      start?.(); await waiting;
+      return { slot: 21n, blockHeight: 121n, blockCount: 12, evidenceHash: 'a'.repeat(64) };
+    };
+    const restarted = new OwnerOperations(f.db, f.reader, () => now);
+    const first = restarted.confirm(identity);
+    const duplicate = restarted.confirm({ id: prepared.id, thesisId: f.identity.thesisId, owner: f.identity.owner });
+    expect(first).toBe(duplicate);
+    await started;
+    await expect(f.prepare({ operation: 'initialize-funding' })).rejects.toThrow('unresolved');
+    release?.();
+    expect((await first).status).toBe('EXPIRED');
+    expect(scans).toBe(1);
+    expect(f.db.db.prepare('SELECT signed_bytes,transaction_id FROM owner_operations WHERE id=?').get(prepared.id)).toMatchObject({ signed_bytes: Uint8Array.from(Buffer.from(signedTransaction, 'base64')), transaction_id: signed.transactionId });
+    const audit = f.db.db.prepare("SELECT detail FROM audit WHERE kind='OWNER_OPERATION_EXPIRED'").get();
+    expect(JSON.parse(String(audit?.detail))).toMatchObject({ expiryProof: { slot: '21', blockHeight: '121', blockCount: 12, evidenceHash: 'a'.repeat(64), lastValidBlockHeight: '120' } });
+    expect((await new OwnerOperations(f.db, f.reader, () => now).confirm(identity)).status).toBe('EXPIRED');
+    expect(scans).toBe(1);
+    expect((await f.prepare({ operation: 'initialize-funding' })).status).toBe('PREPARED');
+  } finally { f.db.close(); }
+});
+
+it.each(['no-proof', 'stale-state', 'changed-balance', 'changed-flags', 'short-proof', 'row-race', 'account-race', 'wrong-blockhash', 'wrong-signature'])('keeps signed expiry locked for %s', async variant => {
+  const f = await fixture();
+  try {
+    const prepared = await f.prepare({ operation: 'initialize-funding' });
+    const identity = { ...f.identity, id: prepared.id };
+    f.service.sign({ ...identity, signedTransaction: f.signed(prepared.unsignedTransaction!) });
+    f.setHeight(121n); f.setExpirySlot(20n);
+    Object.assign(f.context.state, { slot: variant === 'stale-state' ? '20' : '21', delegateBalanceSlot: '21' });
+    if (variant === 'changed-balance') f.context.state.usdcAtoms = '999';
+    if (variant === 'changed-flags') f.context.state.fundingOwnerOnly = true;
+    if (variant === 'wrong-blockhash') f.db.db.prepare('UPDATE owner_operations SET blockhash=? WHERE id=?').run(sdk.actors[0].pubkey, prepared.id);
+    if (variant === 'wrong-signature') f.db.db.prepare('UPDATE owner_operations SET transaction_id=? WHERE id=?').run(base58.encode(Buffer.alloc(64, 2)), prepared.id);
+    f.reader.ownerExpiredTransaction = async () => {
+      if (variant === 'no-proof') return null;
+      if (variant === 'row-race') f.db.db.prepare('UPDATE owner_operations SET last_valid_block_height=? WHERE id=?').run('119', prepared.id);
+      if (variant === 'account-race') f.db.db.prepare('UPDATE accounts SET delegate_public_key=? WHERE thesis_id=?').run(base58.encode(Buffer.alloc(32, 19)), f.identity.thesisId);
+      return { slot: 21n, blockHeight: variant === 'short-proof' ? 120n : 121n, blockCount: 12, evidenceHash: 'a'.repeat(64) };
+    };
+    if (variant === 'wrong-blockhash' || variant === 'wrong-signature') await expect(f.service.confirm(identity)).rejects.toThrow('identity changed');
+    else expect((await f.service.confirm(identity)).status).not.toBe('EXPIRED');
+    expect(f.db.db.prepare('SELECT status FROM owner_operations WHERE id=?').get(prepared.id)?.status).not.toBe('EXPIRED');
+    await expect(f.prepare({ operation: 'initialize-funding' })).rejects.toThrow('unresolved');
   } finally { f.db.close(); }
 });
 

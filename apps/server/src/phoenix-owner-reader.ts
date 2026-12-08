@@ -1,4 +1,6 @@
 import { solanaTransactionErrorSchema } from './solana-errors.ts';
+import { createHash } from 'node:crypto';
+import { base58 } from '@scure/base';
 import { address, blockhash, signature } from '@solana/kit';
 import { PHOENIX_PROGRAM_ADDRESS, getPhoenixGlobalConfigurationAddress, getPhoenixGlobalVaultAddress, decodeGlobalConfiguration, decodeGlobalTraderIndex, decodeActiveTraderBuffer, decodeMint, decodeTokenAccount, decodeWithdrawQueueHeader, getAssociatedTokenAccountAddress, getEmberStateAddress, getEmberVaultAddress, PHOENIX_LOG_AUTHORITY_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, USDC_MINT_ADDRESS, EMBER_PROGRAM_ADDRESS, TokenAccountState } from '@ellipsis-labs/rise';
 import type { OwnerOperationContext } from './phoenix-usdc-plan.ts';
@@ -121,5 +123,42 @@ export class PhoenixOwnerReader {
   async ownerFinalizedBlock() {
     const result = z.object({ absoluteSlot: z.bigint().nonnegative(), blockHeight: z.bigint().nonnegative() }).parse(await this.rpc.getEpochInfo({ commitment: 'finalized' }).send({ abortSignal: AbortSignal.timeout(10000) }));
     return { slot: result.absoluteSlot, blockHeight: result.blockHeight };
+  }
+  async ownerExpiredTransaction(input: { lowerBoundSlot: bigint; lastValidBlockHeight: bigint; blockhash: string; transactionId: string }): Promise<{ slot: bigint; blockHeight: bigint; blockCount: number; evidenceHash: string } | null> {
+    const abortSignal = AbortSignal.timeout(45000);
+    const uint = z.bigint().nonnegative().max(0xffffffffffffffffn);
+    const signatureSchema = z.string().max(88).refine(value => { try { return base58.decode(value).length === 64; } catch { return false; } });
+    const blockSchema = z.object({ blockHeight: uint, blockhash: ownerSchema, parentSlot: uint, previousBlockhash: ownerSchema, signatures: z.array(signatureSchema).max(100000) });
+    try {
+      z.object({ lowerBoundSlot: uint, lastValidBlockHeight: uint, blockhash: ownerSchema, transactionId: signatureSchema }).parse(input);
+      if (await this.rpc.getGenesisHash().send({ abortSignal }) !== '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d') return null;
+      const slots = z.array(uint).min(1).max(256).parse(await this.rpc.getBlocksWithLimit(input.lowerBoundSlot, 256, { commitment: 'finalized' }).send({ abortSignal }));
+      if (slots[0] !== input.lowerBoundSlot || slots.some((slot, index) => index > 0 && slot <= (slots[index - 1] ?? slot))) return null;
+      const evidence = createHash('sha256').update(JSON.stringify({ genesisHash: '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d', ...input, lowerBoundSlot: input.lowerBoundSlot.toString(), lastValidBlockHeight: input.lastValidBlockHeight.toString() }));
+      let previous: { slot: bigint; blockHeight: bigint; blockhash: string } | null = null;
+      let blockCount = 0;
+      let sawBlockhash = false;
+      for (let offset = 0; offset < slots.length; offset += 2) {
+        abortSignal.throwIfAborted();
+        const batch = await Promise.allSettled(slots.slice(offset, offset + 2).map(async slot => ({ slot, block: blockSchema.parse(await this.rpc.getBlock(slot, { commitment: 'finalized', transactionDetails: 'signatures', rewards: false, maxSupportedTransactionVersion: 0 }).send({ abortSignal })) })));
+        if (batch.some(result => result.status === 'rejected')) return null;
+        for (const result of batch) {
+          if (result.status !== 'fulfilled') return null;
+          const { slot, block } = result.value;
+          if (block.parentSlot >= slot || block.previousBlockhash === '11111111111111111111111111111111' || new Set(block.signatures).size !== block.signatures.length || block.signatures.includes(input.transactionId)) return null;
+          if (previous && (block.parentSlot !== previous.slot || block.previousBlockhash !== previous.blockhash || block.blockHeight !== previous.blockHeight + 1n)) return null;
+          if (block.blockhash === input.blockhash) {
+            // Fail closed if Solana's 150-block processing age changes: https://solana.com/developers/cookbook/transactions/confirmation.
+            if (block.blockHeight + 150n !== input.lastValidBlockHeight) return null;
+            sawBlockhash = true;
+          }
+          evidence.update(JSON.stringify({ slot: slot.toString(), blockHeight: block.blockHeight.toString(), blockhash: block.blockhash, parentSlot: block.parentSlot.toString(), previousBlockhash: block.previousBlockhash, signatures: block.signatures }));
+          blockCount++;
+          if (block.blockHeight > input.lastValidBlockHeight) return sawBlockhash ? { slot, blockHeight: block.blockHeight, blockCount, evidenceHash: evidence.digest('hex') } : null;
+          previous = { slot, blockHeight: block.blockHeight, blockhash: block.blockhash };
+        }
+      }
+    } catch { /* Incomplete history cannot establish non-execution. */ }
+    return null;
   }
 }

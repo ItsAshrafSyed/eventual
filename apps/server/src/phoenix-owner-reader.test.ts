@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { base58 } from '@scure/base';
 import { gunzipSync } from 'node:zlib';
 import { address, getAddressEncoder } from '@solana/kit';
 import { ACCOUNT_DISCRIMINANTS, decodeGlobalConfiguration, getAssociatedTokenAccountAddress, getTokenAccountEncoder, PHOENIX_PROGRAM_ADDRESS, SPL_TOKEN_PROGRAM_ADDRESS, TokenAccountState, USDC_MINT_ADDRESS } from '@ellipsis-labs/rise';
@@ -9,6 +10,62 @@ import { phoenixAuthoritySchema } from './phoenix-thesis-accounts.ts';
 import * as snapshot from './phoenix-snapshot.ts';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+function expiryHistory(variant = 'complete') {
+  const hash = (index: number) => { const bytes = Buffer.alloc(32); bytes.writeUInt32LE(index + 2); return base58.encode(bytes); };
+  const target = base58.encode(Buffer.alloc(64, 7));
+  const slots = Array.from({ length: variant === 'insufficient' ? 151 : 153 }, (_, index) => 1000 + index);
+  if (variant === 'missing-slot') slots.splice(1, 1);
+  const calls: { method: string; params: unknown[] | undefined }[] = [];
+  let inFlight = 0;
+  let peakInFlight = 0;
+  const fetcher = vi.fn<typeof fetch>().mockImplementation(async (_url, options) => {
+    const request = z.object({ id: z.string(), method: z.string(), params: z.array(z.unknown()).optional() }).parse(JSON.parse(String(options?.body)));
+    calls.push({ method: request.method, params: request.params });
+    if (variant === 'timeout' && request.method === 'getBlock') return new Promise<Response>((_resolve, reject) => { options?.signal?.addEventListener('abort', () => reject(new Error('aborted')), { once: true }); });
+    if (request.method === 'getBlock') {
+      inFlight++; peakInFlight = Math.max(peakInFlight, inFlight);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      inFlight--;
+    }
+    let result: unknown;
+    if (request.method === 'getGenesisHash') result = variant === 'wrong-genesis' ? 'wrong-network' : '5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d';
+    else if (request.method === 'getBlocksWithLimit') result = slots;
+    else {
+      const slot = z.number().int().parse(request.params?.[0]);
+      const index = slot - 1000;
+      result = variant === 'missing-block' && index === 1 ? null : { blockHeight: 100 + index + (variant === 'height-gap' && index === 1 ? 1 : 0), blockhash: hash(index), parentSlot: slot - 1, previousBlockhash: variant === 'hash-gap' && index === 1 ? hash(99) : hash(index - 1), signatures: variant === 'found' && index === 1 ? [target] : variant === 'invalid-signature' && index === 1 ? ['invalid'] : [] };
+    }
+    return Response.json({ jsonrpc: '2.0', id: request.id, result });
+  });
+  vi.stubGlobal('fetch', fetcher);
+  return { reader: new PhoenixOwnerReader('https://rpc.example'), input: { lowerBoundSlot: 1000n, lastValidBlockHeight: variant === 'wrong-expiry' ? 249n : 250n, blockhash: variant === 'missing-blockhash' ? hash(999) : hash(0), transactionId: target }, calls, maximumConcurrent: () => peakInFlight };
+}
+
+it('proves expired signature absence only over a complete finalized chain through the first post-expiry block', async () => {
+  const { reader, input, calls, maximumConcurrent } = expiryHistory();
+  expect(await reader.ownerExpiredTransaction(input)).toEqual({ slot: 1151n, blockHeight: 251n, blockCount: 152, evidenceHash: expect.stringMatching(/^[a-f0-9]{64}$/) });
+  expect(calls.filter(call => call.method === 'getBlock')).toHaveLength(152);
+  expect(maximumConcurrent()).toBe(2);
+  expect(calls.find(call => call.method === 'getBlocksWithLimit')?.params).toEqual([1000, 256]);
+  for (const call of calls.filter(call => call.method === 'getBlock')) expect(call.params?.[1]).toMatchObject({ transactionDetails: 'signatures', rewards: false, maxSupportedTransactionVersion: 0 });
+});
+
+it.each(['found', 'missing-slot', 'height-gap', 'hash-gap', 'missing-block', 'missing-blockhash', 'insufficient', 'wrong-genesis', 'invalid-signature', 'wrong-expiry'])('does not prove expiry with %s history', async variant => {
+  const { reader, input } = expiryHistory(variant);
+  expect(await reader.ownerExpiredTransaction(input)).toBeNull();
+});
+
+it('bounds incomplete historical evidence by one 45-second deadline', async () => {
+  const controller = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal);
+  const { reader, input, calls } = expiryHistory('timeout');
+  const proof = reader.ownerExpiredTransaction(input);
+  await vi.waitFor(() => expect(calls.some(call => call.method === 'getBlock')).toBe(true));
+  controller.abort();
+  expect(await proof).toBeNull();
+  expect(timeout).toHaveBeenCalledExactlyOnceWith(45000);
+});
 
 it('simulates token transfers with advisory decimal balances while preserving exact RPC integers', async () => {
   const requests: string[] = [];
