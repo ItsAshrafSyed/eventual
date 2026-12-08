@@ -23,13 +23,13 @@ const directories: string[] = [];
 const origin = 'http://localhost:3000';
 const now = 1_800_000_000_000;
 
-it('distinguishes verified native fill recovery from an unverified funded mainnet journey', async () => {
+it('reports the bounded mainnet test without implying every market or live adjustment was verified', async () => {
   const { app } = fixture();
   const response = await app.request('/api/status');
   expect(response.status).toBe(200);
   expect(await response.json()).toMatchObject({ executionEnabled: false, checks: expect.arrayContaining([
-    expect.objectContaining({ id: 'fills', status: 'ready' }),
-    expect.objectContaining({ id: 'live-verification', status: 'unverified' }),
+    expect.objectContaining({ id: 'fills', status: 'ready', detail: expect.stringContaining('controlled native simulation') }),
+    expect.objectContaining({ id: 'live-verification', label: 'Bounded mainnet SOL test', status: 'ready', detail: expect.stringContaining('does not verify live add/trim') }),
   ]) });
 });
 

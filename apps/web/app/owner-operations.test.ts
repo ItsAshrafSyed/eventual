@@ -1,11 +1,29 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { canFundOwnerAccount, hasOpenEntry, legacyOwnerActionAllowed, OwnerAccountScope, OwnerBalanceSummary, ownerActivity, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
+import { canFundOwnerAccount, hasOpenEntry, legacyOwnerActionAllowed, OwnerAccountScope, OwnerBalanceSummary, ownerActivity, OwnerExecutionStatus, OwnerOperations, watchOwnerConfirmation } from './owner-operations.tsx';
 import type { OwnerBalances } from '../../server/src/owner-operations.ts';
 import type { AccountReservation } from '../../../packages/core/src/index.ts';
 
 afterEach(() => vi.useRealTimers());
+
+it('shows confirmed revocation without claiming native access is still pending', () => {
+  const markup = renderToStaticMarkup(createElement(OwnerExecutionStatus, { backendPaused: true, operations: [{ request: { operation: 'revoke' }, status: 'CONFIRMED' }] }));
+  expect(markup).toContain('Trading access revoked. Withdrawals remain owner-controlled.');
+  expect(markup).not.toContain('pending');
+  expect(markup).not.toContain('unmanaged');
+});
+
+it('keeps a newer pending revocation visible ahead of an older confirmed one', () => {
+  const markup = renderToStaticMarkup(createElement(OwnerExecutionStatus, { backendPaused: true, operations: [{ request: { operation: 'revoke' }, status: 'PREPARED' }, { request: { operation: 'revoke' }, status: 'CONFIRMED' }] }));
+  expect(markup).toContain('Native revocation is pending until confirmed');
+  expect(markup).toContain('Open positions may be unmanaged');
+  expect(markup).not.toContain('Trading access revoked');
+});
+
+it('hides the execution-pause notice when execution is not paused', () => {
+  expect(renderToStaticMarkup(createElement(OwnerExecutionStatus, { backendPaused: false, operations: [] }))).toBe('');
+});
 
 it('keeps legacy mainnet accounts recovery-only without blocking native simulation or isolated funding', () => {
   expect(canFundOwnerAccount({ pdaIndex: 0 }, false)).toBe(true);
