@@ -15,6 +15,7 @@ import { allConditions, authorizationSchema, computeIndex, indexSchema, isFresh,
 import type { Observation } from '../../../packages/core/src/index.ts';
 import { authenticate, hash, issueChallenge, ownerSchema, policyAuthorization, sessionOwner, verifyOwnerSignature } from './security.ts';
 import type { JupiterCollector, JupiterScheduler } from './jupiter.ts';
+import type { CoinGeckoCollector } from './coingecko.ts';
 import type { PhoenixCollector } from './phoenix.ts';
 import type { Store, StoredThesis } from './store.ts';
 import { executionHistory } from './execution-history.ts';
@@ -39,7 +40,8 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
 
 export type LocalNativeControls = {scope?:'hosted-browser-session';worker:ExecutionWorker;fundWallet(owner:string):Promise<void>;fundDelegate(delegate:string):Promise<void>;sendOwnerSigned(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string}):Promise<string>;fire(phase:'entry'|'exit'|'stale'):Promise<void>;advanceWithdrawalCooldown():Promise<void>};
 
-export function createApp({ store, collector, phoenix, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & Partial<Pick<JupiterCollector,'watch'>> & {scheduler:Pick<JupiterScheduler,'state'>}; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'> & Partial<Pick<PhoenixCollector,'watch'>>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, coingecko, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & Partial<Pick<JupiterCollector,'watch'>> & {scheduler:Pick<JupiterScheduler,'state'>}; coingecko?: CoinGeckoCollector; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'> & Partial<Pick<PhoenixCollector,'watch'>>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+  if (coingecko && store.mode !== 'live') throw new Error('Live CoinGecko data cannot enter simulation storage');
   if (localNative && (store.mode !== 'simulation' || (!['localhost','127.0.0.1'].includes(new URL(origin).hostname) && !(localNative.scope === 'hosted-browser-session' && new URL(origin).protocol === 'https:' && new URL(origin).origin === origin)))) throw new Error('Native demo requires simulation storage and a loopback or isolated hosted origin');
   const localSimulation = Boolean(localNative && store.mode === 'simulation');
   if (execution && store.mode !== 'live') throw new Error('Production execution requires live storage');
@@ -55,7 +57,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     c.header('Cache-Control', 'no-store'); c.header('X-Content-Type-Options', 'nosniff');
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && c.req.header('origin') !== origin) return c.json({ error: 'Origin does not match this application' }, 403);
     const owner = sessionOwner({ store, token: getCookie(c, 'eventual_session'), now: now() });
-    const publicPath = c.req.path.startsWith('/api/auth/') || ['/api/status', '/api/markets', '/api/phoenix/markets', '/api/observations', '/api/search'].includes(c.req.path) || c.req.method === 'GET' && c.req.path === '/api/example';
+    const publicPath = c.req.path.startsWith('/api/auth/') || ['/api/status', '/api/markets', '/api/phoenix/markets', '/api/observations', '/api/search'].includes(c.req.path) || c.req.method === 'GET' && ['/api/example', '/api/coingecko/markets', '/api/coingecko/chart'].includes(c.req.path);
     if (!publicPath && !owner) return c.json({ error: 'Authenticate your wallet first' }, 401);
     if (owner) c.set('owner', owner);
     await next();
@@ -81,6 +83,12 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     finally { accountReadPending = false; }
   });
   app.get('/api/phoenix/markets', c => c.json({ markets: phoenix?.snapshot(now()) ?? [], error: phoenix?.state.error ?? (phoenix ? null : 'Phoenix collector is unavailable') }));
+  app.get('/api/coingecko/markets', c => c.json(coingecko?.snapshot() ?? { markets: [], derivatives: [], mappings: [], tokenMappings: [], state: { status: 'disabled', error: 'CoinGecko is not configured' } }));
+  app.get('/api/coingecko/chart', async c => {
+    const input = z.object({ asset: z.string().regex(/^(coin|rwa)\.[a-z0-9][a-z0-9-]{0,79}$|^solana\.[1-9A-HJ-NP-Za-km-z]{32,44}$/), timeframe: z.enum(['1d', '7d', '30d']).default('7d'), candles: z.enum(['true', 'false']).default('false') }).strict().parse(c.req.query());
+    if (!coingecko) return c.json({ error: 'CoinGecko is not configured' }, 503);
+    return c.json(await coingecko.chart(input.asset, input.timeframe, input.candles === 'true'));
+  });
   app.post('/api/auth/challenge', async c => {
     const body = z.object({ owner: ownerSchema }).strict().parse(await c.req.json());
     try { return c.json(issueChallenge({ store, owner: body.owner, origin, now: now() })); }
@@ -122,6 +130,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
     if (!indexOwner && store.observations(key, 1).some(observation => observation.source === 'index')) return c.json({ error: 'Index observations are private' }, 403);
     phoenix?.watch?.(key, now());
     collector.watch?.(key, now());
+    coingecko?.watch(key);
     const windowsMs = z.array(z.coerce.number().int().min(1).max(3600000)).min(1).max(6).optional().parse(c.req.queries('windowMs'));
     if (windowsMs) return c.json(store.windowHistory({ key, windowsMs, now: now() }));
     return c.json({ observations: store.observations(key) });
@@ -157,6 +166,7 @@ export function createApp({ store, collector, phoenix, accountReader, accountPro
   }) }); });
   app.post('/api/theses', async c => {
     const definition = thesisSchema.parse(await c.req.json());
+    if (allConditions(definition).some(condition => condition.kind === 'coingecko' && !coingecko?.supportsKey(condition.key))) return c.json({ error: 'Choose a verified CoinGecko reference asset before saving this thesis.' }, 422);
     try {
       const thesis = store.saveThesis({ owner: c.get('owner'), definition, now: now() });
       for (const condition of allConditions(definition)) if (condition.kind === 'probability') collector.subscribe(condition.key, 2);

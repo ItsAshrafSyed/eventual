@@ -3,6 +3,7 @@ import { serve } from '@hono/node-server';
 import { z } from 'zod';
 import { allConditions, computeIndex } from '../../../packages/core/src/index.ts';
 import type { Observation } from '../../../packages/core/src/index.ts';
+import { CoinGeckoClient, CoinGeckoCollector } from './coingecko.ts';
 import { createApp, evaluateThesis } from './app.ts';
 import { Store } from './store.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
@@ -25,6 +26,8 @@ const env = z.object({
   SIMULATION_DATABASE_PATH: z.string().default('./data/eventual-simulation.sqlite'),
   JUPITER_REQUEST_INTERVAL_MS: z.coerce.number().int().min(2000).default(2200),
   JUPITER_API_KEY: z.string().optional(),
+  COINGECKO_API_KEY: z.string().optional(),
+  COINGECKO_REQUEST_INTERVAL_MS: z.coerce.number().int().min(250).default(600),
   SOLANA_RPC_URL: z.string().optional(),
   HELIUS_API_KEY: z.string().optional(),
   DELEGATE_MASTER_KEY: z.string().optional(),
@@ -36,6 +39,7 @@ const recovered = store.recover();
 const scheduler = new JupiterScheduler({ intervalMs: env.JUPITER_REQUEST_INTERVAL_MS, ...(env.JUPITER_API_KEY ? { apiKey: env.JUPITER_API_KEY } : {}) });
 const collector = new JupiterCollector({ store, scheduler });
 const phoenix = new PhoenixCollector(store, env.PHOENIX_API_URL);
+const coingecko = new CoinGeckoCollector({ store, client: new CoinGeckoClient({ ...(env.COINGECKO_API_KEY ? { apiKey: env.COINGECKO_API_KEY } : {}), intervalMs: env.COINGECKO_REQUEST_INTERVAL_MS }) });
 const rpcUrl = resolveSolanaRpcUrl(env);
 const accountReader = rpcUrl ? new PhoenixAccountReader(rpcUrl) : null;
 const accountProvisioner = accountReader && env.DELEGATE_MASTER_KEY && validDelegateMasterKey(env.DELEGATE_MASTER_KEY) ? new AccountProvisioner({ store, reader: accountReader, masterKey: env.DELEGATE_MASTER_KEY }) : null;
@@ -45,7 +49,7 @@ const verifyPrograms = rpcUrl ? createMainnetProgramVerifier(createVerifiedSolan
 const port = rpcUrl && accountReader && ownerReader ? productionExecutionPort(accountReader, ownerReader, rpcUrl, executionEnabled, verifyPrograms) : null;
 const execution = port ? new ExecutionWorker(store, port, env.DELEGATE_MASTER_KEY) : null;
 const ownerOperations = ownerReader ? new OwnerOperations(store, ownerReader, Date.now, accountProvisioner ?? undefined, executionEnabled && port && verifyPrograms ? { kind: 'mainnet', send: (bytes, beforeSend) => port.sendExact(bytes, beforeSend, 2n), verify: verifyPrograms } : undefined) : null;
-const app = createApp({ store, collector, phoenix, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), ...(execution ? { execution } : {}), origin: env.APP_ORIGIN });
+const app = createApp({ store, collector, phoenix, coingecko, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), ...(execution ? { execution } : {}), origin: env.APP_ORIGIN });
 const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT });
 let evaluating = false;
 const timer = setInterval(async () => {
@@ -56,6 +60,7 @@ const timer = setInterval(async () => {
     const now = Date.now();
     collector.expireClosed(now);
     collector.resetSubscriptions();
+    coingecko.setMarkets(phoenix.snapshot());
     const markSubscriptions = new Map<string, number>();
     for (const { owner } of owners) {
       const indexPriorities = new Map<string, number>();
@@ -88,6 +93,8 @@ const timer = setInterval(async () => {
       }
     }
     phoenix.setSubscriptions(markSubscriptions);
+    coingecko.setSubscriptions(owners.flatMap(({ owner }) => store.listTheses(owner)));
+    void coingecko.tick();
     void collector.tick(now);
   } finally { evaluating = false; }
 }, 2000);
@@ -95,5 +102,5 @@ void collector.tick();
 void phoenix.start();
 process.stdout.write(JSON.stringify({ event: 'server_started', port: env.API_PORT, executionEnabled, recoveredAttempts: recovered }) + '\n');
 let stopping = false;
-const stop = () => { if (stopping) return; stopping = true; clearInterval(timer); collector.stop(); phoenix.stop(); server.close(() => { store.close(); }); };
+const stop = () => { if (stopping) return; stopping = true; clearInterval(timer); collector.stop(); phoenix.stop(); coingecko.stop(); server.close(() => { store.close(); }); };
 process.on('SIGINT', stop); process.on('SIGTERM', stop);

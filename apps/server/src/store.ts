@@ -9,7 +9,7 @@ import type { AccountReservation, Authorization, IndexDefinition, Observation, T
 
 const thesisRow = z.object({ id: z.string(), owner: z.string(), definition: z.string(), state: stateSchema, actual_position_lots: z.string(), entry_filled: z.number(), created_at: z.number(), updated_at: z.number() });
 const indexRow = z.object({ id: z.string(), version: z.number(), owner: z.string(), definition: z.string(), created_at: z.number() });
-const observationRow = z.object({ id: z.number(), key: z.string(), source: z.enum(['phoenix', 'jupiter', 'index']), value: z.string(), provider_at: z.number().nullable(), received_at: z.number(), valid: z.number(), reason: z.string().nullable() });
+const observationRow = z.object({ id: z.number(), key: z.string(), source: z.enum(['phoenix', 'jupiter', 'index', 'coingecko']), value: z.string(), provider_at: z.number().nullable(), received_at: z.number(), valid: z.number(), reason: z.string().nullable() });
 function decodeObservation(raw: unknown) {
   const row = observationRow.parse(raw);
   return { id: row.id, observation: observationSchema.parse({ key: row.key, source: row.source, value: row.value, providerAt: row.provider_at, receivedAt: row.received_at, valid: row.valid === 1, ...(row.reason ? { reason: row.reason } : {}) }) };
@@ -145,7 +145,7 @@ export class Store {
       const bucket = `${observation.source}:${Math.floor(observation.receivedAt / (freshnessMs[observation.source] / 2))}`;
       // Bucket edges preserve gaps. Exact baselines and every invalid sample remain untouched.
       if (bucket !== previousBucket) { retained.add(record.id); if (previous) retained.add(previous.id); }
-      if (!isFresh(observation, observation.receivedAt) || (observation.source === 'phoenix' ? BigInt(observation.value) <= 0n : BigInt(observation.value) > 10000n)) retained.add(record.id);
+      if (!isFresh(observation, observation.receivedAt) || (observation.source === 'phoenix' ? BigInt(observation.value) <= 0n : observation.source !== 'coingecko' && BigInt(observation.value) > 10000n)) retained.add(record.id);
       previous = record; previousBucket = bucket;
     }
     if (previous) retained.add(previous.id);

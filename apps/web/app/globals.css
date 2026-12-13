@@ -2032,3 +2032,67 @@ legend {
 .template-index-source > span:last-child { color: var(--violet); font-size: 11px; }
 .template-existing-index { margin: 0 0 16px; font-size: 11px; color: var(--muted); }
 .template-existing-index summary { cursor: pointer; margin-bottom: 8px; }
+
+/* CoinGecko reference context stays separate from Phoenix execution quotes. */
+.perpetual-market-group { border-bottom: 1px solid var(--line); }
+.perpetual-market-group > .perpetual-row { border-bottom: 0; }
+.market-intelligence { padding: 0 16px 16px 64px; min-width: 0; }
+.reference-metrics { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.reference-metrics > span { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.reference-metrics small,.reference-attribution,.reference-basis { font-size: 11px; color: var(--muted); }
+.reference-metrics strong { font-size: 14px; }
+.reference-metrics b { font-size: 12px; font-weight: 500; }
+.reference-metrics .positive { color: var(--lime); }
+.reference-metrics .negative { color: #e69ba6; }
+.reference-metrics .text-button { margin-left: auto; font-size: 12px; }
+.reference-sparkline { width: 100px; height: 30px; color: var(--violet); overflow: visible; }
+.reference-no-chart { font-size: 11px; color: var(--muted); }
+.reference-attribution { display: block; margin-top: 10px; line-height: 1.6; }
+.reference-attribution a { color: var(--violet); text-decoration: none; }
+.reference-basis { display: block; margin-top: 10px; }
+.reference-unavailable { color: var(--muted); font-size: 11px; margin: -4px 16px 14px 64px; }
+.reference-loading { display: flex; gap: 12px; padding: 0 16px 14px 64px; }
+.reference-loading span { display: block; width: 68px; height: 12px; background: var(--line); border-radius: 4px; animation: pulse 1.5s ease-in-out infinite; }
+.reference-expanded { margin-top: 20px; }
+.reference-chart { background: rgba(255,255,255,.015); padding: 18px; border-radius: 8px; min-width: 0; }
+.reference-chart > header { display: flex; justify-content: space-between; gap: 16px; align-items: center; flex-wrap: wrap; }
+.reference-chart > header > div:first-child { display: grid; gap: 5px; }
+.reference-chart header strong { font-size: 14px; }
+.reference-chart header small { color: var(--muted); font-size: 11px; }
+.chart-controls { display: flex; gap: 6px; }
+.chart-controls button { background: transparent; border: 0; color: var(--muted); padding: 7px 8px; border-radius: 4px; cursor: pointer; font-size: 11px; }
+.chart-controls button[aria-pressed="true"] { color: var(--violet); background: rgba(177,156,234,.1); }
+.chart-readout { display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; margin: 20px 0 4px; }
+.chart-readout strong { font-size: 22px; font-variant-numeric: tabular-nums; }
+.chart-readout span { font-size: 11px; color: var(--muted); }
+.historical-reference-svg { width: 100%; height: auto; display: block; touch-action: pan-y; overflow: hidden; }
+.chart-gridline { stroke: var(--line); stroke-dasharray: 3 5; }
+.chart-crosshair { stroke: var(--violet); opacity: .3; stroke-dasharray: 2 4; }
+.chart-volume { fill: var(--violet); opacity: .22; }
+.chart-axis { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; }
+.reference-chart-loading { min-height: 190px; display: grid; place-content: center; color: var(--muted); text-align: center; font-size: 13px; }
+.reference-derivatives { font-size: 12px; margin-top: 16px; }
+.reference-derivatives summary { color: var(--violet); cursor: pointer; }
+.reference-derivatives p { color: var(--muted); font-size: 11px; }
+.reference-derivatives > div { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; }
+.market-intelligence.compact { padding: 12px 0 18px; }
+.market-intelligence.compact .reference-metrics { gap: 18px; }
+.market-intelligence.compact .reference-sparkline { width: 76px; }
+.coingecko-signal-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin: 14px 0; }
+.coingecko-signal-fields > .fine-print,.coingecko-signal-fields > .amber-text { grid-column: 1/-1; margin: 0; }
+.coingecko-signal-fields .source-choice { min-height: 44px; }
+@media(max-width:700px) {
+ .market-intelligence { padding: 0 12px 14px; }
+ .reference-metrics { gap: 16px; }
+ .reference-metrics > span { flex: 1 0 24%; }
+ .reference-metrics .reference-sparkline { width: 85px; flex: 0 0 85px; }
+ .reference-metrics .text-button { margin-left: 0; }
+ .reference-unavailable { margin-left: 12px; }
+ .reference-loading { padding-left: 12px; }
+ .reference-chart { padding: 12px; }
+ .reference-chart > header { gap: 10px; }
+ .chart-axis { flex-wrap: wrap; }
+ .chart-axis span:nth-child(2) { order: 3; flex-basis: 100%; text-align: center; }
+ .coingecko-signal-fields { grid-template-columns: minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) { .reference-loading span { animation: none; } }

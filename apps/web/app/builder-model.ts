@@ -1,4 +1,4 @@
-import { conditionGroupSchema, policySchema, thesisSchema } from "../../../packages/core/src/index.ts";
+import { coingeckoConditionFormat, coingeckoSignalLabel, conditionGroupSchema, policySchema, thesisSchema } from "../../../packages/core/src/index.ts";
 import type { Condition, ConditionGroup, ExecutionPolicy, IndexDefinition, ThesisDefinition } from "../../../packages/core/src/index.ts";
 import { leverageBps, thresholdInput, thresholdValue, usdMicros } from "./inputs";
 
@@ -58,6 +58,7 @@ export function equalWeights(constituents: IndexDefinition["constituents"]): Ind
   return constituents.map((item, index) => ({ ...item, weightBps: base + (index < remainder ? 1 : 0) }));
 }
 export function conditionSummary(condition: Condition, label: string) {
+  if (condition.kind === "coingecko") { const format = coingeckoConditionFormat(condition.key); return `${coingeckoSignalLabel(condition.key)}: ${condition.operator === "gte" ? "at least" : "at most"} ${thresholdInput(condition.threshold, format.decimals)} ${format.unit}`; }
   const dollars = condition.kind === "mark" && condition.measure === "level";
   const unit = dollars ? "USD" : condition.kind === "index" ? "points" : condition.measure === "change" ? "percentage points" : "%";
   const measure = condition.measure === "level" ? "" : `${condition.kind === "mark" ? "relative change" : "change"} over ${(condition.windowMs ?? 0) / 60000} min `;

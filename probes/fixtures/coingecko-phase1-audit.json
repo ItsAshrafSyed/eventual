@@ -1,0 +1,972 @@
+{
+  "checkedAt": "2026-12-11T14:56:17.036Z",
+  "runtime": "v26.9.0",
+  "transactionsSubmitted": 0,
+  "keyCapabilities": {
+    "plan": "Other",
+    "rate_limit_request_per_minute": 500,
+    "monthly_call_credit": 500000,
+    "current_total_monthly_calls": 0,
+    "current_remaining_monthly_calls": 500000,
+    "api_key_rate_limit_request_per_minute": 500,
+    "api_key_monthly_call_credit": 500000,
+    "api_key_current_total_monthly_calls": 0
+  },
+  "results": [
+    {
+      "path": "/coins/list?include_platform=true",
+      "status": 200,
+      "receivedAt": 1797000908486,
+      "identities": [
+        {
+          "symbol": "BNB",
+          "name": "BNB",
+          "assetId": 6,
+          "marketPubkey": "4Xd7E3eBXazSoudAMACsNdezA4UuJETURL1S6fqpjcTR",
+          "coinId": "binancecoin",
+          "coinName": "BNB",
+          "solana": null
+        },
+        {
+          "symbol": "MEGA",
+          "name": "MegaETH",
+          "assetId": 19,
+          "marketPubkey": "6KS7HgwRHZG47d7yJgVQrEJQv3jVCrBwDDRxK3YFCMV4",
+          "coinId": "megaeth",
+          "coinName": "MegaETH",
+          "solana": null
+        },
+        {
+          "symbol": "RENDER",
+          "name": "Render",
+          "assetId": 32,
+          "marketPubkey": "FTfbBSVcAbN9XhkYV4N9m4zqVB8jALsUkTnv7vmuhZnG",
+          "coinId": "render-token",
+          "coinName": "Render",
+          "solana": "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof"
+        },
+        {
+          "symbol": "AVAX",
+          "name": "Avalanche",
+          "assetId": 83,
+          "marketPubkey": "8sd8Di5kn94xWXjDGZNQ3wAH1SWjsoLBoY639j9yZN53",
+          "coinId": "avalanche-2",
+          "coinName": "Avalanche",
+          "solana": null
+        },
+        {
+          "symbol": "BTC",
+          "name": "Bitcoin",
+          "assetId": 1,
+          "marketPubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+          "coinId": "bitcoin",
+          "coinName": "Bitcoin",
+          "solana": null
+        },
+        {
+          "symbol": "JTO",
+          "name": "Jito",
+          "assetId": 22,
+          "marketPubkey": "AJCsYQYT9ezpdcq28yzVkXos5RKhaWrRbDFASgJxNtu9",
+          "coinId": "jito-governance-token",
+          "coinName": "Jito",
+          "solana": "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL"
+        },
+        {
+          "symbol": "DOGE",
+          "name": "Dogecoin",
+          "assetId": 7,
+          "marketPubkey": "Hqt5Vom5L3X3RcKysKnBmLAvjYgo6TGAwoheW658h5cz",
+          "coinId": "dogecoin",
+          "coinName": "Dogecoin",
+          "solana": null
+        },
+        {
+          "symbol": "kSHIB",
+          "name": "Shiba Inu",
+          "assetId": 88,
+          "marketPubkey": "9kGYga7xtQbYr8MZtHXj5TVNqTZVUf8xhcCQGoFfBTjE",
+          "coinId": "shiba-inu",
+          "coinName": "Shiba Inu",
+          "solana": null
+        },
+        {
+          "symbol": "XLM",
+          "name": "Stellar",
+          "assetId": 37,
+          "marketPubkey": "AXewQALSfgppjhfsZ6w5pqV7wNR5ShDRXPPTy7yx7yuE",
+          "coinId": "stellar",
+          "coinName": "Stellar",
+          "solana": null
+        },
+        {
+          "symbol": "SOL",
+          "name": "Solana",
+          "assetId": 0,
+          "marketPubkey": "71Si24E4uc3oCaPbPZTozC1ptSNNqygjjebxSmErSsC2",
+          "coinId": "solana",
+          "coinName": "Solana",
+          "solana": null
+        },
+        {
+          "symbol": "SKHY",
+          "name": "SK hynix",
+          "assetId": 56,
+          "marketPubkey": "8QXmkGdGyz6PFUzoQAa56oZEjFFMrDhhkT8E1HhzV9Rh",
+          "coinId": "sk-hynix-backpack-securities",
+          "coinName": "SK Hynix (Backpack Securities)",
+          "solana": "SKHYhSjuRWHgikq8eRKbtBbpABgJSkd7ytQV14i9EQ3"
+        },
+        {
+          "symbol": "SKR",
+          "name": "Seeker",
+          "assetId": 5,
+          "marketPubkey": "HnKUNWrcrpYqK5Uworv2wH6Ki3ciDVDDYqicE5SRAAWs",
+          "coinId": "seeker",
+          "coinName": "Seeker",
+          "solana": "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
+        },
+        {
+          "symbol": "BP",
+          "name": "Backpack",
+          "assetId": 65627,
+          "marketPubkey": "As2q5jm9Y58s2Fs9ytpSgpBeWp4Bd1kX252Zjp3yDuo5",
+          "coinId": "backpack",
+          "coinName": "Backpack",
+          "solana": "BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy"
+        },
+        {
+          "symbol": "DRV",
+          "name": "Derive",
+          "assetId": 102,
+          "marketPubkey": "Cte542VgZTH4dy2upy32UXBUxarUqu8aTUF4PEkMXWYo",
+          "coinId": "derive",
+          "coinName": "Derive",
+          "solana": null
+        },
+        {
+          "symbol": "AERO",
+          "name": "Aerodrome Finance",
+          "assetId": 101,
+          "marketPubkey": "6KuE4PVkcowHXNpHH8W3z3Co8FSXqYNRrvfnHWqTU7GD",
+          "coinId": "aerodrome-finance",
+          "coinName": "Aerodrome Finance",
+          "solana": null
+        },
+        {
+          "symbol": "SUI",
+          "name": "Sui",
+          "assetId": 9,
+          "marketPubkey": "GQS3qn9EjKYpqoLwpvPVbeW9o1bjFYhc1SRMZYw4iNru",
+          "coinId": "sui",
+          "coinName": "Sui",
+          "solana": null
+        },
+        {
+          "symbol": "ORCA",
+          "name": "Orca",
+          "assetId": 96,
+          "marketPubkey": "Cm5wBBtANNaMVjujv7pvzFnKNSDeqeQ5DfnnjnuehX62",
+          "coinId": "orca",
+          "coinName": "Orca",
+          "solana": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE"
+        },
+        {
+          "symbol": "LINK",
+          "name": "Chainlink",
+          "assetId": 68,
+          "marketPubkey": "U33LNenCZH4dZpHyfvcBFGEcvPZ3AsWfLkjhspiEoLK",
+          "coinId": "chainlink",
+          "coinName": "Chainlink",
+          "solana": "LinkhB3afbBKb2EQQu7s7umdZceV3wcvAUJhQAfQ23L"
+        },
+        {
+          "symbol": "TAO",
+          "name": "Bittensor",
+          "assetId": 11,
+          "marketPubkey": "CoshgxCZygQnS5jJLi24DkuJN4hddRNdPVSmTWrURbHu",
+          "coinId": "bittensor",
+          "coinName": "Bittensor",
+          "solana": null
+        },
+        {
+          "symbol": "CRV",
+          "name": "Curve DAO",
+          "assetId": 67,
+          "marketPubkey": "BCVSk4zyh5grRWRzMiDn75rqYmKZ9y99KcyrYGyeMTmK",
+          "coinId": "curve-dao-token",
+          "coinName": "Curve DAO",
+          "solana": null
+        },
+        {
+          "symbol": "STONK",
+          "name": "STONK",
+          "assetId": 81,
+          "marketPubkey": "zZvkfVnUiRd2MU9t9Uzthk4CcnZi3kmwAG5pdwGZuoM",
+          "coinId": "stonk-3",
+          "coinName": "STONK",
+          "solana": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx"
+        },
+        {
+          "symbol": "ANSEM",
+          "name": "ANSEM",
+          "assetId": 55,
+          "marketPubkey": "3X4TMR17aZLp9hzK4UZ7YkhHbeCTpVwsQZLA6X11vcAk",
+          "coinId": "the-black-bull",
+          "coinName": "The Black Bull",
+          "solana": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+        },
+        {
+          "symbol": "ORE",
+          "name": "Ore",
+          "assetId": 103,
+          "marketPubkey": "EuMeE1dTEBg1crFTnub6RCrBi1tMauXciCkiuPAbpwXj",
+          "coinId": "ore",
+          "coinName": "ORE",
+          "solana": "oreoU2P8bN6jkk3jbaiVxYnG1dCXcYxwhwyK9jSybcp"
+        },
+        {
+          "symbol": "XPL",
+          "name": "Plasma",
+          "assetId": 15,
+          "marketPubkey": "9HTT4Do4i9NM6Lc8vBE1qPEhEDejuNkza3dnUstyzfcp",
+          "coinId": "plasma",
+          "coinName": "Plasma",
+          "solana": null
+        },
+        {
+          "symbol": "FET",
+          "name": "Artificial Superintelligence Alliance",
+          "assetId": 35,
+          "marketPubkey": "CZCsCBxHca5LPFd4gEZBi9oSeYYH9fcUJzE45b3raQPN",
+          "coinId": "fetch-ai",
+          "coinName": "Artificial Superintelligence Alliance",
+          "solana": null
+        },
+        {
+          "symbol": "ETH",
+          "name": "Ethereum",
+          "assetId": 2,
+          "marketPubkey": "9u7aqptdRFbsnnoHtjK13E5JkeM14EW5fAKTRPidVF88",
+          "coinId": "ethereum",
+          "coinName": "Ethereum",
+          "solana": null
+        },
+        {
+          "symbol": "WLD",
+          "name": "Worldcoin",
+          "assetId": 30,
+          "marketPubkey": "9fpYNmbtByPavdaQ6NV141aUyYLvcrBnNA6FDkh5aGp8",
+          "coinId": "worldcoin-wld",
+          "coinName": "Worldcoin",
+          "solana": null
+        },
+        {
+          "symbol": "NEAR",
+          "name": "NEAR Protocol",
+          "assetId": 14,
+          "marketPubkey": "AHLLA4oggZssMt1M3sfyZ1z2XWt9m6JjNzjS5getE78q",
+          "coinId": "near",
+          "coinName": "NEAR Protocol",
+          "solana": null
+        },
+        {
+          "symbol": "FIL",
+          "name": "Filecoin",
+          "assetId": 85,
+          "marketPubkey": "C4KtLwSPjchkbmD3H2kuW7mzLhgKpaYbh15PRqzUPsUe",
+          "coinId": "filecoin",
+          "coinName": "Filecoin",
+          "solana": null
+        },
+        {
+          "symbol": "FARTCOIN",
+          "name": "Fartcoin",
+          "assetId": 16,
+          "marketPubkey": "ERTPfrA1VzpnefeGWUtoWRuE9r8wak5KL3Mm4EYCVgc7",
+          "coinId": "fartcoin",
+          "coinName": "Fartcoin",
+          "solana": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+        },
+        {
+          "symbol": "CSCO",
+          "name": "Cisco Systems",
+          "assetId": 109,
+          "marketPubkey": "EvDzhxywsHzPWGxrr8XuhjgABK2FFJCCjgVCdbWQEa2n",
+          "coinId": "cisco-systems-dinari-tokenized-stock",
+          "coinName": "Cisco Systems (Dinari Tokenized Stock)",
+          "solana": null
+        },
+        {
+          "symbol": "PONS",
+          "name": "Pons",
+          "assetId": 80,
+          "marketPubkey": "Cv9UFv5i3J3S7hJMQaMKvVZGc5cm9g1EHJWm9zzCo2u9",
+          "coinId": "pons",
+          "coinName": "Pons",
+          "solana": null
+        },
+        {
+          "symbol": "ZRO",
+          "name": "LayerZero",
+          "assetId": 92,
+          "marketPubkey": "7hWzmBJJTMNe5zWeiRbfo1bJ6FEhKUnJGpa1ficR6RWj",
+          "coinId": "layerzero",
+          "coinName": "LayerZero",
+          "solana": null
+        },
+        {
+          "symbol": "VVV",
+          "name": "Venice Token",
+          "assetId": 24,
+          "marketPubkey": "5kPZcErZ12YbqhUHzguCgYyjMVHxpiMAW324KL2jWVHQ",
+          "coinId": "venice-token",
+          "coinName": "Venice Token",
+          "solana": null
+        },
+        {
+          "symbol": "LIT",
+          "name": "Lighter",
+          "assetId": 12,
+          "marketPubkey": "CuEkf4SopwRHsdYfTy5zE5aohcWXmFh693Fb99nueJ4r",
+          "coinId": "lighter",
+          "coinName": "Lighter",
+          "solana": null
+        },
+        {
+          "symbol": "TLT",
+          "name": "20+ Year Treasury Bond ETF",
+          "assetId": 94,
+          "marketPubkey": "CB4rQEPWJ4dYyAc8qWMS9qWGiuUJuZ6trfyHyicP73Ru",
+          "coinId": "ishares-20-year-treasury-bond-etf-dinari-tokenized-etf",
+          "coinName": "iShares 20 Year Treasury Bond ETF (Dinari Tokenized ETF)",
+          "solana": null
+        },
+        {
+          "symbol": "RAY",
+          "name": "Raydium",
+          "assetId": 90,
+          "marketPubkey": "GjjXL4ZG2jSS8sF2vA9eUZg2t7Hoa7Z3YfSp2Q3km3kS",
+          "coinId": "raydium",
+          "coinName": "Raydium",
+          "solana": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R"
+        },
+        {
+          "symbol": "ONDO",
+          "name": "Ondo",
+          "assetId": 31,
+          "marketPubkey": "D1Zzj55T5b4yXF4x7nHpSMVXGZ8xGAnmEqYCzh1ZZHDM",
+          "coinId": "ondo-finance",
+          "coinName": "Ondo",
+          "solana": null
+        },
+        {
+          "symbol": "UNI",
+          "name": "Uniswap",
+          "assetId": 82,
+          "marketPubkey": "4PgqjUyALHjN8fF6VUBAD9peWmYagqaQb1WhgwqJ88Xd",
+          "coinId": "uniswap",
+          "coinName": "Uniswap",
+          "solana": null
+        },
+        {
+          "symbol": "kBONK",
+          "name": "Bonk",
+          "assetId": 87,
+          "marketPubkey": "3buzmSTXNBCqkheACHT1epmxNYP3GwMKCFEZiXLwbNrk",
+          "coinId": "bonk",
+          "coinName": "Bonk",
+          "solana": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263"
+        },
+        {
+          "symbol": "KLAC",
+          "name": "KLA Corporation",
+          "assetId": 100,
+          "marketPubkey": "BUXkUXAWfWxXc8BssaScmMjm4vPzaTVRXvZQZbrRCqmN",
+          "coinId": "kla-corporation-robinhood-token",
+          "coinName": "KLA Corporation • Robinhood Token",
+          "solana": null
+        },
+        {
+          "symbol": "ARB",
+          "name": "Arbitrum",
+          "assetId": 84,
+          "marketPubkey": "7zHdoSkEhNHb7oKTUCfJTnPr83N7DzVXQ8Bk6SgPdujM",
+          "coinId": "arbitrum",
+          "coinName": "Arbitrum",
+          "solana": null
+        },
+        {
+          "symbol": "METADAO",
+          "name": "MetaDAO",
+          "assetId": 104,
+          "marketPubkey": "ERbMYSHzmvNeYxCdQtgPzsfUZ2qKuh9ZuvkCsbQCZXYv",
+          "coinId": "meta-2-2",
+          "coinName": "MetaDAO",
+          "solana": "METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta"
+        },
+        {
+          "symbol": "AAVE",
+          "name": "Aave",
+          "assetId": 8,
+          "marketPubkey": "A6CdPuNY3mp4tsY1ifQoesHKfwYdVv3wqcaKirEGtaMS",
+          "coinId": "aave",
+          "coinName": "Aave",
+          "solana": "AavE1kKKnesPw4MuRJmJ9jZs9QzEE8CPxQ3ViczUDfc1"
+        },
+        {
+          "symbol": "MORPHO",
+          "name": "Morpho",
+          "assetId": 34,
+          "marketPubkey": "7HPBU4Z1ZBxy6xSfHhgHfTFNXfGh8E4NVHZKJZcBytie",
+          "coinId": "morpho",
+          "coinName": "Morpho",
+          "solana": null
+        },
+        {
+          "symbol": "HYPE",
+          "name": "Hyperliquid",
+          "assetId": 4,
+          "marketPubkey": "CEx9Mgz5cAmWwy6D5H2xGrhmwKeC5L7KtYhFhVGtiBaZ",
+          "coinId": "hyperliquid",
+          "coinName": "Hyperliquid",
+          "solana": null
+        },
+        {
+          "symbol": "TRX",
+          "name": "Tron",
+          "assetId": 38,
+          "marketPubkey": "FksNfo3SvhtTZcAJUGT2fviTbrocavYAPgT4iK8YRkMr",
+          "coinId": "tron",
+          "coinName": "TRON",
+          "solana": null
+        },
+        {
+          "symbol": "LTC",
+          "name": "Litecoin",
+          "assetId": 86,
+          "marketPubkey": "HFYNBdwXP1BrnD7eLx7B3NGHi3VqEHdTkQH9FhEUFa8n",
+          "coinId": "litecoin",
+          "coinName": "Litecoin",
+          "solana": null
+        },
+        {
+          "symbol": "GOLD",
+          "name": "Gold",
+          "assetId": 65556,
+          "marketPubkey": "7B7hDscDNBGFpNGypFygoiANCpdM3JR2PY3JbvPvQtmk",
+          "coinId": "tether-gold",
+          "coinName": "Tether Gold",
+          "solana": null
+        },
+        {
+          "symbol": "MET",
+          "name": "Meteora",
+          "assetId": 29,
+          "marketPubkey": "HxhDqvdDJ9qWaWJ5tvMEdyL1CvZmnBtqA5PTRLyr7CB",
+          "coinId": "meteora",
+          "coinName": "Meteora",
+          "solana": "METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL"
+        },
+        {
+          "symbol": "IBM",
+          "name": "International Business Machines",
+          "assetId": 95,
+          "marketPubkey": "9wqYf8WTagujWni2C9aVFf9TAEz3pSsQvQvWE6cwCbGv",
+          "coinId": "international-business-machines-dinari-tokenized-stock",
+          "coinName": "International Business Machines (Dinari Tokenized Stock)",
+          "solana": null
+        },
+        {
+          "symbol": "PEARL",
+          "name": "Pearl",
+          "assetId": 65634,
+          "marketPubkey": "8pj8A6z1PcSNegFBAXKP8pg369wH48uooUprjWxaLgfP",
+          "coinId": "pearl-2",
+          "coinName": "Pearl",
+          "solana": null
+        },
+        {
+          "symbol": "JUP",
+          "name": "Jupiter",
+          "assetId": 25,
+          "marketPubkey": "9vhQ2yo3b23vQ75iK7qQTRcVkqtpLjaWuphkZ2TQiYEE",
+          "coinId": "jupiter-exchange-solana",
+          "coinName": "Jupiter",
+          "solana": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+        },
+        {
+          "symbol": "ZEC",
+          "name": "Zcash",
+          "assetId": 10,
+          "marketPubkey": "FTbbqCP2N2NkUHw1nMPpBhiQCrYGiMQAhK7g1G8NJKEt",
+          "coinId": "zcash",
+          "coinName": "Zcash",
+          "solana": null
+        },
+        {
+          "symbol": "ADA",
+          "name": "Cardano",
+          "assetId": 36,
+          "marketPubkey": "5A8he2Jx5BN8vYgB2Q6uyjemz33gEbEGxacyqXy6va8q",
+          "coinId": "cardano",
+          "coinName": "Cardano",
+          "solana": null
+        },
+        {
+          "symbol": "MON",
+          "name": "Monad",
+          "assetId": 13,
+          "marketPubkey": "7hnu7Fm4UXF3K5wpytJuaSeAjw2XYDN4avgy6ZDKCPhs",
+          "coinId": "monad",
+          "coinName": "Monad",
+          "solana": null
+        },
+        {
+          "symbol": "PANW",
+          "name": "Palo Alto Networks Inc",
+          "assetId": 108,
+          "marketPubkey": "6ButqYCkGwh9xafXaPrYcGP2dURNcZzay8uVEe9CTmTy",
+          "coinId": "palo-alto-networks-inc-robinhood-token",
+          "coinName": "Palo Alto Networks, Inc. • Robinhood Token",
+          "solana": null
+        },
+        {
+          "symbol": "NMR",
+          "name": "Numeraire",
+          "assetId": 117,
+          "marketPubkey": "7GKuwKhbjGaLqC9i6P2tqdx5BUcAwqhU8jpYtHxYDHh8",
+          "coinId": "numeraire",
+          "coinName": "Numeraire",
+          "solana": null
+        },
+        {
+          "symbol": "VIRTUAL",
+          "name": "Virtuals Protocol",
+          "assetId": 33,
+          "marketPubkey": "4vAnWXWaoGCS54S6LWUxfeyNyER7SjgWx17riAuoNQPe",
+          "coinId": "virtual-protocol",
+          "coinName": "Virtuals Protocol",
+          "solana": "3iQL8BFS2vE7mww4ehAqQHAsbmRNCrPxizWAT2Zfyr9y"
+        },
+        {
+          "symbol": "kPEPE",
+          "name": "Pepe",
+          "assetId": 89,
+          "marketPubkey": "Fw9WM8cFMMNxynsvCE5wrVgYNqh6jkmCZCCdHeqM69uU",
+          "coinId": "pepe",
+          "coinName": "Pepe",
+          "solana": null
+        },
+        {
+          "symbol": "PUMP",
+          "name": "Pump.fun",
+          "assetId": 26,
+          "marketPubkey": "EwveokQBpaTiGkwCHm2yVdwogHm26PRwponFDt7EjEhz",
+          "coinId": "pump-fun",
+          "coinName": "Pump.fun",
+          "solana": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn"
+        },
+        {
+          "symbol": "ENA",
+          "name": "Ethena",
+          "assetId": 17,
+          "marketPubkey": "CQJduVF57Eycp6M6fPDv5GBUR2TL5cCiriaLBhoCz4dj",
+          "coinId": "ethena",
+          "coinName": "Ethena",
+          "solana": "72QvBVwpxqmheEPfaCwWSWqEFsUy3rhWt6JhQBMNTwD1"
+        },
+        {
+          "symbol": "XRP",
+          "name": "Ripple",
+          "assetId": 3,
+          "marketPubkey": "CwaHtR69D287PLnoX8zzzk1zqwNQKVJiJQTNs6JrVyna",
+          "coinId": "ripple",
+          "coinName": "XRP",
+          "solana": null
+        },
+        {
+          "symbol": "CHIP",
+          "name": "USD.AI",
+          "assetId": 18,
+          "marketPubkey": "7kqxngbXdGsshqN6btUihJsKDJVXPe7ZENk8EAe41bjN",
+          "coinId": "chip-2",
+          "coinName": "USD.AI",
+          "solana": "chipCAT7vi5CZtbZsn9z7iMPXvFwyAnKz3QFu8XVuHm"
+        }
+      ]
+    },
+    {
+      "path": "/rwas/markets?ids=apple,nvidia,tesla,spdr-s-p-500-etf-trust,gold,silver,crude-oil-wti-futures&include_non_tokenized=true",
+      "status": 200,
+      "receivedAt": 1797000908874,
+      "markets": [
+        {
+          "id": "gold",
+          "symbol": "xau",
+          "name": "Gold",
+          "asset_type": "commodity",
+          "image": "https://coin-images.coingecko.com/coins/images/10481/large/logo.png?1774627372",
+          "tokenized_market_data": {
+            "current_price": 3678.3,
+            "market_cap": 5270434468,
+            "total_volume": 270775277,
+            "high_24h": 3759.15,
+            "low_24h": 3626.84,
+            "price_change_24h": -78.88077091186278,
+            "price_change_percentage_24h": -2.09947,
+            "market_cap_change_24h": -124254820.86031914,
+            "market_cap_change_percentage_24h": -2.30328,
+            "last_updated": "2026-12-11T14:53:50Z"
+          }
+        },
+        {
+          "id": "nvidia",
+          "symbol": "nvda",
+          "name": "Nvidia",
+          "asset_type": "stock",
+          "image": "https://coin-images.coingecko.com/coins/images/102173743/large/nvidia-tokenized-bStocks-nvdab.png?1781196662",
+          "tokenized_market_data": {
+            "current_price": 125.54,
+            "market_cap": 424076888,
+            "total_volume": 179076014,
+            "high_24h": 132.14,
+            "low_24h": 123.28,
+            "price_change_24h": -5.883576129124023,
+            "price_change_percentage_24h": -4.4767,
+            "market_cap_change_24h": -6278486.613829732,
+            "market_cap_change_percentage_24h": -1.45891,
+            "last_updated": "2026-12-11T14:53:50Z"
+          }
+        },
+        {
+          "id": "spdr-s-p-500-etf-trust",
+          "symbol": "spy",
+          "name": "SPDR S&P 500 ETF Trust",
+          "asset_type": "etf",
+          "image": "https://coin-images.coingecko.com/coins/images/66695/large/Ticker_SPX__Company_Name_SP500__size_200x200_2x.png?1750266819",
+          "tokenized_market_data": {
+            "current_price": 704.23,
+            "market_cap": 200895915,
+            "total_volume": 39906479,
+            "high_24h": 723.32,
+            "low_24h": 698,
+            "price_change_24h": -18.801989772251318,
+            "price_change_percentage_24h": -2.60042,
+            "market_cap_change_24h": 1197363,
+            "market_cap_change_percentage_24h": 0.59959,
+            "last_updated": "2026-12-11T14:53:50Z"
+          }
+        },
+        {
+          "id": "silver",
+          "symbol": "xag",
+          "name": "Silver",
+          "asset_type": "commodity",
+          "image": "https://coin-images.coingecko.com/coins/images/29789/large/kag-currency-ticker.png?1696528719",
+          "tokenized_market_data": {
+            "current_price": 43.45,
+            "market_cap": 160757679,
+            "total_volume": 2650546,
+            "high_24h": 45.98,
+            "low_24h": 42.65,
+            "price_change_24h": -2.5233734180091503,
+            "price_change_percentage_24h": -5.48832,
+            "market_cap_change_24h": -10278834.060495287,
+            "market_cap_change_percentage_24h": -6.00973,
+            "last_updated": "2026-12-11T14:53:50Z"
+          }
+        },
+        {
+          "id": "tesla",
+          "symbol": "tsla",
+          "name": "Tesla",
+          "asset_type": "stock",
+          "image": "https://coin-images.coingecko.com/coins/images/55638/large/Ticker_TSLA__Company_Name_Tesla_Inc.__size_200x200_2x.png?1746863299",
+          "tokenized_market_data": {
+            "current_price": 347.19,
+            "market_cap": 116014674,
+            "total_volume": 34109816,
+            "high_24h": 361.01,
+            "low_24h": 340.09,
+            "price_change_24h": -12.914019308079617,
+            "price_change_percentage_24h": -3.58619,
+            "market_cap_change_24h": -3606859.4484317005,
+            "market_cap_change_percentage_24h": -3.01523,
+            "last_updated": "2026-12-11T14:53:50Z"
+          }
+        },
+        {
+          "id": "apple",
+          "symbol": "aapl",
+          "name": "Apple",
+          "asset_type": "stock",
+          "image": "https://coin-images.coingecko.com/coins/images/55586/large/Ticker_AAPL__Company_Name_Apple_Inc.__size_200x200_2x.png?1746807196",
+          "tokenized_market_data": {
+            "current_price": 340.47,
+            "market_cap": 38772165,
+            "total_volume": 13983263,
+            "high_24h": 351.28,
+            "low_24h": 340.28,
+            "price_change_24h": -10.571740794429786,
+            "price_change_percentage_24h": -3.01153,
+            "market_cap_change_24h": -957740.8183489516,
+            "market_cap_change_percentage_24h": -2.41063,
+            "last_updated": "2026-12-11T14:53:50Z"
+          }
+        },
+        {
+          "id": "crude-oil-wti-futures",
+          "symbol": "wti",
+          "name": "Crude Oil WTI",
+          "asset_type": "commodity",
+          "image": null,
+          "tokenized_market_data": {
+            "current_price": null,
+            "market_cap": null,
+            "total_volume": null,
+            "high_24h": null,
+            "low_24h": null,
+            "price_change_24h": null,
+            "price_change_percentage_24h": null,
+            "market_cap_change_24h": null,
+            "market_cap_change_percentage_24h": null,
+            "last_updated": null
+          }
+        }
+      ]
+    },
+    {
+      "path": "/coins/bitcoin/market_chart/range?vs_currency=usd&from=1796914506&to=1797000906",
+      "status": 200,
+      "receivedAt": 1797000909196,
+      "history": {
+        "prices": {
+          "count": 24,
+          "first": [
+            1796914800000,
+            47867.38848772417
+          ],
+          "last": [
+            1796997600000,
+            46557.416919498595
+          ],
+          "intervalMs": 3600000
+        },
+        "market_caps": {
+          "count": 24,
+          "first": [
+            1796914800000,
+            963239347763.7882
+          ],
+          "last": [
+            1796997600000,
+            936878683461.195
+          ],
+          "intervalMs": 3600000
+        },
+        "total_volumes": {
+          "count": 24,
+          "first": [
+            1796914800000,
+            34557317315.6249
+          ],
+          "last": [
+            1796997600000,
+            28242217244.892414
+          ],
+          "intervalMs": 3600000
+        }
+      }
+    },
+    {
+      "path": "/coins/bitcoin/market_chart/range?vs_currency=usd&from=1796309706&to=1797000906&interval=hourly",
+      "status": 200,
+      "receivedAt": 1797000909518,
+      "history": {
+        "prices": {
+          "count": 192,
+          "first": [
+            1796310000000,
+            52766.177382237904
+          ],
+          "last": [
+            1796997600000,
+            46557.416919498595
+          ],
+          "intervalMs": 3600000
+        },
+        "market_caps": {
+          "count": 192,
+          "first": [
+            1796310000000,
+            1061693902707.7609
+          ],
+          "last": [
+            1796997600000,
+            936878683461.195
+          ],
+          "intervalMs": 3600000
+        },
+        "total_volumes": {
+          "count": 192,
+          "first": [
+            1796310000000,
+            78560137202.8531
+          ],
+          "last": [
+            1796997600000,
+            28242217244.892414
+          ],
+          "intervalMs": 3600000
+        }
+      }
+    },
+    {
+      "path": "/rwas/gold/market_chart?days=7",
+      "status": 200,
+      "receivedAt": 1797000909849,
+      "history": {
+        "tokenized_prices": {
+          "count": 169,
+          "first": [
+            1796392800000,
+            3712.2276152696404
+          ],
+          "last": [
+            1796997600000,
+            3698.292729928075
+          ],
+          "intervalMs": 3600000
+        },
+        "tokenized_market_caps": {
+          "count": 169,
+          "first": [
+            1796392800000,
+            5351472411.420631
+          ],
+          "last": [
+            1796997600000,
+            5296636238.781056
+          ],
+          "intervalMs": 3600000
+        },
+        "tokenized_total_volumes": {
+          "count": 169,
+          "first": [
+            1796392800000,
+            492395553.6277698
+          ],
+          "last": [
+            1796997600000,
+            289275653.2546403
+          ],
+          "intervalMs": 3600000
+        }
+      }
+    },
+    {
+      "path": "/rwas/apple/market_chart?days=7",
+      "status": 200,
+      "receivedAt": 1797000910349,
+      "history": {
+        "tokenized_prices": {
+          "count": 169,
+          "first": [
+            1796392800000,
+            350.4503769639974
+          ],
+          "last": [
+            1796997600000,
+            341.43040899322057
+          ],
+          "intervalMs": 3600000
+        },
+        "tokenized_market_caps": {
+          "count": 169,
+          "first": [
+            1796392800000,
+            37499773.69004685
+          ],
+          "last": [
+            1796997600000,
+            38858879.22862713
+          ],
+          "intervalMs": 3600000
+        },
+        "tokenized_total_volumes": {
+          "count": 169,
+          "first": [
+            1796392800000,
+            20999684.853354864
+          ],
+          "last": [
+            1796997600000,
+            14010370.101956172
+          ],
+          "intervalMs": 3600000
+        }
+      }
+    },
+    {
+      "path": "/coins/bitcoin/ohlc?vs_currency=usd&days=7",
+      "status": 200,
+      "receivedAt": 1797000910677,
+      "candles": {
+        "count": 42,
+        "first": [
+          1796400000000,
+          51064,
+          52504,
+          50719,
+          51127
+        ],
+        "last": [
+          1796990400000,
+          46267,
+          47041,
+          46256,
+          46900
+        ]
+      }
+    },
+    {
+      "path": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/ohlcv/hour?aggregate=1&limit=168&currency=usd",
+      "status": 200,
+      "receivedAt": 1797000911150,
+      "ohlcv": {
+        "count": 29,
+        "first": [
+          1796997600,
+          57.32637750563565,
+          57.32637750563565,
+          56.1102862254103,
+          56.13035081763516,
+          1581138.6086304442
+        ],
+        "last": [
+          1796835600,
+          61.88133041830071,
+          61.90062454070792,
+          61.873074810803104,
+          61.873074810803104,
+          928154.6746917595
+        ],
+        "meta": {
+          "base": {
+            "name": "Wrapped SOL",
+            "symbol": "SOL",
+            "coingecko_coin_id": "wrapped-solana",
+            "address": "So11111111111111111111111111111111111111112"
+          },
+          "quote": {
+            "name": "XMR",
+            "symbol": "MONERO",
+            "coingecko_coin_id": null,
+            "address": "AXyGp7yPYbgrngARnKTp9rapzxLJgDRMbKrfo1wXkGJE"
+          }
+        }
+      }
+    }
+  ]
+}

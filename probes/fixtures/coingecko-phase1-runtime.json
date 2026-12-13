@@ -1,0 +1,131 @@
+{
+  "checkedAt": "2026-12-11T15:35:00.016Z",
+  "runtime": "v26.9.0",
+  "mode": "read-only provider verification",
+  "transactionsSubmitted": 0,
+  "keyCapabilities": {
+    "plan": "Other",
+    "rate_limit_request_per_minute": 500,
+    "monthly_call_credit": 500000
+  },
+  "phoenixMarkets": 116,
+  "verifiedMappings": 69,
+  "marketCoverage": {
+    "returned": 70,
+    "fresh": 68,
+    "unavailable": [
+      {
+        "asset": "coin.kla-corporation-robinhood-token",
+        "reason": "Reference quote timestamp is stale or future-dated"
+      },
+      {
+        "asset": "coin.ishares-20-year-treasury-bond-etf-dinari-tokenized-etf",
+        "reason": "Reference quote timestamp is stale or future-dated"
+      }
+    ]
+  },
+  "observations": [
+    {
+      "source": "coingecko",
+      "key": "cg:v1:volume_change:coin.bitcoin:24h",
+      "value": "-2071",
+      "providerAt": 1797003231000,
+      "receivedAt": 1797003295719,
+      "valid": true
+    },
+    {
+      "source": "coingecko",
+      "key": "cg:v1:volatility:coin.bitcoin:24h",
+      "value": "66",
+      "providerAt": 1797003231000,
+      "receivedAt": 1797003295719,
+      "valid": true
+    },
+    {
+      "source": "coingecko",
+      "key": "cg:v1:relative_performance:coin.bitcoin:24h:coin.ethereum",
+      "value": "-112",
+      "providerAt": 1797003231000,
+      "receivedAt": 1797003295719,
+      "valid": true
+    },
+    {
+      "source": "coingecko",
+      "key": "cg:v1:market_cap_change:coin.bitcoin:24h",
+      "value": "-455",
+      "providerAt": 1797003231000,
+      "receivedAt": 1797003295719,
+      "valid": true
+    },
+    {
+      "source": "coingecko",
+      "key": "cg:v1:liquidity:solana.So11111111111111111111111111111111111111112:24h",
+      "value": "15656150929117517",
+      "providerAt": null,
+      "receivedAt": 1797003298115,
+      "valid": true
+    }
+  ],
+  "history": {
+    "asset": "coin.bitcoin",
+    "points": 168,
+    "providerAt": 1797001200000,
+    "receivedAt": 1797003298697,
+    "candles": 42,
+    "valid": true,
+    "reason": null
+  },
+  "solanaOHLCV": {
+    "points": 30,
+    "providerAt": 1797001200000,
+    "receivedAt": 1797003300010,
+    "valid": true,
+    "reason": null
+  },
+  "historicalEvidence": [
+    {
+      "calculatedAt": 1797003296888,
+      "key": "cg:v1:volume_change:coin.bitcoin:24h",
+      "historyStartAt": 1796914800000,
+      "historyEndAt": 1797001200000,
+      "historyReceivedAt": 1797003296886,
+      "comparisonHistoryEndAt": null,
+      "marketProviderAt": 1797003231000,
+      "comparisonMarketProviderAt": null,
+      "value": "-2071"
+    },
+    {
+      "calculatedAt": 1797003296889,
+      "key": "cg:v1:volatility:coin.bitcoin:24h",
+      "historyStartAt": 1796914800000,
+      "historyEndAt": 1797001200000,
+      "historyReceivedAt": 1797003296886,
+      "comparisonHistoryEndAt": null,
+      "marketProviderAt": 1797003231000,
+      "comparisonMarketProviderAt": null,
+      "value": "66"
+    },
+    {
+      "calculatedAt": 1797003297479,
+      "key": "cg:v1:relative_performance:coin.bitcoin:24h:coin.ethereum",
+      "historyStartAt": 1796914800000,
+      "historyEndAt": 1797001200000,
+      "historyReceivedAt": 1797003296886,
+      "comparisonHistoryEndAt": 1797001200000,
+      "marketProviderAt": 1797003231000,
+      "comparisonMarketProviderAt": 1797003231000,
+      "value": "-112"
+    },
+    {
+      "calculatedAt": 1797003297479,
+      "key": "cg:v1:market_cap_change:coin.bitcoin:24h",
+      "historyStartAt": 1796914800000,
+      "historyEndAt": 1797001200000,
+      "historyReceivedAt": 1797003296886,
+      "comparisonHistoryEndAt": null,
+      "marketProviderAt": 1797003231000,
+      "comparisonMarketProviderAt": null,
+      "value": "-455"
+    }
+  ]
+}

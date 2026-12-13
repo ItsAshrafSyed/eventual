@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { base58 } from '@scure/base';
+import { coingeckoFreshnessMs, parseCoinGeckoSignal } from './coingecko.ts';
 
 const integer = z.string().regex(/^-?(0|[1-9]\d*)$/).max(40);
 const unsigned = z.string().regex(/^(0|[1-9]\d*)$/).max(40);
@@ -8,16 +9,22 @@ const timestamp = z.number().int().nonnegative().safe();
 const id = z.string().trim().min(1).max(150);
 
 export const observationSchema = z.object({
-  source: z.enum(['phoenix', 'jupiter', 'index']),
+  source: z.enum(['phoenix', 'jupiter', 'index', 'coingecko']),
   key: id,
-  value: unsigned,
+  value: integer,
   providerAt: timestamp.nullable(),
   receivedAt: timestamp,
   valid: z.boolean(),
   reason: z.string().max(300).optional(),
-}).strict();
+}).strict().superRefine((observation, ctx) => {
+  if (ctx.issues.length > 0) return;
+  if (observation.source !== 'coingecko' && !unsigned.safeParse(observation.value).success) ctx.addIssue({ code: 'custom', message: 'Negative values are only valid for CoinGecko derived signals' });
+  const metric = observation.source === 'coingecko' ? parseCoinGeckoSignal(observation.key)?.metric : null;
+  if ((metric === 'liquidity' || metric === 'volatility') && BigInt(observation.value) < 0n) ctx.addIssue({ code: 'custom', message: 'Liquidity and volatility cannot be negative' });
+  if (observation.source === 'coingecko' && (!parseCoinGeckoSignal(observation.key) || observation.valid && observation.providerAt === null && parseCoinGeckoSignal(observation.key)?.metric !== 'liquidity')) ctx.addIssue({ code: 'custom', message: 'CoinGecko observations require a canonical signal key and provider timestamp' });
+});
 export type Observation = z.infer<typeof observationSchema>;
-export const freshnessMs = { phoenix: 10_000, jupiter: 20_000, index: 20_000 } satisfies Record<Observation['source'], number>;
+export const freshnessMs = { phoenix: 10_000, jupiter: 20_000, index: 20_000, coingecko: coingeckoFreshnessMs } satisfies Record<Observation['source'], number>;
 export type ValueResult = { valid: true; value: string; providerAt: number | null; receivedAt: number } | { valid: false; reason: string };
 export type Truth = 'true' | 'false' | 'unknown';
 export type ConditionResult = { truth: Truth; value?: string; reason?: string };
@@ -88,7 +95,7 @@ export function computeIndex({ definition, observations, now }: { definition: In
 }
 
 export const conditionSchema = z.object({
-  kind: z.enum(['probability', 'mark', 'index']),
+  kind: z.enum(['probability', 'mark', 'index', 'coingecko']),
   key: id,
   measure: z.enum(['level', 'change', 'relative_change']),
   operator: z.enum(['gte', 'lte']),
@@ -96,6 +103,12 @@ export const conditionSchema = z.object({
   windowMs: z.number().int().positive().safe().optional(),
 }).strict().superRefine((condition, ctx) => {
   if (ctx.issues.length > 0) return;
+  if (condition.kind === 'coingecko') {
+    const signal = parseCoinGeckoSignal(condition.key);
+    if (!signal || condition.measure !== 'level' || condition.windowMs !== undefined) ctx.addIssue({ code: 'custom', message: 'CoinGecko conditions require a canonical signal and level comparison' });
+    if (signal && (signal.metric === 'liquidity' || signal.metric === 'volatility') && BigInt(condition.threshold) < 0n) ctx.addIssue({ code: 'custom', message: 'Liquidity and volatility thresholds cannot be negative' });
+    return;
+  }
   if (condition.measure === 'level' && condition.windowMs !== undefined) ctx.addIssue({ code: 'custom', message: 'Level conditions have no window' });
   if (condition.measure !== 'level' && condition.windowMs === undefined) ctx.addIssue({ code: 'custom', message: 'Momentum requires a window' });
   if ((condition.kind === 'mark' && condition.measure === 'change') || (condition.kind !== 'mark' && condition.measure === 'relative_change')) {
@@ -119,12 +132,12 @@ function floorDivide(numerator: bigint, denominator: bigint): bigint {
 export function evaluateCondition({ condition, history, now }: { condition: Condition; history: readonly Observation[]; now: number }): ConditionResult {
   const observations = [...history].sort((a, b) => a.receivedAt - b.receivedAt);
   const current = observations.at(-1);
-  const expectedSource = condition.kind === 'mark' ? 'phoenix' : condition.kind === 'probability' ? 'jupiter' : 'index';
+  const expectedSource = condition.kind === 'mark' ? 'phoenix' : condition.kind === 'probability' ? 'jupiter' : condition.kind === 'coingecko' ? 'coingecko' : 'index';
   if (!current || current.source !== expectedSource || current.key !== condition.key || !isFresh(current, now)) {
     return { truth: 'unknown', reason: 'Missing, invalid, or stale observation' };
   }
   let value = BigInt(current.value);
-  if (condition.kind !== 'mark' && value > 10_000n) return { truth: 'unknown', reason: 'Value out of range' };
+  if (condition.kind !== 'mark' && condition.kind !== 'coingecko' && value > 10_000n) return { truth: 'unknown', reason: 'Value out of range' };
   if (condition.kind === 'mark' && value <= 0n) return { truth: 'unknown', reason: 'Invalid mark price' };
   if (condition.measure !== 'level') {
     if (condition.windowMs === undefined) return { truth: 'unknown', reason: 'Momentum window is missing' };

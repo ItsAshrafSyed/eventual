@@ -1,0 +1,692 @@
+[
+  {
+    "symbol": "BNB",
+    "assetId": 6,
+    "marketPubkey": "4Xd7E3eBXazSoudAMACsNdezA4UuJETURL1S6fqpjcTR",
+    "phoenixName": "BNB",
+    "asset": "coin.binancecoin",
+    "expectedName": "BNB",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "MEGA",
+    "assetId": 19,
+    "marketPubkey": "6KS7HgwRHZG47d7yJgVQrEJQv3jVCrBwDDRxK3YFCMV4",
+    "phoenixName": "MegaETH",
+    "asset": "coin.megaeth",
+    "expectedName": "MegaETH",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "RENDER",
+    "assetId": 32,
+    "marketPubkey": "FTfbBSVcAbN9XhkYV4N9m4zqVB8jALsUkTnv7vmuhZnG",
+    "phoenixName": "Render",
+    "asset": "coin.render-token",
+    "expectedName": "Render",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "AVAX",
+    "assetId": 83,
+    "marketPubkey": "8sd8Di5kn94xWXjDGZNQ3wAH1SWjsoLBoY639j9yZN53",
+    "phoenixName": "Avalanche",
+    "asset": "coin.avalanche-2",
+    "expectedName": "Avalanche",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "BTC",
+    "assetId": 1,
+    "marketPubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+    "phoenixName": "Bitcoin",
+    "asset": "coin.bitcoin",
+    "expectedName": "Bitcoin",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "JTO",
+    "assetId": 22,
+    "marketPubkey": "AJCsYQYT9ezpdcq28yzVkXos5RKhaWrRbDFASgJxNtu9",
+    "phoenixName": "Jito",
+    "asset": "coin.jito-governance-token",
+    "expectedName": "Jito",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "DOGE",
+    "assetId": 7,
+    "marketPubkey": "Hqt5Vom5L3X3RcKysKnBmLAvjYgo6TGAwoheW658h5cz",
+    "phoenixName": "Dogecoin",
+    "asset": "coin.dogecoin",
+    "expectedName": "Dogecoin",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "kSHIB",
+    "assetId": 88,
+    "marketPubkey": "9kGYga7xtQbYr8MZtHXj5TVNqTZVUf8xhcCQGoFfBTjE",
+    "phoenixName": "Shiba Inu",
+    "asset": "coin.shiba-inu",
+    "expectedName": "Shiba Inu",
+    "referenceKind": "spot",
+    "unitMultiplier": 1000
+  },
+  {
+    "symbol": "XLM",
+    "assetId": 37,
+    "marketPubkey": "AXewQALSfgppjhfsZ6w5pqV7wNR5ShDRXPPTy7yx7yuE",
+    "phoenixName": "Stellar",
+    "asset": "coin.stellar",
+    "expectedName": "Stellar",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "SOL",
+    "assetId": 0,
+    "marketPubkey": "71Si24E4uc3oCaPbPZTozC1ptSNNqygjjebxSmErSsC2",
+    "phoenixName": "Solana",
+    "asset": "coin.solana",
+    "expectedName": "Solana",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "SKHY",
+    "assetId": 56,
+    "marketPubkey": "8QXmkGdGyz6PFUzoQAa56oZEjFFMrDhhkT8E1HhzV9Rh",
+    "phoenixName": "SK hynix",
+    "asset": "coin.sk-hynix-backpack-securities",
+    "expectedName": "SK Hynix (Backpack Securities)",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "SKR",
+    "assetId": 5,
+    "marketPubkey": "HnKUNWrcrpYqK5Uworv2wH6Ki3ciDVDDYqicE5SRAAWs",
+    "phoenixName": "Seeker",
+    "asset": "coin.seeker",
+    "expectedName": "Seeker",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "BP",
+    "assetId": 65627,
+    "marketPubkey": "As2q5jm9Y58s2Fs9ytpSgpBeWp4Bd1kX252Zjp3yDuo5",
+    "phoenixName": "Backpack",
+    "asset": "coin.backpack",
+    "expectedName": "Backpack",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "DRV",
+    "assetId": 102,
+    "marketPubkey": "Cte542VgZTH4dy2upy32UXBUxarUqu8aTUF4PEkMXWYo",
+    "phoenixName": "Derive",
+    "asset": "coin.derive",
+    "expectedName": "Derive",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "AERO",
+    "assetId": 101,
+    "marketPubkey": "6KuE4PVkcowHXNpHH8W3z3Co8FSXqYNRrvfnHWqTU7GD",
+    "phoenixName": "Aerodrome Finance",
+    "asset": "coin.aerodrome-finance",
+    "expectedName": "Aerodrome Finance",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "SUI",
+    "assetId": 9,
+    "marketPubkey": "GQS3qn9EjKYpqoLwpvPVbeW9o1bjFYhc1SRMZYw4iNru",
+    "phoenixName": "Sui",
+    "asset": "coin.sui",
+    "expectedName": "Sui",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ORCA",
+    "assetId": 96,
+    "marketPubkey": "Cm5wBBtANNaMVjujv7pvzFnKNSDeqeQ5DfnnjnuehX62",
+    "phoenixName": "Orca",
+    "asset": "coin.orca",
+    "expectedName": "Orca",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "LINK",
+    "assetId": 68,
+    "marketPubkey": "U33LNenCZH4dZpHyfvcBFGEcvPZ3AsWfLkjhspiEoLK",
+    "phoenixName": "Chainlink",
+    "asset": "coin.chainlink",
+    "expectedName": "Chainlink",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "TAO",
+    "assetId": 11,
+    "marketPubkey": "CoshgxCZygQnS5jJLi24DkuJN4hddRNdPVSmTWrURbHu",
+    "phoenixName": "Bittensor",
+    "asset": "coin.bittensor",
+    "expectedName": "Bittensor",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "CRV",
+    "assetId": 67,
+    "marketPubkey": "BCVSk4zyh5grRWRzMiDn75rqYmKZ9y99KcyrYGyeMTmK",
+    "phoenixName": "Curve DAO",
+    "asset": "coin.curve-dao-token",
+    "expectedName": "Curve DAO",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "STONK",
+    "assetId": 81,
+    "marketPubkey": "zZvkfVnUiRd2MU9t9Uzthk4CcnZi3kmwAG5pdwGZuoM",
+    "phoenixName": "STONK",
+    "asset": "coin.stonk-3",
+    "expectedName": "STONK",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ANSEM",
+    "assetId": 55,
+    "marketPubkey": "3X4TMR17aZLp9hzK4UZ7YkhHbeCTpVwsQZLA6X11vcAk",
+    "phoenixName": "ANSEM",
+    "asset": "coin.the-black-bull",
+    "expectedName": "The Black Bull",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ORE",
+    "assetId": 103,
+    "marketPubkey": "EuMeE1dTEBg1crFTnub6RCrBi1tMauXciCkiuPAbpwXj",
+    "phoenixName": "Ore",
+    "asset": "coin.ore",
+    "expectedName": "ORE",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "XPL",
+    "assetId": 15,
+    "marketPubkey": "9HTT4Do4i9NM6Lc8vBE1qPEhEDejuNkza3dnUstyzfcp",
+    "phoenixName": "Plasma",
+    "asset": "coin.plasma",
+    "expectedName": "Plasma",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "FET",
+    "assetId": 35,
+    "marketPubkey": "CZCsCBxHca5LPFd4gEZBi9oSeYYH9fcUJzE45b3raQPN",
+    "phoenixName": "Artificial Superintelligence Alliance",
+    "asset": "coin.fetch-ai",
+    "expectedName": "Artificial Superintelligence Alliance",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ETH",
+    "assetId": 2,
+    "marketPubkey": "9u7aqptdRFbsnnoHtjK13E5JkeM14EW5fAKTRPidVF88",
+    "phoenixName": "Ethereum",
+    "asset": "coin.ethereum",
+    "expectedName": "Ethereum",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "WLD",
+    "assetId": 30,
+    "marketPubkey": "9fpYNmbtByPavdaQ6NV141aUyYLvcrBnNA6FDkh5aGp8",
+    "phoenixName": "Worldcoin",
+    "asset": "coin.worldcoin-wld",
+    "expectedName": "Worldcoin",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "NEAR",
+    "assetId": 14,
+    "marketPubkey": "AHLLA4oggZssMt1M3sfyZ1z2XWt9m6JjNzjS5getE78q",
+    "phoenixName": "NEAR Protocol",
+    "asset": "coin.near",
+    "expectedName": "NEAR Protocol",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "FIL",
+    "assetId": 85,
+    "marketPubkey": "C4KtLwSPjchkbmD3H2kuW7mzLhgKpaYbh15PRqzUPsUe",
+    "phoenixName": "Filecoin",
+    "asset": "coin.filecoin",
+    "expectedName": "Filecoin",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "FARTCOIN",
+    "assetId": 16,
+    "marketPubkey": "ERTPfrA1VzpnefeGWUtoWRuE9r8wak5KL3Mm4EYCVgc7",
+    "phoenixName": "Fartcoin",
+    "asset": "coin.fartcoin",
+    "expectedName": "Fartcoin",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "CSCO",
+    "assetId": 109,
+    "marketPubkey": "EvDzhxywsHzPWGxrr8XuhjgABK2FFJCCjgVCdbWQEa2n",
+    "phoenixName": "Cisco Systems",
+    "asset": "coin.cisco-systems-dinari-tokenized-stock",
+    "expectedName": "Cisco Systems (Dinari Tokenized Stock)",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "PONS",
+    "assetId": 80,
+    "marketPubkey": "Cv9UFv5i3J3S7hJMQaMKvVZGc5cm9g1EHJWm9zzCo2u9",
+    "phoenixName": "Pons",
+    "asset": "coin.pons",
+    "expectedName": "Pons",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ZRO",
+    "assetId": 92,
+    "marketPubkey": "7hWzmBJJTMNe5zWeiRbfo1bJ6FEhKUnJGpa1ficR6RWj",
+    "phoenixName": "LayerZero",
+    "asset": "coin.layerzero",
+    "expectedName": "LayerZero",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "VVV",
+    "assetId": 24,
+    "marketPubkey": "5kPZcErZ12YbqhUHzguCgYyjMVHxpiMAW324KL2jWVHQ",
+    "phoenixName": "Venice Token",
+    "asset": "coin.venice-token",
+    "expectedName": "Venice Token",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "LIT",
+    "assetId": 12,
+    "marketPubkey": "CuEkf4SopwRHsdYfTy5zE5aohcWXmFh693Fb99nueJ4r",
+    "phoenixName": "Lighter",
+    "asset": "coin.lighter",
+    "expectedName": "Lighter",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "TLT",
+    "assetId": 94,
+    "marketPubkey": "CB4rQEPWJ4dYyAc8qWMS9qWGiuUJuZ6trfyHyicP73Ru",
+    "phoenixName": "20+ Year Treasury Bond ETF",
+    "asset": "coin.ishares-20-year-treasury-bond-etf-dinari-tokenized-etf",
+    "expectedName": "iShares 20 Year Treasury Bond ETF (Dinari Tokenized ETF)",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "RAY",
+    "assetId": 90,
+    "marketPubkey": "GjjXL4ZG2jSS8sF2vA9eUZg2t7Hoa7Z3YfSp2Q3km3kS",
+    "phoenixName": "Raydium",
+    "asset": "coin.raydium",
+    "expectedName": "Raydium",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ONDO",
+    "assetId": 31,
+    "marketPubkey": "D1Zzj55T5b4yXF4x7nHpSMVXGZ8xGAnmEqYCzh1ZZHDM",
+    "phoenixName": "Ondo",
+    "asset": "coin.ondo-finance",
+    "expectedName": "Ondo",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "UNI",
+    "assetId": 82,
+    "marketPubkey": "4PgqjUyALHjN8fF6VUBAD9peWmYagqaQb1WhgwqJ88Xd",
+    "phoenixName": "Uniswap",
+    "asset": "coin.uniswap",
+    "expectedName": "Uniswap",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "kBONK",
+    "assetId": 87,
+    "marketPubkey": "3buzmSTXNBCqkheACHT1epmxNYP3GwMKCFEZiXLwbNrk",
+    "phoenixName": "Bonk",
+    "asset": "coin.bonk",
+    "expectedName": "Bonk",
+    "referenceKind": "spot",
+    "unitMultiplier": 1000
+  },
+  {
+    "symbol": "KLAC",
+    "assetId": 100,
+    "marketPubkey": "BUXkUXAWfWxXc8BssaScmMjm4vPzaTVRXvZQZbrRCqmN",
+    "phoenixName": "KLA Corporation",
+    "asset": "coin.kla-corporation-robinhood-token",
+    "expectedName": "KLA Corporation \u2022 Robinhood Token",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ARB",
+    "assetId": 84,
+    "marketPubkey": "7zHdoSkEhNHb7oKTUCfJTnPr83N7DzVXQ8Bk6SgPdujM",
+    "phoenixName": "Arbitrum",
+    "asset": "coin.arbitrum",
+    "expectedName": "Arbitrum",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "METADAO",
+    "assetId": 104,
+    "marketPubkey": "ERbMYSHzmvNeYxCdQtgPzsfUZ2qKuh9ZuvkCsbQCZXYv",
+    "phoenixName": "MetaDAO",
+    "asset": "coin.meta-2-2",
+    "expectedName": "MetaDAO",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "AAVE",
+    "assetId": 8,
+    "marketPubkey": "A6CdPuNY3mp4tsY1ifQoesHKfwYdVv3wqcaKirEGtaMS",
+    "phoenixName": "Aave",
+    "asset": "coin.aave",
+    "expectedName": "Aave",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "MORPHO",
+    "assetId": 34,
+    "marketPubkey": "7HPBU4Z1ZBxy6xSfHhgHfTFNXfGh8E4NVHZKJZcBytie",
+    "phoenixName": "Morpho",
+    "asset": "coin.morpho",
+    "expectedName": "Morpho",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "HYPE",
+    "assetId": 4,
+    "marketPubkey": "CEx9Mgz5cAmWwy6D5H2xGrhmwKeC5L7KtYhFhVGtiBaZ",
+    "phoenixName": "Hyperliquid",
+    "asset": "coin.hyperliquid",
+    "expectedName": "Hyperliquid",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "TRX",
+    "assetId": 38,
+    "marketPubkey": "FksNfo3SvhtTZcAJUGT2fviTbrocavYAPgT4iK8YRkMr",
+    "phoenixName": "Tron",
+    "asset": "coin.tron",
+    "expectedName": "TRON",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "LTC",
+    "assetId": 86,
+    "marketPubkey": "HFYNBdwXP1BrnD7eLx7B3NGHi3VqEHdTkQH9FhEUFa8n",
+    "phoenixName": "Litecoin",
+    "asset": "coin.litecoin",
+    "expectedName": "Litecoin",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "MET",
+    "assetId": 29,
+    "marketPubkey": "HxhDqvdDJ9qWaWJ5tvMEdyL1CvZmnBtqA5PTRLyr7CB",
+    "phoenixName": "Meteora",
+    "asset": "coin.meteora",
+    "expectedName": "Meteora",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "IBM",
+    "assetId": 95,
+    "marketPubkey": "9wqYf8WTagujWni2C9aVFf9TAEz3pSsQvQvWE6cwCbGv",
+    "phoenixName": "International Business Machines",
+    "asset": "coin.international-business-machines-dinari-tokenized-stock",
+    "expectedName": "International Business Machines (Dinari Tokenized Stock)",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "PEARL",
+    "assetId": 65634,
+    "marketPubkey": "8pj8A6z1PcSNegFBAXKP8pg369wH48uooUprjWxaLgfP",
+    "phoenixName": "Pearl",
+    "asset": "coin.pearl-2",
+    "expectedName": "Pearl",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "JUP",
+    "assetId": 25,
+    "marketPubkey": "9vhQ2yo3b23vQ75iK7qQTRcVkqtpLjaWuphkZ2TQiYEE",
+    "phoenixName": "Jupiter",
+    "asset": "coin.jupiter-exchange-solana",
+    "expectedName": "Jupiter",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ZEC",
+    "assetId": 10,
+    "marketPubkey": "FTbbqCP2N2NkUHw1nMPpBhiQCrYGiMQAhK7g1G8NJKEt",
+    "phoenixName": "Zcash",
+    "asset": "coin.zcash",
+    "expectedName": "Zcash",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ADA",
+    "assetId": 36,
+    "marketPubkey": "5A8he2Jx5BN8vYgB2Q6uyjemz33gEbEGxacyqXy6va8q",
+    "phoenixName": "Cardano",
+    "asset": "coin.cardano",
+    "expectedName": "Cardano",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "MON",
+    "assetId": 13,
+    "marketPubkey": "7hnu7Fm4UXF3K5wpytJuaSeAjw2XYDN4avgy6ZDKCPhs",
+    "phoenixName": "Monad",
+    "asset": "coin.monad",
+    "expectedName": "Monad",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "PANW",
+    "assetId": 108,
+    "marketPubkey": "6ButqYCkGwh9xafXaPrYcGP2dURNcZzay8uVEe9CTmTy",
+    "phoenixName": "Palo Alto Networks Inc",
+    "asset": "coin.palo-alto-networks-inc-robinhood-token",
+    "expectedName": "Palo Alto Networks, Inc. \u2022 Robinhood Token",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "NMR",
+    "assetId": 117,
+    "marketPubkey": "7GKuwKhbjGaLqC9i6P2tqdx5BUcAwqhU8jpYtHxYDHh8",
+    "phoenixName": "Numeraire",
+    "asset": "coin.numeraire",
+    "expectedName": "Numeraire",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "VIRTUAL",
+    "assetId": 33,
+    "marketPubkey": "4vAnWXWaoGCS54S6LWUxfeyNyER7SjgWx17riAuoNQPe",
+    "phoenixName": "Virtuals Protocol",
+    "asset": "coin.virtual-protocol",
+    "expectedName": "Virtuals Protocol",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "kPEPE",
+    "assetId": 89,
+    "marketPubkey": "Fw9WM8cFMMNxynsvCE5wrVgYNqh6jkmCZCCdHeqM69uU",
+    "phoenixName": "Pepe",
+    "asset": "coin.pepe",
+    "expectedName": "Pepe",
+    "referenceKind": "spot",
+    "unitMultiplier": 1000
+  },
+  {
+    "symbol": "PUMP",
+    "assetId": 26,
+    "marketPubkey": "EwveokQBpaTiGkwCHm2yVdwogHm26PRwponFDt7EjEhz",
+    "phoenixName": "Pump.fun",
+    "asset": "coin.pump-fun",
+    "expectedName": "Pump.fun",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "ENA",
+    "assetId": 17,
+    "marketPubkey": "CQJduVF57Eycp6M6fPDv5GBUR2TL5cCiriaLBhoCz4dj",
+    "phoenixName": "Ethena",
+    "asset": "coin.ethena",
+    "expectedName": "Ethena",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "XRP",
+    "assetId": 3,
+    "marketPubkey": "CwaHtR69D287PLnoX8zzzk1zqwNQKVJiJQTNs6JrVyna",
+    "phoenixName": "Ripple",
+    "asset": "coin.ripple",
+    "expectedName": "XRP",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "CHIP",
+    "assetId": 18,
+    "marketPubkey": "7kqxngbXdGsshqN6btUihJsKDJVXPe7ZENk8EAe41bjN",
+    "phoenixName": "USD.AI",
+    "asset": "coin.chip-2",
+    "expectedName": "USD.AI",
+    "referenceKind": "spot",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "GOLD",
+    "assetId": 65556,
+    "marketPubkey": "7B7hDscDNBGFpNGypFygoiANCpdM3JR2PY3JbvPvQtmk",
+    "phoenixName": "Gold",
+    "asset": "rwa.gold",
+    "expectedName": "Gold",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "SILVER",
+    "assetId": 131099,
+    "marketPubkey": "GD4XZsTfAbjromE1zac61AUAhyfXhwFa8soBmUo59WqB",
+    "phoenixName": "Silver",
+    "asset": "rwa.silver",
+    "expectedName": "Silver",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "AAPL",
+    "assetId": 40,
+    "marketPubkey": "5pheia5Tou27SJnJjQdrRUMpbWmXF5jU7cXMLBt8upzz",
+    "phoenixName": "Apple",
+    "asset": "rwa.apple",
+    "expectedName": "Apple",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "NVDA",
+    "assetId": 39,
+    "marketPubkey": "AzySnZQCNjkQMtm5ZDd2FjKYTjBoNb5Bv5Dsm3WyRkbj",
+    "phoenixName": "NVIDIA",
+    "asset": "rwa.nvidia",
+    "expectedName": "Nvidia",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "TSLA",
+    "assetId": 42,
+    "marketPubkey": "9ZKCwuQDRYkxoMhwk8aiKfYmUYfymdtnYhprf995JmD2",
+    "phoenixName": "Tesla",
+    "asset": "rwa.tesla",
+    "expectedName": "Tesla",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  },
+  {
+    "symbol": "SPY",
+    "assetId": 78,
+    "marketPubkey": "FbkK74mnwf51gyccTJxDLWQNw9yN3Ff8jsUXUCEw4LPZ",
+    "phoenixName": "SPY",
+    "asset": "rwa.spdr-s-p-500-etf-trust",
+    "expectedName": "SPDR S&P 500 ETF Trust",
+    "referenceKind": "tokenized",
+    "unitMultiplier": 1
+  }
+]

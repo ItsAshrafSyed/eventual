@@ -8,6 +8,23 @@ A price alert knows where Bitcoin trades. It does not know *why* you want exposu
 
 Open [Eventual](https://eventual.ashrafsyed.dev/) and choose **Try interactive demo**. The wallet-free browser illustration plays the full monitoring, entry and reduce-only exit lifecycle. You can pause, replay, include add/trim, test stale signals, and customize the example. Its prices and fills are synthetic and never reach a wallet, collector or execution API.
 
+## CoinGecko Phase 1 · local only
+
+The Long Tail extension adds verified CoinGecko spot/tokenized reference data to Explore and related prediction events, historical price/volume and candle charts, and five new condition signals: trading-volume change, historical volatility, relative performance, market-cap change and exact-token Solana liquidity. Phoenix remains authoritative for perpetual prices and execution; Jupiter remains authoritative for predictions. The original submission and mainnet evidence below are unchanged.
+
+Use the dedicated preview to test without constructing any transaction services:
+
+```sh
+# API, with server-only keys in ignored .env.
+node --env-file=.env scripts/intelligence-preview.mts
+# Frontend, in a second terminal.
+API_ORIGIN= API_PORT=8790 pnpm --filter @eventual/web dev --port 3001
+```
+
+Open **http://localhost:3001**. The preview has its own SQLite database and cannot fund, delegate or trade. The integration has 69 explicit verified reference mappings; unsupported, stale or unrepresentable prices stay unavailable. All five new signals were verified against actual read-only provider observations. Their execution under funded mainnet policies has not been tested. No Phase 1 production deployment or Phase 2 backtesting is included.
+
+[Coverage, arithmetic, plan access and limitations](docs/coingecko-phase1.md) · [Read-only evidence](probes/fixtures/coingecko-phase1-runtime.json)
+
 ## Verify native execution locally
 
 Node 26.9.0 and pnpm 12.5.1 were used for verification. Dependencies are pinned in the lockfile.

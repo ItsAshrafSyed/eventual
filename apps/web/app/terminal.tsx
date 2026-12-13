@@ -19,6 +19,7 @@ import { PerpetualBrowser, PredictionBrowser, priceLabel } from "./market-discov
 import type { PerpetualMarket, PredictionMarket } from "./market-discovery";
 import { perpetualCategory, sortPerpetuals } from "./market-discovery-model";
 import { SearchableSelect } from "./searchable-select";
+import { CoinGeckoSignalFields } from "./coingecko-market";
 import { ThresholdField } from "./threshold-field";
 import { AccountInspection } from "./account-inspection";
 import { PolicyFields } from "./policy-fields";
@@ -28,6 +29,8 @@ import { activitySummary } from "./activity";
 import { getWallets } from "@wallet-standard/app";
 import type { SolanaSignMessageFeature } from "@solana/wallet-standard-features";
 import {
+  coingeckoConditionFormat,
+  coingeckoSignalLabel,
   evaluateGroup,
   computeIndex,
   indexSchema,
@@ -321,15 +324,17 @@ function ConditionEditor({
                   <option value="probability">Prediction probability</option>
                   <option value="mark">Mark price</option>
                   <option value="index">Prediction index</option>
+                  <option value="coingecko">CoinGecko market intelligence</option>
                 </select>
               </label>
-              <label>
+              {condition.kind !== "coingecko" && <label>
                 {condition.kind === "mark"
                   ? "Market"
                   : "Source"}
-                {condition.kind === "index" && !condition.key && templateIndexName ? <button type="button" className="source-choice template-index-source" aria-label={`Review template index: ${templateIndexName}`} onClick={() => onCreateIndex(i)}><span>{templateIndexName}<small>Unsaved index draft</small></span><span>Review template index</span></button> : condition.kind === "probability" ? <button type="button" className="source-choice" aria-label={condition.key ? `Prediction: ${marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" })}` : "Choose a prediction"} onClick={() => onFindMarket(i)}>{condition.key ? marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" }) : "Choose a prediction"}<span aria-hidden="true">⌕</span></button> : <SearchableSelect label={condition.kind === "mark" ? "Perpetual market" : "Prediction index"} value={condition.key} onChange={key => update(i, { key })} options={condition.kind === "mark" ? sortPerpetuals(phoenixMarkets.filter(market => market.marketStatus === "active" || market.symbol === condition.key), now).map(market => ({ value: market.symbol, label: `${market.symbol} · ${market.name}`, detail: `${perpetualCategory(market)} · ${priceLabel(market, now)} · ${market.maxLeverage}×`, symbol: market.symbol, category: perpetualCategory(market), imageUrl: market.imageUrl })) : indexes.map(index => ({ value: index.versionId, label: `${index.definition.name} · v${index.version}` }))} />}
-              </label>
+            {condition.kind === "index" && !condition.key && templateIndexName ? <button type="button" className="source-choice template-index-source" aria-label={`Review template index: ${templateIndexName}`} onClick={() => onCreateIndex(i)}><span>{templateIndexName}<small>Unsaved index draft</small></span><span>Review template index</span></button> : condition.kind === "probability" ? <button type="button" className="source-choice" aria-label={condition.key ? `Prediction: ${marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" })}` : "Choose a prediction"} onClick={() => onFindMarket(i)}>{condition.key ? marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Market unavailable" }) : "Choose a prediction"}<span aria-hidden="true">⌕</span></button> : <SearchableSelect label={condition.kind === "mark" ? "Perpetual market" : "Prediction index"} value={condition.key} onChange={key => update(i, { key })} options={condition.kind === "mark" ? sortPerpetuals(phoenixMarkets.filter(market => market.marketStatus === "active" || market.symbol === condition.key), now).map(market => ({ value: market.symbol, label: `${market.symbol} · ${market.name}`, detail: `${perpetualCategory(market)} · ${priceLabel(market, now)} · ${market.maxLeverage}×`, symbol: market.symbol, category: perpetualCategory(market), imageUrl: market.imageUrl })) : indexes.map(index => ({ value: index.versionId, label: `${index.definition.name} · v${index.version}` }))} />}
+              </label>}
             </div>
+            {condition.kind === "coingecko" && <CoinGeckoSignalFields condition={condition} onChange={patch => update(i, patch)} />}
             {condition.kind === "index" && !condition.key && templateIndexName ? indexes.length > 0 && <details className="template-existing-index"><summary>Use a saved index instead</summary><SearchableSelect label="Prediction index" value={condition.key} onChange={key => update(i, { key })} options={indexes.map(index => ({ value: index.versionId, label: `${index.definition.name} · v${index.version}` }))} /></details> : condition.kind === "index" && <button type="button" className="text-button signal-tool" onClick={() => onCreateIndex(i)}>Create index</button>}
             <div className="condition-values">
               <label>
@@ -344,9 +349,9 @@ function ConditionEditor({
                   <option value="lte">At most ≤</option>
                 </select>
               </label>
-              <ThresholdField key={`${condition.kind}:${condition.measure}`} condition={condition} onChange={threshold => update(i, { threshold })} />
+              <ThresholdField key={`${condition.kind}:${condition.measure}:${condition.kind === "coingecko" ? coingeckoConditionFormat(condition.key).unit : ""}`} condition={condition} onChange={threshold => update(i, { threshold })} />
             </div>
-            <details className="condition-advanced" open={condition.measure !== "level"}>
+            {condition.kind !== "coingecko" && <details className="condition-advanced" open={condition.measure !== "level"}>
               <summary>Momentum / change over time</summary>
               <div className="form-grid">              <label>
                 Measure
@@ -401,8 +406,8 @@ function ConditionEditor({
               </label>
             )}
               </div>
-            </details>
-            {condition.key && condition.threshold && <p className="condition-summary">{conditionSummary(condition, condition.kind === "mark" ? condition.key : condition.kind === "index" ? indexes.find(index => index.versionId === condition.key)?.definition.name ?? "Prediction index" : marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Prediction" }))}</p>}
+            </details>}
+            {condition.key && condition.threshold && <p className="condition-summary">{conditionSummary(condition, condition.kind === "coingecko" ? coingeckoSignalLabel(condition.key) : condition.kind === "mark" ? condition.key : condition.kind === "index" ? indexes.find(index => index.versionId === condition.key)?.definition.name ?? "Prediction index" : marketLabel(markets.find(market => market.marketId === condition.key) ?? { title: "Prediction" }))}</p>}
             <p
               className={
                 status.conditions[i]?.truth === "true"
@@ -410,7 +415,7 @@ function ConditionEditor({
                   : "condition-unknown"
               }
             >
-              <strong>{status.conditions[i]?.value !== undefined ? `${thresholdInput(status.conditions[i]?.value ?? "", condition.kind === "mark" && condition.measure === "level" ? 6 : 2)}${condition.kind === "mark" && condition.measure === "level" ? " USD" : condition.kind === "index" ? " pts" : condition.measure === "change" ? " pp" : "%"}` : "Unknown"}</strong> · {status.conditions[i]?.truth === "true" ? "Met" : status.conditions[i]?.truth === "false" ? "Not met" : "Unknown"} ·{" "}
+              <strong>{status.conditions[i]?.value !== undefined ? `${thresholdInput(status.conditions[i]?.value ?? "", condition.kind === "coingecko" ? coingeckoConditionFormat(condition.key).decimals : condition.kind === "mark" && condition.measure === "level" ? 6 : 2)}${condition.kind === "coingecko" ? ` ${coingeckoConditionFormat(condition.key).unit}` : condition.kind === "mark" && condition.measure === "level" ? " USD" : condition.kind === "index" ? " pts" : condition.measure === "change" ? " pp" : "%"}` : "Unknown"}</strong> · {status.conditions[i]?.truth === "true" ? "Met" : status.conditions[i]?.truth === "false" ? "Not met" : "Unknown"} ·{" "}
               {!condition.key ? condition.kind === "index" && templateIndexName ? "Review and save the template index to evaluate this condition" : "Choose a source" : !condition.threshold ? "Set a threshold" : status.conditions[i]?.reason ??
                 (status.conditions[i]?.truth === "true"
                   ? "Condition is satisfied"
@@ -467,7 +472,7 @@ function ConditionEditor({
 function ThesisSummary({ definition, policy, labels }: { definition: ThesisDefinition; policy: ExecutionPolicy; labels: Map<string, string> }) {
   return <div className="thesis-summary">
     <div className="review-position"><span className={definition.direction === "long" ? "lime-text" : "amber-text"}>{definition.direction.toUpperCase()}</span><strong>{definition.market}</strong><span>{definition.name}</span></div>
-    {[{ label: "Enter when", group: definition.entry }, { label: "Exit when", group: definition.exit }, ...(definition.add ? [{ label: `Add $${usdInput(definition.add.notionalUsdMicros)} when`, group: definition.add.group }] : []), ...(definition.trim ? [{ label: `Trim ${thresholdInput(String(definition.trim.bps), 2)}% · reduce-only when`, group: definition.trim.group }] : [])].map(rule => <div className="review-rule" key={rule.label}><h4>{rule.label}{rule.group.conditions.length > 1 ? ` ${rule.group.operator === "AND" ? "all" : "any"} conditions pass` : ""}</h4>{rule.group.conditions.map((condition, index) => <p key={index}>{conditionSummary(condition, labels.get(condition.key) ?? (condition.kind === "mark" ? `${condition.key} mark` : condition.kind === "index" ? "Prediction index" : "Prediction market"))}</p>)}</div>)}
+    {[{ label: "Enter when", group: definition.entry }, { label: "Exit when", group: definition.exit }, ...(definition.add ? [{ label: `Add $${usdInput(definition.add.notionalUsdMicros)} when`, group: definition.add.group }] : []), ...(definition.trim ? [{ label: `Trim ${thresholdInput(String(definition.trim.bps), 2)}% · reduce-only when`, group: definition.trim.group }] : [])].map(rule => <div className="review-rule" key={rule.label}><h4>{rule.label}{rule.group.conditions.length > 1 ? ` ${rule.group.operator === "AND" ? "all" : "any"} conditions pass` : ""}</h4>{rule.group.conditions.map((condition, index) => <p key={index}>{conditionSummary(condition, labels.get(condition.key) ?? (condition.kind === "coingecko" ? coingeckoSignalLabel(condition.key) : condition.kind === "mark" ? `${condition.key} mark` : condition.kind === "index" ? "Prediction index" : "Prediction market"))}</p>)}</div>)}
     <dl className="review-limits"><div><dt>Collateral</dt><dd>{usdInput(definition.collateralUsdMicros)} USDC</dd></div><div><dt>Entry exposure</dt><dd>${usdInput(definition.notionalUsdMicros)}</dd></div><div><dt>Leverage</dt><dd>{definition.leverageBps / 10000}×</dd></div><div><dt>Total / order cap</dt><dd>${usdInput(policy.totalNotionalUsdMicros)} / ${usdInput(policy.perOrderNotionalUsdMicros)}</dd></div><div><dt>Price bounds</dt><dd>${usdInput(policy.minEntryPriceUsdMicros)}–${usdInput(policy.maxEntryPriceUsdMicros)}</dd></div><div><dt>Expires</dt><dd>{new Date(policy.expiresAt).toLocaleString()}</dd></div></dl>
   </div>;
 }
@@ -1226,7 +1231,7 @@ export default function Terminal() {
                           {rule.group.conditions.map((c, i) => (
                             <p key={i}>
                               <span>
-                                {c.kind === "mark"
+                                {c.kind === "coingecko" ? coingeckoSignalLabel(c.key) : c.kind === "mark"
                                   ? c.key
                                   : c.kind === "index"
                                     ? (indexes.find(
@@ -1239,8 +1244,8 @@ export default function Terminal() {
                                     ? ""
                                     : `${c.measure === "relative_change" ? "Relative change" : "Point change"} / ${(c.windowMs ?? 0) / 60000} min`}{" "}
                                   {c.operator === "gte" ? "≥" : "≤"}{" "}
-                                  {thresholdInput(c.threshold, c.kind === "mark" && c.measure === "level" ? 6 : 2)}{" "}
-                                  {c.kind === "mark" && c.measure === "level"
+                                  {thresholdInput(c.threshold, c.kind === "coingecko" ? coingeckoConditionFormat(c.key).decimals : c.kind === "mark" && c.measure === "level" ? 6 : 2)}{" "}
+                                  {c.kind === "coingecko" ? coingeckoConditionFormat(c.key).unit : c.kind === "mark" && c.measure === "level"
                                     ? "USD"
                                     : c.measure === "relative_change" || c.kind === "probability" && c.measure === "level" ? "%" : "points"}
                                 </em>
@@ -1249,7 +1254,7 @@ export default function Terminal() {
                                 {freshEvaluation(t)
                                   ? rule.status?.conditions[i]?.truth === "true" ? "Met" : rule.status?.conditions[i]?.truth === "false" ? "Not met" : "Unknown"
                                   : "Unknown"}
-                                {freshEvaluation(t) && rule.status?.conditions[i]?.value !== undefined && <b>{thresholdInput(rule.status.conditions[i]?.value ?? "", c.kind === "mark" && c.measure === "level" ? 6 : 2)} {c.kind === "mark" && c.measure === "level" ? "USD" : c.kind === "index" ? "pts" : c.measure === "change" ? "pp" : "%"}</b>}
+                                {freshEvaluation(t) && rule.status?.conditions[i]?.value !== undefined && <b>{thresholdInput(rule.status.conditions[i]?.value ?? "", c.kind === "coingecko" ? coingeckoConditionFormat(c.key).decimals : c.kind === "mark" && c.measure === "level" ? 6 : 2)} {c.kind === "coingecko" ? coingeckoConditionFormat(c.key).unit : c.kind === "mark" && c.measure === "level" ? "USD" : c.kind === "index" ? "pts" : c.measure === "change" ? "pp" : "%"}</b>}
                               </small>
                             </p>
                           ))}
