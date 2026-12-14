@@ -16,8 +16,11 @@ describe("curated thesis templates", () => {
       for (const group of [template.entry, template.exit]) expect(conditionGroupSchema.safeParse({ ...group, conditions: group.conditions.map(condition => ({ ...condition, key: bind(condition.key) })) }).success).toBe(true);
       if (template.index) expect(indexSchema.safeParse(template.index).success).toBe(true);
     }
-    expect(templates.find(template => template.id === "probability-momentum")?.entry.conditions[0]).toMatchObject({ measure: "change", threshold: "500", windowMs: 1800000 });
+    expect(templates.find(template => template.id === "probability-momentum")?.entry.conditions[0]).toMatchObject({ measure: "change", threshold: "500", windowMs: 14400000 });
     expect(templates.find(template => template.id === "market-confirmation")?.exit.operator).toBe("OR");
+    expect(templates.find(template => template.id === "market-confirmation")?.entry.conditions.filter(c => c.kind === 'coingecko')).toHaveLength(2);
+    expect(templates.find(template => template.id === "crypto-sentiment")?.entry.conditions.some(c => c.kind === 'coingecko' && c.key.includes('relative_performance'))).toBe(true);
+    expect(templates.find(template => template.id === "probability-momentum")?.trim?.bps).toBe(5000);
   });
   it("does not substitute unrelated outcomes or expired markets", () => {
     const unrelated = prediction("politics", "25 bps decrease", "French Presidential Election");
@@ -34,4 +37,11 @@ describe("curated thesis templates", () => {
   it("does not select unavailable perpetual assets", () => {
     expect(thesisTemplates(markets, [], now).every(template => template.unavailable?.includes("eligible Phoenix"))).toBe(true);
   });
+});
+
+it('keeps curated annual baskets separate from similarly named weekly events', () => {
+  const weekly = prediction('weekly', '↓ 46,000', 'What price will Bitcoin hit December 7-13?');
+  const templates = thesisTemplates([weekly, ...markets], assets, now);
+  expect(templates.find(t => t.id === 'btc-downside')?.signals.map(m => m.marketId)).toEqual(['btc1', 'btc2', 'btc3']);
+  expect(templates.find(t => t.id === 'probability-momentum')?.signals[0]?.marketId).toBe('btc1');
 });

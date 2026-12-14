@@ -33,6 +33,18 @@ it('reports the bounded mainnet test without implying every market or live adjus
   ]) });
 });
 
+it('compresses public market metadata without dropping outcomes, resolution rules or freshness fields', async () => {
+  const { app } = fixture();
+  const plain = await app.request('/api/markets');
+  const encoded = await app.request('/api/markets', { headers: { 'accept-encoding': 'gzip' } });
+  expect(encoded.headers.get('content-encoding')).toBe('gzip');
+  expect(encoded.headers.get('vary')).toContain('Accept-Encoding');
+  expect(encoded.headers.get('cache-control')).toBe('no-store');
+  const body = await new Response(encoded.body!.pipeThrough(new DecompressionStream('gzip'))).json();
+  expect(body).toEqual(await plain.json());
+  expect((await app.request('/api/auth/session', { headers: { 'accept-encoding': 'gzip' } })).headers.get('content-encoding')).toBeNull();
+});
+
 it('refreshes selected prediction quotes outside the watchlist through one shared, deduplicated rate budget', async () => {
   vi.useFakeTimers(); vi.setSystemTime(now);
   const received = new Map<string, number>();
@@ -438,7 +450,8 @@ describe('HTTP boundaries', () => {
     expect(body.coverage).toBe('complete');
     expect(body.observations.some(observation => observation.receivedAt === now - 124000)).toBe(true);
     expect(body.observations.some(observation => observation.receivedAt === now - 3600000)).toBe(true);
-    expect((await app.request('/api/observations?key=SOL&windowMs=3600001')).status).toBe(400);
+    expect((await app.request('/api/observations?key=SOL&windowMs=14400000')).status).toBe(200);
+    expect((await app.request('/api/observations?key=SOL&windowMs=86400001')).status).toBe(400);
     expect((await app.request(`/api/observations?key=SOL&${Array(7).fill('windowMs=60000').join('&')}`)).status).toBe(400);
   });
   it('requires an origin and session for writes and never exposes an execution bypass', async () => {
@@ -726,6 +739,11 @@ describe('shared Jupiter request budget', () => {
     collector.resetSubscriptions();
     await vi.advanceTimersByTimeAsync(2000); await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(0);
     expect(fetcher).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(60000);
+    collector.resetSubscriptions(); fetcher.mockClear();
+    await collector.tick(Date.now()); await vi.advanceTimersByTimeAsync(5000);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(fetcher.mock.calls.every(([input]) => !new URL(String(input)).pathname.endsWith('/events/EVENT-BTC'))).toBe(true);
   });
 
   it.each(['mismatched event', 'omitted outcome'])('blocks a watched outcome after an %s response', async failure => {

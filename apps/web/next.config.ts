@@ -6,6 +6,7 @@ catch (error) { if (!(error instanceof Error && 'code' in error && error.code ==
 
 const config: NextConfig = {
   poweredByHeader: false,
+  experimental: { proxyTimeout: 180000 },
   async rewrites() {
     if (process.env.API_ORIGIN) {
       const origin = new URL(process.env.API_ORIGIN);

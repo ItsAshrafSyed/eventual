@@ -5,6 +5,7 @@ import { AssetIcon } from './asset-icon';
 import type { PerpetualMarket } from './market-discovery';
 import { perpetualCategory } from './market-discovery-model';
 import { thresholdInput, usdInput } from './inputs';
+import { FillBenchmark } from './research';
 
 export function ExecutionHistory({ executions, labels, assets = [] }: {assets?:PerpetualMarket[];executions:ExecutionHistoryItem[];labels:Map<string,string>}) {
   return <div className="execution-list">{executions.map(item=><article key={item.id} className="execution-record">
@@ -20,6 +21,7 @@ export function ExecutionHistory({ executions, labels, assets = [] }: {assets?:P
       if(market){let micros=BigInt(fill.priceTicks)*BigInt(market.tickSize);micros=market.baseLotsDecimals>=0?micros*10n**BigInt(market.baseLotsDecimals):micros/10n**BigInt(-market.baseLotsDecimals);price=usdInput(micros.toString());}
       return <p key={fill.eventIndex}><strong>{market ? decimalLots(fill.baseLots,market.baseLotsDecimals):`${fill.baseLots} lots`} {market?.symbol}</strong><span>filled{price?` at $${price}`:` · ${fill.priceTicks} ticks`}</span></p>;
     })}{item.fillsLimited && <p>Additional fills omitted. Inspect the stored transaction record.</p>}</div>:<p className="fine-print">{item.expiryEvidence ? 'Expired before execution. Position unchanged.' : ['PREPARED','SUBMITTED','UNCERTAIN','RECONCILING'].includes(item.status)?'Awaiting verified outcome. This account remains locked against replacement orders.':'No confirmed fill.'}</p>}
+    {item.explorerUrl && item.fills.length > 0 && <FillBenchmark attemptId={item.id} />}
     <footer><details><summary>Transaction details</summary><p>{item.expiryEvidence ? `Finalized absence verified through slot ${item.expiryEvidence.slot}` : item.evidence ? `${item.evidence.source === 'local-native-simulation' ? 'Native VM receipt' : 'Finalized Solana receipt'} · slot ${item.evidence.transactionSlot}` : 'Receipt unverified'}</p><code>{item.transactionId}</code>{item.explorerUrl && <a href={item.explorerUrl} target="_blank" rel="noreferrer">View verified transaction ↗</a>}</details></footer>
   </article>)}</div>;
 }

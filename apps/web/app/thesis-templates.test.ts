@@ -52,9 +52,10 @@ describe("featured thesis presentation", () => {
     expect(macroCard).toContain("GOLD price: at least 100 USD");
     expect(macroCard).toContain(">AND</span>");
     const confirmation = markup.split("Market Confirmation")[1]?.split("</article>")[0];
-    expect(confirmation).toContain("EURUSD price: at least 100 USD");
+    expect(confirmation).toContain("Trading volume change · 24h: at least 10 %");
+    expect(confirmation).toContain("Historical price volatility · 24h: at most 3 %");
     expect(confirmation).toContain(">OR</span>");
-    expect(confirmation).toContain("EURUSD price: at most 99 USD");
+    expect(confirmation).toContain("ETH price: at most 99 USD");
   });
 
   it("does not invent a zero price while a composite reference quote is missing", () => {

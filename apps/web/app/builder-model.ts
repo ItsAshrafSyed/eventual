@@ -1,9 +1,16 @@
-import { coingeckoConditionFormat, coingeckoSignalLabel, conditionGroupSchema, policySchema, thesisSchema } from "../../../packages/core/src/index.ts";
-import type { Condition, ConditionGroup, ExecutionPolicy, IndexDefinition, ThesisDefinition } from "../../../packages/core/src/index.ts";
+import { computeIndex, coingeckoConditionFormat, coingeckoSignalLabel, conditionGroupSchema, policySchema, thesisSchema } from "../../../packages/core/src/index.ts";
+import type { Condition, ConditionGroup, ExecutionPolicy, IndexDefinition, Observation, ThesisDefinition } from "../../../packages/core/src/index.ts";
 import { leverageBps, thresholdInput, thresholdValue, usdMicros } from "./inputs";
 
 export const builderSteps = ["Position", "Conditions", "Limits", "Review"] as const;
 export type BuilderStep = 0 | 1 | 2 | 3;
+export function conditionWindows(current?: number): { value: number; label: string }[] {
+  return [...new Set([60_000, 300_000, 900_000, 1_800_000, 3_600_000, 14_400_000, 86_400_000, ...(current ? [current] : [])])].sort((a, b) => a - b).map(value => ({ value, label: value >= 3_600_000 && value % 3_600_000 === 0 ? `${value / 3_600_000} hour${value === 3_600_000 ? '' : 's'}` : `${value / 60_000} minute${value === 60_000 ? '' : 's'}` }));
+}
+export function localIndexPreview(key: string, definition: IndexDefinition, observations: ReadonlyMap<string, Observation>, now: number): Observation[] {
+  const score = computeIndex({ definition, observations, now });
+  return score.valid ? [{ source: 'index', key, value: score.value, receivedAt: score.receivedAt, providerAt: score.providerAt, valid: true }] : [];
+}
 export type PolicyInputs = {
   total: string; perOrder: string; leverage: string; margin: string; slippage: string;
   minimum: string; maximum: string; expiry: string; frequency: string; exitsAfterExpiry: boolean;
@@ -79,7 +86,7 @@ export function groupPredictions<T extends { marketId: string; eventId?: string 
   for (const market of markets) {
     const key = market.eventId ? `event:${market.eventId}` : `market:${market.marketId}`;
     const group = groups.get(key) ?? { key, title: market.eventTitle || market.title, markets: [] };
-    group.markets.push(market);
+    if (!group.markets.some(item => item.marketId === market.marketId)) group.markets.push(market);
     groups.set(key, group);
   }
   return [...groups.values()];

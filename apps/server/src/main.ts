@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { allConditions, computeIndex } from '../../../packages/core/src/index.ts';
 import type { Observation } from '../../../packages/core/src/index.ts';
 import { CoinGeckoClient, CoinGeckoCollector } from './coingecko.ts';
+import { ResearchService } from './research.ts';
 import { createApp, evaluateThesis } from './app.ts';
 import { Store } from './store.ts';
 import { JupiterCollector, JupiterScheduler } from './jupiter.ts';
@@ -49,8 +50,9 @@ const verifyPrograms = rpcUrl ? createMainnetProgramVerifier(createVerifiedSolan
 const port = rpcUrl && accountReader && ownerReader ? productionExecutionPort(accountReader, ownerReader, rpcUrl, executionEnabled, verifyPrograms) : null;
 const execution = port ? new ExecutionWorker(store, port, env.DELEGATE_MASTER_KEY) : null;
 const ownerOperations = ownerReader ? new OwnerOperations(store, ownerReader, Date.now, accountProvisioner ?? undefined, executionEnabled && port && verifyPrograms ? { kind: 'mainnet', send: (bytes, beforeSend) => port.sendExact(bytes, beforeSend, 2n), verify: verifyPrograms } : undefined) : null;
-const app = createApp({ store, collector, phoenix, coingecko, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), ...(execution ? { execution } : {}), origin: env.APP_ORIGIN });
-const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT });
+const research = new ResearchService(scheduler, coingecko, () => collector.snapshot(), Date.now, undefined, rpcUrl ? async slot => { const result = await createVerifiedSolanaRpc(rpcUrl).getBlockTime(BigInt(slot)).send(); return result === null ? null : Number(result) * 1000; } : undefined);
+const app = createApp({ store, collector, phoenix, coingecko, research, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), ...(execution ? { execution } : {}), origin: env.APP_ORIGIN });
+const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT, serverOptions: { keepAliveTimeout: 60000 } });
 let evaluating = false;
 const timer = setInterval(async () => {
   if (evaluating) return;

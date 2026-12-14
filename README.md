@@ -4,6 +4,8 @@
 
 A price alert knows where Bitcoin trades. It does not know *why* you want exposure. Eventual combines Jupiter prediction odds, weighted prediction indexes and Phoenix perpetual prices into an authorized trading thesis. Entry fires once. Confirmed fills activate a reduce-only exit. The worker continues after the wallet disconnects.
 
+**CoinGecko Long Tail extension · local Phase 2:** Research historical prediction reactions, compare related assets and backtest a thesis before authorization using verified CoinGecko reference history. [Phase 2 capabilities, evidence and limits](docs/coingecko-phase2.md) are separate from the original submission and its mainnet execution evidence below.
+
 ## Try Eventual
 
 Open [Eventual](https://eventual.ashrafsyed.dev/) and choose **Try interactive demo**. The wallet-free browser illustration plays the full monitoring, entry and reduce-only exit lifecycle. You can pause, replay, include add/trim, test stale signals, and customize the example. Its prices and fills are synthetic and never reach a wallet, collector or execution API.
@@ -35,7 +37,7 @@ pnpm demo:prepare
 pnpm demo
 ```
 
-Open **http://localhost:3000** and select **Try interactive demo**. Expand **Run native Phoenix simulation** and connect the **Eventual demo wallet** to start the BTC downside example, or use **Create Thesis** to walk through Position, Conditions, Limits and Review. Sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Activate the simulation, disconnect the signer and use the controlled entry and exit signals. **Theses → History** explains each trigger and shows actual native fills.
+Open **http://localhost:3000** and select **Try interactive demo**. Expand **Run native Phoenix simulation** and connect the **Eventual demo wallet** to start the BTC downside example, or use **Create Thesis** to walk through Position, Conditions, Limits and Review. Sign the policy, register the funding account, deposit test USDC and create the delegated account pair. Activate the simulation, disconnect the signer and use the controlled entry and exit signals. **My Theses → Execution History** explains each trigger and shows actual native fills.
 
 The demo runs the actual Phoenix, Ember and Hawkeye programs in LiteSVM. Its USDC and prediction signals are simulated. Its transaction identities have no public-chain explorer links. The browser creates a disposable signing key; Eventual never receives that private key. Keep the tab open through the journey. A reload creates a new disposable wallet. Each demo server launch creates a separate temporary database and native VM.
 
@@ -50,7 +52,7 @@ Preparation verifies pinned source and binary hashes. Missing binaries require a
 
 The included **BTC downside hedge** uses real Jupiter markets for Bitcoin touching $40k, $35k and $30k in 2026, weighted 50/30/20. A short entry requires the risk score, the $40k market and the Phoenix BTC mark to agree. The live-data template requires fresh active quotes. The local demo deliberately controls those signals and labels them as simulation.
 
-Overview leads with the thesis and its signals. Theses contains Strategies, Indexes and History; Explore separates all supplied Phoenix perpetuals from prediction events. Index weights use percentages while policies and indexes retain exact integer arithmetic internally. Explore uses compact, categorized perpetual rows with cached official asset logos and parent prediction events with expandable outcomes. The same discovery controls serve the builders. The public interactive demo is an illustrative browser simulation; native program execution remains available through the isolated local demo.
+Explore is the default prediction-first discovery page. Templates contains customizable examples and the interactive demo. My Theses contains Strategies, Prediction Indexes and Execution History. All eligible Phoenix markets remain searchable in asset research and thesis creation. Index weights use percentages while policies and indexes retain exact integer arithmetic internally. Explore uses compact, categorized perpetual rows with cached official asset logos and parent prediction events with expandable outcomes. The same discovery controls serve the builders. The public interactive demo is an illustrative browser simulation; native program execution remains available through the isolated local demo.
 
 ## Run with real market data
 
@@ -96,3 +98,14 @@ pnpm start
 ```
 
 Stop the local demo before production startup on the same ports. Production serves the built frontend and a single API process. Set `API_PORT` before building and keep it unchanged at startup. Set `APP_ORIGIN` to the exact browser origin. Use a persistent directory for `DATABASE_PATH`, including its WAL files, and keep the master key outside SQLite. Run one API replica. Back up SQLite with its backup facility, or stop the process before copying its database and sidecars. The local demo remains intentionally disposable; it is not the persistent production database.
+## CoinGecko Long Tail · Phase 2 (local)
+
+Historical research is integrated into the existing product: Explore event details compare historical odds with CoinGecko asset reactions, Research by asset offers reverse prediction discovery, Templates exposes historical evidence, and the four-step builder offers an optional **Backtest thesis** before authorization. Saved strategies can also be replayed, while confirmed fills remain separate and have an owner-scoped CoinGecko reference comparison where verified chain time is available.
+
+The shared engine supports standalone probabilities, weighted YES/NO indexes, compatible momentum and CoinGecko signals, AND/OR, entry/add/trim/reduce-only exit, reference equity, costs, drawdown and explained hypothetical trades. Exact outcome matching, bucket-end availability, non-overlapping reaction samples, minimum coverage, gap handling and next-observation fills prevent silent history substitution or look-ahead. Unsupported historical liquidity and insufficient-resolution conditions are explicitly unavailable.
+
+This extends the previous submission and checkpointed Phase 1 (`a3949ec`). It does not change live execution permissions, signed policies or funding. All backtests are labelled **reference-price simulations**, not historical Phoenix executions. No Phase 2 changes are deployed. See [methodology, commands, verified evidence and limits](docs/coingecko-phase2.md).
+
+The local prediction-first refinement adds synchronized research charts, exact research condition prefilling, explicit direction selection, wallet-free index drafts and a separate hypothetical replay lifetime. Index definitions are materialized unchanged before policy review. Local index previews evaluate levels from real constituent quotes and do not manufacture momentum history. Read [local refinement validation](docs/prediction-first-refinement.md).
+
+The [final local acceptance pass](docs/final-product-acceptance.md) adds coverage-aware reaction horizons, exact outcome labels, provider retry countdowns, clearer replay coverage and compressed discovery responses. It records desktop/mobile validation and the remaining provider and simulation limits. These changes have not been pushed or deployed.

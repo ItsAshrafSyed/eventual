@@ -1,4 +1,4 @@
-import { computeIndex } from "../../../packages/core/src/index.ts";
+import { computeIndex, coingeckoSignalLabel } from "../../../packages/core/src/index.ts";
 import type { Observation } from "../../../packages/core/src/index.ts";
 import { AssetIcon } from "./asset-icon";
 import { conditionSummary, predictionIsFresh } from "./builder-model";
@@ -7,6 +7,7 @@ import { marketLabel } from "./market-label";
 import { perpetualCategory } from "./market-discovery-model";
 import type { PerpetualMarket } from "./market-discovery";
 import type { ThesisTemplate } from "./thesis-templates-model";
+import { ReactionResearch } from './research';
 
 export function ThesisTemplates({ templates, assets, now, loading = false, onCustomize }: { templates: ThesisTemplate[]; assets: PerpetualMarket[]; now: number; loading?: boolean; onCustomize: (template: ThesisTemplate) => void }) {
   return <section className="thesis-templates" aria-labelledby="templates-title" aria-busy={loading}>
@@ -26,10 +27,12 @@ export function ThesisTemplates({ templates, assets, now, loading = false, onCus
         <ul className="template-signals">{template.signals.map(signal => <li key={signal.marketId}><span title={marketLabel(signal)}>{marketLabel(signal)}</span><strong>{template.index ? `${(template.index.constituents.find(item => item.marketId === signal.marketId)?.weightBps ?? 0) / 100}% weight` : predictionIsFresh(signal, now) ? `${Number(signal.probabilityBps) / 100}%` : "Quote unavailable"}</strong></li>)}</ul>
         {composite && <div className="template-rules">{[{ label: "Entry", group: template.entry }, { label: "Exit · reduce-only", group: template.exit }].map(({ label, group }) => <div key={label}><strong>{label}</strong><ul>{group.conditions.map((condition, index) => {
           const prediction = template.signals.find(signal => signal.marketId === condition.key);
-          const source = condition.kind === "mark" ? `${condition.key} price` : prediction ? marketLabel(prediction) : "Prediction";
+          const source = condition.kind === "coingecko" ? coingeckoSignalLabel(condition.key) : condition.kind === "index" ? template.index?.name ?? "Prediction index" : condition.kind === "mark" ? `${condition.key} price` : prediction ? marketLabel(prediction) : "Prediction";
           return <li key={`${condition.kind}-${index}`}>{index > 0 && <span className="template-logic">{group.operator}</span>}<span>{condition.threshold ? conditionSummary(condition, source) : `${source}: waiting for a fresh reference price`}</span></li>;
         })}</ul></div>)}</div>}
-        <div className="template-footer">{template.unavailable ? <small>{template.unavailable}</small> : <small>{template.signals.every(signal => predictionIsFresh(signal, now)) ? "Active signals" : "Active markets · quotes may be stale"}{template.id === "probability-momentum" ? " · history required" : ""}</small>}<button type="button" className="text-button" disabled={Boolean(template.unavailable)} onClick={() => onCustomize(template)}>Customize thesis <span aria-hidden="true">↗</span></button></div>
+        {(template.add || template.trim) && <p className="fine-print">Optional add & trim rules prefilled. Set amounts and exposure limits before authorization.</p>}
+        {template.signals.length > 0 && <ReactionResearch compact signal={template.index ? { index: template.index } : { marketId: template.signals[0]!.marketId }} symbol={template.symbol} />}
+        <div className="template-footer">{template.unavailable ? <small className="amber-text">Unavailable · {template.unavailable}</small> : <small>{template.signals.every(signal => predictionIsFresh(signal, now)) ? "Fresh signals" : "Waiting for fresh signals · execution blocked"}{template.id === "probability-momentum" ? " · history required" : ""}</small>}<button type="button" className="text-button" disabled={Boolean(template.unavailable)} onClick={() => onCustomize(template)}>Customize thesis <span aria-hidden="true">↗</span></button></div>
       </article>;
     })}</div>}
   </section>;

@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { compress } from 'hono/compress';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { z } from 'zod';
 import { accountInspectionSchema, PhoenixActivationRequiredError } from './phoenix-account.ts';
@@ -20,6 +21,8 @@ import type { PhoenixCollector } from './phoenix.ts';
 import type { Store, StoredThesis } from './store.ts';
 import { executionHistory } from './execution-history.ts';
 import { ruleEvaluations } from './execution-rules.ts';
+import type { ResearchService } from './research.ts';
+import { HistoricalProviderUnavailable } from './research.ts';
 
 export const integrationChecks = [
   { id: 'metadata', label: 'Phoenix metadata and supported markets', status: 'ready', detail: 'Read-only metadata probe passed with @ellipsis-labs/rise 0.12.1. This does not verify trading.' },
@@ -40,7 +43,7 @@ export function evaluateThesis(store: Store, thesis: StoredThesis, now: number) 
 
 export type LocalNativeControls = {scope?:'hosted-browser-session';worker:ExecutionWorker;fundWallet(owner:string):Promise<void>;fundDelegate(delegate:string):Promise<void>;sendOwnerSigned(bytes:Uint8Array,identity:{owner:string;thesisId:string;id:string}):Promise<string>;fire(phase:'entry'|'exit'|'stale'):Promise<void>;advanceWithdrawalCooldown():Promise<void>};
 
-export function createApp({ store, collector, phoenix, coingecko, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & Partial<Pick<JupiterCollector,'watch'>> & {scheduler:Pick<JupiterScheduler,'state'>}; coingecko?: CoinGeckoCollector; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'> & Partial<Pick<PhoenixCollector,'watch'>>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
+export function createApp({ store, collector, phoenix, coingecko, research, accountReader, accountProvisioner, ownerOperations, localNative, execution, origin, now = Date.now }: { store: Store; collector: Pick<JupiterCollector,'snapshot'|'discover'|'discoverEvent'|'expireClosed'|'subscribe'|'refreshQuotes'> & Partial<Pick<JupiterCollector,'watch'>> & {scheduler:Pick<JupiterScheduler,'state'>}; coingecko?: CoinGeckoCollector; research?: ResearchService; phoenix?: Pick<PhoenixCollector,'snapshot'|'state'|'readTraderState'> & Partial<Pick<PhoenixCollector,'watch'>>; localNative?:LocalNativeControls; execution?: ExecutionWorker; accountReader?: Pick<PhoenixAccountReader, 'snapshot'>; accountProvisioner?: AccountProvisioner; ownerOperations?: OwnerOperations; origin: string; now?: () => number }) {
   if (coingecko && store.mode !== 'live') throw new Error('Live CoinGecko data cannot enter simulation storage');
   if (localNative && (store.mode !== 'simulation' || (!['localhost','127.0.0.1'].includes(new URL(origin).hostname) && !(localNative.scope === 'hosted-browser-session' && new URL(origin).protocol === 'https:' && new URL(origin).origin === origin)))) throw new Error('Native demo requires simulation storage and a loopback or isolated hosted origin');
   const localSimulation = Boolean(localNative && store.mode === 'simulation');
@@ -57,12 +60,13 @@ export function createApp({ store, collector, phoenix, coingecko, accountReader,
     c.header('Cache-Control', 'no-store'); c.header('X-Content-Type-Options', 'nosniff');
     if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method) && c.req.header('origin') !== origin) return c.json({ error: 'Origin does not match this application' }, 403);
     const owner = sessionOwner({ store, token: getCookie(c, 'eventual_session'), now: now() });
-    const publicPath = c.req.path.startsWith('/api/auth/') || ['/api/status', '/api/markets', '/api/phoenix/markets', '/api/observations', '/api/search'].includes(c.req.path) || c.req.method === 'GET' && ['/api/example', '/api/coingecko/markets', '/api/coingecko/chart'].includes(c.req.path);
+    const publicPath = c.req.path.startsWith('/api/auth/') || ['/api/status', '/api/markets', '/api/phoenix/markets', '/api/observations', '/api/search', '/api/research/reactions', '/api/research/backtest', '/api/research/related'].includes(c.req.path) || c.req.method === 'GET' && ['/api/example', '/api/coingecko/markets', '/api/coingecko/chart'].includes(c.req.path);
     if (!publicPath && !owner) return c.json({ error: 'Authenticate your wallet first' }, 401);
     if (owner) c.set('owner', owner);
     await next();
   });
   app.onError((error, c) => {
+    if (error instanceof HistoricalProviderUnavailable) { c.header('Retry-After', String(Math.max(1, Math.ceil((error.retryAt - now()) / 1000)))); return c.json({ error: error.message, retryAt: error.retryAt }, 503); }
     if (error instanceof z.ZodError) return c.json({ error: 'Invalid request', issues: error.issues.map(item => ({ path: item.path.join('.'), message: item.message })) }, 400);
     if (error instanceof SyntaxError) return c.json({ error: 'Request body must be valid JSON' }, 400);
     return c.json({ error: 'The request could not be completed. Check recorded outcomes before retrying.' }, 500);
@@ -84,6 +88,35 @@ export function createApp({ store, collector, phoenix, coingecko, accountReader,
   });
   app.get('/api/phoenix/markets', c => c.json({ markets: phoenix?.snapshot(now()) ?? [], error: phoenix?.state.error ?? (phoenix ? null : 'Phoenix collector is unavailable') }));
   app.get('/api/coingecko/markets', c => c.json(coingecko?.snapshot() ?? { markets: [], derivatives: [], mappings: [], tokenMappings: [], state: { status: 'disabled', error: 'CoinGecko is not configured' } }));
+  let researchPending = 0;
+  app.use('/api/research/*', async (c, next) => {
+    if (!research || store.mode !== 'live') return c.json({ error: 'Historical research is unavailable in this runtime' }, 503);
+    if (researchPending >= 2) { c.header('Retry-After', '5'); return c.json({ error: 'Research is busy. Try again shortly.', retryAt: now() + 5000 }, 429); }
+    researchPending++;
+    try { await next(); } finally { researchPending--; }
+  });
+  app.post('/api/research/reactions', async c => {
+    try { return c.json(await research!.reactions(await c.req.json())); }
+    catch (error) { if (error instanceof z.ZodError || error instanceof SyntaxError || error instanceof HistoricalProviderUnavailable) throw error; return c.json({ error: error instanceof Error ? error.message : 'Historical coverage unavailable' }, 422); }
+  });
+  app.post('/api/research/backtest', async c => {
+    try { return c.json(await research!.backtest(await c.req.json())); }
+    catch (error) { if (error instanceof z.ZodError || error instanceof SyntaxError || error instanceof HistoricalProviderUnavailable) throw error; return c.json({ error: error instanceof Error ? error.message : 'Backtest coverage unavailable' }, 422); }
+  });
+  app.get('/api/research/related', async c => {
+    const input = z.object({ symbol: z.string().min(1).max(30), days: z.enum(['7', '30']).default('30') }).strict().parse(c.req.query());
+    return c.json(await research!.related(input.symbol, input.days === '7' ? 7 : 30));
+  });
+  app.get('/api/research/benchmark', async c => {
+    const input = z.object({ attemptId: z.string().max(150) }).strict().parse(c.req.query());
+    const item = executionHistory(store, c.get('owner')).find(item => item.id === input.attemptId);
+    if (!item?.market || !item.explorerUrl || item.evidence?.source !== 'solana-rpc-finalized' || !item.fills.length) return c.json({ available: false, reason: 'A verified finalized mainnet fill owned by this wallet is required' });
+    let units = 0n, ticks = 0n;
+    for (const fill of item.fills) { const quantity = BigInt(fill.baseLots) < 0n ? -BigInt(fill.baseLots) : BigInt(fill.baseLots); units += quantity; ticks += quantity * BigInt(fill.priceTicks); }
+    if (!units) return c.json({ available: false, reason: 'No confirmed fill quantity' });
+    const price = item.market.baseLotsDecimals >= 0 ? ticks * BigInt(item.market.tickSize) * 10n ** BigInt(item.market.baseLotsDecimals) / units : ticks * BigInt(item.market.tickSize) / (units * 10n ** BigInt(-item.market.baseLotsDecimals));
+    return c.json(await research!.benchmark(item.market.symbol, item.evidence.transactionSlot, price.toString()));
+  });
   app.get('/api/coingecko/chart', async c => {
     const input = z.object({ asset: z.string().regex(/^(coin|rwa)\.[a-z0-9][a-z0-9-]{0,79}$|^solana\.[1-9A-HJ-NP-Za-km-z]{32,44}$/), timeframe: z.enum(['1d', '7d', '30d']).default('7d'), candles: z.enum(['true', 'false']).default('false') }).strict().parse(c.req.query());
     if (!coingecko) return c.json({ error: 'CoinGecko is not configured' }, 503);
@@ -110,7 +143,7 @@ export function createApp({ store, collector, phoenix, coingecko, accountReader,
     return c.json({ owner: null });
   });
   const markets = () => ({ markets: collector.snapshot(), error: collector.scheduler.state.error });
-  app.get('/api/markets', c => c.json(markets()));
+  app.get('/api/markets', compress({ encoding: 'gzip' }), c => c.json(markets()));
   app.post('/api/predictions/refresh', async c => {
     const { marketIds } = z.strictObject({ marketIds: z.array(z.string().regex(/^[A-Za-z0-9_-]{1,150}$/)).min(1).max(4).refine(ids => new Set(ids).size === ids.length) }).parse(await c.req.json());
     try { return c.json(await collector.refreshQuotes(marketIds)); }
@@ -131,7 +164,7 @@ export function createApp({ store, collector, phoenix, coingecko, accountReader,
     phoenix?.watch?.(key, now());
     collector.watch?.(key, now());
     coingecko?.watch(key);
-    const windowsMs = z.array(z.coerce.number().int().min(1).max(3600000)).min(1).max(6).optional().parse(c.req.queries('windowMs'));
+    const windowsMs = z.array(z.coerce.number().int().min(1).max(86400000)).min(1).max(6).optional().parse(c.req.queries('windowMs'));
     if (windowsMs) return c.json(store.windowHistory({ key, windowsMs, now: now() }));
     return c.json({ observations: store.observations(key) });
   });

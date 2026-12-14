@@ -112,4 +112,4 @@ The probe constructs only read-only provider clients and in-memory storage. No a
 
 Only WSOL has verified exact-token liquidity/OHLCV support in this phase. Other token addresses are not guessed. Some supported tokenized references remain stale at the provider and correctly stay unavailable. Native Phoenix funding/open interest is not replaced with external venue data. CoinGecko-conditioned trades have **not** been submitted on mainnet. Previous bounded mainnet evidence remains documented separately in [integration validation](integration-validation.md).
 
-Thesis Lab, prediction-reaction history, event/asset correlations and backtesting are deliberately absent. Phase 2 has not started.
+At the Phase 1 checkpoint, prediction-reaction history and backtesting were deliberately absent. The subsequent local additions are documented separately in [Phase 2](coingecko-phase2.md). No separate Thesis Lab tab is introduced.

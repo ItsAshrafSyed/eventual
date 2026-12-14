@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
 import config from './next.config.ts';
 
+it('allows paced historical research to finish within the client timeout', () => {
+  expect(config.experimental?.proxyTimeout).toBe(180000);
+});
+
 it('proxies to the configured API port and rejects invalid ports', async () => {
   const previous = process.env.API_PORT;
   try {

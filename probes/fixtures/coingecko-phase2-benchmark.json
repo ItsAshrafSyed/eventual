@@ -1,0 +1,43 @@
+{
+  "verifiedAt": "2026-12-13T10:14:11.636Z",
+  "source": "Previously verified December 8 bounded SOL round trip; finalized statuses and chain times rechecked read-only",
+  "transactionsSubmitted": 0,
+  "results": [
+    {
+      "action": "entry",
+      "transactionId": "55R8NBzvnRkMT9AAcNAEeqxi6AuDAkA9tBcjvDA36pnWosRPfGGqwR7hFB3ZAHgQ8krCfwZzbJzfVEiySKQKNW1g",
+      "finalizedSlot": "478959049",
+      "benchmark": {
+        "available": true,
+        "chainAt": 1796725910000,
+        "referenceAt": 1796724000000,
+        "referencePriceUsdMicros": "60029488",
+        "actualFillPriceUsdMicros": "59890000",
+        "differenceBps": -24,
+        "provenance": [
+          "CoinGecko coin.solana; spot; multiplier 1",
+          "Received 2026-12-13T10:14:11.266Z; history SHA-256 527396b6f458f5bd965bc3e26844a0f8674250ea10ac4aeaa2710ce39436873d"
+        ],
+        "label": "Confirmed Phoenix fill versus prior CoinGecko spot/tokenized reference. This is basis context, not a native order-book slippage measurement."
+      }
+    },
+    {
+      "action": "exit",
+      "transactionId": "4nhuHzNS7UkF1WZ5WDDYB94X4MajzV6RgfhWxMSGi2FsyqPorW3BK6Rir5v9ijssFnxe84XcKhh4vHDa5Rh31bvc",
+      "finalizedSlot": "478973020",
+      "benchmark": {
+        "available": true,
+        "chainAt": 1796728896000,
+        "referenceAt": 1796727600000,
+        "referencePriceUsdMicros": "59987896",
+        "actualFillPriceUsdMicros": "60360000",
+        "differenceBps": 62,
+        "provenance": [
+          "CoinGecko coin.solana; spot; multiplier 1",
+          "Received 2026-12-13T10:14:11.266Z; history SHA-256 527396b6f458f5bd965bc3e26844a0f8674250ea10ac4aeaa2710ce39436873d"
+        ],
+        "label": "Confirmed Phoenix fill versus prior CoinGecko spot/tokenized reference. This is basis context, not a native order-book slippage measurement."
+      }
+    }
+  ]
+}

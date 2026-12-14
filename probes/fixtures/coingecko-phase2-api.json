@@ -1,0 +1,20 @@
+{
+  "verifiedAt": "2026-12-14T05:52:58.390Z",
+  "testIdentity": "Generated, unfunded Ed25519 test identity; no owner credentials used",
+  "authenticated": true,
+  "replayRejected": true,
+  "immutableThreeMarketIndexSaved": true,
+  "unsignedThesisSaved": true,
+  "backtest": {
+    "status": "complete",
+    "actions": [
+      "entry",
+      "exit"
+    ],
+    "datasetHash": "52059dfe71df217fb24ee75db373ebfee03fbb70a0d12878ab58f8b542c6cde4"
+  },
+  "strategyUnchanged": true,
+  "executionEnabled": false,
+  "ownerSubmissionEnabled": false,
+  "realMoneyTransactions": 0
+}
