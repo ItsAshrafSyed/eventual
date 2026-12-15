@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HistoricalPredictionClient, HistoricalProviderUnavailable, ResearchService, matchPredictionIdentity } from './research.ts';
 import { createApp } from './app.ts';
 import { Store } from './store.ts';
@@ -8,6 +8,26 @@ const jupiter = { provider: 'polymarket', marketId: 'POLY-42', eventId: 'POLY-9'
 const gamma = { id: '42', conditionId: condition, clobTokenIds: JSON.stringify([token, no]), outcomes: '["Yes","No"]', description: jupiter.rulesPrimary, endDate: new Date(jupiter.closeTime * 1000).toISOString(), events: [{ id: '9' }] };
 const parent = { id: '9', markets: [{ id: '42', conditionId: condition }] };
 describe('historical provider integrity', () => {
+  it('bounds shared historical prewarming and respects a longer provider cooldown', async () => {
+    let now = 1790000000000;
+    const service = new ResearchService({ request: async () => { throw new Error('not used'); } }, { chart: async () => { throw new Error('not used'); }, snapshot: () => ({ markets: [], derivatives: [], mappings: [{ symbol: 'BTC', asset: 'coin.bitcoin', name: 'Bitcoin', unitMultiplier: 1, kind: 'spot' as const }], tokenMappings: [], state: { status: 'connected', error: null, lastSuccessAt: now, nextRequestAt: now } }) }, () => [{ marketId: 'POLY-1339768', title: 'BTC', eventTitle: 'Bitcoin', status: 'open', closeTime: (now + 86400000) / 1000, probabilityBps: null, receivedAt: now, providerAt: null, valid: false, reason: null }], () => now);
+    const warm = vi.spyOn(service, 'reactions').mockRejectedValue(new HistoricalProviderUnavailable('cooldown', now + 1200000));
+    await Promise.all([service.prewarm(), service.prewarm()]); expect(warm).toHaveBeenCalledTimes(1);
+    now += 600001; await service.prewarm(); expect(warm).toHaveBeenCalledTimes(1);
+    now += 600000; await service.prewarm(); expect(warm).toHaveBeenCalledTimes(2);
+    expect(warm.mock.calls[0]?.[0]).toMatchObject({ symbol: 'BTC', signal: { marketId: 'POLY-1339768' } });
+  });
+  it('serves still-valid historical cache during cooldown and rejects it after expiry', async () => {
+    let now = 1790000000000, backoff = false, calls = 0;
+    const service = new ResearchService({ request: async () => { throw new Error('not used'); } }, {
+      chart: async () => { calls++; return { asset: 'coin.bitcoin', timeframe: '30d' as const, history: { prices: [[now - 3600000, '100000000'], [now, '110000000']] as [number, string][], marketCaps: [], volumes: [] }, candles: [], candleSource: 'unavailable' as const, volumeKind: 'rolling24h' as const, receivedAt: now, providerAt: now, valid: true, reason: null }; },
+      snapshot: () => ({ markets: [], derivatives: [], mappings: [{ symbol: 'BTC', asset: 'coin.bitcoin', name: 'Bitcoin', unitMultiplier: 1, kind: 'spot' as const }], tokenMappings: [], state: { status: backoff ? 'backoff' as const : 'connected' as const, error: null, lastSuccessAt: now, nextRequestAt: now + 120000 } }),
+    }, () => [], () => now);
+    const original = await service.asset('BTC', 30); backoff = true; now += 1000;
+    expect(await service.asset('BTC', 30)).toBe(original); expect(calls).toBe(1);
+    now += 60000;
+    await expect(service.asset('BTC', 30)).rejects.toBeInstanceOf(HistoricalProviderUnavailable); expect(calls).toBe(1);
+  });
   it('surfaces a shared CoinGecko cooldown before enqueuing more reference reads', async () => {
     const now = 1790000000000; let calls = 0;
     const research = new ResearchService({ request: async () => { throw new Error('not used'); } }, { chart: async () => { calls++; throw new Error('must not queue'); }, snapshot: () => ({ markets: [], derivatives: [], mappings: [{ symbol: 'BTC', asset: 'coin.bitcoin', name: 'Bitcoin', unitMultiplier: 1, kind: 'spot' as const }], tokenMappings: [], state: { status: 'backoff', error: 'CoinGecko returned HTTP 429', lastSuccessAt: null, nextRequestAt: now + 45000 } }) }, () => [], () => now);

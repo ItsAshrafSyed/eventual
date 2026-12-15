@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asOf, backtestRequestSchema, backtestThesis, historicalCondition, historicalGroup, historicalIndex, reactionAnalysis, reactionRules, replayDefinitionIssues, validateSeries } from './research.ts';
+import { asOf, backtestRequestSchema, backtestThesis, historicalCondition, historicalGroup, historicalIndex, reactionAnalysis, reactionRules, recommendedReplayWindow, replayDefinitionIssues, validateSeries } from './research.ts';
 import type { HistoricalSeries, ResearchDataset } from './research.ts';
 const hour = 3600000, start = 1700000000000;
 const series = (key: string, values: number[], source: HistoricalSeries['source'] = 'polymarket'): HistoricalSeries => ({ key, label: key, source, points: values.map((value, i) => [start + i * hour, String(value)]), intervalMs: hour, provenance: ['Deterministic fixture; not provider data'] });
@@ -9,6 +9,18 @@ const dataset: ResearchDataset = { series: [probability, prices], histories: {},
 const condition = { kind: 'probability' as const, key: 'p', measure: 'level' as const, operator: 'gte' as const, threshold: '6000' };
 const base = () => backtestRequestSchema.parse({ definition: { name: 'Fixture', market: 'BTC', direction: 'long', entry: { operator: 'AND', conditions: [condition] }, exit: { operator: 'AND', conditions: [{ ...condition, operator: 'lte', threshold: '4000' }] }, indexVersions: [], collateralUsdMicros: '100000000', notionalUsdMicros: '100000000', leverageBps: 20000 }, feeBps: 0, slippageBps: 0, fundingBpsPer8h: 0 });
 describe('read-only historical research', () => {
+  it('recommends overlap from evaluability, retains interior gaps and ignores returns', () => {
+    const definition = base().definition;
+    const subset = { ...probability, points: probability.points.slice(5, 75).filter((_, i) => i < 30 || i > 33) };
+    const input = { ...dataset, series: [subset, prices] };
+    const overlap = recommendedReplayWindow(definition, input)!;
+    expect(overlap.startAt).toBe(start + 5 * hour);
+    expect(overlap.endAt).toBe(start + 75 * hour);
+    expect(overlap.evaluableCycles).toBeLessThan((overlap.endAt - overlap.startAt) / hour + 1);
+    expect(recommendedReplayWindow(definition, { ...input, series: [subset, { ...prices, points: prices.points.map(([at]) => [at, '1']) }] })).toEqual(overlap);
+    expect(recommendedReplayWindow(definition, { ...dataset, series: [prices] })).toBeNull();
+    expect(dataset.startAt).toBe(start);
+  });
   it('prefills the analyzed condition type and window rather than replacing it with a generic level', () => {
     const up = reactionRules({ mode: 'change_up', thresholdBps: 500, changeWindowHours: 4 }, 'probability', 'p');
     expect(up.entry.conditions[0]).toEqual({ kind: 'probability', key: 'p', measure: 'change', operator: 'gte', threshold: '500', windowMs: 4 * hour });

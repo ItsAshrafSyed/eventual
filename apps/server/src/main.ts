@@ -98,6 +98,7 @@ const timer = setInterval(async () => {
     coingecko.setSubscriptions(owners.flatMap(({ owner }) => store.listTheses(owner)));
     void coingecko.tick();
     void collector.tick(now);
+    void research.prewarm();
   } finally { evaluating = false; }
 }, 2000);
 void collector.tick();

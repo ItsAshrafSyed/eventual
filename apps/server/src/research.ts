@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import { allConditions } from '../../../packages/core/src/index.ts';
-import { backtestRequestSchema, backtestThesis, historicalIndex, reactionAnalysis, reactionRequestSchema, validateSeries } from '../../../packages/core/src/research.ts';
+import { backtestRequestSchema, backtestThesis, historicalIndex, reactionAnalysis, reactionRequestSchema, recommendedReplayWindow, validateSeries } from '../../../packages/core/src/research.ts';
 import type { HistoricalSeries, ResearchDataset } from '../../../packages/core/src/research.ts';
 import { floorRatio, parseCoinGeckoSignal } from '../../../packages/core/src/coingecko.ts';
+import type { ReferenceHistory } from '../../../packages/core/src/coingecko.ts';
 import { fixedDecimal } from './coingecko.ts';
 import type { CoinGeckoCollector } from './coingecko.ts';
 import type { JupiterScheduler, Market } from './jupiter.ts';
@@ -74,6 +75,9 @@ export class ResearchService {
   private readonly now: () => number;
   private readonly blockTime: ((slot: string) => Promise<number | null>) | undefined;
   private readonly eligibility = new Map<string, { closeAt: number; active: boolean }>();
+  private readonly assetCache = new Map<string, { expires: number; result: { series: HistoricalSeries; history: ReferenceHistory; asset: string } }>();
+  private warming = false;
+  private nextWarmAt = 0;
   constructor(scheduler: Pick<JupiterScheduler, 'request'>, coingecko: Pick<CoinGeckoCollector, 'chart' | 'snapshot'>, markets: () => Market[], now: () => number = Date.now, predictions?: HistoricalPredictionClient, blockTime?: (slot: string) => Promise<number | null>) { this.scheduler = scheduler; this.coingecko = coingecko; this.markets = markets; this.now = now; this.predictions = predictions ?? new HistoricalPredictionClient(); this.blockTime = blockTime; }
   async benchmark(symbol: string, slot: string, fillPriceUsdMicros: string) {
     const unavailable = (reason: string) => ({ available: false as const, reason });
@@ -124,6 +128,8 @@ export class ResearchService {
   }
   private mapping(symbol: string) { return this.coingecko.snapshot().mappings.find(mapping => mapping.symbol === symbol); }
   async asset(symbol: string, days: 7 | 30, requirePricePrecision = true) {
+    const cacheKey = `${symbol}:${days}:${requirePricePrecision}`, cached = this.assetCache.get(cacheKey);
+    if (cached && cached.expires > this.now()) return cached.result;
     const mapping = this.mapping(symbol); if (!mapping) throw new Error(`${symbol}: verified CoinGecko mapping unavailable`);
     const provider = this.coingecko.snapshot().state;
     if (provider.status === 'backoff' && provider.nextRequestAt > this.now()) throw new HistoricalProviderUnavailable('CoinGecko historical data is cooling down. Please wait before retrying.', provider.nextRequestAt);
@@ -137,7 +143,19 @@ export class ResearchService {
     const gaps = chart.history.prices.slice(1).map((point, i) => point[0] - (chart.history.prices[i]?.[0] ?? point[0])).sort((a, b) => a - b), interval = gaps[Math.floor(gaps.length / 2)] ?? 3600000;
     const points: [number, string][] = chart.history.prices.map(point => [point[0], (BigInt(point[1]) * BigInt(mapping.unitMultiplier)).toString()]);
     const series = validateSeries({ key: symbol, label: `${mapping.name} · ${mapping.kind} reference`, source: 'coingecko', points, intervalMs: interval, provenance: [`CoinGecko ${mapping.asset}; ${mapping.kind}; multiplier ${mapping.unitMultiplier}`, `Received ${new Date(chart.receivedAt).toISOString()}; history SHA-256 ${digest(chart.history)}`] });
-    return { series, history: chart.history, asset: mapping.asset };
+    const result = { series, history: chart.history, asset: mapping.asset };
+    this.assetCache.set(cacheKey, { expires: this.now() + 60000, result });
+    if (this.assetCache.size > 80) this.assetCache.delete(this.assetCache.keys().next().value!);
+    return result;
+  }
+  async prewarm() {
+    if (this.warming || this.now() < this.nextWarmAt || !this.mapping('BTC') || this.coingecko.snapshot().state.status !== 'connected') return;
+    const market = this.markets().find(item => item.marketId === 'POLY-1339768' && item.status === 'open' && item.closeTime !== null && item.closeTime * 1000 > this.now());
+    if (!market) return;
+    this.warming = true; this.nextWarmAt = this.now() + 600000;
+    try { await this.reactions({ signal: { marketId: market.marketId }, symbol: 'BTC', days: 30, mode: 'change_up', thresholdBps: 500, changeWindowHours: 4 }); }
+    catch (error) { if (error instanceof HistoricalProviderUnavailable) this.nextWarmAt = Math.max(this.nextWarmAt, error.retryAt); }
+    finally { this.warming = false; }
   }
   async reactions(raw: unknown) {
     const input = reactionRequestSchema.parse(raw), endAt = this.now(), startAt = endAt - input.days * 86400000;
@@ -194,7 +212,9 @@ export class ResearchService {
       }
     }
     if (input.policy && (input.policy.market !== input.definition.market || input.policy.direction !== input.definition.direction)) throw new Error('Policy market or direction differs from the strategy');
-    return { kind: 'reference-price-backtest' as const, input, dataset, datasetHash: digest(dataset), result: backtestThesis(input, dataset), disclaimer: 'Read-only approximation using CoinGecko spot/tokenized reference prices, not historical Phoenix execution. Single activation; no automatic rearming. Orders fill at the next available reference observation with assumed adverse slippage. Constant funding is a conservative cost assumption. No historical native margin, order book, liquidation or fill guarantee. Replay uses the explicitly selected hypothetical lifetime, or the remaining policy lifetime when no override is supplied. It never changes signed policies.' };
+    const recommendedPeriod = recommendedReplayWindow(input.definition, dataset);
+    if (input.useAvailablePeriod && recommendedPeriod) { dataset.startAt = recommendedPeriod.startAt; dataset.endAt = recommendedPeriod.endAt; }
+    return { kind: 'reference-price-backtest' as const, input, requestedPeriod: { startAt, endAt }, recommendedPeriod, dataset, datasetHash: digest(dataset), result: backtestThesis(input, dataset), disclaimer: 'Read-only approximation using CoinGecko spot/tokenized reference prices, not historical Phoenix execution. Single activation; no automatic rearming. Orders fill at the next available reference observation with assumed adverse slippage. Constant funding is a conservative cost assumption. No historical native margin, order book, liquidation or fill guarantee. Replay uses the explicitly selected hypothetical lifetime, or the remaining policy lifetime when no override is supplied. It never changes signed policies.' };
   }
 }
 export type ReactionReport = Awaited<ReturnType<ResearchService['reactions']>>;

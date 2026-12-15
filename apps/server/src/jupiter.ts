@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isFresh, normalizePrediction } from '../../../packages/core/src/index.ts';
 import type { Store } from './store.ts';
+import { bitcoinExample } from './example.ts';
 
 function publicImageUrl(value: unknown): string | null {
   const parsed = z.url().max(2000).safeParse(value);
@@ -296,6 +297,10 @@ export class JupiterCollector {
     this.expireClosed(now);
     this.active = true;
     try {
+      // Two background event groups stay below wallet views and armed/open theses.
+      for (const item of bitcoinExample.constituents) { const market = this.markets.get(item.marketId); if (market && now - market.receivedAt >= 15000) this.subscribe(item.marketId, 0); }
+      const macro = [...this.markets.values()].find(market => market.status === 'open' && market.closeTime !== null && market.closeTime * 1000 > now && /Fed (Decision|rate)|interest rate/i.test(market.eventTitle ?? ''));
+      if (macro && now - macro.receivedAt >= 15000) this.subscribe(macro.marketId, 0);
       if (!this.discovering && now - this.lastDiscoveryAt >= 10_000) {
         this.discovering = true; this.lastDiscoveryAt = now;
         void this.discover().catch(() => { this.scheduler.state.error = 'Jupiter discovery could not be stored'; }).finally(() => { this.discovering = false; });

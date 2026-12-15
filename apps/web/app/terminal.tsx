@@ -10,7 +10,7 @@ import type { ExecutionHistoryItem } from "../../server/src/execution-history.ts
 import { demoWalletName, registerLocalDemoWallet } from "./local-wallet";
 import { hasOpenEntry, OwnerOperations } from "./owner-operations";
 import { marketLabel } from "./market-label";
-import { BrowserDemo } from "./browser-demo";
+import { GuidedDemo } from "./guided-demo";
 import { ThesisTemplates } from "./thesis-templates";
 import { thesisTemplates } from "./thesis-templates-model";
 import type { ThesisTemplate } from "./thesis-templates-model";
@@ -26,7 +26,7 @@ import type { ResearchSelection } from './research';
 import { ThresholdField } from "./threshold-field";
 import { AccountInspection } from "./account-inspection";
 import { PolicyFields } from "./policy-fields";
-import { builderSteps, conditionWindows, conditionSummary, equalWeights, exposureMicros, initialPolicyInputs, localIndexPreview, parsePolicyInputs, percentWeight, predictionIsActive, predictionIsFresh, thesisStatus, thesisPriority, validateBuilderStep } from "./builder-model";
+import { bindTemplateIndex, builderSteps, conditionWindows, conditionSummary, equalWeights, exposureMicros, initialPolicyInputs, localIndexPreview, parsePolicyInputs, percentWeight, predictionIsActive, predictionIsFresh, thesisStatus, thesisPriority, validateBuilderStep } from "./builder-model";
 import type { BuilderStep, PolicyInputs } from "./builder-model";
 import { activitySummary } from "./activity";
 import { getWallets } from "@wallet-standard/app";
@@ -939,16 +939,8 @@ export default function Terminal() {
     setTemplateIndex(selection.signal.index ?? null); setCustomizingExample(Boolean(selection.signal.index));
     setCollateral(''); setEntryNotional(''); setLeverage(String(Math.min(2, phoenixMarkets.find(asset => asset.symbol === selection.symbol)?.maxLeverage ?? 1))); setPolicyInputs(initialPolicyInputs()); setAddEnabled(false); setTrimEnabled(false);
     setNotice('Signal attached. Choose your direction, thresholds and risk limits. Historical association is not a trading recommendation.');
-  }
-  function customizeExample() {
-    setView("Templates");
-    if (name && wizardProgress.kind === "editing") { open("thesis"); setNotice("Your existing draft is preserved."); return; }
-    open("thesis"); setBuilderStep(0); setCustomizingExample(true); setTemplateIndex(null);
-    setName(example?.name ?? "BTC downside hedge"); setMarket("BTC"); setDirection("short"); setDirectionChosen(true);
-    const probability = example?.constituents[0]?.marketId ?? "";
-    const price = example?.mark?.valid ? example.mark.value : "";
-    setEntry({ operator: "AND", conditions: [{ kind: "index", key: "", measure: "level", operator: "gte", threshold: "3000" }, { kind: "probability", key: probability, measure: "level", operator: "gte", threshold: "4500" }, { kind: "mark", key: "BTC", measure: "level", operator: "lte", threshold: price }] });
-    setExit({ operator: "AND", conditions: [{ kind: "index", key: "", measure: "level", operator: "lte", threshold: "2000" }] });
+    if (selection.rules.add) { setAddEnabled(true); setAdd(selection.rules.add.group); setAddAmount(usdInput(selection.rules.add.notionalUsdMicros)); }
+    if (selection.rules.trim) { setTrimEnabled(true); setTrim(selection.rules.trim.group); setTrimPercent(String(selection.rules.trim.bps / 100)); }
   }
   async function startNativeDemo() {
     if (!status?.localNativeSimulation) return;
@@ -982,8 +974,8 @@ export default function Terminal() {
       if (indexCondition) {
         updateSignal(indexCondition, saved.index.versionId);
         if (customizingExample) {
-          const bindIndex = (group: ConditionGroup): ConditionGroup => ({ ...group, conditions: group.conditions.map(condition => condition.kind === "index" && !condition.key ? { ...condition, key: saved.index.versionId } : condition) });
-          setEntry(bindIndex); setExit(bindIndex); setCustomizingExample(false); setTemplateIndex(null);
+          const bindIndex = (group: ConditionGroup) => bindTemplateIndex(group, saved.index.versionId);
+          setEntry(bindIndex); setExit(bindIndex); setAdd(bindIndex); setTrim(bindIndex); setCustomizingExample(false); setTemplateIndex(null);
         }
         setModal("thesis");
         setIndexCondition(null);
@@ -1123,7 +1115,7 @@ export default function Terminal() {
             >
               <Icon name="plus" size={17} />
               {view === "Indexes" ? "Create index" : "Create thesis"}
-            </button>{view === "Templates" && <button className={!owner ? "primary-button" : "secondary-button"} onClick={() => open("demo")}>Try interactive demo <span aria-hidden="true">↗</span></button>}</div>
+            </button>{(view === "Templates" || view === "Explore") && <button className={view === "Templates" && !owner ? "primary-button" : "secondary-button"} onClick={() => open("demo")}>Try interactive demo <span aria-hidden="true">↗</span></button>}</div>
           </div>}
           {inThesisWorkspace && <nav className="workspace-tabs" aria-label="Thesis workspace">{(["My Theses", "Indexes", "History"] satisfies View[]).map(item => <button key={item} className={view === item ? "active" : ""} aria-current={view === item ? "page" : undefined} onClick={() => setView(item)}>{item === "My Theses" ? "Strategies" : item === "Indexes" ? "Prediction indexes" : "Execution history"}</button>)}</nav>}
           {status?.localNativeSimulation && view !== "Demo" && view !== "How it works" && <div className="simulation-banner" role="status"><strong>{status.hostedNativeSimulation ? 'NATIVE SIMULATION' : 'LOCAL SIMULATION'}</strong><span>Test USDC · controlled signals · native fills</span>{status.hostedNativeSimulation && <><span>Resets after 15 min without actions or on restart</span><button className="text-button" disabled={busy} onClick={()=>void run(async()=>{await request('/demo/reset',{});window.location.reload();})}>Reset demo</button></>}</div>}
@@ -1161,7 +1153,7 @@ export default function Terminal() {
           {view === "How it works" && <HowItWorks onDemo={() => open("demo")} onCreate={() => open("thesis")} />}
           {view === "Demo" && <section className="demo-view" aria-label="Interactive demo">
             <div className="demo-view-heading"><button className="text-button" onClick={() => setView("Templates")}><Icon name="back" size={16} /> Back to templates</button><span>No wallet required</span></div>
-            <BrowserDemo onCustomize={customizeExample} />
+            <GuidedDemo onCustomize={createFromResearch} />
             {status?.localNativeSimulation && <details className="native-demo-option"><summary>Run native Phoenix simulation</summary><p className="fine-print">Separate isolated VM · test USDC · actual Phoenix program execution.</p><button className="secondary-button" disabled={busy || !example?.ready} onClick={() => void startNativeDemo()}>{owner ? "Start native demo" : "Connect demo wallet"}</button></details>}
           </section>}
           {view === "Templates" && <>{exampleCard}{templateSection}</>}

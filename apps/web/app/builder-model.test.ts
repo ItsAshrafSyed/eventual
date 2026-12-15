@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { conditionWindows, localIndexPreview, equalWeights, exposureMicros, groupPredictions, initialPolicyInputs, parsePolicyInputs, percentWeight, predictionIsActive, predictionIsFresh, thesisPriority, validateBuilderStep } from "./builder-model";
+import { bindTemplateIndex, conditionWindows, localIndexPreview, equalWeights, exposureMicros, groupPredictions, initialPolicyInputs, parsePolicyInputs, percentWeight, predictionIsActive, predictionIsFresh, thesisPriority, validateBuilderStep } from "./builder-model";
 import { evaluateGroup } from "../../../packages/core/src/index.ts";
 import type { Observation, ThesisDefinition } from "../../../packages/core/src/index.ts";
 
 const definition: ThesisDefinition = { name: "Event confirmation", market: "HYPE", direction: "long", collateralUsdMicros: "100000000", notionalUsdMicros: "200000000", leverageBps: 20000, indexVersions: [], entry: { operator: "AND", conditions: [{ kind: "probability", key: "real-market", measure: "level", operator: "gte", threshold: "6500" }] }, exit: { operator: "OR", conditions: [{ kind: "mark", key: "HYPE", measure: "level", operator: "lte", threshold: "20000000" }] } };
 describe("guided builder limits", () => {
+  it('binds a newly reviewed template index in entry, add, trim and exit without replacing saved versions', () => {
+    for (const action of ['entry', 'add', 'trim', 'exit']) {
+      const group = { operator: 'AND' as const, conditions: [{ kind: 'index' as const, key: '', measure: 'level' as const, operator: 'gte' as const, threshold: '1000' }, { kind: 'index' as const, key: 'saved-version', measure: 'level' as const, operator: 'lte' as const, threshold: '500' }] };
+      expect(bindTemplateIndex(group, 'reviewed-version').conditions.map(c => c.key), action).toEqual(['reviewed-version', 'saved-version']);
+      expect(group.conditions[0]?.key).toBe('');
+    }
+  });
   it("uses all supplied eligible markets and rejects missing sources before review", () => {
     expect(() => validateBuilderStep(0, { name: definition.name, market: "HYPE", eligibleMarkets: ["SOL", "HYPE"], entry: definition.entry, exit: definition.exit }, 1)).not.toThrow();
     expect(() => validateBuilderStep(0, { name: "", market: "HYPE", eligibleMarkets: ["HYPE"], entry: definition.entry, exit: definition.exit }, 1)).toThrow("Name");

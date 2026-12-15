@@ -1670,6 +1670,8 @@ legend {
 .wizard-step-body > section > label, .wizard-step-body .form-grid > label, .wizard-step-body .advanced-options > label { display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #c4c5ce; margin-bottom: 18px; min-width: 0; }
 .wizard-step-body input:not([type=radio]):not([type=checkbox]):not([type=range]), .wizard-step-body select { width: 100%; border: 1px solid #3a3b45; background: #111217; color: var(--text); border-radius: 5px; padding: 11px 12px; font-size: 13px; min-width: 0; }
 .wizard-step-body input[type=checkbox], .wizard-step-body input[type=radio] { accent-color: var(--violet); }
+.adjustment-builder > label:has(input[type=checkbox]) { display: flex; align-items: center; gap: 10px; }
+.adjustment-builder input[type=checkbox] { width: 16px; height: 16px; min-height: 16px; padding: 0; margin: 0; flex: 0 0 16px; }
 .step-intro { margin-bottom: 24px; }
 .step-intro h3 { font-size: 22px; letter-spacing: -.5px; margin-bottom: 8px; }
 .step-intro p { color: var(--muted); font-size: 12px; max-width: 700px; }

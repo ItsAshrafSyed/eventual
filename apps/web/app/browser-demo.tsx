@@ -12,9 +12,9 @@ function dollars(micros: string) {
   return (Number(micros) / 1_000_000).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
 }
 
-export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
-  const [state, dispatch] = useReducer(browserDemoReducer, undefined, createBrowserDemo);
-  const [playing, setPlaying] = useState(false);
+export function BrowserDemo({ onCustomize, guided = false, autoplay = false, onComplete }: { onCustomize: () => void; guided?: boolean; autoplay?: boolean; onComplete?: () => void }) {
+  const [state, dispatch] = useReducer(browserDemoReducer, undefined, () => ({ ...createBrowserDemo(), resizing: guided }));
+  const [playing, setPlaying] = useState(autoplay);
   const timeline = useRef<HTMLOListElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const current = evaluateBrowserDemo(state);
@@ -24,6 +24,15 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
   const added = state.history.some(event => event.title === 'Simulated add filled');
   const trimmed = state.history.some(event => event.title === 'Simulated trim filled');
   const exposureMicros = (BigInt(current.priceMicros) * BigInt(current.quantityMicroBtc) / 1_000_000n).toString();
+
+  useEffect(() => { setPlaying(autoplay); }, [autoplay]);
+  useEffect(() => { if (completed) onComplete?.(); }, [completed, onComplete]);
+  useEffect(() => {
+    if (!guided || !playing || state.stage !== 'added') return;
+    dispatch({ type: 'stale' });
+    const timer = setTimeout(() => dispatch({ type: 'refresh' }), 3000);
+    return () => clearTimeout(timer);
+  }, [guided, playing, state.stage]);
 
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, []);
   useEffect(() => {
@@ -36,7 +45,7 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
   }, [state.history.length]);
 
   function play() {
-    if (completed) dispatch({ type: 'reset' });
+    if (completed) { dispatch({ type: 'reset' }); if (guided) dispatch({ type: 'toggle-resizing' }); }
     setPlaying(!running || completed);
   }
   function rule(label: string, truth: Truth | 'inactive' | 'done', inactiveLabel = 'After entry') {
@@ -44,11 +53,11 @@ export function BrowserDemo({ onCustomize }: { onCustomize: () => void }) {
   }
 
   return <section className="browser-demo" aria-label="Interactive thesis simulation">
-    <div className="bd-disclosure"><span className="bd-sim-dot" /> Illustrative simulation <span>· Synthetic prices and fills. No orders sent.</span></div>
-    <div className="bd-title"><div><p className="bd-eyebrow">PREDICTION → THESIS → POSITION</p><h1 ref={title} tabIndex={-1}>BTC downside hedge</h1><p>Short BTC when prediction odds and price agree.</p></div><button className="secondary-button" onClick={onCustomize}>Customize this thesis <span aria-hidden="true">↗</span></button></div>
+    <div className="bd-disclosure"><span className="bd-sim-dot" /> Illustrative simulation <span>· Synthetic prices and fills. No orders sent.{guided ? ' Separate execution scenario; historical replay ends above.' : ''}</span></div>
+    <div className="bd-title"><div><p className="bd-eyebrow">PREDICTION → THESIS → POSITION</p><h1 ref={title} tabIndex={-1}>BTC downside hedge</h1><p>Short BTC when prediction odds and price agree.</p></div><button className="secondary-button" onClick={onCustomize}>{guided ? 'Customize researched thesis' : 'Customize this thesis'} <span aria-hidden="true">↗</span></button></div>
 
     <div className="bd-playback">
-      <div className="bd-controls"><button className="primary-button" onClick={play} disabled={state.stale}>{completed ? 'Replay demo' : running ? 'Pause demo' : 'Play demo · 20 sec'}</button><button className="secondary-button" onClick={() => { setPlaying(false); dispatch({ type: 'next' }); }} disabled={completed || state.stale}>{nextDemoAction(state)} <span aria-hidden="true">→</span></button><button className="text-button" onClick={() => { setPlaying(false); dispatch({ type: 'reset' }); }}>Reset</button></div>
+      <div className="bd-controls"><button className="primary-button" onClick={play} disabled={state.stale}>{completed ? 'Replay demo' : running ? 'Pause demo' : 'Play demo · 20 sec'}</button><button className="secondary-button" onClick={() => { setPlaying(false); dispatch({ type: 'next' }); }} disabled={completed || state.stale}>{nextDemoAction(state)} <span aria-hidden="true">→</span></button><button className="text-button" onClick={() => { setPlaying(false); dispatch({ type: 'reset' }); if (guided) dispatch({ type: 'toggle-resizing' }); }}>Reset</button></div>
       <span className={`bd-state ${state.stale ? 'bd-state-blocked' : ''}`} role="status">{state.stale ? 'Blocked · stale signals' : current.label}</span>
     </div>
 

@@ -105,6 +105,15 @@ describe('wallet-free illustrative demo', () => {
     expect(state.stage).toBe('completed');
   });
 
+  it('explains stale blocking and recovery without duplicating repeated controls', () => {
+    const paused = browserDemoReducer(createBrowserDemo(), { type: 'stale' });
+    expect(paused.history.at(-1)?.title).toBe('Execution paused');
+    expect(browserDemoReducer(paused, { type: 'stale' })).toBe(paused);
+    const recovered = browserDemoReducer(paused, { type: 'refresh' });
+    expect(recovered.history.at(-1)?.title).toBe('Fresh signals restored');
+    expect(browserDemoReducer(recovered, { type: 'refresh' })).toBe(recovered);
+  });
+
   it('keeps illustrative execution isolated from APIs, credentials and live persistence', () => {
     for (const file of ['./browser-demo-model.ts', './browser-demo.tsx']) {
       const source = readFileSync(new URL(file, import.meta.url), 'utf8');

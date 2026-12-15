@@ -4,6 +4,9 @@ import { leverageBps, thresholdInput, thresholdValue, usdMicros } from "./inputs
 
 export const builderSteps = ["Position", "Conditions", "Limits", "Review"] as const;
 export type BuilderStep = 0 | 1 | 2 | 3;
+export function bindTemplateIndex(group: ConditionGroup, versionId: string): ConditionGroup {
+  return { ...group, conditions: group.conditions.map(condition => condition.kind === 'index' && !condition.key ? { ...condition, key: versionId } : condition) };
+}
 export function conditionWindows(current?: number): { value: number; label: string }[] {
   return [...new Set([60_000, 300_000, 900_000, 1_800_000, 3_600_000, 14_400_000, 86_400_000, ...(current ? [current] : [])])].sort((a, b) => a - b).map(value => ({ value, label: value >= 3_600_000 && value % 3_600_000 === 0 ? `${value / 3_600_000} hour${value === 3_600_000 ? '' : 's'}` : `${value / 60_000} minute${value === 60_000 ? '' : 's'}` }));
 }

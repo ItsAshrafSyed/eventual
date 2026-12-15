@@ -8,7 +8,7 @@ A price alert knows where Bitcoin trades. It does not know *why* you want exposu
 
 ## Try Eventual
 
-Open [Eventual](https://eventual.ashrafsyed.dev/) and choose **Try interactive demo**. The wallet-free browser illustration plays the full monitoring, entry and reduce-only exit lifecycle. You can pause, replay, include add/trim, test stale signals, and customize the example. Its prices and fills are synthetic and never reach a wallet, collector or execution API.
+Choose **Try interactive demo** on Explore, Templates or How it works. The wallet-free guided tour connects historical research, editable strategy examples, reference-price backtesting and illustrative automation in about 70 seconds. Historical charts and replay use dated, verified observations with downloadable provenance. The final execution stage uses separate synthetic signals and fills, including add, trim, stale-data blocking and a reduce-only close. No demo activity reaches a wallet, collector or execution API. [Demo evidence and reliability details](docs/guided-demo.md).
 
 ## CoinGecko Phase 1 · local only
 

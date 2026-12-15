@@ -13,7 +13,7 @@ export const historicalSeriesSchema = z.object({
 export type HistoricalSeries = z.infer<typeof historicalSeriesSchema>;
 export const researchSignalSchema = z.object({ marketId: z.string().regex(/^[A-Za-z0-9_-]{1,150}$/).optional(), index: indexSchema.optional() }).strict().refine(value => Boolean(value.marketId) !== Boolean(value.index), 'Choose one prediction or index');
 export const reactionRequestSchema = z.object({ signal: researchSignalSchema, symbol: z.string().min(1).max(30).optional(), days: z.union([z.literal(7), z.literal(30)]).default(30), thresholdBps: z.number().int().min(1).max(9999).default(5000), mode: z.enum(['cross_up', 'cross_down', 'change_up', 'change_down']).default('change_up'), changeWindowHours: z.number().int().min(1).max(168).default(4) }).strict();
-export const backtestRequestSchema = z.object({ definition: thesisSchema, policy: policySchema.optional(), simulationLifetimeMs: z.number().int().min(60_000).max(30 * 86400000).optional(), indexes: z.array(z.object({ versionId: z.string().min(1).max(150), definition: indexSchema }).strict()).max(6).default([]), days: z.union([z.literal(7), z.literal(30)]).default(30), feeBps: z.number().int().min(0).max(100).default(5), slippageBps: z.number().int().min(0).max(500).default(10), fundingBpsPer8h: z.number().int().min(0).max(100).default(1) }).strict();
+export const backtestRequestSchema = z.object({ definition: thesisSchema, policy: policySchema.optional(), useAvailablePeriod: z.boolean().optional(), simulationLifetimeMs: z.number().int().min(60_000).max(30 * 86400000).optional(), indexes: z.array(z.object({ versionId: z.string().min(1).max(150), definition: indexSchema }).strict()).max(6).default([]), days: z.union([z.literal(7), z.literal(30)]).default(30), feeBps: z.number().int().min(0).max(100).default(5), slippageBps: z.number().int().min(0).max(500).default(10), fundingBpsPer8h: z.number().int().min(0).max(100).default(1) }).strict();
 export type BacktestRequest = z.infer<typeof backtestRequestSchema>;
 export function reactionRules(input: Pick<z.infer<typeof reactionRequestSchema>, 'mode' | 'thresholdBps' | 'changeWindowHours'>, kind: 'probability' | 'index', key: string): { entry: ConditionGroup; exit: ConditionGroup } {
   const up = input.mode.endsWith('up'), changing = input.mode.startsWith('change');
@@ -138,6 +138,15 @@ export function replayDefinitionIssues(definition: ThesisDefinition): string[] {
       ? ['Prediction momentum needs at least one hour at the verified 30-minute odds resolution. Keep shorter rules for live monitoring or edit them explicitly for research.'] : []);
 }
 
+export function recommendedReplayWindow(definition: ThesisDefinition, dataset: ResearchDataset) {
+  const price = dataset.series.find(series => series.source === 'coingecko' && series.key === definition.market);
+  const ticks = price?.points.filter(point => point[0] >= dataset.startAt && point[0] <= dataset.endAt) ?? [];
+  const conditions = allConditions(definition);
+  const available = ticks.filter(point => conditions.every(condition => historicalCondition(condition, dataset, point[0]).truth !== 'unknown'));
+  if (available.length < 24) return null;
+  return { startAt: available[0]![0], endAt: available.at(-1)![0], evaluableCycles: available.length, totalCycles: ticks.length };
+}
+
 export function backtestThesis(input: BacktestRequest, dataset: ResearchDataset) {
   const request = backtestRequestSchema.parse(input), definition = request.definition, policy = request.policy;
   const price = dataset.series.find(item => item.key === definition.market && item.source === 'coingecko');
@@ -200,14 +209,14 @@ export function backtestThesis(input: BacktestRequest, dataset: ResearchDataset)
         const orderValue = units * fill / scale, fee = (orderValue * BigInt(request.feeBps) + 9999n) / 10000n;
         cash -= fee; fees += fee;
         if (increase) { quantity += units; cost += orderValue; if (action === 'entry') { entered = true; entryAt = at; } else added = true; }
-        else { const basis = cost * units / quantity; cash += direction * (orderValue - basis); cost -= basis; quantity -= units; if (action === 'trim') trimmed = true; else { completed = true; closedAt = at; } }
+        else { const basis = floorRatio(cost * units, quantity); cash += direction * (orderValue - basis); cost -= basis; quantity -= units; if (action === 'trim') trimmed = true; else { completed = true; closedAt = at; } }
         lastOrderAt = at;
         timeline.push({ action, at, triggerAt, kind: 'simulated', reason: `${action === 'exit' || action === 'trim' ? 'Reduce-only · ' : ''}Configured ${action} conditions passed at the prior observation`, priceUsdMicros: fill.toString(), quantity: units.toString(), positionQuantity: quantity.toString(), evaluations });
       }
     }
     const balance = cash + direction * (quantity * mark / scale - cost);
     if (balance > peak) peak = balance;
-    const drawdown = peak > 0n ? (peak - balance) * 10000n / peak : 0n;
+    const drawdown = peak > 0n ? floorRatio((peak - balance) * 10000n, peak) : 0n;
     if (drawdown > maxDrawdown) maxDrawdown = drawdown;
     equity.push([at, balance.toString()]);
     if (balance <= 0n) { issues.push('Reference equity exhausted; simulation stopped. Phoenix liquidation is not modeled.'); break; }

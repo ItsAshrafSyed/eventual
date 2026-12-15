@@ -22,7 +22,7 @@ const timer = setInterval(async () => {
   try { collector.resetSubscriptions(); coingecko.setMarkets(phoenix.snapshot());
     const owners = z.array(z.object({ owner: z.string() })).parse(store.db.prepare('SELECT DISTINCT owner FROM theses').all());
     coingecko.setSubscriptions(owners.flatMap(({ owner }) => store.listTheses(owner)));
-    await Promise.all([collector.tick(), coingecko.tick()]); }
+    await Promise.all([collector.tick(), coingecko.tick()]); void research.prewarm(); }
   finally { active = false; }
 }, 2000);
 void phoenix.start();

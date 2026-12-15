@@ -80,8 +80,8 @@ const transitions: Record<Exclude<Stage, 'completed'>, { stage: Stage; event: De
 export function browserDemoReducer(state: BrowserDemoState, action: BrowserDemoAction): BrowserDemoState {
   if (action.type === 'reset') return createBrowserDemo();
   if (action.type === 'toggle-resizing') return state.stage === 'monitoring' ? { ...state, resizing: !state.resizing } : state;
-  if (action.type === 'stale') return { ...state, stale: true };
-  if (action.type === 'refresh') return { ...state, stale: false };
+  if (action.type === 'stale') return state.stale ? state : { ...state, stale: true, history: [...state.history, { title: 'Execution paused', detail: 'Illustrative signals expired. No order can proceed until fresh observations return.', kind: 'signal' }] };
+  if (action.type === 'refresh') return !state.stale ? state : { ...state, stale: false, history: [...state.history, { title: 'Fresh signals restored', detail: 'Conditions are evaluated again before the next illustrative action.', kind: 'signal' }] };
   if (state.stage === 'completed' || state.stale) return state;
   const next = state.stage === 'position_open' && !state.resizing ? transitions.trimmed : transitions[state.stage];
   const projected = { ...state, stage: next.stage };

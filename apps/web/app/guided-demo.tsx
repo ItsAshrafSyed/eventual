@@ -1,0 +1,59 @@
+'use client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { BrowserDemo } from './browser-demo';
+import { BacktestSummary, ResearchLine } from './research';
+import { backtestThesis } from '../../../packages/core/src/research.ts';
+import { conditionSummary } from './builder-model';
+import { guidedStrategy } from './guided-demo-model';
+import type { DemoEvidence, DemoIntelligence, DemoStrategy } from './guided-demo-model';
+import { coingeckoSignalLabel } from '../../../packages/core/src/index.ts';
+import type { ConditionGroup } from '../../../packages/core/src/index.ts';
+import type { ResearchSelection } from './research';
+import { signedPercent } from './research-model';
+import type { ReactionHorizon } from './research-model';
+import './browser-demo.css';
+
+const stages = ['Research', 'Build a thesis', 'Backtest', 'Automate'];
+export function GuidedDemo({ onCustomize }: { onCustomize: (selection: ResearchSelection) => void }) {
+  const body = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState(0), [playing, setPlaying] = useState(false), [replay, setReplay] = useState(0), [finished, setFinished] = useState(false);
+  const [evidence, setEvidence] = useState<DemoEvidence | null>(null), [error, setError] = useState(false), [load, setLoad] = useState(0);
+  const [mode, setMode] = useState<DemoStrategy>('standalone'), [intelligence, setIntelligence] = useState<DemoIntelligence>('none'), [ran, setRan] = useState(false);
+  const [horizon, setHorizon] = useState<ReactionHorizon>(4), [reverse, setReverse] = useState(false), [cursor, setCursor] = useState<number | null>(null);
+  useEffect(() => { const controller = new AbortController(); setError(false);
+    void fetch('/demo-evidence.json', { signal: controller.signal }).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then((data: DemoEvidence) => setEvidence(data)).catch(() => { if (!controller.signal.aborted) setError(true); });
+    return () => controller.abort();
+  }, [load]);
+  useEffect(() => { if (!playing || !evidence || stage === 3) return; const timer = setTimeout(() => setStage(stage + 1), stage === 0 ? 16000 : 14000); return () => clearTimeout(timer); }, [stage, playing, evidence]);
+  useEffect(() => { if (stage !== 3) setFinished(false); body.current?.scrollIntoView({ block: 'start', behavior: 'instant' }); }, [stage]);
+  const configured = useMemo(() => evidence ? guidedStrategy(evidence, mode, intelligence) : null, [evidence, mode, intelligence]);
+  const report = useMemo(() => evidence && configured ? { ...configured, result: backtestThesis(configured.input, configured.dataset) } : null, [evidence, configured]);
+  function customize() {
+    if (!evidence || !configured) return;
+    const bind = (group: ConditionGroup): ConditionGroup => ({ ...group, conditions: group.conditions.map(c => c.kind === 'index' ? { ...c, key: '' } : c) });
+    const { definition } = configured.input;
+    onCustomize({ symbol: 'BTC', signal: mode === 'index' ? evidence.weighted.input.signal : evidence.reactions.input.signal, rules: { entry: bind(definition.entry), exit: bind(definition.exit), ...(definition.add ? { add: { ...definition.add, group: bind(definition.add.group) } } : {}), ...(definition.trim ? { trim: { ...definition.trim, group: bind(definition.trim.group) } } : {}) } });
+  }
+  const research = mode === 'index' ? evidence?.weighted : evidence?.reactions, asset = research?.assets[0];
+  return <section className="guided-demo" aria-label="Complete Eventual product demo">
+    <header className="guided-heading"><div><span className="eyebrow">Interactive product tour · about 70 seconds</span><h1>Research a view. Put it to work.</h1></div><button className="secondary-button" disabled={!evidence} onClick={() => { if (!playing && finished) { setStage(0); setReplay(replay + 1); } setPlaying(!playing); }}>{playing ? 'Pause tour' : 'Play guided tour'}</button></header>
+    <nav className="guided-stages" aria-label="Demo stages">{stages.map((label, i) => <button key={label} aria-current={stage === i ? 'step' : undefined} onClick={() => { setPlaying(false); setStage(i); }}><span>{i + 1}</span>{label}</button>)}</nav>
+    {!evidence ? <div className="research-loading" role="status">{error ? <><span>Historical demo evidence could not load.</span><button className="secondary-button" onClick={() => setLoad(load + 1)}>Retry</button></> : <><span className="button-spinner" />Loading verified historical observations…</>}</div> : <div className="guided-stage-body" ref={body}>
+      {stage < 3 && <p className="guided-provenance">Recorded historical observations · {new Date(evidence.recordedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })} · CoinGecko reference prices and exactly matched prediction odds. Not live quotes.</p>}
+      {stage === 0 && research && asset && <div className="guided-research"><div className="guided-section-heading"><div><h2>{reverse ? 'BTC → related prediction' : 'Prediction → market reaction'}</h2><p>Bitcoin below $40,000 in 2026 · YES outcome</p></div><button className="text-button" onClick={() => setReverse(!reverse)}>{reverse ? 'Research this outcome ↗' : 'Research by asset · BTC ↗'}</button></div>
+        {reverse && <p className="fine-print">This recorded research links BTC with this exact outcome. It is one verified pair, not an exhaustive asset ranking.</p>}
+        <div className="category-tabs" aria-label="Demo prediction outcome"><button aria-pressed={mode !== 'index'} onClick={() => setMode('standalone')}>Single prediction</button><button aria-pressed={mode === 'index'} onClick={() => setMode('index')}>Weighted prediction basket</button></div>
+        <div className="guided-charts"><ResearchLine points={research.signal.points} label={mode === 'index' ? 'Historical weighted index score' : 'Historical YES probability'} probability score={mode === 'index'} domain={[research.startAt, research.endAt]} selectedAt={cursor} onSelectAt={setCursor} markers={asset.samples.filter(s => s.horizonHours === horizon).map(s => s.signalAt)} /><ResearchLine points={asset.series.points.filter(p => p[0] >= research.startAt)} label="BTC · CoinGecko spot reference" domain={[research.startAt, research.endAt]} selectedAt={cursor} onSelectAt={setCursor} /></div>
+        <div className="reaction-stats">{asset.horizons.map(h => <button key={h.hours} className={horizon === h.hours ? 'selected-horizon' : ''} aria-pressed={horizon === h.hours} onClick={() => setHorizon(h.hours as ReactionHorizon)}><span>After {h.hours}h</span><strong>{signedPercent(h.medianReturnBps)}</strong><small>{h.sampleSize} independent samples</small></button>)}</div><p className="fine-print">Following {mode === 'index' ? '+1 index point' : '+5 percentage points'} over 4h. Signed median reference returns. Historical association does not establish causation.</p>
+      </div>}
+      {stage === 1 && configured && <><div className="guided-section-heading"><div><h2>Choose how to express your view</h2><p>Editable examples. No wallet or authorization needed.</p></div><button className="text-button" onClick={customize}>Customize in thesis builder ↗</button></div><div className="category-tabs" aria-label="Demo strategy type">{(['standalone', 'index', 'combined'] as const).map(v => <button key={v} aria-pressed={mode === v} onClick={() => { setMode(v); setRan(false); }}>{v === 'standalone' ? 'Single prediction' : v === 'index' ? 'Weighted index' : 'Prediction + price'}</button>)}</div>
+        {mode === 'index' && <div className="guided-basket">{evidence.weighted.inputs.map((s, i) => <span key={s.key}>{s.label} · {(evidence.weighted.input.signal.index!.constituents[i]!.weightBps / 100)}%</span>)}</div>}
+        <div className="guided-rules">{(['entry', 'add', 'trim', 'exit'] as const).map(action => { const item = configured.input.definition[action]; const group = item && ('group' in item ? item.group : item); return <article key={action}><h3>{action === 'exit' ? 'Exit · reduce only' : action}</h3>{group?.conditions.map((condition, i) => <p key={i}>{conditionSummary(condition, condition.kind === 'mark' ? 'BTC' : condition.kind === 'coingecko' ? coingeckoSignalLabel(condition.key) : mode === 'index' ? 'Downside index' : 'BTC below $40k odds')}</p>)}{group && group.conditions.length > 1 && <small>All conditions · AND</small>}</article>; })}</div>
+        <label className="guided-option">CoinGecko entry filter<select value={intelligence} onChange={e => { setIntelligence(e.target.value as DemoIntelligence); setRan(false); }}><option value="none">None</option><option value="volume_change">24h volume change ≥ 0%</option><option value="volatility">24h volatility ≤ 3%</option><option value="relative_performance">24h BTC performance vs ETH ≥ 0pp</option></select></label><p className="fine-print">CoinGecko filters use recorded reference history. Live conditions require fresh observations.</p><p className="fine-print">This historical example uses $1,000 illustrative USDC collateral and $100 initial exposure. Live trading requires your own risk limits and fresh authorization.</p></>}
+      {stage === 2 && report && <><div className="guided-section-heading"><div><h2>Validate before you authorize</h2><p>{mode === 'index' ? 'Weighted index' : mode === 'combined' ? 'Prediction + price' : 'Single prediction'} · recorded 30-day lookback · CoinGecko reference-price simulation</p></div><button className="secondary-button" onClick={() => setRan(true)}>{ran ? 'Rerun historical replay' : 'Run historical replay'}</button></div>{ran || playing ? <><BacktestSummary report={report} />{report.result.status === 'unavailable' && report.result.issues.map(issue => <p className="amber-text" key={issue}>{issue}</p>)}<ol className="backtest-timeline">{report.result.timeline.map((event, i) => <li key={i}><strong>Simulated {event.action}</strong><time>{new Date(event.at).toLocaleString()}</time><p>{event.reason}</p></li>)}</ol>{!report.result.timeline.length && <p className="fine-print">No actions satisfied this configuration with sufficient observations.</p>}</> : <p className="research-unavailable">Replay the configured rules against recorded observations. Results include losses, unknown signals and estimated costs.</p>}<p className="fine-print">5 bps fee/order · 10 bps adverse slippage · 1 bp funding/8h. No historical Phoenix execution or liquidation model.</p></>}
+      {stage === 3 && <BrowserDemo key={replay} onCustomize={customize} guided autoplay={playing} onComplete={() => { setFinished(true); setPlaying(false); }} />}
+      <footer className="guided-footer"><button className="text-button" disabled={stage === 0} onClick={() => { setPlaying(false); setStage(stage - 1); }}>← Previous</button><button className="text-button" onClick={() => { setPlaying(false); setStage(0); setRan(false); setReplay(replay + 1); }}>Reset tour</button>{stage < 3 ? <button className="primary-button" onClick={() => setStage(stage + 1)}>Continue to {stages[stage + 1]} →</button> : <button className="secondary-button" onClick={customize}>Customize researched thesis ↗</button>}</footer>
+      <details className="research-evidence"><summary>Historical evidence & simulation boundaries</summary><p>Historical stages use a dated, verified observation snapshot. The final execution stage uses separate synthetic signals and fills. Neither sends transactions. Live policies are backend-enforced; native Phoenix delegation has broader permissions.</p><p>Primary observations captured {new Date(evidence.recordedAt).toLocaleString()}. ETH comparison captured {new Date(evidence.comparisonRecordedAt).toLocaleString()}.</p><p>Source fixture SHA-256 {evidence.sourceHash}<br />ETH comparison SHA-256 {evidence.comparisonHash}</p><a href="/demo-evidence.json" download>Download observations, replay inputs and provenance</a></details>
+    </div>}
+  </section>;
+}
