@@ -37,6 +37,7 @@ const env = z.object({
 if (resolve(env.DATABASE_PATH) === resolve(env.SIMULATION_DATABASE_PATH)) throw new Error('Live and simulation database paths must differ');
 const store = new Store({ path: env.DATABASE_PATH });
 const recovered = store.recover();
+store.pruneObservations();
 const scheduler = new JupiterScheduler({ intervalMs: env.JUPITER_REQUEST_INTERVAL_MS, ...(env.JUPITER_API_KEY ? { apiKey: env.JUPITER_API_KEY } : {}) });
 const collector = new JupiterCollector({ store, scheduler });
 const phoenix = new PhoenixCollector(store, env.PHOENIX_API_URL);
@@ -54,12 +55,18 @@ const research = new ResearchService(scheduler, coingecko, () => collector.snaps
 const app = createApp({ store, collector, phoenix, coingecko, research, ...(accountReader ? { accountReader } : {}), ...(accountProvisioner ? { accountProvisioner } : {}), ...(ownerOperations ? { ownerOperations } : {}), ...(execution ? { execution } : {}), origin: env.APP_ORIGIN });
 const server = serve({ fetch: app.fetch, hostname: env.API_HOST, port: env.API_PORT, serverOptions: { keepAliveTimeout: 60000 } });
 let evaluating = false;
+let lastMaintenance = Date.now();
 const timer = setInterval(async () => {
   if (evaluating) return;
   evaluating = true;
   try {
     const owners = z.array(z.object({ owner: z.string() })).parse(store.db.prepare('SELECT DISTINCT owner FROM theses UNION SELECT DISTINCT owner FROM indexes').all());
     const now = Date.now();
+    if (now - lastMaintenance >= 30000) {
+      const deleted = store.pruneObservations(now);
+      lastMaintenance = now;
+      if (deleted) process.stdout.write(JSON.stringify({ event: 'observations_pruned', deleted }) + '\n');
+    }
     collector.expireClosed(now);
     collector.resetSubscriptions();
     coingecko.setMarkets(phoenix.snapshot());

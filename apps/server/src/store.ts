@@ -155,6 +155,31 @@ export class Store {
     const value = observationSchema.parse(observation);
     this.db.prepare('INSERT INTO observations(key,source,value,provider_at,received_at,valid,reason) VALUES (?,?,?,?,?,?,?)').run(value.key, value.source, value.value, value.providerAt, value.receivedAt, value.valid ? 1 : 0, value.reason ?? null);
   }
+  pruneObservations(now = Date.now()): number {
+    z.number().int().nonnegative().safe().parse(now);
+    if (this.transactionDepth) throw new Error('Observation maintenance requires its own transaction');
+    let windowMs = 86400000;
+    const definitions = this.db.prepare('SELECT definition FROM theses UNION ALL SELECT json_extract(document,\'$.thesis\') AS definition FROM policies').all();
+    for (const row of definitions) {
+      const definition = thesisSchema.parse(JSON.parse(z.string().parse(row.definition)));
+      for (const condition of allConditions(definition)) windowMs = Math.max(windowMs, condition.windowMs ?? 0);
+    }
+    const cutoff = now - windowMs - Math.max(...Object.values(freshnessMs));
+    const keys = this.db.prepare('SELECT DISTINCT key FROM observations').all();
+    const baseline = this.db.prepare('SELECT id FROM observations WHERE key=? AND received_at<? ORDER BY received_at DESC,id DESC LIMIT 1');
+    const remove = this.db.prepare('DELETE FROM observations WHERE id IN (SELECT id FROM observations WHERE key=? AND received_at<? AND id<>? ORDER BY received_at,id LIMIT ?)');
+    let deleted = 0;
+    for (const row of keys) {
+      const key = z.string().parse(row.key);
+      const id = baseline.get(key, cutoff)?.id;
+      if (id === undefined) continue;
+      deleted += Number(remove.run(key, cutoff, id, 5000 - deleted).changes);
+      if (deleted >= 5000) break;
+    }
+    // Reuse freed pages; a full VACUUM would need another database's worth of disk.
+    this.db.exec('PRAGMA wal_checkpoint(PASSIVE)');
+    return deleted;
+  }
   claimRule({ thesisId, policyVersion, ruleId, now = Date.now() }: { thesisId: string; policyVersion: number; ruleId: string; now?: number }): boolean {
     return this.db.prepare('INSERT OR IGNORE INTO rule_claims(thesis_id,policy_version,rule_id,claimed_at) VALUES (?,?,?,?)').run(thesisId, policyVersion, ruleId, now).changes === 1;
   }
